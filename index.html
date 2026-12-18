@@ -113,7 +113,7 @@
     background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge);
   }
   #levels button[aria-current="true"] { background: var(--card); color: var(--card-ink); border-color: var(--go); }
-  #levels button { position: relative; }
+  #levels button { position: relative; padding: 0 16px; }
   /* Solved levels get a ✓ badge (chosen by the user), like the part counts on the trays. */
   #levels .solved {
     position: absolute; right: -9px; top: -9px;
@@ -298,7 +298,11 @@
     font: inherit; font-size: 22px; font-weight: bold; background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark);
   }
   #levels .help { background: transparent; border-color: var(--reset); }
+  /* Where the treat stopped glows for a moment (chosen by the user). */
+  .cell.stop-glow { outline: 5px solid var(--go); outline-offset: -3px; animation: stopglow 0.7s ease-in-out 3 alternate; }
+  @keyframes stopglow { from { outline-color: var(--go); } to { outline-color: transparent; } }
   @media (prefers-reduced-motion: reduce) {
+    .cell.stop-glow { animation: none; }
     #treat { transition: none; }
     .confetti i { animation: none; top: var(--y); }
     .banner { animation: none; }
@@ -546,7 +550,8 @@ function canPlace(level, x, y) {
 
 // Parts only work when the treat drops onto them from above. Moving into a part
 // sideways or from below bumps into it, and the treat stops next to it.
-// Returns { ticks: [{x, y, heading}], outcome: 'win' | 'stopped' | 'loop', stoppedAt, bumped? }
+// Returns { ticks: [{x, y, heading}], outcome: 'win' | 'stopped' | 'loop', stoppedAt,
+//   reason?: 'edge' | 'wall' | 'bump' (when stopped), bumped? }
 function simulate(level, placed = []) {
   const grid = level.grid;
   const rows = grid.length, cols = grid[0].length;
@@ -566,12 +571,11 @@ function simulate(level, placed = []) {
     if (heading === "up") lift--;
     const [dx, dy] = DIRS[heading];
     const nx = pos.x + dx, ny = pos.y + dy;
-    if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || grid[ny][nx] === "#") {
-      return { ticks, outcome: "stopped", stoppedAt: pos };
-    }
+    if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) return { ticks, outcome: "stopped", stoppedAt: pos, reason: "edge" };
+    if (grid[ny][nx] === "#") return { ticks, outcome: "stopped", stoppedAt: pos, reason: "wall" };
     const nextPart = parts[nx + "," + ny];
     if (nextPart && heading !== "down") {
-      return { ticks, outcome: "stopped", stoppedAt: pos, bumped: { x: nx, y: ny, part: nextPart } };
+      return { ticks, outcome: "stopped", stoppedAt: pos, reason: "bump", bumped: { x: nx, y: ny, part: nextPart } };
     }
     pos = { x: nx, y: ny };
     ticks.push({ x: nx, y: ny, heading });
@@ -924,10 +928,43 @@ function reset() {
   document.getElementById("celebrate").hidden = true;
   document.getElementById("celebrate-buttons").hidden = true;
   document.getElementById("controls").hidden = false;
+  board.querySelectorAll(".stop-glow").forEach(c => c.classList.remove("stop-glow"));
   const s = findCell(level.grid, "D");
   moveTreat(s.x, s.y, true);
   goBtn.disabled = awaitingPick();
   say(awaitingPick() ? pickPrompt() : "");
+}
+
+// ---- When the treat doesn't reach the bowl: the ⭐ player's companion says where it stopped,
+// the cell glows, and after 3 misses on a level it suggests a part (chosen by the user). ----
+let misses = 0;
+const TRAY_COLOURS = { p1: "pink", p2: "blue" };
+
+function stoppedMessage(result) {
+  const first = Object.values(PLAYERS).find(p => p.first) || PLAYERS.p1;
+  const comp = COMPANIONS[first.companion];
+  const who = comp ? comp.emoji + " " : "";
+  if (result.outcome === "loop") return `${who}Boing boing! It's going round in circles! Could a part help it out?`;
+  if (result.reason === "bump") return `${who}Bonk! It bumped into the side of the ${PART_NAMES[result.bumped.part]}. Try dropping it in from the top!`;
+  const on = placed.find(q => q.x === result.stoppedAt.x && q.y === result.stoppedAt.y);
+  const where = on ? `on the ${PART_NAMES[on.part]}` : result.reason === "edge" ? "at the edge of the board" : "by the wall";
+  return `${who}Ooh, so close! It stopped ${where}. Could ${on ? "another" : "a"} part help it keep going?`;
+}
+
+// A part from the level's known solution that isn't on the board yet, e.g. "Maybe a pink chute ← could help?"
+function partHint() {
+  const sol = level.solution || [];
+  const missing = sol.find(s => !placed.some(p => p.x === s.x && p.y === s.y && p.part === s.part));
+  if (!missing) return "";
+  const owner = Object.keys(level.trays).find(id => level.trays[id][missing.part]);
+  return ` Maybe a ${TRAY_COLOURS[owner] || ""} ${PART_NAMES[missing.part]} could help?`.replace("  ", " ");
+}
+
+function missed(result) {
+  misses++;
+  say(stoppedMessage(result) + (misses >= 3 ? partHint() : ""));
+  const c = cellEl(result.stoppedAt.x, result.stoppedAt.y);
+  if (c) c.classList.add("stop-glow");
 }
 
 function go() {
@@ -945,13 +982,7 @@ function go() {
     clearInterval(timer); timer = null;
     goBtn.disabled = false;
     if (result.outcome === "win") celebrate();
-    else if (result.outcome === "loop") say("Boing boing! It's going round in circles!");
-    else if (result.bumped) {
-      say(`Bonk! It bumped into the side of the ${PART_NAMES[result.bumped.part]}.`);
-    } else {
-      const p = placed.find(q => q.x === result.stoppedAt.x && q.y === result.stoppedAt.y);
-      say(p ? `Ooh, so close! It stopped on the ${PART_NAMES[p.part]}.` : "Ooh, it stopped! So close — try again?");
-    }
+    else missed(result);
   }, 250);
 }
 
@@ -1006,6 +1037,7 @@ function loadLevel(i) {
   clearInterval(timer); timer = null;
   levelIndex = i;
   level = LEVELS[i];
+  misses = 0;
   progress.current = level.name;   // reopen here next time (chosen by the user)
   saveProgress();
   placed = [];

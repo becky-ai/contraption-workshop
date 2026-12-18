@@ -1,6 +1,6 @@
 # NEXT
 
-**Where we stopped:** v0 is complete: three levels, two trays and a celebration. Since then: the setup screen, ⭐ Goes first, and the first pick-the-bowl level (★ 4).
+**Where we stopped:** v0 is complete: three levels, two trays and a celebration. Since then: the setup screen, ⭐ Goes first, four pick-the-bowl levels (★ 4–7), names in the win banner, saved progress, a first-time tip card, and friendlier "stopped" messages.
 - **Parts:** chute → and chute ← (a bendy pipe: in the top, out the side) and the spring. They're drawn as shapes with arrows, so the colour is never the only clue. The ↘ ramp was replaced because its arrow suggested diagonal movement (chosen by the user).
 - **New rule (chosen by the user): parts only work when the treat drops onto them from above.** If the treat moves into a chute or spring sideways or from below, it bumps into it and stops next to it, with the message "Bonk! It bumped into the side of the chute →." (proposed wording; the user didn't object). So chutes are laid out as staircases. The spring is only useful for bouncing up into a covered bowl, and the treat must arrive above it sideways from a chute.
 - **Trays:** Player 1 (pink, chutes) and Player 2 (blue, spring). Tap a part, then an empty space; tap a placed part to take it back. Tapping the selected tray part again deselects it.
@@ -36,12 +36,24 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
     - **Level button:** shows "★ 4", and screen readers hear "Level 4: Which way? (pick the bowl)".
     - **Checks:** `checkLevels()` runs every normal check on each spot (solution reaches the bowl, the empty board doesn't win, every solution needs every tray). It also requires at least 2 spots, a stored solution for each, and no fixed bowl.
 
+## Done in the "all five" session (choices made by the user upfront)
+- **More pick-the-bowl levels:** ★ 5 "High and low", ★ 6 "Long way, short way" (4× chute ←, 2× chute →) and ★ 7 "By the edge". Each spot was checked by `checkLevels()`, and both routes of every level win in the browser test. The level buttons now wrap onto two rows on phones.
+- **Names in the win banner:** the big line stays "🎉 You did it! 🎉", and the small line is "🐹 Ana and 🦄 Sam got the treat to the bowl" (`teamNames()`, set as text).
+- **Remember progress:** `contraption-workshop.progress` = `{ current, solved }`, stored by level **name**, so adding levels doesn't shift it. The game reopens on the last level. Solved levels get a green ✓ badge in the button's corner, and screen readers hear "…, solved". The setup screen has a "Clear solved levels" button, shown only when something is solved; it then reads "Solved levels cleared ✓" (*wording proposed, not yet approved*).
+- **Show the rule:** the first time the play screen appears, a tip card: "Drop it in from the top!" / "Parts only work when the treat falls onto them from above." It has two small pictures, "✓ From the top: whoosh!" and "✗ Into the side: bonk!" (*captions proposed*), and a "Got it!" button. It's remembered in `contraption-workshop.tipSeen`. A "?" button after the level buttons ("How parts work") shows it again, and Escape closes it.
+- **Friendlier "stopped" messages:** the ⭐ player's companion speaks, and the cell where the treat stopped glows (a still outline with reduced motion). `simulate()` now returns `reason: "edge" | "wall" | "bump"`. Messages (*variants proposed in the chosen style*):
+  - edge: "🦄 Ooh, so close! It stopped at the edge of the board. Could a part help it keep going?"
+  - wall: "… It stopped by the wall. …"; stopped on a part: "… It stopped on the chute →. Could another part help it keep going?"
+  - bump: "🦄 Bonk! It bumped into the side of the chute →. Try dropping it in from the top!"
+  - loop: "🦄 Boing boing! It's going round in circles! Could a part help it out?"
+  - From the 3rd miss on a level, it adds e.g. " Maybe a pink chute → could help?", naming the first part of the level's stored solution that isn't on the board yet. The count resets when a level is loaded.
+
 **Candidate next steps (you pick one; each is a 20–30 min session):**
-1. **More pick-the-bowl levels.** Sketch 1–2 more two-spot levels (e.g. bowls at different heights, or the dropper off-centre) for you to choose from, each checked with `checkLevels()`.
-2. **Use names in messages.** Put the players' names and companions into the celebration banner and the "stopped" messages (e.g. "🐹 Ana and 🦄 Sam did it!").
-3. **Remember progress.** Save the current level (and which levels are solved) in `localStorage`, and mark solved levels on the level buttons.
-4. **Show the rule.** A small first-time tip, or a ghost animation, showing that parts only work when the treat drops onto them from above.
-5. **Friendlier "stopped" messages.** Say where the treat stopped and give a gentle nudge (the first of the hint stages in PLAN.md).
+1. **Check the proposed wording.** Review the stopped-message variants, the tip captions and "Solved levels cleared ✓", and change any you don't like.
+2. **Hint stages 2 and 3** (PLAN.md): after more misses, highlight the cell where the suggested part goes, then show a ghost part. Skip stays available.
+3. **Sound (off by default) and a ⚙️ Grown-ups panel**, as in PLAN.md v2.
+4. **Single-player mode:** your companion "owns" the second tray and suggests where its parts go.
+5. **Papercraft look:** first sketches of the companions and parts to replace the emoji (mock-ups first).
 
 ## Simulation rules
 - The treat has a position and a heading (down, left, right or up). On each tick it moves one cell.
@@ -51,6 +63,8 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 - Parts only work when entered from above. Moving into a part sideways or upwards stops the treat in its current cell (`bumped` in the result).
 - A wall or the board edge in its path: the treat stops ("so close!").
 - Bowl (entered from any side): win.
+- `?` (pick-the-bowl levels): a bowl spot. `withBowl(level, x, y)` makes the picked one the bowl and the rest empty before simulating.
+- A stopped result also says why: `reason` is "edge", "wall" or "bump".
 - Safety cap of 200 ticks, which ends in "it's going round in circles!"
 - Levels are stored as data: `{ name, grid: [...strings], trays: { p1: {chuteR:2, chuteL:1}, p2: {spring:1} }, solution: [{x, y, part}] }`. Parts can only go on empty `.` cells.
 - Design note: the treat moves one column per chute and must drop one row between chutes. To force the spring, put the bowl under a roof, two rows above the spring, with walls so a chute can't feed it from the side.
