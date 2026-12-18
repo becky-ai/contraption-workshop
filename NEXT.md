@@ -24,12 +24,26 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 **Problem:** older players tend to tell younger ones what to do. The fix is to give the younger player a choice that really steers the game, so there's nothing to dictate.
 - **Chosen by the user:** a "⭐ Goes first" toggle on the setup screen (one player only, Player 1 by default, no ages asked). That player chooses first. Their choice is then **locked until GO**, and on a miss they choose first again.
 - **Design finding:** under the from-above rule with one spring and a covered bowl, the youngest player's chutes can't have 3 or more good places on an 8×6 board. A search of thousands of random levels with `findSolutions()` found at most 4 solutions per level, and never 3 different first-player chute layouts. The spring must sit 2 below the bowl, which fixes the staircase.
-- **Chosen by the user:** a new optional play mode, **"Youngest picks the bowl"**. Each level offers 3 dotted bowl spots, and the ⭐ player taps where their companion waits. Everyone else then builds the route to it. The normal mode stays as it is.
-- **Still to decide (check in first):** how the mode is switched on (setup screen? ⚙️ Grown-ups? per level?), what the dotted bowl spots look like, the button wording, whether the ⭐ player also gets parts in this mode, and the level layouts (sketch 3-spot levels where every spot is solvable and every spot needs every tray; `findSolutions()` can check each spot).
+- **Chosen by the user:** a new optional play mode, **"Pick the bowl"**. The ⭐ player taps which bowl spot their companion waits in, and everyone then builds the route to it. The normal mode stays as it is.
+- **Pick-the-bowl decisions (chosen by the user from the mock-ups):**
+  - **Two spots per level, left or right.** Only two covered spots fit on 8×6: each chute moves the treat one column and then it has to drop a row, so the treat can only get about 3 columns from the dropper. A third spot would have to be an open bowl that skips the spring. Both spots must need every tray.
+  - **Pick-the-bowl levels are their own levels** in the level list, marked with a ★. There's no setting.
+  - **Unpicked spots: a dotted amber square with a big "?"** (at least 48px). Once one is tapped, the other spot disappears and the picked one becomes the real bowl.
+  - **The ⭐ player keeps their tray:** after picking, they place their own parts as usual.
+  - **First level, already checked with the simulator.** Trays: P1 2× chute ←, 3× chute →; P2 1 spring. Spots are at (1,3) and (6,3). Left needs chute ← at (3,3) and (2,4) and the spring at (1,5): 1 solution. Right needs chute → at (3,1) or (3,2), then (4,3) and (5,4), and the spring at (6,5): 2 solutions.
+    ```
+    ...D....
+    ........
+    .##..##.
+    #?....?#
+    ........
+    ........
+    ```
+  - **Still to decide when building:** the wording of the prompt asking the ⭐ player to pick (e.g. "⭐ Sam, where is your companion's bowl?"), and whether changing your mind (picking the other spot) is allowed before GO.
 
 **Candidate next steps (you pick one; each is a 20–30 min session):**
-1. **"Pick the bowl" mock-ups.** Show 2–3 options for turning the mode on and for the bowl-spot look, plus sketched 3-spot levels with each spot checked by `findSolutions()`. No game changes until you choose.
-2. **⭐ Goes first on setup.** Add the toggle to the player cards and save it with the players (wording and look shown first).
+1. **⭐ Goes first on setup.** (Needed before the pick-the-bowl level, so the game knows who picks.) Add the toggle to the player cards and save it with the players (wording and look shown first).
+2. **Build the first pick-the-bowl level.** Add `?` spots to the level data, a "spots" check in `checkLevels()` (every spot solvable and needing every tray), tap-to-pick on the board, and a ★ level button. The prompt wording gets agreed first.
 3. **Use names in messages.** Put the players' names and companions into the celebration banner and the "stopped" messages (e.g. "🐹 Ana and 🦄 Sam did it!").
 4. **Remember progress.** Save the current level (and which levels are solved) in `localStorage`, and mark solved levels on the level buttons.
 5. **Show the rule.** A small first-time tip, or a ghost animation, showing that parts only work when the treat drops onto them from above.
