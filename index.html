@@ -15,8 +15,8 @@
     --spot: #fff1c9;       /* dropper and bowl spaces */
     --wall: #3a4466;
     --wall-edge: #272f4a;
-    --go: #b06e14;         /* darker amber so the white GO text is easy to read */
-    --go-dark: #7a4b0a;
+    --go: #f0a92c;         /* bright amber, with navy text for contrast */
+    --go-dark: #b67a12;
     --reset: #5d6a8f;
     --reset-dark: #424c6b;
     --treat: #e8a33d;
@@ -141,7 +141,7 @@
     cursor: pointer;
     color: #fff;
   }
-  #go { background: var(--go); box-shadow: 0 4px 0 var(--go-dark); }
+  #controls #go { color: var(--card-ink); background: var(--go); box-shadow: 0 4px 0 var(--go-dark); }
   #go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--go-dark); }
   #reset { background: var(--reset); box-shadow: 0 4px 0 var(--reset-dark); }
   #reset:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--reset-dark); }

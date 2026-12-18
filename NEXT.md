@@ -13,7 +13,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 ```
 `checkLevels()` confirms that each level's solution fits its trays, uses every player's tray, reaches the bowl, and that the empty board does not win.
 
-**Colour scheme E ("Night sky") is applied.** All the colours are named in one block at the top of `index.html`. The GO button uses a darker amber (`#b06e14`) chosen by the user, so the white text has 4.1:1 contrast. Message text is navy on the pale card.
+**Colour scheme E ("Night sky") is applied.** All the colours are named in one block at the top of `index.html`. The GO button is the bright amber (`#f0a92c`) with navy text, which the user chose over a darker amber. Message text is navy on the pale card.
 
 **Candidate next steps (you pick one; each is a 20–30 min session):**
 1. **Celebration screen.** When the treat reaches the bowl, show a papercraft overlay (bowl, confetti, "Yum!") with a "Play again" button. This finishes v0. Before building it, I'll check the wording and look with you.
