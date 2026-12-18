@@ -356,6 +356,10 @@
     font: inherit; font-size: 22px; font-weight: bold; background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark);
   }
   #levels .help { background: transparent; border-color: var(--reset); }
+  #relay-bar .help {
+    min-width: 52px; min-height: 52px; font: inherit; font-size: 22px; font-weight: bold; border-radius: 12px; cursor: pointer;
+    background: transparent; color: var(--ink); border: 3px solid var(--reset);
+  }
   /* Where the treat stopped glows for a moment (chosen by the user). */
   .cell.stop-glow { outline: 5px solid var(--go); outline-offset: -3px; animation: stopglow 0.7s ease-in-out 3 alternate; }
   @keyframes stopglow { from { outline-color: var(--go); } to { outline-color: transparent; } }
@@ -371,6 +375,45 @@
   .calm .confetti i { animation: none; top: var(--y); }
   .calm .banner { animation: none; }
   /* Grown-ups panel (⚙️ button by the title). */
+  /* Relay (2–4 players): exit holes, the hole the treat drops in from, Done, the handover card and the progress bar. */
+  .cell.exit, .cell.dropper.from-above { border: none; background: transparent; }
+  .cell.exit svg, .cell.dropper svg { width: 100%; height: 100%; display: block; }
+  #controls #done { color: var(--card-ink); background: var(--go); box-shadow: 0 4px 0 var(--go-dark); }
+  #controls #done[hidden], #controls button[hidden], #trays[hidden], #celebrate-buttons button[hidden] { display: none; }
+  #board.slide-in { animation: slidein 0.45s ease-out; }
+  @keyframes slidein { from { transform: translateY(35%); opacity: 0.2; } to { transform: none; opacity: 1; } }
+  #relay-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  #relay-bar[hidden] { display: none; }
+  #relay-bar .relay-title { font-size: 20px; font-weight: bold; margin-right: 4px; }
+  #relay-bar .chip {
+    display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 2px 12px 2px 4px;
+    border-radius: 24px; border: 3px solid var(--pc); background: rgba(255, 255, 255, 0.06); font-size: 17px; font-weight: bold;
+  }
+  #relay-bar .chip .companion { width: 38px; height: 38px; }
+  #relay-bar .chip.current { background: var(--card); color: var(--card-ink); border-color: var(--go); }
+  #relay-bar .arrow { opacity: 0.7; font-size: 18px; }
+  #handover { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.78); }
+  #handover[hidden] { display: none; }
+  #handover .card {
+    background: var(--card); color: var(--card-ink); border-radius: 18px; padding: 22px 26px; max-width: 420px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; box-shadow: 0 6px 0 var(--line);
+  }
+  #handover .who .companion { width: 110px; height: 110px; }
+  #handover h2 { margin: 0; font-size: clamp(26px, 7vw, 34px); }
+  #handover p { margin: 0; font-size: 19px; line-height: 1.35; }
+  #handover-ok {
+    min-height: 60px; padding: 0 28px; font: inherit; font-size: 24px; font-weight: bold; border: none; border-radius: 14px;
+    background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark); cursor: pointer;
+  }
+  .role-row { display: flex; gap: 8px; }
+  .role-row[hidden] { display: none; }
+  .role-row button {
+    flex: 1; min-height: 48px; font: inherit; font-size: 17px; font-weight: bold; border-radius: 12px; cursor: pointer;
+    border: 3px solid var(--line); background: #fff; color: var(--card-ink);
+  }
+  .role-row button[aria-pressed="true"] { border-color: var(--pcd); box-shadow: 0 0 0 3px var(--pc); background: #fff7e6; }
+  .calm #board.slide-in { animation: none; }
+  @media (prefers-reduced-motion: reduce) { #board.slide-in { animation: none; } }
   #grownups-btn {
     min-height: 48px; min-width: 48px; padding: 0 14px; font: inherit; font-size: 18px; font-weight: bold;
     border-radius: 12px; cursor: pointer;
@@ -423,6 +466,15 @@
     <button id="setup-done">Let's build! ▶</button>
   </section>
   <nav id="levels" aria-label="Levels"></nav>
+  <div id="relay-bar" hidden aria-label="Relay sections"></div>
+  <div id="handover" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="handover-title" aria-describedby="handover-text">
+      <div class="who"></div>
+      <h2 id="handover-title"></h2>
+      <p id="handover-text"></p>
+      <button id="handover-ok">Let's build ▶</button>
+    </div>
+  </div>
   <div id="tip" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="tip-title" aria-describedby="tip-text">
       <h2 id="tip-title">Drop it in from the top!</h2>
@@ -452,6 +504,7 @@
         <button id="go">GO ▶</button>
         <button id="reset">Reset</button>
         <button id="skip">Skip ▶</button>
+        <button id="done" hidden>Done ▶</button>
       </div>
       <div id="trays"></div>
     </div>
@@ -463,9 +516,8 @@
 // Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl, '?' a bowl spot (pick-the-bowl levels), 'G' a door (closed until a switch).
 // Parts are placed on empty cells: { x, y, part } with part 'chuteR' (→: in the top, out the right), 'chuteL' (←), 'spring',
 // 'trampR'/'trampL' (up 2, over 2), 'fanR'/'fanL' (wind 3 cells), 'beltR'/'beltL' (ride on top) or 'switch' (opens doors).
-// trays: the 2-player split (Player 1 chutes, Player 2 the other parts). team: the 3- and 4-player split
-// (chosen by the user in stage 4): p1 chutes, p2 springs/trampolines/belts, p3 the grown-ups' shared tray
-// (switches and fans). A tray that would be empty gets some chutes. 1 player gets every part of trays in one tray.
+// trays: the parts of the level (from the old 2-player split; 1 player gets them all in one tray). With 2–4 players
+// the game is a relay of sections instead (see SECTIONS below); these levels are also the kid final sections.
 const LEVELS = [
   {
     name: "Step down",
@@ -478,7 +530,6 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { spring: 1 } },
-    team: { p1: { chuteR: 1, chuteL: 1 }, p2: { spring: 1 }, p3: { chuteR: 1 } },
     solution: [
       { x: 0, y: 3, part: "chuteR" },
       { x: 1, y: 4, part: "chuteR" },
@@ -496,7 +547,6 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { spring: 1 } },
-    team: { p1: { chuteL: 2, chuteR: 1 }, p2: { spring: 1 }, p3: { chuteL: 1 } },
     solution: [
       { x: 4, y: 1, part: "chuteL" },
       { x: 3, y: 3, part: "chuteL" },
@@ -515,7 +565,6 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 2, chuteR: 2 }, p2: { spring: 1 } },
-    team: { p1: { chuteL: 1, chuteR: 2 }, p2: { spring: 1 }, p3: { chuteL: 1 } },
     solution: [
       { x: 4, y: 1, part: "chuteR" },
       { x: 5, y: 3, part: "chuteL" },
@@ -536,7 +585,6 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 2, chuteR: 3 }, p2: { spring: 1 } },
-    team: { p1: { chuteL: 1, chuteR: 2 }, p2: { spring: 1 }, p3: { chuteL: 1, chuteR: 1 } },
     solutions: {   // one known solution per bowl spot, keyed "x,y"
       "1,3": [
         { x: 3, y: 3, part: "chuteL" },
@@ -563,7 +611,6 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 2, chuteR: 3 }, p2: { spring: 1 } },
-    team: { p1: { chuteL: 1, chuteR: 2 }, p2: { spring: 1 }, p3: { chuteL: 1, chuteR: 1 } },
     solutions: {
       "1,2": [
         { x: 3, y: 2, part: "chuteL" },
@@ -590,7 +637,6 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 4, chuteR: 2 }, p2: { spring: 1 } },
-    team: { p1: { chuteL: 3, chuteR: 1 }, p2: { spring: 1 }, p3: { chuteL: 1, chuteR: 1 } },
     solutions: {
       "2,3": [
         { x: 6, y: 1, part: "chuteL" },
@@ -619,7 +665,6 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 2, chuteR: 3 }, p2: { spring: 1 } },
-    team: { p1: { chuteL: 1, chuteR: 2 }, p2: { spring: 1 }, p3: { chuteL: 1, chuteR: 1 } },
     solutions: {
       "0,3": [
         { x: 2, y: 3, part: "chuteL" },
@@ -646,7 +691,6 @@ const LEVELS = [
       "...#B...",
     ],
     trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { trampR: 1 } },
-    team: { p1: { chuteR: 1, chuteL: 1 }, p2: { trampR: 1 }, p3: { chuteR: 1 } },
     solution: [{ x: 0, y: 3, part: "chuteR" }, { x: 1, y: 4, part: "chuteR" }, { x: 2, y: 5, part: "trampR" }],
   },
   {
@@ -661,7 +705,6 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { beltR: 2 } },
-    team: { p1: { chuteR: 1, chuteL: 1 }, p2: { beltR: 2 }, p3: { chuteR: 1 } },
     solution: [{ x: 0, y: 2, part: "chuteR" }, { x: 1, y: 3, part: "beltR" }, { x: 2, y: 3, part: "beltR" }, { x: 3, y: 3, part: "chuteR" }],
   },
   {
@@ -676,7 +719,6 @@ const LEVELS = [
       "#.....B#",
     ],
     trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { fanR: 1 } },
-    team: { p1: { chuteR: 1, chuteL: 1 }, p2: { chuteR: 1 }, p3: { fanR: 1 } },
     solution: [{ x: 0, y: 3, part: "chuteR" }, { x: 1, y: 4, part: "chuteR" }, { x: 2, y: 5, part: "fanR" }],
   },
   {
@@ -691,7 +733,6 @@ const LEVELS = [
       "..#B#...",
     ],
     trays: { p1: { chuteL: 2, chuteR: 1 }, p2: { switch: 1 } },
-    team: { p1: { chuteL: 1, chuteR: 1 }, p2: { chuteL: 1 }, p3: { switch: 1 } },
     solution: [{ x: 5, y: 1, part: "chuteL" }, { x: 4, y: 2, part: "chuteL" }, { x: 3, y: 3, part: "switch" }],
   },
   {
@@ -705,7 +746,6 @@ const LEVELS = [
       ".B#.....",
     ],
     trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { trampL: 1 } },
-    team: { p1: { chuteL: 1, chuteR: 1 }, p2: { trampL: 1 }, p3: { chuteL: 1 } },
     solution: [{ x: 5, y: 3, part: "chuteL" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampL" }],
   },
   {
@@ -719,7 +759,6 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { beltL: 2 } },
-    team: { p1: { chuteL: 2, chuteR: 1 }, p2: { beltL: 2 }, p3: { chuteL: 1 } },
     solution: [{ x: 6, y: 1, part: "chuteL" }, { x: 5, y: 2, part: "chuteL" }, { x: 4, y: 3, part: "chuteL" }, { x: 3, y: 4, part: "beltL" }, { x: 2, y: 4, part: "beltL" }],
   },
   {
@@ -733,7 +772,6 @@ const LEVELS = [
       "B.#.....",
     ],
     trays: { p1: { chuteL: 2, chuteR: 1 }, p2: { fanL: 2 } },
-    team: { p1: { chuteL: 1, chuteR: 1 }, p2: { chuteL: 1 }, p3: { fanL: 2 } },
     solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 2, part: "chuteL" }, { x: 5, y: 3, part: "fanL" }, { x: 1, y: 5, part: "fanL" }],
   },
   {
@@ -747,7 +785,6 @@ const LEVELS = [
       "....#B#.",
     ],
     trays: { p1: { chuteR: 3, chuteL: 1 }, p2: { switch: 1 } },
-    team: { p1: { chuteR: 2, chuteL: 1 }, p2: { chuteR: 1 }, p3: { switch: 1 } },
     solution: [{ x: 2, y: 1, part: "chuteR" }, { x: 3, y: 2, part: "switch" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 4, part: "chuteR" }],
   },
 ];
@@ -860,6 +897,7 @@ function simulate(level, placed = []) {
     if (nextPart === "switch" && !open) { open = true; tick.opened = true; wind = windCells(level, parts, open); }   // click! every door opens
     ticks.push(tick);
     if (grid[ny][nx] === "B") return { ticks, outcome: "win", stoppedAt: pos };
+    if (grid[ny][nx] === "E") return { ticks, outcome: "exit", stoppedAt: pos };   // through the hole into the next section
   }
   return { ticks, outcome: "loop", stoppedAt: pos };
 }
@@ -879,7 +917,7 @@ function findSolutions(level) {
     const key = keyOf(placed);
     if (seen.has(key)) return;
     seen.add(key);
-    if (r.outcome === "win") { found.set(key, placed.map(p => ({ ...p }))); return; }
+    if (r.outcome === "win" || r.outcome === "exit") { found.set(key, placed.map(p => ({ ...p }))); return; }
     const path = pathOf(r);
     const tried = new Set();
     let i = 0;   // parts are added in the order the treat reaches them
@@ -906,42 +944,290 @@ function findSolutions(level) {
   return [...found.values()];
 }
 
-// The trays for a number of players (chosen by the user in stage 4). 1 player: every part in one tray.
-// 2 players: level.trays. 3 or 4 players: level.team, where p3 is the grown-ups' shared tray.
-function traysFor(level, count) {
-  if (count >= 3) return level.team;
-  if (count === 2) return level.trays;
+// 1 player gets every part of the level in one tray (chosen by the user in stage 4).
+function soloTray(level) {
   const all = {};
   for (const tray of Object.values(level.trays))
     for (const [part, n] of Object.entries(tray)) all[part] = (all[part] || 0) + n;
-  return { p1: all };
+  return all;
 }
-function forPlayers(level, count) { return { ...level, trays: traysFor(level, count) }; }
+function soloLevel(level) { return { ...level, trays: { p1: soloTray(level) } }; }
 
-const TEAM_ROLE = { spring: "p2", trampR: "p2", trampL: "p2", beltR: "p2", beltL: "p2", fanR: "p3", fanL: "p3", switch: "p3" };
+// ---- Relay (2–4 players, chosen by the user): each player builds their own 8×6 section of one long contraption.
+// A middle section ends at an exit hole 'E' in the bottom row, which drops the treat into the next section's 'D'
+// (same column). The last section ends at the bowl. Kids get kid sections; grown-ups get harder ones (5+ parts,
+// tricky parts together, and decoy parts in the tray that aren't needed). Section: { name, grid, tray, solution }.
+const KID_MIDDLES = [
+  { name: "Little slide", grid: [
+      ".D......",
+      "........",
+      "........",
+      "........",
+      "........",
+      "###E####"],
+    tray: { chuteR: 2 }, solution: [{ x: 1, y: 1, part: "chuteR" }, { x: 2, y: 2, part: "chuteR" }] },
+  { name: "Over the bump", grid: [
+      "D.......",
+      "........",
+      "........",
+      "........",
+      "..#.....",
+      "###E####"],
+    tray: { trampR: 1, chuteR: 1 }, solution: [{ x: 0, y: 4, part: "trampR" }, { x: 2, y: 3, part: "chuteR" }] },
+  { name: "Shelf ride", grid: [
+      "..D.....",
+      "........",
+      "........",
+      "..#.....",
+      "........",
+      "#####E##"],
+    tray: { chuteR: 1, beltR: 2 }, solution: [{ x: 2, y: 2, part: "chuteR" }, { x: 3, y: 4, part: "beltR" }, { x: 4, y: 4, part: "beltR" }] },
+  { name: "Two steps", grid: [
+      "......D.",
+      "........",
+      "....#...",
+      "........",
+      "........",
+      "####E###"],
+    tray: { chuteL: 2 }, solution: [{ x: 6, y: 1, part: "chuteL" }, { x: 5, y: 3, part: "chuteL" }] },
+  { name: "Hop the fence", grid: [
+      "...D....",
+      "........",
+      "........",
+      "........",
+      "....#...",
+      "######E#"],
+    tray: { trampR: 1, chuteR: 1 }, solution: [{ x: 3, y: 4, part: "trampR" }, { x: 5, y: 4, part: "chuteR" }] },
+  { name: "Belt home", grid: [
+      ".....D..",
+      "........",
+      "........",
+      "...###..",
+      "........",
+      "##E#####"],
+    tray: { chuteL: 1, beltL: 2 }, solution: [{ x: 5, y: 1, part: "chuteL" }, { x: 4, y: 2, part: "beltL" }, { x: 3, y: 2, part: "beltL" }] },
+  { name: "Corner drop", grid: [
+      "...D....",
+      "........",
+      "...#....",
+      "........",
+      "........",
+      "E#######"],
+    tray: { chuteL: 3 }, solution: [{ x: 3, y: 1, part: "chuteL" }, { x: 2, y: 2, part: "chuteL" }, { x: 1, y: 3, part: "chuteL" }] },
+];
+const GROWN_MIDDLES = [
+  { name: "Locked tunnel", grid: [
+      "..D.....",
+      "...#####",
+      ".###....",
+      ".....#..",
+      "####.#G.",
+      "######E#"],
+    tray: { beltL: 2, switch: 1, fanR: 1, trampR: 1, chuteR: 1, chuteL: 1 },
+    solution: [{ x: 2, y: 1, part: "beltL" }, { x: 1, y: 1, part: "beltL" }, { x: 0, y: 1, part: "switch" }, { x: 0, y: 3, part: "fanR" }, { x: 4, y: 4, part: "trampR" }] },
+  { name: "Up and over", grid: [
+      ".....D..",
+      "#####.##",
+      "...#..##",
+      ".#...###",
+      "G#...###",
+      "E#######"],
+    tray: { beltL: 2, switch: 1, chuteL: 1, trampL: 1, chuteR: 1, fanL: 1 },
+    solution: [{ x: 5, y: 1, part: "switch" }, { x: 5, y: 2, part: "chuteL" }, { x: 4, y: 4, part: "beltL" }, { x: 3, y: 4, part: "beltL" }, { x: 2, y: 4, part: "trampL" }] },
+  { name: "Boing and blow", grid: [
+      "D.......",
+      ".#######",
+      ".#.....#",
+      "....##.#",
+      "....##G#",
+      "######E#"],
+    tray: { beltR: 3, switch: 1, spring: 1, fanR: 1, chuteR: 1, trampR: 1 },
+    solution: [{ x: 0, y: 1, part: "switch" }, { x: 0, y: 4, part: "beltR" }, { x: 1, y: 4, part: "beltR" }, { x: 2, y: 4, part: "beltR" }, { x: 3, y: 4, part: "spring" }, { x: 2, y: 2, part: "fanR" }] },
+  { name: "Through the door", grid: [
+      "#..D####",
+      "#...####",
+      "#.######",
+      "#.....##",
+      "####G.##",
+      "####E###"],
+    tray: { beltL: 2, switch: 1, fanR: 1, chuteL: 1, trampL: 1, chuteR: 1 },
+    solution: [{ x: 3, y: 1, part: "beltL" }, { x: 2, y: 1, part: "beltL" }, { x: 1, y: 1, part: "switch" }, { x: 1, y: 3, part: "fanR" }, { x: 5, y: 4, part: "chuteL" }] },
+  { name: "Hop back down", grid: [
+      "##....D#",
+      "##.#...#",
+      "##.#.###",
+      "##.#####",
+      "##.G####",
+      "###E####"],
+    tray: { beltL: 2, switch: 1, trampL: 1, chuteR: 1, chuteL: 1, fanL: 1 },
+    solution: [{ x: 6, y: 1, part: "beltL" }, { x: 5, y: 1, part: "beltL" }, { x: 4, y: 2, part: "trampL" }, { x: 2, y: 2, part: "switch" }, { x: 2, y: 4, part: "chuteR" }] },
+];
+const GROWN_FINALS = [
+  { name: "Bounce, gate and blow", grid: [
+      "#D..####",
+      "#...####",
+      "###....#",
+      "###..#G#",
+      "####.#.B",
+      "########"],
+    tray: { beltR: 2, switch: 1, fanR: 1, chuteR: 1, trampR: 1, chuteL: 1 },
+    solution: [{ x: 1, y: 1, part: "beltR" }, { x: 2, y: 1, part: "beltR" }, { x: 3, y: 1, part: "switch" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 4, part: "trampR" }, { x: 6, y: 4, part: "fanR" }] },
+  { name: "Boing into the wind", grid: [
+      "######D#",
+      "######.#",
+      "#BG..#.#",
+      "###....#",
+      "###....#",
+      "########"],
+    tray: { beltL: 3, switch: 1, fanL: 1, spring: 1, chuteL: 1, chuteR: 1 },
+    solution: [{ x: 6, y: 1, part: "switch" }, { x: 6, y: 4, part: "beltL" }, { x: 5, y: 4, part: "beltL" }, { x: 4, y: 4, part: "beltL" }, { x: 3, y: 4, part: "spring" }, { x: 4, y: 2, part: "fanL" }] },
+  { name: "Gust through the gate", grid: [
+      "###D..##",
+      "###...##",
+      "#####.##",
+      "####..##",
+      "#B.G.###",
+      "########"],
+    tray: { beltR: 2, switch: 1, fanL: 1, chuteL: 1, chuteR: 1, trampL: 1 },
+    solution: [{ x: 3, y: 1, part: "beltR" }, { x: 4, y: 1, part: "beltR" }, { x: 5, y: 1, part: "switch" }, { x: 5, y: 3, part: "chuteL" }, { x: 4, y: 4, part: "fanL" }] },
+  { name: "The long way round", grid: [
+      "####...D",
+      "####....",
+      "#....###",
+      "#G#.####",
+      "#B#.####",
+      "########"],
+    tray: { beltL: 3, switch: 1, chuteL: 1, trampL: 1, chuteR: 1, fanL: 1 },
+    solution: [{ x: 7, y: 1, part: "beltL" }, { x: 6, y: 1, part: "beltL" }, { x: 5, y: 1, part: "beltL" }, { x: 4, y: 1, part: "switch" }, { x: 4, y: 2, part: "chuteL" }, { x: 3, y: 4, part: "trampL" }] },
+];
+const SECTIONS = {
+  kid: {
+    middle: KID_MIDDLES,
+    // Kid finals are the 1-player levels with a fixed bowl.
+    final: LEVELS.filter(lv => !lv.pick).map(lv => ({ name: lv.name, intro: lv.intro, grid: lv.grid, tray: soloTray(lv), solution: lv.solution })),
+  },
+  grown: { middle: GROWN_MIDDLES, final: GROWN_FINALS },
+};
+const TRICKY = { switch: "switch", fanR: "fan", fanL: "fan", beltR: "belt", beltL: "belt", trampR: "trampoline", trampL: "trampoline", spring: "spring" };
 
-// Headless check: for 1, 2 and 3–4 players, each level's known solution fits its trays,
-// uses every player's tray, and reaches the bowl. Returns a list of problems (empty = all good).
+// A section flipped left to right: → parts become ← parts. Doubles each pool and helps the columns line up.
+const FLIP = { chuteR: "chuteL", chuteL: "chuteR", trampR: "trampL", trampL: "trampR", fanR: "fanL", fanL: "fanR", beltR: "beltL", beltL: "beltR" };
+function mirror(sec) {
+  const w = sec.grid[0].length;
+  const tray = {};
+  for (const [part, n] of Object.entries(sec.tray)) tray[FLIP[part] || part] = n;
+  return { ...sec, mirrored: !sec.mirrored, grid: sec.grid.map(row => [...row].reverse().join("")), tray,
+    solution: sec.solution.map(p => ({ x: w - 1 - p.x, y: p.y, part: FLIP[p.part] || p.part })) };
+}
+const entryCol = sec => sec.grid[0].indexOf("D");
+const exitCol = sec => sec.grid[sec.grid.length - 1].indexOf("E");
+// A section as a playable level, with its tray owned by one player.
+function sectionLevel(sec, owner = "p1") { return { ...sec, trays: { [owner]: sec.tray } }; }
+
+// Pick a section for each player, in play order. roles: ["kid" | "grown", ...]; the last one gets a final section.
+// Each section's dropper column matches the previous exit. Prefers sections not in seen (oldest first after that),
+// so nobody gets a section they've just watched. fixed: sections already chosen at the start (kept as they are);
+// avoid: names not to use. A pure function: the same seed gives the same relay. Returns a list of sections or null.
+function buildRelay(roles, seen = [], seed = 1, fixed = [], avoid = []) {
+  let r = seed >>> 0 || 1;
+  const rnd = () => { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; };
+  const rank = sec => { const i = seen.indexOf(sec.name); return i === -1 ? -1 : i; };
+  const options = i => {
+    const pool = SECTIONS[roles[i]][i === roles.length - 1 ? "final" : "middle"];
+    return pool.flatMap(s => [s, mirror(s)]).map(s => ({ s, k: rnd() })).sort((a, b) => rank(a.s) - rank(b.s) || a.k - b.k).map(o => o.s);
+  };
+  const chosen = fixed.slice();
+  const step = i => {
+    if (i === roles.length) return true;
+    for (const s of options(i)) {
+      if (i > 0 && entryCol(s) !== exitCol(chosen[i - 1])) continue;
+      if (avoid.includes(s.name) || chosen.some(c => c.name === s.name)) continue;
+      chosen.push(s);
+      if (step(i + 1)) return true;
+      chosen.pop();
+    }
+    return false;
+  };
+  return step(chosen.length) ? chosen : null;
+}
+
+// The whole relay: runs each section in turn. Ticks carry the section they're in.
+function simulateRelay(sections, placedBySection) {
+  const ticks = [];
+  for (let i = 0; i < sections.length; i++) {
+    const r = simulate(sectionLevel(sections[i]), placedBySection[i] || []);
+    ticks.push(...r.ticks.map(t => ({ ...t, section: i })));
+    if (r.outcome !== "exit" || i === sections.length - 1) return { ...r, ticks, section: i };
+  }
+}
+
+// Headless check: each 1-player level's known solution fits its tray and reaches the bowl (pick levels: every spot),
+// and every relay section is sound. Returns a list of problems (empty = all good).
 function checkLevels() {
   const problems = [];
   LEVELS.forEach((base, i) => {
-    if (!base.team) { problems.push(`level ${i + 1}: no team trays for 3–4 players`); return; }
-    for (const [player, tray] of Object.entries(base.team))
-      for (const part of Object.keys(tray))
-        if (TEAM_ROLE[part] && TEAM_ROLE[part] !== player) problems.push(`level ${i + 1}: ${part} shouldn't be in ${player}'s team tray`);
-    for (const count of [1, 2, 3]) {
-      const lv = forPlayers(base, count), name = `level ${i + 1} (${count === 3 ? "3–4" : count} players)`;
-      if (!lv.pick) { checkOne(lv, name, problems); continue; }
-      const spots = bowlSpots(lv);
-      if (spots.length < 2) problems.push(`${name}: a pick-the-bowl level needs at least 2 spots`);
-      if (findCell(lv.grid, "B")) problems.push(`${name}: a pick-the-bowl level shouldn't have a fixed bowl`);
-      for (const { x, y } of spots) {
-        if (!lv.solutions[x + "," + y]) { problems.push(`${name}: no solution for spot ${x},${y}`); continue; }
-        checkOne(withBowl(lv, x, y), `${name} spot ${x},${y}`, problems);
-      }
+    const lv = soloLevel(base), name = `level ${i + 1}`;
+    if (!lv.pick) { checkOne(lv, name, problems); return; }
+    const spots = bowlSpots(lv);
+    if (spots.length < 2) problems.push(`${name}: a pick-the-bowl level needs at least 2 spots`);
+    if (findCell(lv.grid, "B")) problems.push(`${name}: a pick-the-bowl level shouldn't have a fixed bowl`);
+    for (const { x, y } of spots) {
+      if (!lv.solutions[x + "," + y]) { problems.push(`${name}: no solution for spot ${x},${y}`); continue; }
+      checkOne(withBowl(lv, x, y), `${name} spot ${x},${y}`, problems);
     }
   });
+  checkSections(problems);
   return problems;
+}
+
+function checkSections(problems) {
+  const names = new Set();
+  for (const role of ["kid", "grown"]) for (const kind of ["middle", "final"]) for (const base of SECTIONS[role][kind]) {
+    if (names.has(base.name)) problems.push(`section '${base.name}': the name is used twice`);
+    names.add(base.name);
+    for (const sec of [base, mirror(base)]) {
+      const name = `${role} ${kind} '${sec.name}'${sec.mirrored ? " (mirrored)" : ""}`;
+      const lv = sectionLevel(sec), g = sec.grid, last = g.length - 1;
+      if (g.length !== 6 || g.some(row => row.length !== 8)) problems.push(`${name}: should be 8×6`);
+      if (entryCol(sec) === -1) problems.push(`${name}: needs a dropper D in the top row`);
+      const exits = g.join("").split("E").length - 1, bowls = g.join("").split("B").length - 1;
+      if (kind === "middle" && (exits !== 1 || exitCol(sec) === -1 || bowls)) problems.push(`${name}: needs one exit E in the bottom row and no bowl`);
+      if (kind === "final" && (bowls !== 1 || exits)) problems.push(`${name}: needs one bowl and no exit`);
+      const left = { ...sec.tray };
+      for (const p of sec.solution) {
+        if (!PART_NAMES[p.part]) problems.push(`${name}: unknown part '${p.part}'`);
+        if (!canPlace(lv, p.x, p.y)) problems.push(`${name}: can't place ${p.part} at ${p.x},${p.y}`);
+        if (!(left[p.part]-- > 0)) problems.push(`${name}: not enough ${p.part} in the tray`);
+      }
+      const goal = kind === "middle" ? "exit" : "win";
+      const r = simulate(lv, sec.solution);
+      if (r.outcome !== goal) problems.push(`${name}: solution ends '${r.outcome}' at ${r.stoppedAt.x},${r.stoppedAt.y}`);
+      const e = simulate(lv, []).outcome;
+      if (e === "win" || e === "exit") problems.push(`${name}: gets through with no parts`);
+      if (role === "grown") {
+        const sols = findSolutions(lv);
+        const shortest = Math.min(...sols.map(s => s.length));
+        if (shortest < 5) problems.push(`${name}: can be done with only ${shortest} parts (grown-ups need 5+)`);
+        const types = new Set(sec.solution.map(p => TRICKY[p.part]).filter(Boolean));
+        if (types.size < 2) problems.push(`${name}: needs 2+ tricky part types together`);
+        const total = Object.values(sec.tray).reduce((a, b) => a + b, 0);
+        if (total <= sec.solution.length) problems.push(`${name}: needs a decoy part in the tray`);
+      }
+    }
+  }
+  // Every mix of kids and grown-ups, for 2–4 players, can always build a relay: fresh, and with everything seen.
+  const all = [...names];
+  for (let n = 2; n <= 4; n++) for (let mask = 0; mask < 1 << n; mask++) {
+    const roles = [...Array(n)].map((_, i) => mask >> i & 1 ? "grown" : "kid");
+    for (let seed = 1; seed <= 12; seed++)
+      for (const seen of [[], all]) {
+        const relay = buildRelay(roles, seen, seed);
+        if (!relay) { problems.push(`relay ${roles.join(", ")} (seed ${seed}): no sections fit together`); continue; }
+        relay.forEach((s, i) => { if (i && entryCol(s) !== exitCol(relay[i - 1])) problems.push(`relay ${roles.join(", ")}: section ${i + 1} doesn't line up`); });
+        const run = simulateRelay(relay, relay.map(s => s.solution));
+        if (run.outcome !== "win") problems.push(`relay ${roles.join(", ")} (seed ${seed}): the solutions don't reach the bowl`);
+      }
+  }
 }
 
 // The checks for one playable level (a fixed bowl and a known solution).
@@ -967,7 +1253,7 @@ function checkOne(level, i, problems) {
         problems.push(`${i}: can be solved without ${player}'s tray: ${sol.map(p => `${p.part}@${p.x},${p.y}`).join(" ")}`);
 }
 
-if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, traysFor, forPlayers, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES };
+if (typeof module !== "undefined") module.exports = { LEVELS, SECTIONS, simulate, simulateRelay, buildRelay, mirror, sectionLevel, entryCol, exitCol, checkLevels, soloLevel, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES };
 </script>
 
 <script>
@@ -1012,11 +1298,13 @@ function applySetup(setup) {
     PLAYERS[id].name = name;
     PLAYERS[id].companion = p && COMPANIONS[p.companion] ? p.companion : null;
     PLAYERS[id].label = comp ? `${comp.emoji} ${name}` : name;
+    // Kid or grown-up (relay sections). Players 1–2 start as kids and 3–4 as grown-ups; older saves have no choice yet.
+    PLAYERS[id].grown = p && typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4";
   }
 }
 
 // The players who use a tray: with 4 players, Players 3 and 4 share the grown-ups' tray (chosen by the user).
-function trayPlayers(trayId) { return playerCount === 4 && trayId === "p3" ? ["p3", "p4"] : [trayId]; }
+function trayPlayers(trayId) { return [trayId]; }
 function trayLabel(trayId, star) {
   return trayPlayers(trayId).map(id => (star && playerCount > 1 && PLAYERS[id].first ? "⭐ " : "") + PLAYERS[id].label).join(" & ");
 }
@@ -1143,6 +1431,9 @@ function tornEdge(seed, n, amp) {
 
 // The dropper (a paper funnel) and the bowl (a paper bowl in the ⭐ player's colour, with their companion in it).
 const DROPPER_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#cw-paper)"><path d="M6 5 H34 L26 23 V31 H14 V23 Z" fill="#f0a92c"/><path d="M6 5 H34 V10 H6 Z" fill="#c9861a"/></g></svg>`;
+// Relay holes: where the treat leaves a section (bottom row) and where it drops into the next one (top row).
+const HOLE_OUT_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="29" rx="16" ry="8" fill="#14203d" stroke="#fff1c9" stroke-width="2" stroke-dasharray="3 3"/><path d="M20 5 v18 m-7 -7 l7 7 l7 -7" fill="none" stroke="#fff1c9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const HOLE_IN_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="10" rx="16" ry="7" fill="#14203d" stroke="#fff1c9" stroke-width="2" stroke-dasharray="3 3"/><path d="M20 14 v18 m-7 -7 l7 7 l7 -7" fill="none" stroke="#fff1c9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function bowlHTML() {
   const id = Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1";
   const pl = PLAYERS[id];
@@ -1218,7 +1509,7 @@ function pickPrompt() {
 
 function pickBowl(x, y) {
   if (timer || !awaitingPick()) return;
-  level = withBowl(forPlayers(LEVELS[levelIndex], playerCount), x, y);   // locked until Play again (chosen by the user)
+  level = withBowl(soloLevel(LEVELS[levelIndex]), x, y);   // locked until Play again (chosen by the user)
   buildBoard();
   drawParts();
   refreshTrays();
@@ -1254,7 +1545,11 @@ function buildBoard() {
       const c = document.createElement(isEmpty || isSpot ? "button" : "div");
       c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : ch === "G" ? " door" : isSpot ? " spot" : " empty");
       if (ch === "G") { c.innerHTML = `<span aria-hidden="true">🔒</span>`; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Closed door. A switch opens it."); }
-      if (ch === "D") { c.innerHTML = DROPPER_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "The dropper, where the treat starts"); }
+      if (ch === "D" && relay && relay.showing > 0) {
+        c.classList.add("from-above");
+        c.innerHTML = HOLE_IN_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Where the treat drops in from the section before");
+      } else if (ch === "D") { c.innerHTML = DROPPER_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "The dropper, where the treat starts"); }
+      if (ch === "E") { c.className = "cell exit"; c.innerHTML = HOLE_OUT_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "The hole down to the next section"); }
       if (ch === "B") { c.innerHTML = bowlHTML(); c.setAttribute("role", "img"); c.setAttribute("aria-label", bowlLabel()); }
       c.dataset.x = x; c.dataset.y = y;
       if (isEmpty) c.addEventListener("click", () => tapCell(x, y));
@@ -1357,6 +1652,7 @@ function refreshTrays() {
 
 function tapCell(x, y) {
   if (timer) return;
+  if (relay && relay.phase !== "build") return;
   if (awaitingPick()) { say(pickPrompt()); return; }
   const i = placed.findIndex(p => p.x === x && p.y === y);
   let back = null;
@@ -1369,6 +1665,7 @@ function tapCell(x, y) {
     say("Pick a part from a tray first, then tap here.");
     return;
   }
+  if (relay) relay.tested = false;   // changed: test it again before passing it on
   reset();
   drawParts();
   refreshTrays();
@@ -1416,7 +1713,11 @@ function teamNames() {
 }
 
 function celebrate() {
-  if (!isSolved(levelIndex)) {
+  if (relay) {
+    relay.phase = "won";
+    relayProgress.done++;
+    saveRelayProgress();
+  } else if (!isSolved(levelIndex)) {
     progress.solved.push(LEVELS[levelIndex].name);
     saveProgress();
     buildLevelButtons();
@@ -1437,7 +1738,8 @@ function celebrate() {
   bowlMood("cheer");
   document.getElementById("treat").classList.add("in-bowl");
   // The buttons sit beside/below the board so the whole contraption stays visible.
-  document.getElementById("next").textContent = last ? "Back to level 1" : "Next level ▶";
+  document.getElementById("next").textContent = relay ? "New relay ▶" : last ? "Back to level 1" : "Next level ▶";
+  document.getElementById("again").hidden = !!relay;
   document.getElementById("celebrate-buttons").hidden = false;
   document.getElementById("controls").hidden = true;
   document.getElementById("next").focus();
@@ -1452,6 +1754,7 @@ document.getElementById("again").addEventListener("click", () => {
   reset();
 });
 document.getElementById("next").addEventListener("click", () => {
+  if (relay) return newRelay();
   loadLevel(levelIndex === LEVELS.length - 1 ? 0 : levelIndex + 1);
 });
 
@@ -1468,15 +1771,19 @@ function reset() {
   moveTreat(s.x, s.y, true);
   goBtn.disabled = awaitingPick();
   say(awaitingPick() ? pickPrompt() : "");
+  const building = !!relay && relay.phase === "build";
+  goBtn.textContent = !relay ? "GO ▶" : building ? "Test ▶" : "Run the whole relay ▶";
+  resetBtn.hidden = document.getElementById("skip").hidden = !!relay && !building;
+  document.getElementById("done").hidden = !building || !relay.tested;
 }
 
 // ---- When the treat doesn't reach the bowl: the ⭐ player's companion says where it stopped,
 // the cell glows, and after 3 misses on a level it suggests a part (chosen by the user). ----
 let misses = 0;
-const TRAY_COLOURS = { p1: "pink", p2: "blue", p3: "green" };
+const TRAY_COLOURS = { p1: "pink", p2: "blue", p3: "green", p4: "green" };
 
 function stoppedMessage(result) {
-  const first = Object.values(PLAYERS).find(p => p.first) || PLAYERS.p1;
+  const first = relay ? PLAYERS[relay.order[relay.showing]] : Object.values(PLAYERS).find(p => p.first) || PLAYERS.p1;
   const comp = COMPANIONS[first.companion];
   const who = comp ? comp.emoji + " " : "";
   if (result.outcome === "loop") return `${who}Boing boing! It's going round in circles! Could a part help it out?`;
@@ -1548,6 +1855,7 @@ function bowlMood(mood) {
 
 function go() {
   if (awaitingPick()) return;
+  if (relay && relay.phase === "run") return runRelay();
   reset();
   goBtn.disabled = true;
   const result = simulate(level, placed);
@@ -1564,7 +1872,8 @@ function go() {
     }
     clearInterval(timer); timer = null;
     goBtn.disabled = false;
-    if (result.outcome === "win") { blip("win"); celebrate(); }
+    if (relay && (result.outcome === "win" || result.outcome === "exit")) passedTest(result);
+    else if (result.outcome === "win") { blip("win"); celebrate(); }
     else missed(result);
   }, 250);
 }
@@ -1572,7 +1881,8 @@ function go() {
 goBtn.addEventListener("click", go);
 resetBtn.addEventListener("click", reset);
 // Skip is always there (chosen in the plan). The level isn't marked solved, so it stays open to come back to.
-document.getElementById("skip").addEventListener("click", () => loadLevel(levelIndex === LEVELS.length - 1 ? 0 : levelIndex + 1));
+document.getElementById("skip").addEventListener("click", () => relay ? skipSection() : loadLevel(levelIndex === LEVELS.length - 1 ? 0 : levelIndex + 1));
+document.getElementById("done").addEventListener("click", turnDone);
 window.addEventListener("resize", () => { if (treatAt) placeTreat(treatAt.x, treatAt.y, true); });
 // ---- How-parts-work tip: shown once on the first visit, and again from the ? button. ----
 const TIP_KEY = "contraption-workshop.tipSeen";
@@ -1593,7 +1903,13 @@ function showTip() {
 function closeTip() {
   tipEl.hidden = true;
   try { localStorage.setItem(TIP_KEY, "yes"); } catch { /* private mode: it may show again */ }
+  if (relay && relay.handoverAfterTip) { relay.handoverAfterTip = false; showHandover(); return; }
   if (tipReturn && document.body.contains(tipReturn)) tipReturn.focus();
+}
+// The first-visit tip comes before a relay's handover card.
+function tipFirst() {
+  if (relay && !handoverEl.hidden) { handoverEl.hidden = true; relay.handoverAfterTip = true; }
+  showTip();
 }
 document.getElementById("tip-ok").addEventListener("click", closeTip);
 tipEl.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); if (e.key === "Escape") closeTip(); } });
@@ -1621,7 +1937,7 @@ function buildLevelButtons() {
 function loadLevel(i) {
   clearInterval(timer); timer = null;
   levelIndex = i;
-  level = forPlayers(LEVELS[i], playerCount);   // the trays for 1, 2 or 3–4 players
+  level = soloLevel(LEVELS[i]);   // 1 player: every part in one tray
   misses = 0;
   progress.current = level.name;   // reopen here next time (chosen by the user)
   saveProgress();
@@ -1635,6 +1951,204 @@ function loadLevel(i) {
   if (level.intro) say(level.intro);   // a level that brings in a new part says how it works
 }
 
+// ---- Relay (2–4 players, chosen by the user): each player builds their own section in turn, tests it as often
+// as they like, then passes it on. When every section is built, the whole relay runs, section by section. ----
+const RELAY_KEY = "contraption-workshop.relay";
+// Saved shape: { seen: ["Little slide", ...] (oldest first), done: 3 }
+function loadRelayProgress() {
+  try {
+    const p = JSON.parse(localStorage.getItem(RELAY_KEY));
+    return { seen: p && Array.isArray(p.seen) ? p.seen.filter(n => typeof n === "string") : [], done: p && Number.isInteger(p.done) ? p.done : 0 };
+  } catch { return { seen: [], done: 0 }; }
+}
+let relayProgress = loadRelayProgress();
+function saveRelayProgress() {
+  try { localStorage.setItem(RELAY_KEY, JSON.stringify(relayProgress)); } catch { /* private mode */ }
+}
+// Everyone watches every section, so a section counts as seen as soon as it's in a relay.
+function markSeen(names) {
+  relayProgress.seen = relayProgress.seen.filter(n => !names.includes(n)).concat(names);
+  saveRelayProgress();
+}
+
+// relay: { order: [player ids], sections, built: [placed per section], turn, showing, phase: "build" | "run" | "won", tested }
+let relay = null;
+const handoverEl = document.getElementById("handover");
+
+// Play order: the ⭐ player first, then the others in order.
+function playOrder() {
+  const ids = Object.keys(PLAYERS).slice(0, playerCount);
+  const f = Math.max(0, ids.findIndex(id => PLAYERS[id].first));
+  return ids.slice(f).concat(ids.slice(0, f));
+}
+const rolesOf = order => order.map(id => PLAYERS[id].grown ? "grown" : "kid");
+
+function newRelay() {
+  clearInterval(timer); timer = null;
+  const order = playOrder();
+  const sections = buildRelay(rolesOf(order), relayProgress.seen, Date.now() % 2147483647);
+  relay = { order, sections, built: sections.map(() => []), turn: 0, showing: 0, phase: "build", tested: false };
+  markSeen(sections.map(s => s.name));
+  loadTurn();
+  showHandover();
+}
+
+// Put a section on the board: the builder's own tray, and the parts already built there.
+function showSection(i) {
+  relay.showing = i;
+  level = sectionLevel(relay.sections[i], relay.order[i]);
+  placed = relay.built[i].map(p => ({ ...p }));
+  selected = null;
+  buildRelayBar();
+  buildBoard();
+}
+
+function loadTurn() {
+  clearInterval(timer); timer = null;
+  showSection(relay.turn);
+  misses = 0;
+  relay.tested = false;
+  traysEl.hidden = false;
+  buildTrays();
+  drawParts();
+  reset();
+}
+
+// "Relay 3:  [fox] Ana ✓ → [unicorn] Sam → [robot] Mum → bowl". Names are typed in, so they're only set as text.
+function buildRelayBar() {
+  const bar = document.getElementById("relay-bar");
+  bar.innerHTML = "";
+  const title = document.createElement("span");
+  title.className = "relay-title";
+  title.textContent = `Relay ${relayProgress.done + 1}`;
+  bar.appendChild(title);
+  relay.order.forEach((id, i) => {
+    if (i) bar.insertAdjacentHTML("beforeend", `<span class="arrow" aria-hidden="true">→</span>`);
+    const pl = PLAYERS[id], chip = document.createElement("span");
+    const built = i < relay.turn || relay.phase !== "build";
+    chip.className = "chip" + (i === relay.showing ? " current" : "");
+    chip.style.setProperty("--pc", pl.color);
+    if (COMPANIONS[pl.companion]) chip.insertAdjacentHTML("beforeend", companionSVG(pl.companion));
+    chip.append(pl.name + (built ? " ✓" : ""));
+    chip.setAttribute("role", "img");
+    chip.setAttribute("aria-label", `Section ${i + 1}: ${pl.name}` + (built ? ", built" : i === relay.showing ? ", building now" : ""));
+    bar.appendChild(chip);
+  });
+  const help = document.createElement("button");
+  help.className = "help";
+  help.textContent = "?";
+  help.setAttribute("aria-label", "How parts work");
+  help.addEventListener("click", showTip);
+  bar.appendChild(help);
+}
+
+// "Pass to Sam! Section 2 of 3" (proposed wording). Only the player whose turn it is builds; everyone else watches.
+function showHandover() {
+  const id = relay.order[relay.turn], pl = PLAYERS[id], n = relay.sections.length;
+  handoverEl.querySelector(".who").innerHTML = COMPANIONS[pl.companion] ? companionSVG(pl.companion) : "";
+  document.getElementById("handover-title").textContent = relay.turn === 0 ? `${pl.name} goes first!` : `Pass to ${pl.name}!`;
+  document.getElementById("handover-text").textContent = `Section ${relay.turn + 1} of ${n}.` +
+    (pl.grown ? " A grown-up section: harder, and not every part is needed!" : "") +
+    (relay.turn === n - 1 ? " This one ends at the bowl." : " Get the treat to the hole at the bottom.");
+  handoverEl.hidden = false;
+  document.getElementById("handover-ok").focus();
+}
+function closeHandover() {
+  handoverEl.hidden = true;
+  const sec = relay.sections[relay.turn];
+  say(sec.intro || "");   // a kid final that brings in a part still says how it works
+  goBtn.focus();
+}
+document.getElementById("handover-ok").addEventListener("click", closeHandover);
+handoverEl.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); if (e.key === "Escape") closeHandover(); } });
+
+// A test that gets through: Done ▶ appears (proposed wording).
+function passedTest(result) {
+  relay.tested = true;
+  document.getElementById("done").hidden = false;
+  if (result.outcome === "win") { blip("win"); bowlMood("cheer"); say("Into the bowl! Tap Done ▶ when you're happy with it."); }
+  else { blip("bounce"); say("Whoosh! It's through, ready for the next section. Tap Done ▶ when you're happy with it."); }
+}
+
+function turnDone() {
+  if (timer || !relay.tested) return;
+  relay.built[relay.turn] = placed.map(p => ({ ...p }));
+  if (relay.turn < relay.sections.length - 1) {
+    relay.turn++;
+    loadTurn();
+    showHandover();
+    return;
+  }
+  // Everyone's built their bit: the big run.
+  relay.phase = "run";
+  relay.turn = relay.sections.length;
+  misses = 0;
+  traysEl.hidden = true;
+  showSection(0);
+  drawParts();
+  reset();
+  say("Everyone's built their bit! Let's run the whole relay!");
+  goBtn.focus();
+}
+
+// The big run: the board shows each section in turn and slides on to the next as the treat drops through.
+function runRelay() {
+  const result = simulateRelay(relay.sections, relay.built);
+  showSection(0);
+  drawParts();
+  reset();
+  goBtn.disabled = true;
+  blip("go");
+  let i = 0;
+  timer = setInterval(() => {
+    i++;
+    if (i < result.ticks.length) {
+      const t = result.ticks[i];
+      if (t.section !== relay.showing) {
+        showSection(t.section);
+        drawParts();
+        setDoors(false);
+        board.classList.remove("slide-in"); board.getBoundingClientRect(); board.classList.add("slide-in");
+        moveTreat(t.x, t.y, true);
+        return;
+      }
+      moveTreat(t.x, t.y);
+      if (t.opened) { setDoors(true); blip("click"); }
+      if (t.heading === "up" && result.ticks[i - 1].heading !== "up") blip("bounce");
+      return;
+    }
+    clearInterval(timer); timer = null;
+    goBtn.disabled = false;
+    if (result.outcome === "win") { blip("win"); celebrate(); }
+    else missed(result);   // can't happen: every section was tested before it was passed on
+  }, 250);
+}
+
+// Skip ▶ swaps this section for another that fits (sections after it may change too; nothing is built there yet).
+function skipSection() {
+  if (timer) return;
+  const next = buildRelay(rolesOf(relay.order), relayProgress.seen, Date.now() % 2147483647,
+    relay.sections.slice(0, relay.turn), [relay.sections[relay.turn].name]);
+  if (!next) { say("This is the only section that fits here. You can do it!"); return; }
+  relay.sections = next;
+  relay.built = relay.built.slice(0, relay.turn).concat(next.slice(relay.turn).map(() => []));
+  markSeen(next.slice(relay.turn).map(s => s.name));
+  loadTurn();
+  say("Here's a different section to try.");
+}
+
+// 1 player: the levels. 2–4 players: a relay.
+function startGame() {
+  const isRelay = playerCount >= 2;
+  document.getElementById("levels").hidden = isRelay;
+  document.getElementById("relay-bar").hidden = !isRelay;
+  document.getElementById("again").hidden = false;
+  if (isRelay) return newRelay();
+  relay = null;
+  traysEl.hidden = false;
+  loadLevel(levelIndex);
+}
+
 // ---- Setup screen ----
 const setupEl = document.getElementById("setup");
 const playersBtn = document.getElementById("players-btn");
@@ -1643,10 +2157,10 @@ let draft = null;   // the setup being edited
 function openSetup() {
   const saved = loadSetup();
   draft = { count: countOf(saved), players: {
-    p1: { name: "", companion: "guineapig" },
-    p2: { name: "", companion: "unicorn" },
-    p3: { name: "", companion: "robot" },
-    p4: { name: "", companion: "fox" },
+    p1: { name: "", companion: "guineapig", grown: false },
+    p2: { name: "", companion: "unicorn", grown: false },
+    p3: { name: "", companion: "robot", grown: true },
+    p4: { name: "", companion: "fox", grown: true },
   } };
   if (saved && saved.players) for (const id of Object.keys(draft.players)) Object.assign(draft.players[id], saved.players[id] || {});
   draft.first = firstPlayer(saved);
@@ -1655,17 +2169,15 @@ function openSetup() {
   setupEl.hidden = false;
   document.getElementById("play").hidden = true;
   document.getElementById("levels").hidden = true;
+  document.getElementById("relay-bar").hidden = true;
+  handoverEl.hidden = true;
   playersBtn.hidden = true;
 }
 
-// What each player's tray holds, for the card captions (proposed wording).
-function getsText(id, count) {
+// The caption under each card's Kid / Grown-up choice (proposed wording).
+function getsText(d, count) {
   if (count === 1) return "Gets all the parts";
-  if (id === "p1") return "Gets the chutes";
-  if (count === 2) return "Gets all the other parts";
-  if (id === "p2") return "Gets springs, trampolines and belts";
-  if (count === 3) return "Grown-up: gets switches and fans";
-  return `Grown-up: switches and fans, shared with Player ${id === "p3" ? 4 : 3}`;
+  return d.grown ? "Grown-up sections: harder!" : "Kid sections";
 }
 
 function buildSetup() {
@@ -1684,8 +2196,8 @@ function buildSetup() {
     });
     countEl.appendChild(b);
   }
-  document.getElementById("count-note").textContent = draft.count >= 3
-    ? "If a level has none of your parts, you get a chute or two instead." : "";
+  document.getElementById("count-note").textContent = draft.count >= 2
+    ? "Take turns: everyone builds their own section of one long contraption." : "";
   const cards = document.getElementById("setup-cards");
   cards.innerHTML = "";
   for (const [id, pl] of Object.entries(PLAYERS).slice(0, draft.count)) {
@@ -1695,11 +2207,20 @@ function buildSetup() {
     card.style.setProperty("--pc", pl.color);
     card.style.setProperty("--pcd", pl.dark);
     card.innerHTML = `<h3>Player ${id.slice(1)} <span class="first-badge">Goes first</span></h3>
+      <div class="role-row" role="group" aria-label="Player ${id.slice(1)} plays"><button data-role="kid">Kid</button><button data-role="grown">Grown-up</button></div>
       <p class="gets"></p>
       <button class="first-btn" aria-label="Player ${id.slice(1)} goes first"></button>
       <label>Name <input type="text" maxlength="14" autocomplete="off" placeholder="Type a name"></label>
       <div class="companions" role="group" aria-label="Pick a companion"></div>`;
-    card.querySelector(".gets").textContent = getsText(id, draft.count);
+    card.querySelector(".gets").textContent = getsText(d, draft.count);
+    const roleRow = card.querySelector(".role-row");
+    roleRow.hidden = draft.count === 1;
+    const showRole = () => {
+      roleRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.role === "grown") === !!d.grown));
+      card.querySelector(".gets").textContent = getsText(d, draft.count);
+    };
+    roleRow.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { d.grown = b.dataset.role === "grown"; showRole(); }));
+    showRole();
     card.querySelector(".first-btn").addEventListener("click", () => { draft.first = id; showFirst(); });
     const input = card.querySelector("input");
     input.value = d.name || "";
@@ -1739,10 +2260,9 @@ function closeSetup() {
   applySetup(draft);
   setupEl.hidden = true;
   document.getElementById("play").hidden = false;
-  document.getElementById("levels").hidden = false;
   playersBtn.hidden = false;
-  loadLevel(levelIndex);
-  if (!tipSeen()) showTip();   // first visit
+  startGame();
+  if (!tipSeen()) tipFirst();   // first visit; the handover follows the tip
 }
 
 document.getElementById("setup-done").addEventListener("click", closeSetup);
@@ -1826,9 +2346,15 @@ playersBtn.addEventListener("click", openSetup);
 const savedSetup = loadSetup();
 applySetup(savedSetup);
 const startAt = LEVELS.findIndex(lv => lv.name === progress.current);
-loadLevel(startAt === -1 ? 0 : startAt);
-if (savedSetup) { playersBtn.hidden = false; if (!tipSeen()) showTip(); }
-else openSetup();   // first launch; the tip follows "Let's build!"
+levelIndex = startAt === -1 ? 0 : startAt;
+if (savedSetup) {
+  playersBtn.hidden = false;
+  startGame();
+  if (!tipSeen()) tipFirst();
+} else {
+  loadLevel(levelIndex);
+  openSetup();   // first launch; the tip follows "Let's build!"
+}
 </script>
 </body>
 </html>

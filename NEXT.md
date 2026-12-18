@@ -1,9 +1,44 @@
 # NEXT
 
-**Where we stopped:** stages 1–5 are done. Stage 5 gave the game its papercraft look (felt board, sticker parts, felt companions). **Next up is stage 6** (hosting and polish).
+**Where we stopped:** stages 1–5 are done, and **the relay (R1)** replaced the shared board with separate trays for 2–4 players (see "Relay" below). **Next up is stage R2** (more grown-up sections), then stage 6 (hosting and polish).
+
+## Relay (R1, done; every choice below made by the user)
+**Why:** with separate trays on one shared puzzle, each player had to solve the whole puzzle before placing their first part.
+- **2–4 players play a relay; 1 player keeps the 15 levels as before.** Each player builds **their own 8×6 section** of one long contraption, in turn, starting with the ⭐ player. A middle section ends at an **exit hole** in the bottom row. The next section starts in the same column, at a hole the treat drops in from, so it only reaches the bowl if every section works. The last player's section has the bowl, with the ⭐ player's companion in it.
+- **One section on screen at a time.** **Test ▶** drops the treat into your section, as often as you like. Stop messages and the 3/5/7-miss hints work as before, and the builder's companion speaks. **Done ▶** appears once a test gets through, and goes away if you change a part. When everyone is done, **"Run the whole relay ▶"** runs every section in turn, and the board slides on to the next as the treat drops through. Then the win banner and **New relay ▶**.
+- **Kids and grown-ups:** each setup card has a **Kid / Grown-up** choice (Players 1–2 start as Kid, 3–4 as Grown-up). Both kids get the same kid difficulty. **Grown-up sections are harder:** every possible solution needs 5 or more parts, at least 2 tricky part types work together (switch and door, fan, trampoline, belt, spring), and the tray holds decoy parts that aren't needed.
+- **No copying:** a relay prefers sections nobody has seen (then the oldest seen). Every section in a relay counts as seen by everyone. Each section can also appear mirrored (→ parts become ← parts).
+- **Sections (designs proposed; the user may tweak):**
+  - Kid middles: Little slide, Over the bump, Shelf ride, Two steps, Hop the fence, Belt home, Corner drop.
+  - Kid finals: the 11 non-★ levels (Step down … Make room).
+  - Grown-up middles: Locked tunnel, Up and over, Boing and blow, Through the door, Hop back down.
+  - Grown-up finals: Bounce gate and blow, Boing into the wind, Gust through the gate, The long way round.
+
+  With only 4 grown-up finals, a grown-up ending a relay sees repeats after about 4 relays (stage R2 adds more).
+- **Code:** `SECTIONS = { kid: { middle, final }, grown: { middle, final } }`, plus:
+  - `mirror(sec)`, `sectionLevel(sec, owner)` and `buildRelay(roles, seen, seed, fixed, avoid)`, a pure function that backtracks so each `D` column matches the previous `E`
+  - `simulateRelay(sections, placedBySection)`
+  - `simulate()` returns `outcome: "exit"` at `E`, and `findSolutions()` treats an exit as solved
+  - in the UI, `relay = { order, sections, built, turn, showing, phase, tested }`
+
+  Saved in `contraption-workshop.relay` = `{ seen: [names, oldest first], done }`. A relay in progress isn't saved, so a reload starts a new one.
+- **Checks:** `checkLevels()` checks the 1-player levels (one merged tray) and every section and its mirror:
+  - the shape is 8×6, with a `D` in the top row and one `E` (middles) or one bowl (finals)
+  - the stored solution fits the tray and gets through, and the empty board doesn't
+  - grown-up sections meet the rules above (shortest solution found by `findSolutions()` ≥ 5)
+  - every kid/grown mix of 2–4 players builds a relay that reaches the bowl (12 seeds, fresh and with everything seen)
+
+  The per-tray `team` data for 3–4 players is gone. `traysFor`/`forPlayers` became `soloTray`/`soloLevel`.
+- **Tested:**
+  - Headless check `[]`, and a section with its switch removed is reported.
+  - Playwright, with no console errors:
+    - 2 kids on an iPhone 13: set up by tapping, a missed test, a passed test, Skip, the big run and the win, and a new relay with no repeated sections
+    - 4 players (2 kids, 2 grown-ups) at 1280×800: 4 relays in a row
+    - switching to 1 player still wins level 1
+  - Screenshots checked: setup, handover, a grown-up turn, the run and the win.
 - **Parts:** chute → and chute ← (a bendy pipe: in the top, out the side) and the spring. They're drawn as shapes with arrows, so the colour is never the only clue. The ↘ ramp was replaced because its arrow suggested diagonal movement (chosen by the user).
 - **New rule (chosen by the user): parts only work when the treat drops onto them from above.** If the treat moves into a chute or spring sideways or from below, it bumps into it and stops next to it, with the message "Bonk! It bumped into the side of the chute →." (proposed wording; the user didn't object). So chutes are laid out as staircases. The spring is only useful for bouncing up into a covered bowl, and the treat must arrive above it sideways from a chute.
-- **Trays:** Player 1 (pink, chutes) and Player 2 (blue, spring). Stage 4 added 1 player (one tray) and 3–4 players (a green grown-ups' tray). Tap a part, then an empty space; tap a placed part to take it back. Tapping the selected tray part again deselects it.
+- **Trays (history; 2–4 players now play the relay above):** Player 1 (pink, chutes) and Player 2 (blue, spring). Stage 4 added 1 player (one tray) and 3–4 players (a green grown-ups' tray). Tap a part, then an empty space; tap a placed part to take it back. Tapping the selected tray part again deselects it.
 - **Levels** (all chosen by the user from sketches; buttons 1–3 above the board, and switching clears the parts):
   1. "Step down": 2× chute → and the spring. 1 solution.
   2. "Down the stairs": 3× chute ← and the spring. 2 solutions.
@@ -50,8 +85,19 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 
 ## Proposed (user may tweak)
 Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
+- Relay (R1):
+  - all 16 new section layouts and names
+  - kid finals being the old levels, including their fan and switch levels
+  - **Handover card:** "Ana goes first!" / "Pass to Sam!", "Section 2 of 3.", " A grown-up section: harder, and not every part is needed!", " This one ends at the bowl." / " Get the treat to the hole at the bottom.", and "Let's build ▶"
+  - **Test messages:** "Whoosh! It's through, ready for the next section. Tap Done ▶ when you're happy with it." / "Into the bowl! Tap Done ▶ …"
+  - **Big run:** "Everyone's built their bit! Let's run the whole relay!", "Run the whole relay ▶" and "New relay ▶" (Play again is hidden in a relay)
+  - **Skip ▶** swaps in another section that fits ("Here's a different section to try."), and later sections may change too
+  - **Progress bar:** "Relay n" with a chip per player (companion, name, ✓ when built) and the "?" tip button
+  - **Look:** the exit and drop-in holes (dark dashed holes with ↓), and the board sliding up between sections in the big run
+  - **Setup:** the Kid / Grown-up buttons and defaults, the captions "Kid sections" / "Grown-up sections: harder!", and the note "Take turns: everyone builds their own section of one long contraption."
+  - the builder's companion speaking in stop messages
 - Stage 5: cream paper (`--card` #f3ead6) for the trays, message and cards; the player-coloured tape strip on each tray; the paper funnel dropper; the bowl drawn in the ⭐ player's colour; brown card walls; the felt teal (#3a7d8a) and white stitching; the light amber "?" bowl spots and white wind arrows (for contrast on felt); each sticker's fixed tilt; the companion bobbing twice in the bowl on a miss and cheering on a win; no torn edge or stitched border on the board on phones (there's no room: the board would lose its edge cells). **Messages and the win line still use the emoji** (e.g. "🦄 Ooh, so close!", and 🐹 for the guinea pig), because the user chose drawings at the bowl only, not beside the message. The screen-reader names for the bowl ("The bowl, with the unicorn waiting") and dropper ("The dropper, where the treat starts").
-- Stage 4: the grown-ups' tray colour (green, `--p3`, called "green" in hints), the card captions ("Gets all the parts", "Gets the chutes", "Gets all the other parts", "Gets springs, trampolines and belts", "Grown-up: gets switches and fans", "Grown-up: switches and fans, shared with Player 4/3"), the note for 3–4 players ("If a level has none of your parts, you get a chute or two instead."), the default companions for Players 3 and 4 (🤖 robot, 🦊 fox), hiding the ⭐ button for 1 player, the shared tray heading ("🤖 Mum & ⭐ 🦊 Dad"), the new layouts of levels 9 and 10, and which chutes each 3–4 player tray gets.
+- Stage 4: the green colour for Players 3–4 (`--p3`, called "green" in hints), the default companions for Players 3 and 4 (🤖 robot, 🦊 fox), hiding the ⭐ button for 1 player, and the new layouts of levels 9 and 10. (The stage 4 tray captions and shared grown-ups' tray went with the relay.)
 - Stage 3: the 8 level layouts and names, putting them after ★ 7 as levels 8–15 (so the old numbers don't change), the four "New part: …" intro lines, the belt-bump and closed-door messages, the part drawings (trampoline with ↑→ arrow, round fan with wind lines, belt with wheels, push-button switch with ↓), the door look (wooden planks with 🔒 / 🔓), the faint wind arrows, and the switch "click" blip.
 - The stopped-message variants (edge, wall, on a part, bump, loop) and the "Maybe a … could help?" hint, listed above.
 - The tip picture captions: "✓ From the top: whoosh!" and "✗ Into the side: bonk!".
@@ -104,6 +150,15 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
   - **Wobble only on actions:** a sticker wobbles when it's placed, picked in the tray or taken back (it wobbles back in the tray), and the bowl companion bobs on a miss and cheers on a win. Calmer motion and the system reduced-motion setting switch it all off.
 - Tested: headless check `[]`; Playwright won every level (both spots of ★ levels) by tapping trays and cells, with 1 player on a phone (iPhone 13) and 2 and 4 players on a laptop, with no console errors. Screenshots checked at both sizes, including the setup screen.
 
+**Stage R2: More grown-up sections.** Suggested model: Opus 5.5. No check-in needed (level designs are Claude's call).
+- Add about 4 grown-up finals and 3 grown-up middles, with a spread of `D`/`E` columns, so grown-ups repeat less. Keep the grown-up rules (5+ parts, 2+ tricky types, decoys); `checkLevels()` enforces them.
+- Tip from R1: random layouts almost never pass. Design the route first, then wall off every shortcut, checking with `findSolutions()` (in a scratch script) until the shortest solution has 5+ parts.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage R2. Build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Stage R3: More kid sections.** Suggested model: Sonnet 5.5. No check-in needed.
+- Add about 5 kid middles (2–4 parts each, no decoys) with varied `D`/`E` columns. Consider saving a relay in progress, so a reload doesn't lose it.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage R3. Build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
 **Stage 6: Hosting and polish.** Suggested model: Sonnet 5.5. No check-in needed.
 - Also check the felt filters run smoothly on an older iPad (if not, drop the `cw-felt` displacement step).
 - GitHub Pages, and Add to Home Screen notes for iPad and phones.
@@ -125,8 +180,9 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - Order each tick: part in this cell (chute, fan, spring, trampoline) → rising after a bounce → the trampoline's sideways hop → otherwise falling, unless it's riding a belt or in the wind.
 - A wall or the board edge in its path: the treat stops ("so close!").
 - Bowl (entered from any side): win.
+- Exit hole `E` (relay sections, bottom row; entered from any side): `outcome: "exit"`, the treat goes on to the next section's `D` in the same column.
 - `?` (pick-the-bowl levels): a bowl spot. `withBowl(level, x, y)` makes the picked one the bowl and the rest empty before simulating.
 - A stopped result also says why: `reason` is "edge", "wall", "door" or "bump".
 - Safety cap of 200 ticks, which ends in "it's going round in circles!"
-- Levels are stored as data: `{ name, intro?, grid: [...strings], trays: { p1: {chuteR:2, chuteL:1}, p2: {spring:1} }, solution: [{x, y, part}] }`. Parts can only go on empty `.` cells.
+- Levels are stored as data: `{ name, intro?, grid: [...strings], trays: { p1: {chuteR:2, chuteL:1}, p2: {spring:1} }, solution: [{x, y, part}] }` (1 player merges the trays). Relay sections: `{ name, grid, tray: {...}, solution }`. Parts can only go on empty `.` cells.
 - Design note: the treat moves one column per chute and must drop one row between chutes. To force the spring, put the bowl under a roof, two rows above the spring, with walls so a chute can't feed it from the side.

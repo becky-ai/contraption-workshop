@@ -3,22 +3,24 @@
 A papercraft puzzle game for the whole family. Each level has a dropper that releases a treat, and a bowl where the players' companions are waiting. The team builds a contraption out of chutes, springs, fans and trampolines, then presses **GO** and watches the treat roll, bounce and fly. The game is collaborative, so there's no score between players and no way to lose.
 
 ## Players (entered at first launch, never in the code)
-| Player | Age | Gets | Flavour |
+| Player | Age | Gets (relay, 2–4 players) | Flavour |
 |---|---|---|---|
-| Youngest (6) | 6 | Big, simple parts (chutes, cushions) with dotted "a part could go here" outlines | Loves unicorns and sparkle |
-| Middle (9) | 9 | Medium parts (springs, trampolines, conveyors) | Animals, dance and gymnastics; no unicorns; guinea pigs |
-| Grown-up 1 | adult | Timing parts (switches), in a tray shared with Grown-up 2 | Crafts, family films |
-| Grown-up 2 | adult | Fiddly physics parts (fans; later maybe angled bouncers, portals), in the shared tray | Original space and building-brick flavour, but nothing from Star Wars or Lego themselves |
+| Youngest (6) | 6 | Kid sections (2–4 parts) | Loves unicorns and sparkle |
+| Middle (9) | 9 | Kid sections (the same difficulty: the youngest is good at puzzles) | Animals, dance and gymnastics; no unicorns; guinea pigs |
+| Grown-up 1 | adult | Grown-up sections: 5+ parts, tricky parts together, decoy parts | Crafts, family films |
+| Grown-up 2 | adult | Grown-up sections | Original space and building-brick flavour, but nothing from Star Wars or Lego themselves |
+
+Each player is marked Kid or Grown-up on the setup screen (Players 1–2 start as Kid, 3–4 as Grown-up), so a parent and one child can play as 2 players.
 
 Names and companions are typed or chosen on a setup screen and saved only in `localStorage`. The repo and live site contain no family names.
 
 ## Core rules
-- **Shared board, separate toolboxes.** Each player has a tray of parts in their colour, and every level needs at least one part from each active player. On a shared screen everyone taps their own tray at the same time. In pass-and-play, the tray swaps when you tap "Next person", but anyone can press GO at any time.
+- **Relay, taking turns (2–4 players; chosen by the user, replacing the shared board with separate trays).** Separate trays on one puzzle meant each player had to solve the whole puzzle before placing their first part. Now each player builds **their own 8×6 section** of one long contraption, one section on screen at a time. The treat drops out of a hole at the bottom of one section into the top of the next, and only reaches the bowl if every section works, so it's still team play. You can **Test** your own section as often as you like, then tap **Done ▶** to pass on. When every section is built, **the whole relay runs**, section by section. The ⭐ player goes first. Nobody gets a section they've just watched someone else solve.
 - **GO is free and unlimited.** If the treat stops, the companion says something friendly ("Ooh, so close! It stopped by the fan").
 - **No losing.** Hints come in stages: a nudge, then a highlighted cell, then a ghost part. **Skip** is always available, and a skipped level stays open to come back to.
-- **Difficulty is per player, not per team.** Each person's tray and hints scale to them, so the youngest player's job is always doable on their own.
+- **Difficulty is per player, not per team.** Kids get kid sections; grown-ups get genuinely harder ones (more parts and longer routes, decoy parts, tricky parts together). Each player's section is doable on their own.
 - **Single-player:** you get every part of the level in one tray. Your companion still talks you through misses and hints (chosen by the user in stage 4, instead of the companion owning a second tray).
-- **3 or 4 players:** the youngest gets the chutes, the middle player springs, trampolines and belts, and the grown-ups share one tray of switches and fans. A tray that would be empty on a level gets a chute or two (chosen by the user in stage 4).
+- **2–4 players:** the relay (above). The old 3–4 player split (chutes / springs / grown-ups' shared tray) is gone.
 - **Simulation is a deterministic grid, not a physics engine.** It's fair, replayable and easy to test. The treat moves one cell per tick, and each part changes its direction by a fixed rule.
 - **Sound is off by default.** Turn it on in ⚙️ Grown-ups.
 - **Tech:** one `index.html` file (the same approach as the spellings game) with no build step, no network calls and no tracking. Progress is saved in `localStorage`. Hosted on GitHub Pages.
