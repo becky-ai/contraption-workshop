@@ -7,8 +7,8 @@ A papercraft puzzle game for the whole family. Each level has a dropper that rel
 |---|---|---|---|
 | Youngest (6) | 6 | Big, simple parts (chutes, cushions) with dotted "a part could go here" outlines | Loves unicorns and sparkle |
 | Middle (9) | 9 | Medium parts (springs, trampolines, conveyors) | Animals, dance and gymnastics; no unicorns; guinea pigs |
-| Grown-up 1 | adult | Timing parts (doors, switches) | Crafts, family films |
-| Grown-up 2 | adult | Fiddly physics parts (fans, angled bouncers, portals) | Original space and building-brick flavour, but nothing from Star Wars or Lego themselves |
+| Grown-up 1 | adult | Timing parts (switches), in a tray shared with Grown-up 2 | Crafts, family films |
+| Grown-up 2 | adult | Fiddly physics parts (fans; later maybe angled bouncers, portals), in the shared tray | Original space and building-brick flavour, but nothing from Star Wars or Lego themselves |
 
 Names and companions are typed or chosen on a setup screen and saved only in `localStorage`. The repo and live site contain no family names.
 
@@ -17,7 +17,8 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 - **GO is free and unlimited.** If the treat stops, the companion says something friendly ("Ooh, so close! It stopped by the fan").
 - **No losing.** Hints come in stages: a nudge, then a highlighted cell, then a ghost part. **Skip** is always available, and a skipped level stays open to come back to.
 - **Difficulty is per player, not per team.** Each person's tray and hints scale to them, so the youngest player's job is always doable on their own.
-- **Single-player:** you get your own tray, and your companion "owns" a second tray and suggests where its parts go.
+- **Single-player:** you get every part of the level in one tray. Your companion still talks you through misses and hints (chosen by the user in stage 4, instead of the companion owning a second tray).
+- **3 or 4 players:** the youngest gets the chutes, the middle player springs, trampolines and belts, and the grown-ups share one tray of switches and fans. A tray that would be empty on a level gets a chute or two (chosen by the user in stage 4).
 - **Simulation is a deterministic grid, not a physics engine.** It's fair, replayable and easy to test. The treat moves one cell per tick, and each part changes its direction by a fixed rule.
 - **Sound is off by default.** Turn it on in ⚙️ Grown-ups.
 - **Tech:** one `index.html` file (the same approach as the spellings game) with no build step, no network calls and no tracking. Progress is saved in `localStorage`. Hosted on GitHub Pages.
@@ -36,7 +37,7 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 - Per-player trays and difficulty (see the Players table above), plus dotted outlines for the youngest player
 - 8–10 levels across easy, medium and tricky, and more parts (trampoline, fan, conveyor, door/switch)
 - Hint stages, Skip, and progress saved in `localStorage`
-- Single-player companion who suggests moves
+- Single-player mode (one tray with every part)
 
 **v2 – polish and hosting**
 - Full papercraft look: torn-paper edges, felt textures, sticker parts, and slight wobble animations

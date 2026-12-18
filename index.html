@@ -24,6 +24,8 @@
     --p1-dark: #9e2d60;
     --p2: #2499b5;
     --p2-dark: #146a80;
+    --p3: #3a9e57;         /* the grown-ups' shared tray (players 3 and 4) */
+    --p3-dark: #22693a;
     --cell: min(11vw, 8vh, 84px);
     --cellpx: max(48px, var(--cell));
   }
@@ -252,7 +254,9 @@
   }
   .count-row button[aria-pressed="true"] { background: var(--card); color: var(--card-ink); border-color: var(--go); }
   .count-row button:disabled { opacity: 0.4; cursor: default; }
-  .count-row small { font-size: 16px; opacity: 0.85; }
+  .count-row small { font-size: 16px; opacity: 0.85; text-align: center; }
+  .count-row small:empty { display: none; }
+  .player-card .gets { margin: -6px 0 0; font-size: 16px; font-weight: bold; color: var(--pcd); }
   #setup-cards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   .player-card {
     background: var(--card); color: var(--card-ink);
@@ -368,7 +372,7 @@
     <h2 id="setup-title">Who's playing?</h2>
     <div class="count-row">
       <div id="setup-count" role="group" aria-label="How many players"></div>
-      <small>Games for 1, 3 or 4 players are coming soon.</small>
+      <small id="count-note"></small>
     </div>
     <div id="setup-cards"></div>
     <button id="setup-done">Let's build! ▶</button>
@@ -414,6 +418,9 @@
 // Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl, '?' a bowl spot (pick-the-bowl levels), 'G' a door (closed until a switch).
 // Parts are placed on empty cells: { x, y, part } with part 'chuteR' (→: in the top, out the right), 'chuteL' (←), 'spring',
 // 'trampR'/'trampL' (up 2, over 2), 'fanR'/'fanL' (wind 3 cells), 'beltR'/'beltL' (ride on top) or 'switch' (opens doors).
+// trays: the 2-player split (Player 1 chutes, Player 2 the other parts). team: the 3- and 4-player split
+// (chosen by the user in stage 4): p1 chutes, p2 springs/trampolines/belts, p3 the grown-ups' shared tray
+// (switches and fans). A tray that would be empty gets some chutes. 1 player gets every part of trays in one tray.
 const LEVELS = [
   {
     name: "Step down",
@@ -426,6 +433,7 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { spring: 1 } },
+    team: { p1: { chuteR: 1, chuteL: 1 }, p2: { spring: 1 }, p3: { chuteR: 1 } },
     solution: [
       { x: 0, y: 3, part: "chuteR" },
       { x: 1, y: 4, part: "chuteR" },
@@ -443,6 +451,7 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { spring: 1 } },
+    team: { p1: { chuteL: 2, chuteR: 1 }, p2: { spring: 1 }, p3: { chuteL: 1 } },
     solution: [
       { x: 4, y: 1, part: "chuteL" },
       { x: 3, y: 3, part: "chuteL" },
@@ -461,6 +470,7 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 2, chuteR: 2 }, p2: { spring: 1 } },
+    team: { p1: { chuteL: 1, chuteR: 2 }, p2: { spring: 1 }, p3: { chuteL: 1 } },
     solution: [
       { x: 4, y: 1, part: "chuteR" },
       { x: 5, y: 3, part: "chuteL" },
@@ -481,6 +491,7 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 2, chuteR: 3 }, p2: { spring: 1 } },
+    team: { p1: { chuteL: 1, chuteR: 2 }, p2: { spring: 1 }, p3: { chuteL: 1, chuteR: 1 } },
     solutions: {   // one known solution per bowl spot, keyed "x,y"
       "1,3": [
         { x: 3, y: 3, part: "chuteL" },
@@ -507,6 +518,7 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 2, chuteR: 3 }, p2: { spring: 1 } },
+    team: { p1: { chuteL: 1, chuteR: 2 }, p2: { spring: 1 }, p3: { chuteL: 1, chuteR: 1 } },
     solutions: {
       "1,2": [
         { x: 3, y: 2, part: "chuteL" },
@@ -533,6 +545,7 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 4, chuteR: 2 }, p2: { spring: 1 } },
+    team: { p1: { chuteL: 3, chuteR: 1 }, p2: { spring: 1 }, p3: { chuteL: 1, chuteR: 1 } },
     solutions: {
       "2,3": [
         { x: 6, y: 1, part: "chuteL" },
@@ -561,6 +574,7 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 2, chuteR: 3 }, p2: { spring: 1 } },
+    team: { p1: { chuteL: 1, chuteR: 2 }, p2: { spring: 1 }, p3: { chuteL: 1, chuteR: 1 } },
     solutions: {
       "0,3": [
         { x: 2, y: 3, part: "chuteL" },
@@ -587,6 +601,7 @@ const LEVELS = [
       "...#B...",
     ],
     trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { trampR: 1 } },
+    team: { p1: { chuteR: 1, chuteL: 1 }, p2: { trampR: 1 }, p3: { chuteR: 1 } },
     solution: [{ x: 0, y: 3, part: "chuteR" }, { x: 1, y: 4, part: "chuteR" }, { x: 2, y: 5, part: "trampR" }],
   },
   {
@@ -594,14 +609,15 @@ const LEVELS = [
     intro: "New part: the belt! The treat rides along the top. Put belts side by side to carry it further.",
     grid: [
       "D.......",
-      "...#....",
-      "...B....",
-      "...#....",
       "........",
+      "....#...",
+      "....B...",
+      "....#...",
       "........",
     ],
-    trays: { p1: { chuteR: 1, chuteL: 1 }, p2: { beltR: 2 } },
-    solution: [{ x: 0, y: 1, part: "chuteR" }, { x: 1, y: 3, part: "beltR" }, { x: 2, y: 3, part: "beltR" }],
+    trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { beltR: 2 } },
+    team: { p1: { chuteR: 1, chuteL: 1 }, p2: { beltR: 2 }, p3: { chuteR: 1 } },
+    solution: [{ x: 0, y: 2, part: "chuteR" }, { x: 1, y: 3, part: "beltR" }, { x: 2, y: 3, part: "beltR" }, { x: 3, y: 3, part: "chuteR" }],
   },
   {
     name: "Breezy",
@@ -611,11 +627,12 @@ const LEVELS = [
       "........",
       ".######.",
       "........",
-      "#....B..",
       "........",
+      "#.....B#",
     ],
     trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { fanR: 1 } },
-    solution: [{ x: 0, y: 3, part: "chuteR" }, { x: 1, y: 4, part: "fanR" }],
+    team: { p1: { chuteR: 1, chuteL: 1 }, p2: { chuteR: 1 }, p3: { fanR: 1 } },
+    solution: [{ x: 0, y: 3, part: "chuteR" }, { x: 1, y: 4, part: "chuteR" }, { x: 2, y: 5, part: "fanR" }],
   },
   {
     name: "Knock knock",
@@ -629,6 +646,7 @@ const LEVELS = [
       "..#B#...",
     ],
     trays: { p1: { chuteL: 2, chuteR: 1 }, p2: { switch: 1 } },
+    team: { p1: { chuteL: 1, chuteR: 1 }, p2: { chuteL: 1 }, p3: { switch: 1 } },
     solution: [{ x: 5, y: 1, part: "chuteL" }, { x: 4, y: 2, part: "chuteL" }, { x: 3, y: 3, part: "switch" }],
   },
   {
@@ -642,6 +660,7 @@ const LEVELS = [
       ".B#.....",
     ],
     trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { trampL: 1 } },
+    team: { p1: { chuteL: 1, chuteR: 1 }, p2: { trampL: 1 }, p3: { chuteL: 1 } },
     solution: [{ x: 5, y: 3, part: "chuteL" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampL" }],
   },
   {
@@ -655,6 +674,7 @@ const LEVELS = [
       "........",
     ],
     trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { beltL: 2 } },
+    team: { p1: { chuteL: 2, chuteR: 1 }, p2: { beltL: 2 }, p3: { chuteL: 1 } },
     solution: [{ x: 6, y: 1, part: "chuteL" }, { x: 5, y: 2, part: "chuteL" }, { x: 4, y: 3, part: "chuteL" }, { x: 3, y: 4, part: "beltL" }, { x: 2, y: 4, part: "beltL" }],
   },
   {
@@ -668,6 +688,7 @@ const LEVELS = [
       "B.#.....",
     ],
     trays: { p1: { chuteL: 2, chuteR: 1 }, p2: { fanL: 2 } },
+    team: { p1: { chuteL: 1, chuteR: 1 }, p2: { chuteL: 1 }, p3: { fanL: 2 } },
     solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 2, part: "chuteL" }, { x: 5, y: 3, part: "fanL" }, { x: 1, y: 5, part: "fanL" }],
   },
   {
@@ -681,6 +702,7 @@ const LEVELS = [
       "....#B#.",
     ],
     trays: { p1: { chuteR: 3, chuteL: 1 }, p2: { switch: 1 } },
+    team: { p1: { chuteR: 2, chuteL: 1 }, p2: { chuteR: 1 }, p3: { switch: 1 } },
     solution: [{ x: 2, y: 1, part: "chuteR" }, { x: 3, y: 2, part: "switch" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 4, part: "chuteR" }],
   },
 ];
@@ -839,18 +861,39 @@ function findSolutions(level) {
   return [...found.values()];
 }
 
-// Headless check: each level's known solution fits its trays, uses every
-// player's tray, and reaches the bowl. Returns a list of problems (empty = all good).
+// The trays for a number of players (chosen by the user in stage 4). 1 player: every part in one tray.
+// 2 players: level.trays. 3 or 4 players: level.team, where p3 is the grown-ups' shared tray.
+function traysFor(level, count) {
+  if (count >= 3) return level.team;
+  if (count === 2) return level.trays;
+  const all = {};
+  for (const tray of Object.values(level.trays))
+    for (const [part, n] of Object.entries(tray)) all[part] = (all[part] || 0) + n;
+  return { p1: all };
+}
+function forPlayers(level, count) { return { ...level, trays: traysFor(level, count) }; }
+
+const TEAM_ROLE = { spring: "p2", trampR: "p2", trampL: "p2", beltR: "p2", beltL: "p2", fanR: "p3", fanL: "p3", switch: "p3" };
+
+// Headless check: for 1, 2 and 3–4 players, each level's known solution fits its trays,
+// uses every player's tray, and reaches the bowl. Returns a list of problems (empty = all good).
 function checkLevels() {
   const problems = [];
-  LEVELS.forEach((lv, i) => {
-    if (!lv.pick) return checkOne(lv, `level ${i + 1}`, problems);
-    const spots = bowlSpots(lv);
-    if (spots.length < 2) problems.push(`level ${i + 1}: a pick-the-bowl level needs at least 2 spots`);
-    if (findCell(lv.grid, "B")) problems.push(`level ${i + 1}: a pick-the-bowl level shouldn't have a fixed bowl`);
-    for (const { x, y } of spots) {
-      if (!lv.solutions[x + "," + y]) { problems.push(`level ${i + 1}: no solution for spot ${x},${y}`); continue; }
-      checkOne(withBowl(lv, x, y), `level ${i + 1} spot ${x},${y}`, problems);
+  LEVELS.forEach((base, i) => {
+    if (!base.team) { problems.push(`level ${i + 1}: no team trays for 3–4 players`); return; }
+    for (const [player, tray] of Object.entries(base.team))
+      for (const part of Object.keys(tray))
+        if (TEAM_ROLE[part] && TEAM_ROLE[part] !== player) problems.push(`level ${i + 1}: ${part} shouldn't be in ${player}'s team tray`);
+    for (const count of [1, 2, 3]) {
+      const lv = forPlayers(base, count), name = `level ${i + 1} (${count === 3 ? "3–4" : count} players)`;
+      if (!lv.pick) { checkOne(lv, name, problems); continue; }
+      const spots = bowlSpots(lv);
+      if (spots.length < 2) problems.push(`${name}: a pick-the-bowl level needs at least 2 spots`);
+      if (findCell(lv.grid, "B")) problems.push(`${name}: a pick-the-bowl level shouldn't have a fixed bowl`);
+      for (const { x, y } of spots) {
+        if (!lv.solutions[x + "," + y]) { problems.push(`${name}: no solution for spot ${x},${y}`); continue; }
+        checkOne(withBowl(lv, x, y), `${name} spot ${x},${y}`, problems);
+      }
     }
   });
   return problems;
@@ -879,7 +922,7 @@ function checkOne(level, i, problems) {
         problems.push(`${i}: can be solved without ${player}'s tray: ${sol.map(p => `${p.part}@${p.x},${p.y}`).join(" ")}`);
 }
 
-if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES };
+if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, traysFor, forPlayers, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES };
 </script>
 
 <script>
@@ -887,7 +930,10 @@ if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLev
 const PLAYERS = {
   p1: { label: "Player 1", color: "var(--p1)", dark: "var(--p1-dark)" },
   p2: { label: "Player 2", color: "var(--p2)", dark: "var(--p2-dark)" },
+  p3: { label: "Player 3", color: "var(--p3)", dark: "var(--p3-dark)" },
+  p4: { label: "Player 4", color: "var(--p3)", dark: "var(--p3-dark)" },   // shares the grown-ups' tray with Player 3
 };
+let playerCount = 2;   // 1–4, from the setup screen
 const COMPANIONS = {
   guineapig: { emoji: "🐹", name: "Guinea pig" },
   unicorn: { emoji: "🦄", name: "Unicorn" },
@@ -897,18 +943,20 @@ const COMPANIONS = {
   cat: { emoji: "🐱", name: "Cat" },
 };
 const SETUP_KEY = "contraption-workshop.players";
-// Saved shape: { count: 2, first: "p1", players: { p1: { name, companion }, p2: {...} } }. Only ever in localStorage.
+// Saved shape: { count: 2, first: "p1", players: { p1: { name, companion }, p2: {...}, p3, p4 } }. Only ever in localStorage.
 function loadSetup() {
   try { return JSON.parse(localStorage.getItem(SETUP_KEY)); } catch { return null; }
 }
 function saveSetup(setup) {
   try { localStorage.setItem(SETUP_KEY, JSON.stringify(setup)); } catch { /* private mode: just don't remember */ }
 }
-// Who goes first: the saved choice if it names a player, else Player 1 (older saves have none).
+function countOf(setup) { return setup && [1, 2, 3, 4].includes(setup.count) ? setup.count : 2; }
+// Who goes first: the saved choice if it names a player in the game, else Player 1 (older saves have none).
 function firstPlayer(setup) {
-  return setup && PLAYERS[setup.first] ? setup.first : "p1";
+  return setup && PLAYERS[setup.first] && +setup.first.slice(1) <= countOf(setup) ? setup.first : "p1";
 }
 function applySetup(setup) {
+  playerCount = countOf(setup);
   const first = firstPlayer(setup);
   for (const id of Object.keys(PLAYERS)) {
     PLAYERS[id].first = id === first;
@@ -920,6 +968,12 @@ function applySetup(setup) {
     PLAYERS[id].companion = p && COMPANIONS[p.companion] ? p.companion : null;
     PLAYERS[id].label = comp ? `${comp.emoji} ${name}` : name;
   }
+}
+
+// The players who use a tray: with 4 players, Players 3 and 4 share the grown-ups' tray (chosen by the user).
+function trayPlayers(trayId) { return playerCount === 4 && trayId === "p3" ? ["p3", "p4"] : [trayId]; }
+function trayLabel(trayId, star) {
+  return trayPlayers(trayId).map(id => (star && playerCount > 1 && PLAYERS[id].first ? "⭐ " : "") + PLAYERS[id].label).join(" & ");
 }
 
 function partSVG(part, fill, stroke) {
@@ -965,12 +1019,12 @@ function awaitingPick() { return !!level.pick && bowlSpots(level).length > 0; }
 function pickPrompt() {
   const first = Object.values(PLAYERS).find(p => p.first) || PLAYERS.p1;
   const comp = COMPANIONS[first.companion];
-  return `⭐ ${first.name}, where should ${comp ? comp.emoji : "your companion"} wait? Tap a ? to pick the bowl.`;
+  return `${playerCount > 1 ? "⭐ " : ""}${first.name}, where should ${comp ? comp.emoji : "your companion"} wait? Tap a ? to pick the bowl.`;
 }
 
 function pickBowl(x, y) {
   if (timer || !awaitingPick()) return;
-  level = withBowl(LEVELS[levelIndex], x, y);   // locked until Play again (chosen by the user)
+  level = withBowl(forPlayers(LEVELS[levelIndex], playerCount), x, y);   // locked until Play again (chosen by the user)
   buildBoard();
   drawParts();
   refreshTrays();
@@ -1033,7 +1087,7 @@ function drawParts() {
     c.classList.toggle("has-part", !!p);
     c.innerHTML = p ? partSVG(p.part, PLAYERS[p.owner].color, PLAYERS[p.owner].dark) : "";
     c.setAttribute("aria-label", p
-      ? `${PART_NAMES[p.part]} from ${PLAYERS[p.owner].label}. Tap to take it back.`
+      ? `${PART_NAMES[p.part]} from ${trayLabel(p.owner)}. Tap to take it back.`
       : `Empty space ${+c.dataset.x + 1}, ${+c.dataset.y + 1}`);
   });
   drawWind();
@@ -1060,7 +1114,7 @@ function buildTrays() {
     box.style.setProperty("--pc", pl.color);
     box.style.setProperty("--pcd", pl.dark);
     box.innerHTML = `<h2></h2><div class="tray-parts"></div>`;
-    box.querySelector("h2").textContent = (pl.first ? "⭐ " : "") + pl.label;   // names are typed in, so never as HTML
+    box.querySelector("h2").textContent = trayLabel(owner, true);   // names are typed in, so never as HTML
     for (const part of Object.keys(tray)) {
       const b = document.createElement("button");
       b.className = "tray-part";
@@ -1148,7 +1202,7 @@ function moveTreat(x, y, instant) {
 
 // Everyone playing this level, e.g. "🐹 Ana and 🦄 Sam" (or "A, B and C").
 function teamNames() {
-  const labels = Object.keys(level.trays).map(id => PLAYERS[id].label);
+  const labels = Object.keys(PLAYERS).slice(0, playerCount).map(id => PLAYERS[id].label);
   return labels.length < 2 ? labels.join("") : labels.slice(0, -1).join(", ") + " and " + labels[labels.length - 1];
 }
 
@@ -1159,7 +1213,7 @@ function celebrate() {
     buildLevelButtons();
   }
   const cel = document.getElementById("celebrate");
-  const colors = ["var(--p1)", "var(--p2)", "var(--go)", "var(--card)", "var(--treat)"];
+  const colors = ["var(--p1)", "var(--p2)", "var(--go)", "var(--p3)", "var(--treat)"];
   let confetti = "";
   for (let i = 0; i < 26; i++) {
     confetti += `<i class="${i % 3 ? "" : "round"}" style="left:${(i * 37) % 100}%; --y:${(i * 53) % 90}%; ` +
@@ -1206,7 +1260,7 @@ function reset() {
 // ---- When the treat doesn't reach the bowl: the ⭐ player's companion says where it stopped,
 // the cell glows, and after 3 misses on a level it suggests a part (chosen by the user). ----
 let misses = 0;
-const TRAY_COLOURS = { p1: "pink", p2: "blue" };
+const TRAY_COLOURS = { p1: "pink", p2: "blue", p3: "green" };
 
 function stoppedMessage(result) {
   const first = Object.values(PLAYERS).find(p => p.first) || PLAYERS.p1;
@@ -1345,7 +1399,7 @@ function buildLevelButtons() {
 function loadLevel(i) {
   clearInterval(timer); timer = null;
   levelIndex = i;
-  level = LEVELS[i];
+  level = forPlayers(LEVELS[i], playerCount);   // the trays for 1, 2 or 3–4 players
   misses = 0;
   progress.current = level.name;   // reopen here next time (chosen by the user)
   saveProgress();
@@ -1366,34 +1420,64 @@ let draft = null;   // the setup being edited
 
 function openSetup() {
   const saved = loadSetup();
-  draft = { count: 2, players: {
+  draft = { count: countOf(saved), players: {
     p1: { name: "", companion: "guineapig" },
     p2: { name: "", companion: "unicorn" },
+    p3: { name: "", companion: "robot" },
+    p4: { name: "", companion: "fox" },
   } };
   if (saved && saved.players) for (const id of Object.keys(draft.players)) Object.assign(draft.players[id], saved.players[id] || {});
   draft.first = firstPlayer(saved);
+  buildSetup();
+  clearInterval(timer); timer = null;
+  setupEl.hidden = false;
+  document.getElementById("play").hidden = true;
+  document.getElementById("levels").hidden = true;
+  playersBtn.hidden = true;
+}
+
+// What each player's tray holds, for the card captions (proposed wording).
+function getsText(id, count) {
+  if (count === 1) return "Gets all the parts";
+  if (id === "p1") return "Gets the chutes";
+  if (count === 2) return "Gets all the other parts";
+  if (id === "p2") return "Gets springs, trampolines and belts";
+  if (count === 3) return "Grown-up: gets switches and fans";
+  return `Grown-up: switches and fans, shared with Player ${id === "p3" ? 4 : 3}`;
+}
+
+function buildSetup() {
   const countEl = document.getElementById("setup-count");
   countEl.innerHTML = "";
   for (let n = 1; n <= 4; n++) {
     const b = document.createElement("button");
     b.textContent = n;
-    b.setAttribute("aria-label", n === 2 ? "2 players" : `${n} players (coming soon)`);
+    b.setAttribute("aria-label", n === 1 ? "1 player" : `${n} players`);
     b.setAttribute("aria-pressed", n === draft.count);
-    b.disabled = n !== 2;   // the levels have two trays for now (chosen by the user)
+    b.addEventListener("click", () => {
+      draft.count = n;
+      if (+draft.first.slice(1) > n) draft.first = "p1";
+      buildSetup();
+      countEl.children[n - 1].focus();
+    });
     countEl.appendChild(b);
   }
+  document.getElementById("count-note").textContent = draft.count >= 3
+    ? "If a level has none of your parts, you get a chute or two instead." : "";
   const cards = document.getElementById("setup-cards");
   cards.innerHTML = "";
-  for (const [id, pl] of Object.entries(PLAYERS)) {
+  for (const [id, pl] of Object.entries(PLAYERS).slice(0, draft.count)) {
     const d = draft.players[id];
     const card = document.createElement("div");
     card.className = "player-card";
     card.style.setProperty("--pc", pl.color);
     card.style.setProperty("--pcd", pl.dark);
     card.innerHTML = `<h3>Player ${id.slice(1)} <span class="first-badge">Goes first</span></h3>
+      <p class="gets"></p>
       <button class="first-btn" aria-label="Player ${id.slice(1)} goes first"></button>
       <label>Name <input type="text" maxlength="14" autocomplete="off" placeholder="Type a name"></label>
       <div class="companions" role="group" aria-label="Pick a companion"></div>`;
+    card.querySelector(".gets").textContent = getsText(id, draft.count);
     card.querySelector(".first-btn").addEventListener("click", () => { draft.first = id; showFirst(); });
     const input = card.querySelector("input");
     input.value = d.name || "";
@@ -1413,11 +1497,6 @@ function openSetup() {
     cards.appendChild(card);
   }
   showFirst();
-  clearInterval(timer); timer = null;
-  setupEl.hidden = false;
-  document.getElementById("play").hidden = true;
-  document.getElementById("levels").hidden = true;
-  playersBtn.hidden = true;
 }
 
 // Only one card has the star: filled ★ and a "Goes first" label (so it's not colour alone).
@@ -1427,7 +1506,8 @@ function showFirst() {
     const b = card.querySelector(".first-btn");
     b.textContent = on ? "★" : "☆";
     b.setAttribute("aria-pressed", on);
-    card.querySelector(".first-badge").hidden = !on;
+    b.hidden = draft.count === 1;   // nobody to go first with
+    card.querySelector(".first-badge").hidden = !on || draft.count === 1;
   }
 }
 

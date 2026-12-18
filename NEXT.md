@@ -1,9 +1,9 @@
 # NEXT
 
-**Where we stopped:** stages 1–3 are done. Stage 3 added four new parts (trampoline, fan, belt, door and switch) and 8 levels for them (levels 8–15). **Next up is stage 4** (1, 3 and 4 players).
+**Where we stopped:** stages 1–4 are done. Stage 4 opened the game to 1, 3 and 4 players. **Next up is stage 5** (papercraft look).
 - **Parts:** chute → and chute ← (a bendy pipe: in the top, out the side) and the spring. They're drawn as shapes with arrows, so the colour is never the only clue. The ↘ ramp was replaced because its arrow suggested diagonal movement (chosen by the user).
 - **New rule (chosen by the user): parts only work when the treat drops onto them from above.** If the treat moves into a chute or spring sideways or from below, it bumps into it and stops next to it, with the message "Bonk! It bumped into the side of the chute →." (proposed wording; the user didn't object). So chutes are laid out as staircases. The spring is only useful for bouncing up into a covered bowl, and the treat must arrive above it sideways from a chute.
-- **Trays:** Player 1 (pink, chutes) and Player 2 (blue, spring). Tap a part, then an empty space; tap a placed part to take it back. Tapping the selected tray part again deselects it.
+- **Trays:** Player 1 (pink, chutes) and Player 2 (blue, spring). Stage 4 added 1 player (one tray) and 3–4 players (a green grown-ups' tray). Tap a part, then an empty space; tap a placed part to take it back. Tapping the selected tray part again deselects it.
 - **Levels** (all chosen by the user from sketches; buttons 1–3 above the board, and switching clears the parts):
   1. "Step down": 2× chute → and the spring. 1 solution.
   2. "Down the stairs": 3× chute ← and the spring. 2 solutions.
@@ -11,7 +11,7 @@
 - **Layout:** colour scheme E "Night sky", with a bright amber GO with navy text. On laptops and TVs, GO and the trays sit beside the board.
 - **Celebration (style B, chosen by the user):** on a win, an amber banner ("🎉 You did it! 🎉 / The treat landed in the bowl") sweeps across the top of the board and paper confetti falls. The board stays visible to admire, and taps on it are ignored. GO/Reset swap for "Play again" (clears the parts; user's choice) and "Next level ▶", which on the last level reads "Back to level 1" (user's choice). These buttons sit beside or under the board rather than over it, so the bottom row stays visible. With reduced motion, the confetti is still and the banner doesn't sweep.
 
-- **Setup screen (start of v1; choices and wording approved by the user):** shown at first launch, then reopened with the "👥 Players" button by the title. The count shows 1–4, but only 2 can be picked for now ("Games for 1, 3 or 4 players are coming soon."). Each player card has a name box and an emoji companion (🐹 guinea pig, 🦄 unicorn, 🤖 robot, 🦊 fox, 🐶 puppy, 🐱 cat), to be swapped for papercraft art in v2. "Let's build! ▶" saves to `localStorage` key `contraption-workshop.players`. Tray headings show companion + name (e.g. "🐹 Ana"); a blank name stays "Player 1/2". Typed names are only ever set as text, never as HTML.
+- **Setup screen (start of v1; choices and wording approved by the user):** shown at first launch, then reopened with the "👥 Players" button by the title. The count shows 1–4, and all can be picked since stage 4. Each player card has a name box and an emoji companion (🐹 guinea pig, 🦄 unicorn, 🤖 robot, 🦊 fox, 🐶 puppy, 🐱 cat), to be swapped for papercraft art in v2. "Let's build! ▶" saves to `localStorage` key `contraption-workshop.players`. Tray headings show companion + name (e.g. "🐹 Ana"); a blank name stays "Player 1/2". Typed names are only ever set as text, never as HTML.
   Player 1 starts with the guinea pig and Player 2 with the unicorn, and two players may share a companion. 🐹 (really a hamster) stands in for the guinea pig until the papercraft art.
 
 Headless check, which should print `[]`:
@@ -50,6 +50,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 
 ## Proposed (user may tweak)
 Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
+- Stage 4: the grown-ups' tray colour (green, `--p3`, called "green" in hints), the card captions ("Gets all the parts", "Gets the chutes", "Gets all the other parts", "Gets springs, trampolines and belts", "Grown-up: gets switches and fans", "Grown-up: switches and fans, shared with Player 4/3"), the note for 3–4 players ("If a level has none of your parts, you get a chute or two instead."), the default companions for Players 3 and 4 (🤖 robot, 🦊 fox), hiding the ⭐ button for 1 player, the shared tray heading ("🤖 Mum & ⭐ 🦊 Dad"), the new layouts of levels 9 and 10, and which chutes each 3–4 player tray gets.
 - Stage 3: the 8 level layouts and names, putting them after ★ 7 as levels 8–15 (so the old numbers don't change), the four "New part: …" intro lines, the belt-bump and closed-door messages, the part drawings (trampoline with ↑→ arrow, round fan with wind lines, belt with wheels, push-button switch with ↓), the door look (wooden planks with 🔒 / 🔓), the faint wind arrows, and the switch "click" blip.
 - The stopped-message variants (edge, wall, on a part, bump, loop) and the "Maybe a … could help?" hint, listed above.
 - The tip picture captions: "✓ From the top: whoosh!" and "✗ Into the side: bonk!".
@@ -83,11 +84,16 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - **Sounds:** the trampoline uses the spring's bounce blip, and a switch makes a "click" blip.
 - Tested: headless check `[]`; Playwright at phone (390×844) and laptop (1280×800) sizes built and won all 8 new levels by tapping trays and cells. It also checked the intro lines, the door opening in the win, the door and belt messages, and the wind cells, with no console errors.
 
-**Stage 4: 1, 3 and 4 players.** Suggested model: Opus 5.5. **Check in upfront** on how single-player suggestions behave and how 3–4 players split the trays.
-- Enable the 1, 3 and 4 player counts, add trays p3/p4, and re-split level trays by player.
-- From stage 3: move fans and switches to the grown-ups' trays (levels 10, 11, 14, 15), and keep trampolines and belts with the middle player.
-- Single player: the companion "owns" the second tray and suggests moves using `findSolutions`.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 4. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+**Stage 4: 1, 3 and 4 players. DONE.** Next up is stage 5.
+- **Chosen by the user (upfront check-in):**
+  - **1 player: one tray** with every part of the level, in pink. No companion tray: the companion still speaks in the messages and hints. (The PLAN's "companion owns a second tray" idea was dropped; PLAN.md is updated.)
+  - **3 and 4 players: the grown-ups always share a tray.** Player 1 gets the chutes, Player 2 springs, trampolines and belts, and Player 3 (with 4 players, Players 3 and 4 together) gets switches and fans, in green. A tray that would be empty on a level gets a chute or two from the youngest's pile.
+  - **Levels that couldn't give every tray a job get small layout tweaks**: 9 "Along the shelf" (dropper path now needs 2 chutes; bowl at column 5 on a shelf, 2 chutes + 2 belts) and 10 "Breezy" (2 chutes down to a fan on the floor; the bowl sits between walls at the bottom). 12 "Hop back" didn't need a layout change: its 3–4 player trays just have one spare chute ← fewer.
+- **Data:** each level keeps `trays` (2 players) and has a new `team: { p1, p2, p3 }` (3–4 players). `traysFor(level, count)` gives the trays for 1–4 players (1 player = every part of `trays` in one `p1` tray), and `forPlayers(level, count)` returns the level with those trays; the UI's `level` is always `forPlayers(LEVELS[i], playerCount)` (then `withBowl()` on pick levels).
+- **Checks:** `checkLevels()` now runs every check for 1, 2 and 3–4 players (solution fits, reaches the bowl, every solution needs every tray), and also checks that springs/trampolines/belts are only in the team `p2` tray and fans/switches only in `p3`.
+- **Setup:** all four counts can be picked. Cards show for the chosen count, each with a "Gets …" caption. The saved setup keeps `count`, and names for all 4 (so switching count doesn't lose them). If the ⭐ player isn't in the game any more, it falls back to Player 1. With 1 player, the ⭐ button is hidden and nothing shows a ⭐.
+- **Play:** with 4 players the grown-ups' tray heading names both ("🤖 Mum & ⭐ 🦊 Dad"). The win line names everyone ("🐹 Ana, 🦄 Sam, 🤖 Mum and 🦊 Dad got the treat to the bowl"). Hints name the tray colour ("a green fan →").
+- Tested: headless check `[]` (and a deliberately broken team tray is reported). Playwright: with 1 and 3 players at phone size and 2 and 4 players at laptop size, set up by tapping, then built and won all 15 levels (both bowl spots of ★ levels) by tapping trays and cells, with no console errors. Also checked the setup captions, the ⭐ falling back when the count drops, a 1-player pick prompt with no ⭐, reloading keeps the count, and an old save with no count opens as 2 players.
 
 **Stage 5: Papercraft look (v2).** Suggested model: Opus 5.5 (art quality). **Check in upfront** on art and characters: one mock-up page, picked once.
 - Torn-paper edges, felt textures, sticker parts, slight wobble.
