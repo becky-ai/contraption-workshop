@@ -169,6 +169,13 @@
   #go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--go-dark); }
   #reset { background: var(--reset); box-shadow: 0 4px 0 var(--reset-dark); }
   #reset:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--reset-dark); }
+  #skip { background: var(--reset); box-shadow: 0 4px 0 var(--reset-dark); min-width: 96px; }
+  #skip:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--reset-dark); }
+  #controls { flex-wrap: wrap; justify-content: center; }
+  /* Hints (stage 1): from the 5th miss the space glows with a dotted amber frame; from the 7th a ghost part shows there. */
+  .cell.hint-cell { border: 4px dashed var(--go); background: rgba(232, 163, 61, 0.22); animation: hintpulse 1s ease-in-out infinite alternate; }
+  .cell .ghost { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; opacity: 0.5; }
+  @keyframes hintpulse { from { background: rgba(232, 163, 61, 0.12); } to { background: rgba(232, 163, 61, 0.38); } }
   #controls button:disabled { opacity: 0.5; cursor: default; }
   #message {
     min-height: 1.6em;
@@ -302,7 +309,7 @@
   .cell.stop-glow { outline: 5px solid var(--go); outline-offset: -3px; animation: stopglow 0.7s ease-in-out 3 alternate; }
   @keyframes stopglow { from { outline-color: var(--go); } to { outline-color: transparent; } }
   @media (prefers-reduced-motion: reduce) {
-    .cell.stop-glow { animation: none; }
+    .cell.stop-glow, .cell.hint-cell { animation: none; }
     #treat { transition: none; }
     .confetti i { animation: none; top: var(--y); }
     .banner { animation: none; }
@@ -344,6 +351,7 @@
       <div id="controls">
         <button id="go">GO ▶</button>
         <button id="reset">Reset</button>
+        <button id="skip">Skip ▶</button>
       </div>
       <div id="trays"></div>
     </div>
@@ -794,6 +802,7 @@ function drawParts() {
       ? `${PART_NAMES[p.part]} from ${PLAYERS[p.owner].label}. Tap to take it back.`
       : `Empty space ${+c.dataset.x + 1}, ${+c.dataset.y + 1}`);
   });
+  drawHint();
 }
 
 function buildTrays() {
@@ -960,9 +969,41 @@ function partHint() {
   return ` Maybe a ${TRAY_COLOURS[owner] || ""} ${PART_NAMES[missing.part]} could help?`.replace("  ", " ");
 }
 
+// The next part of the level's known solution to suggest. Prefers one whose space is free.
+function nextHint() {
+  const sol = level.solution || [];
+  const missing = sol.filter(s => !placed.some(p => p.x === s.x && p.y === s.y && p.part === s.part));
+  const free = missing.find(s => !placed.some(p => p.x === s.x && p.y === s.y));
+  const h = free || missing[0];
+  if (!h) return null;
+  return { ...h, owner: Object.keys(level.trays).find(id => level.trays[id][h.part]) };
+}
+
+// Hint stage 2 (5 misses): the space glows. Stage 3 (7 misses): a ghost of the part shows there.
+function drawHint() {
+  board.querySelectorAll(".hint-cell").forEach(c => {
+    c.classList.remove("hint-cell");
+    if (!c.classList.contains("has-part")) c.querySelectorAll(".ghost").forEach(g => g.remove());
+  });
+  if (misses < 5 || awaitingPick()) return;
+  const h = nextHint();
+  const c = h && cellEl(h.x, h.y);
+  if (!c) return;
+  c.classList.add("hint-cell");
+  if (misses >= 7 && !c.classList.contains("has-part")) {
+    const pl = PLAYERS[h.owner];
+    c.innerHTML = `<span class="ghost" aria-hidden="true">${partSVG(h.part, pl.color, pl.dark)}</span>`;
+    c.setAttribute("aria-label", `Hint: a ${PART_NAMES[h.part]} could go here. Empty space ${h.x + 1}, ${h.y + 1}`);
+  } else if (!c.classList.contains("has-part")) {
+    c.setAttribute("aria-label", `Hint: a part could go here. Empty space ${h.x + 1}, ${h.y + 1}`);
+  }
+}
+
 function missed(result) {
   misses++;
-  say(stoppedMessage(result) + (misses >= 3 ? partHint() : ""));
+  const extra = misses >= 7 ? " Look at the ghost part!" : misses >= 5 ? " Look for the glowing space!" : "";
+  say(stoppedMessage(result) + (misses >= 3 ? partHint() : "") + extra);
+  drawParts();
   const c = cellEl(result.stoppedAt.x, result.stoppedAt.y);
   if (c) c.classList.add("stop-glow");
 }
@@ -988,6 +1029,8 @@ function go() {
 
 goBtn.addEventListener("click", go);
 resetBtn.addEventListener("click", reset);
+// Skip is always there (chosen in the plan). The level isn't marked solved, so it stays open to come back to.
+document.getElementById("skip").addEventListener("click", () => loadLevel(levelIndex === LEVELS.length - 1 ? 0 : levelIndex + 1));
 window.addEventListener("resize", () => { if (treatAt) placeTreat(treatAt.x, treatAt.y, true); });
 // ---- How-parts-work tip: shown once on the first visit, and again from the ? button. ----
 const TIP_KEY = "contraption-workshop.tipSeen";

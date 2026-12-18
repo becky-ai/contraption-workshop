@@ -53,16 +53,15 @@ Wording and small choices Claude made without a check-in. Change any of them in 
 - The stopped-message variants (edge, wall, on a part, bump, loop) and the "Maybe a … could help?" hint, listed above.
 - The tip picture captions: "✓ From the top: whoosh!" and "✗ Into the side: bonk!".
 - "Solved levels cleared ✓", shown after "Clear solved levels" is tapped.
+- Stage 1: the hint thresholds' message endings (" Look for the glowing space!", " Look at the ghost part!"), the label "Skip ▶", its grey-blue colour like Reset, and Skip going to the next level (wrapping) rather than a level picker.
 
 ## Stages
 Start a fresh session for each stage and paste its start prompt. The model is a suggestion.
 
-**Stage 1: Hints and Skip.** Suggested model: Sonnet 5.5 (UI work on existing code). No check-in needed.
-- Hint stage 2: after 5 misses, highlight the cell where the suggested part goes.
-- Hint stage 3: after 7 misses, show a ghost part there.
-- A **Skip ▶** button that's always there. A skipped level stays open, with no ✓.
-- Reuse `partHint()`, `missed()` and `misses`.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 1. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+**Stage 1: Hints and Skip. DONE.** Next up is stage 2.
+- Misses ≥ 3: text hint (as before). ≥ 5: the suggested space glows (dashed amber frame, pulsing; still with reduced motion) and the message adds " Look for the glowing space!". ≥ 7: a half-see-through ghost of the part shows there and the message adds " Look at the ghost part!". Built with `nextHint()` (prefers a free space) and `drawHint()`, which `drawParts()` calls, so the hint moves as parts are placed. Works on pick-the-bowl levels after the pick. Hints reset when a level loads.
+- **Skip ▶** sits beside GO and Reset (96px wide, 56px tall), always there while building. It goes to the next level (the last wraps to level 1) and leaves no ✓, so the level stays open.
+- Tested: headless check `[]`; Playwright run at phone size covered hints at misses 1–7, the hint cell size, Skip (no ✓, wraps, hints reset), winning a level after skipping another, and a pick-the-bowl level.
 
 **Stage 2: ⚙️ Grown-ups panel.** Suggested model: Sonnet 5.5. No check-in needed.
 - A gear button opens a panel with:
