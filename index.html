@@ -817,6 +817,12 @@ function moveTreat(x, y, instant) {
   placeTreat(x, y, instant);
 }
 
+// Everyone playing this level, e.g. "🐹 Ana and 🦄 Sam" (or "A, B and C").
+function teamNames() {
+  const labels = Object.keys(level.trays).map(id => PLAYERS[id].label);
+  return labels.length < 2 ? labels.join("") : labels.slice(0, -1).join(", ") + " and " + labels[labels.length - 1];
+}
+
 function celebrate() {
   const cel = document.getElementById("celebrate");
   const colors = ["var(--p1)", "var(--p2)", "var(--go)", "var(--card)", "var(--treat)"];
@@ -827,7 +833,9 @@ function celebrate() {
   }
   const last = levelIndex === LEVELS.length - 1;
   cel.innerHTML = `<div class="confetti">${confetti}</div>
-    <div class="banner" role="status">🎉 You did it! 🎉<small>The treat landed in the bowl</small></div>`;
+    <div class="banner" role="status">🎉 You did it! 🎉<small></small></div>`;
+  // "🐹 Ana and 🦄 Sam got the treat to the bowl" (chosen by the user). Names are typed in, so set as text.
+  cel.querySelector("small").textContent = `${teamNames()} got the treat to the bowl`;
   cel.hidden = false;
   // The buttons sit beside/below the board so the whole contraption stays visible.
   document.getElementById("next").textContent = last ? "Back to level 1" : "Next level ▶";
