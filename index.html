@@ -274,12 +274,6 @@
   }
   .companions button span { font-size: 30px; line-height: 1; }
   .companions button[aria-pressed="true"] { border-color: var(--pcd); box-shadow: 0 0 0 4px var(--pc); }
-  #clear-progress {
-    min-height: 48px; padding: 0 18px; border-radius: 12px; cursor: pointer;
-    font: inherit; font-size: 17px; background: transparent; color: var(--ink); border: 2px solid var(--reset);
-  }
-  #clear-progress[hidden] { display: none; }
-  #clear-progress:disabled { opacity: 0.7; cursor: default; }
   #setup-done {
     min-height: 56px; padding: 0 24px; border: none; border-radius: 14px; cursor: pointer;
     font: inherit; font-size: 22px; font-weight: bold;
@@ -314,12 +308,47 @@
     .confetti i { animation: none; top: var(--y); }
     .banner { animation: none; }
   }
+  /* "Calmer motion" switch in the grown-ups panel: same as the system setting. */
+  .calm .cell.stop-glow, .calm .cell.hint-cell { animation: none; }
+  .calm #treat { transition: none; }
+  .calm .confetti i { animation: none; top: var(--y); }
+  .calm .banner { animation: none; }
+  /* Grown-ups panel (⚙️ button by the title). */
+  #grownups-btn {
+    min-height: 48px; min-width: 48px; padding: 0 14px; font: inherit; font-size: 18px; font-weight: bold;
+    border-radius: 12px; cursor: pointer;
+    background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge);
+  }
+  #grownups { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.7); }
+  #grownups[hidden] { display: none; }
+  #grownups .card {
+    background: var(--card); color: var(--card-ink); border-radius: 18px; border-top: 8px solid var(--reset);
+    padding: 18px 20px 20px; width: min(100%, 440px); display: flex; flex-direction: column; gap: 12px;
+  }
+  #grownups h2 { margin: 0; font-size: clamp(24px, 6vw, 30px); text-align: center; }
+  #grownups .opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px;
+    padding: 6px 12px; border: 2px solid var(--line); border-radius: 12px; font-size: 18px; font-weight: bold;
+  }
+  #grownups .opt small { display: block; font-weight: normal; font-size: 14px; }
+  #grownups .opt button {
+    min-height: 48px; min-width: 84px; padding: 0 12px; border-radius: 12px; cursor: pointer;
+    font: inherit; font-size: 17px; font-weight: bold; background: #fff; color: var(--card-ink); border: 3px solid var(--line);
+  }
+  #grownups .opt button[aria-pressed="true"] { background: var(--go); border-color: var(--go-dark); }
+  #grownups .opt button.plain { background: transparent; border-color: var(--reset); }
+  #grownups .opt button:disabled { opacity: 0.7; cursor: default; }
+  #grownups-ok {
+    min-height: 56px; border: none; border-radius: 14px; cursor: pointer; font: inherit; font-size: 22px; font-weight: bold;
+    background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark);
+  }
 </style>
 </head>
 <body>
   <header>
     <h1>Contraption Workshop</h1>
     <button id="players-btn" hidden>👥 Players</button>
+    <button id="grownups-btn" aria-label="Grown-ups settings">⚙️</button>
   </header>
   <section id="setup" hidden aria-labelledby="setup-title">
     <h2 id="setup-title">Who's playing?</h2>
@@ -329,7 +358,6 @@
     </div>
     <div id="setup-cards"></div>
     <button id="setup-done">Let's build! ▶</button>
-    <button id="clear-progress" hidden>Clear solved levels</button>
   </section>
   <nav id="levels" aria-label="Levels"></nav>
   <div id="tip" hidden>
@@ -338,6 +366,15 @@
       <p id="tip-text">Parts only work when the treat falls onto them from above.</p>
       <div class="examples"></div>
       <button id="tip-ok">Got it!</button>
+    </div>
+  </div>
+  <div id="grownups" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="grownups-title">
+      <h2 id="grownups-title">⚙️ Grown-ups</h2>
+      <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
+      <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
+      <div class="opt"><span>Solved levels<small id="solved-count"></small></span><button id="opt-clear" class="plain">Clear</button></div>
+      <button id="grownups-ok">Done</button>
     </div>
   </div>
   <div id="play">
@@ -857,6 +894,7 @@ function tapCell(x, y) {
     placed.splice(i, 1);           // tap a placed part to take it back
   } else if (selected && remaining(selected.owner, selected.part) > 0) {
     placed.push({ x, y, part: selected.part, owner: selected.owner });
+    blip("place");
   } else {
     say("Pick a part from a tray first, then tap here.");
     return;
@@ -1013,16 +1051,19 @@ function go() {
   reset();
   goBtn.disabled = true;
   const result = simulate(level, placed);
+  blip("go");
   let i = 0;
   timer = setInterval(() => {
     i++;
     if (i < result.ticks.length) {
-      moveTreat(result.ticks[i].x, result.ticks[i].y);
+      const t = result.ticks[i];
+      moveTreat(t.x, t.y);
+      if (t.heading === "up" && result.ticks[i - 1].heading !== "up") blip("bounce");   // just left a spring
       return;
     }
     clearInterval(timer); timer = null;
     goBtn.disabled = false;
-    if (result.outcome === "win") celebrate();
+    if (result.outcome === "win") { blip("win"); celebrate(); }
     else missed(result);
   }, 250);
 }
@@ -1146,10 +1187,6 @@ function openSetup() {
     cards.appendChild(card);
   }
   showFirst();
-  const clearBtn = document.getElementById("clear-progress");
-  clearBtn.hidden = progress.solved.length === 0;
-  clearBtn.disabled = false;
-  clearBtn.textContent = "Clear solved levels";
   clearInterval(timer); timer = null;
   setupEl.hidden = false;
   document.getElementById("play").hidden = true;
@@ -1181,12 +1218,81 @@ function closeSetup() {
 }
 
 document.getElementById("setup-done").addEventListener("click", closeSetup);
-document.getElementById("clear-progress").addEventListener("click", e => {
-  progress.solved = [];
-  saveProgress();
-  e.currentTarget.textContent = "Solved levels cleared ✓";
-  e.currentTarget.disabled = true;
+
+// ---- Grown-ups panel: sound (off by default), calmer motion, clear solved levels. Saved in localStorage. ----
+const SETTINGS_KEY = "contraption-workshop.settings";
+const settings = { sound: false, calm: false };
+try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}); } catch { /* no saved settings */ }
+settings.sound = settings.sound === true; settings.calm = settings.calm === true;
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode */ } }
+function applySettings() { document.documentElement.classList.toggle("calm", settings.calm); }
+
+// Simple WebAudio blips: no sound files, no network. The context is only made once sound is on.
+let audio = null;
+function blip(kind) {
+  if (!settings.sound) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const notes = { place: [[520, 0.07]], go: [[392, 0.09], [523, 0.12]], bounce: [[300, 0.06], [600, 0.1]],
+                    win: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.25]] }[kind];
+    let t = audio.currentTime;
+    for (const [freq, len] of notes) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.15, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + len + 0.02);
+      t += len;
+    }
+  } catch { /* no audio available: stay quiet */ }
+}
+
+const gu = document.getElementById("grownups");
+let guReturn = null;
+function showGrownups() {
+  const sound = document.getElementById("opt-sound"), calm = document.getElementById("opt-calm");
+  sound.textContent = settings.sound ? "On" : "Off"; sound.setAttribute("aria-pressed", settings.sound);
+  sound.setAttribute("aria-label", "Sound, " + (settings.sound ? "on" : "off"));
+  calm.textContent = settings.calm ? "On" : "Off"; calm.setAttribute("aria-pressed", settings.calm);
+  calm.setAttribute("aria-label", "Calmer motion, " + (settings.calm ? "on" : "off"));
+  const n = progress.solved.length;
+  document.getElementById("solved-count").textContent = n ? `${n} solved` : "None solved yet";
+  const clr = document.getElementById("opt-clear");
+  clr.disabled = n === 0; clr.textContent = "Clear";
+  guReturn = document.activeElement;
+  gu.hidden = false;
+  document.getElementById("grownups-ok").focus();
+}
+function closeGrownups() {
+  gu.hidden = true;
+  if (guReturn && document.body.contains(guReturn)) guReturn.focus();
+}
+document.getElementById("grownups-btn").addEventListener("click", showGrownups);
+document.getElementById("grownups-ok").addEventListener("click", closeGrownups);
+gu.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeGrownups();
+  if (e.key === "Tab") {   // keep focus inside the panel
+    const f = [...gu.querySelectorAll("button:not(:disabled)")];
+    const i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
 });
+document.getElementById("opt-sound").addEventListener("click", () => {
+  settings.sound = !settings.sound; saveSettings(); showGrownups(); blip("place");
+});
+document.getElementById("opt-calm").addEventListener("click", () => {
+  settings.calm = !settings.calm; saveSettings(); applySettings(); showGrownups();
+});
+document.getElementById("opt-clear").addEventListener("click", () => {
+  progress.solved = []; saveProgress(); buildLevelButtons();
+  document.getElementById("solved-count").textContent = "None solved yet";
+  const b = document.getElementById("opt-clear"); b.textContent = "Cleared ✓"; b.disabled = true;
+});
+applySettings();
 playersBtn.addEventListener("click", openSetup);
 
 const savedSetup = loadSetup();

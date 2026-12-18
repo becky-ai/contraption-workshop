@@ -39,7 +39,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 ## Done in the "all five" session (choices made by the user upfront)
 - **More pick-the-bowl levels:** ★ 5 "High and low", ★ 6 "Long way, short way" (4× chute ←, 2× chute →) and ★ 7 "By the edge". Each spot was checked by `checkLevels()`, and both routes of every level win in the browser test. The level buttons now wrap onto two rows on phones.
 - **Names in the win banner:** the big line stays "🎉 You did it! 🎉", and the small line is "🐹 Ana and 🦄 Sam got the treat to the bowl" (`teamNames()`, set as text).
-- **Remember progress:** `contraption-workshop.progress` = `{ current, solved }`, stored by level **name**, so adding levels doesn't shift it. The game reopens on the last level. Solved levels get a green ✓ badge in the button's corner, and screen readers hear "…, solved". The setup screen has a "Clear solved levels" button, shown only when something is solved; it then reads "Solved levels cleared ✓" (*wording proposed, not yet approved*).
+- **Remember progress:** `contraption-workshop.progress` = `{ current, solved }`, stored by level **name**, so adding levels doesn't shift it. The game reopens on the last level. Solved levels get a green ✓ badge in the button's corner, and screen readers hear "…, solved". "Clear solved levels" now lives in the ⚙️ Grown-ups panel (stage 2).
 - **Show the rule:** the first time the play screen appears, a tip card: "Drop it in from the top!" / "Parts only work when the treat falls onto them from above." It has two small pictures, "✓ From the top: whoosh!" and "✗ Into the side: bonk!" (*captions proposed*), and a "Got it!" button. It's remembered in `contraption-workshop.tipSeen`. A "?" button after the level buttons ("How parts work") shows it again, and Escape closes it.
 - **Friendlier "stopped" messages:** the ⭐ player's companion speaks, and the cell where the treat stopped glows (a still outline with reduced motion). `simulate()` now returns `reason: "edge" | "wall" | "bump"`. Messages (*variants proposed in the chosen style*):
   - edge: "🦄 Ooh, so close! It stopped at the edge of the board. Could a part help it keep going?"
@@ -52,7 +52,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
 - The stopped-message variants (edge, wall, on a part, bump, loop) and the "Maybe a … could help?" hint, listed above.
 - The tip picture captions: "✓ From the top: whoosh!" and "✗ Into the side: bonk!".
-- "Solved levels cleared ✓", shown after "Clear solved levels" is tapped.
+- Stage 2 wording: panel title "⚙️ Grown-ups", the hints under Sound / Calmer motion, the On/Off and "Clear" / "Cleared ✓" button labels, and the blip tunes and pitches.
 - Stage 1: the hint thresholds' message endings (" Look for the glowing space!", " Look at the ghost part!"), the label "Skip ▶", its grey-blue colour like Reset, and Skip going to the next level (wrapping) rather than a level picker.
 
 ## Stages
@@ -63,12 +63,12 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - **Skip ▶** sits beside GO and Reset (96px wide, 56px tall), always there while building. It goes to the next level (the last wraps to level 1) and leaves no ✓, so the level stays open.
 - Tested: headless check `[]`; Playwright run at phone size covered hints at misses 1–7, the hint cell size, Skip (no ✓, wraps, hints reset), winning a level after skipping another, and a pick-the-bowl level.
 
-**Stage 2: ⚙️ Grown-ups panel.** Suggested model: Sonnet 5.5. No check-in needed.
-- A gear button opens a panel with:
-  - Sound, off by default: simple WebAudio blips for place, GO, bounce and win (no sound files, no network).
-  - Reduced motion, on top of the system setting.
-  - "Clear solved levels", moved there from setup.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 2. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+**Stage 2: ⚙️ Grown-ups panel. DONE.** Next up is stage 3.
+- A ⚙️ button (48px+) sits by 👥 Players in the header and opens a panel (Escape or "Done" closes it; focus stays inside). Saved in `contraption-workshop.settings` = `{ sound, calm }`.
+- **Sound** (off by default): WebAudio blips made with oscillators, no files or network. `blip(kind)` plays for place, GO, bounce (when the treat leaves a spring) and win. The audio context is only created once sound is on.
+- **Calmer motion**: puts a `calm` class on `<html>`, which switches off the same animations as the system reduced-motion setting (which still works too).
+- **Solved levels**: "Clear" moved here from the setup screen (which no longer has the button).
+- Tested: headless check `[]`; Playwright at phone size covered the toggles, saving and reloading, clearing ✓ badges, and a win with sound on, with no console errors. Not heard on a real device.
 
 **Stage 3: New parts (v1).** Suggested model: Opus 5.5 (sim rules and level design need careful reasoning). **Check in upfront** on how each part behaves.
 - Trampoline, fan, conveyor and door/switch, given to trays per the Players table in PLAN.md.
