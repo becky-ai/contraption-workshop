@@ -191,38 +191,56 @@
 // Parts are placed on empty cells: { x, y, part } with part 'chuteR' (→: in the top, out the right), 'chuteL' (←) or 'spring'.
 const LEVELS = [
   {
-    name: "Under and up",
+    name: "Step down",
     grid: [
-      "D#......",
-      ".#...#..",
-      ".#......",
-      ".#B.....",
+      "D.......",
+      ".....#..",
+      ".##.....",
+      "..B#....",
       "......#.",
       "........",
     ],
     trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { spring: 1 } },
     solution: [
-      { x: 0, y: 5, part: "chuteR" },
-      { x: 1, y: 5, part: "chuteR" },
+      { x: 0, y: 3, part: "chuteR" },
+      { x: 1, y: 4, part: "chuteR" },
       { x: 2, y: 5, part: "spring" },
     ],
   },
   {
-    name: "Round the curtain",
+    name: "Down the stairs",
     grid: [
-      "....#D..",
-      "..#.#...",
-      "..#.#...",
-      "..B.#...",
+      "....D...",
+      "........",
+      ".##.....",
+      "#B......",
       "........",
       "........",
     ],
     trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { spring: 1 } },
     solution: [
-      { x: 5, y: 5, part: "chuteL" },
-      { x: 4, y: 5, part: "chuteL" },
-      { x: 3, y: 5, part: "chuteL" },
-      { x: 2, y: 5, part: "spring" },
+      { x: 4, y: 1, part: "chuteL" },
+      { x: 3, y: 3, part: "chuteL" },
+      { x: 2, y: 4, part: "chuteL" },
+      { x: 1, y: 5, part: "spring" },
+    ],
+  },
+  {
+    name: "Zig-zag",
+    grid: [
+      "....D...",
+      "........",
+      "...##...",
+      "..#B....",
+      "........",
+      "........",
+    ],
+    trays: { p1: { chuteL: 2, chuteR: 2 }, p2: { spring: 1 } },
+    solution: [
+      { x: 4, y: 1, part: "chuteR" },
+      { x: 5, y: 3, part: "chuteL" },
+      { x: 4, y: 4, part: "chuteL" },
+      { x: 3, y: 5, part: "spring" },
     ],
   },
 ];
@@ -281,6 +299,39 @@ function simulate(level, placed = []) {
   return { ticks, outcome: "loop", stoppedAt: pos };
 }
 
+// Every distinct way to solve a level with its trays. Parts only matter on cells
+// the treat visits, so parts are added one at a time along the current path, in
+// the order the treat reaches them. Returns a list of placements (each sorted).
+function findSolutions(level) {
+  const left = {};
+  for (const tray of Object.values(level.trays))
+    for (const [part, n] of Object.entries(tray)) left[part] = (left[part] || 0) + n;
+  const found = new Map();
+  (function search(placed, after) {
+    const r = simulate(level, placed);
+    if (r.outcome === "win") {
+      const key = placed.map(p => `${p.part}@${p.x},${p.y}`).sort().join(" ");
+      found.set(key, placed.map(p => ({ ...p })));
+      return;
+    }
+    const tried = new Set();
+    for (let i = after + 1; i < r.ticks.length; i++) {
+      const { x, y } = r.ticks[i];
+      if (tried.has(x + "," + y) || !canPlace(level, x, y) || placed.some(p => p.x === x && p.y === y)) continue;
+      tried.add(x + "," + y);
+      for (const part of Object.keys(left)) {
+        if (left[part] <= 0) continue;
+        left[part]--;
+        placed.push({ x, y, part });
+        search(placed, i - 1);
+        placed.pop();
+        left[part]++;
+      }
+    }
+  })([], -1);
+  return [...found.values()];
+}
+
 // Headless check: each level's known solution fits its trays, uses every
 // player's tray, and reaches the bowl. Returns a list of problems (empty = all good).
 function checkLevels() {
@@ -298,11 +349,15 @@ function checkLevels() {
     const r = simulate(level, level.solution);
     if (r.outcome !== "win") problems.push(`level ${i + 1}: solution ends '${r.outcome}' at ${r.stoppedAt.x},${r.stoppedAt.y}`);
     if (simulate(level, []).outcome === "win") problems.push(`level ${i + 1}: wins with no parts`);
+    for (const sol of findSolutions(level))
+      for (const [player, tray] of Object.entries(level.trays))
+        if (!sol.some(p => tray[p.part]))
+          problems.push(`level ${i + 1}: can be solved without ${player}'s tray: ${sol.map(p => `${p.part}@${p.x},${p.y}`).join(" ")}`);
   });
   return problems;
 }
 
-if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, canPlace };
+if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, canPlace, findSolutions };
 </script>
 
 <script>
@@ -461,7 +516,9 @@ function go() {
     goBtn.disabled = false;
     if (result.outcome === "win") say("🎉 Yum! The treat reached the bowl!");
     else if (result.outcome === "loop") say("Boing boing! It's going round in circles!");
-    else {
+    else if (result.bumped) {
+      say(`Bonk! It bumped into the side of the ${PART_NAMES[result.bumped.part]}.`);
+    } else {
       const p = placed.find(q => q.x === result.stoppedAt.x && q.y === result.stoppedAt.y);
       say(p ? `Ooh, so close! It stopped on the ${PART_NAMES[p.part]}.` : "Ooh, it stopped! So close — try again?");
     }

@@ -1,39 +1,36 @@
 # NEXT
 
-**Where we stopped:** v0 is playable apart from the celebration screen.
-- There are three parts: chute →, chute ← and the spring. The simulation rules below are now coded in the pure function `simulate(level, placed)`, in the `<script id="sim">` block.
-- There are two trays: Player 1 (pink, chutes) and Player 2 (blue, spring). Tap a part in a tray, then tap an empty space to place it. Tap a placed part to send it back to its tray. Each tray part shows how many are left. Parts are drawn as shapes with arrows, so the colour is never the only clue.
-- On laptops and TVs (wide landscape screens), GO and the trays sit beside the board so everything fits on a 720p screen. On phones they sit below the board.
-- Level 1 ("Under and up") was redesigned. Under these rules an empty cell always pulls the treat down, so a chute only pushes it one cell sideways and the treat never rises except on a spring. Now a wall cuts off the bowl from above. Solution: chute → at (0,5), chute → at (1,5), spring at (2,5), and the treat bounces up into the bowl. A brute-force search found no win that skips either tray.
+**Where we stopped:** v0 is playable with three levels, apart from the celebration screen.
+- **Parts:** chute → and chute ← (a bendy pipe: in the top, out the side) and the spring. They're drawn as shapes with arrows, so the colour is never the only clue. The ↘ ramp was replaced because its arrow suggested diagonal movement (chosen by the user).
+- **New rule (chosen by the user): parts only work when the treat drops onto them from above.** If the treat moves into a chute or spring sideways or from below, it bumps into it and stops next to it, with the message "Bonk! It bumped into the side of the chute →." (proposed wording; the user didn't object). So chutes are laid out as staircases. The spring is only useful for bouncing up into a covered bowl, and the treat must arrive above it sideways from a chute.
+- **Trays:** Player 1 (pink, chutes) and Player 2 (blue, spring). Tap a part, then an empty space; tap a placed part to take it back. Tapping the selected tray part again deselects it.
+- **Levels** (all chosen by the user from sketches; buttons 1–3 above the board, and switching clears the parts):
+  1. "Step down": 2× chute → and the spring. 1 solution.
+  2. "Down the stairs": 3× chute ← and the spring. 2 solutions.
+  3. "Zig-zag": chute → first, then 2× chute ← back under a roof, then the spring. 1 solution.
+- **Layout:** colour scheme E "Night sky", with a bright amber GO with navy text. On laptops and TVs, GO and the trays sit beside the board.
 - A win currently only shows the message "🎉 Yum! The treat reached the bowl!".
 
 Headless check, which should print `[]`:
 ```
 node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={exports:{}};new Function("module",h.match(/<script id="sim">([\s\S]*?)<\/script>/)[1])(m);console.log(m.exports.checkLevels())'
 ```
-`checkLevels()` confirms that each level's solution fits its trays, uses every player's tray, reaches the bowl, and that the empty board does not win.
-
-**Colour scheme E ("Night sky") is applied.** All the colours are named in one block at the top of `index.html`. The GO button is the bright amber (`#f0a92c`) with navy text, which the user chose over a darker amber. Message text is navy on the pale card.
-
-**Ramps are now chutes** (chosen by the user from four options). The ramp arrow suggested diagonal movement, but the treat really goes straight across. A chute is a bendy pipe: the treat goes in the top and out the side, then falls. The rules are unchanged; only the picture, the names (`chuteR`/`chuteL`, "chute →"/"chute ←") and the wording changed.
-
-**Level 2 is in: "Round the curtain"** (layout B, chosen by the user from three sketches). A tall wall and a covered bowl: the treat goes left under the wall, then springs up. Player 1 has 3× chute ← and 1× chute →; Player 2 has the spring. There are 9 ways to solve it, all needing the spring. Level buttons "1" and "2" sit above the board (also chosen by the user). Switching level clears the placed parts.
+`checkLevels()` confirms that each level's stored solution fits its trays and reaches the bowl, that the empty board doesn't win, and (using `findSolutions()`) that **every** possible solution needs every player's tray. `findSolutions(level)` lists every distinct way to solve a level, which is handy for sketching new ones.
 
 **Candidate next steps (you pick one; each is a 20–30 min session):**
-1. **Celebration screen.** When the treat reaches the bowl, show a papercraft overlay (bowl, confetti, "Yum!") with a "Play again" button. This finishes v0. Before building it, I'll check the wording and look with you.
-2. **Level 3: "Either way round".** The user saw this layout as option C for level 2. Grid: `".....D..","........","....##..","....#B#.","........","........"`. Trays: Player 1 has 2× chute ← and 2× chute →, Player 2 has 1× spring. There are 12 ways to solve it, and every one uses all three part types. Solution: chute ← at (5,1) and (4,1), chute → at (3,5) and (4,5), spring at (5,5).
-3. **Setup screen (start of v1).** 1–4 players, with names and companions saved only in `localStorage`. The trays would use those names.
-4. **Remember progress.** Save the current level (and which levels have been solved) in `localStorage`, and mark solved levels on the level buttons.
+1. **Celebration screen.** When the treat reaches the bowl, show a papercraft overlay (bowl, confetti, "Yum!") with "Play again" and "Next level" buttons. This finishes v0. Before building it, I'll check the wording and look with you.
+2. **Setup screen (start of v1).** 1–4 players, with names and companions saved only in `localStorage`. The trays would use those names.
+3. **Remember progress.** Save the current level (and which levels are solved) in `localStorage`, and mark solved levels on the level buttons.
+4. **Show the rule.** A small first-time tip, or a ghost animation, showing that parts only work when the treat drops onto them from above. Players may not guess that rule.
 
-**Level design tip:** to sketch levels, count every way of solving a layout with a path-guided search. It adds parts only on cells the treat visits, in visit order, so it takes milliseconds rather than minutes. Each part on the path is either kept or swapped out. Check that every solution uses every player's tray.
-
-## Simulation rules for v0
+## Simulation rules
 - The treat has a position and a heading (down, left, right or up). On each tick it moves one cell.
 - Empty cell: heading becomes down (gravity). The exception is just after a spring, when the treat keeps going up for 2 cells.
 - Chute →: heading becomes right. Chute ←: heading becomes left.
-- Spring: heading becomes up for 2 cells, then the treat falls again.
+- Spring: heading becomes up for 2 cells, then the treat falls again (straight back onto the spring, if nothing else happens).
+- Parts only work when entered from above. Moving into a part sideways or upwards stops the treat in its current cell (`bumped` in the result).
 - A wall or the board edge in its path: the treat stops ("so close!").
-- Bowl: win.
+- Bowl (entered from any side): win.
 - Safety cap of 200 ticks, which ends in "it's going round in circles!"
 - Levels are stored as data: `{ name, grid: [...strings], trays: { p1: {chuteR:2, chuteL:1}, p2: {spring:1} }, solution: [{x, y, part}] }`. Parts can only go on empty `.` cells.
-- Design note: the treat only moves sideways on chutes (one cell per chute) and only rises on a spring, so design levels around short hops.
+- Design note: the treat moves one column per chute and must drop one row between chutes. To force the spring, put the bowl under a roof, two rows above the spring, with walls so a chute can't feed it from the side.
