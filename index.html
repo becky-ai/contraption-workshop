@@ -78,6 +78,20 @@
   /* Trays wait (dimmed) until the bowl is picked. */
   #trays.waiting .tray { opacity: 0.45; }
   .cell.has-part { border-style: solid; border-color: transparent; cursor: pointer; }
+  /* Doors: closed ones are like walls (planks and a lock); a switch opens them all. */
+  .cell.door {
+    background: repeating-linear-gradient(90deg, #9a6a3c 0 10px, #845a31 10px 13px);
+    border: 2px solid #5e3d1e; font-size: calc(var(--cellpx) * 0.42);
+  }
+  .cell.door.open { background: transparent; border: 3px dashed #9a6a3c; opacity: 0.8; }
+  /* Wind from a fan: faint arrows in the cells it reaches. */
+  .cell[data-wind] { position: relative; }
+  .cell[data-wind]::after {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: calc(var(--cellpx) * 0.4); font-weight: bold; letter-spacing: -0.1em; color: var(--p2-dark); opacity: 0.5; pointer-events: none;
+  }
+  .cell[data-wind="right"]::after { content: "›››"; }
+  .cell[data-wind="left"]::after { content: "‹‹‹"; }
   .cell svg, .tray-part svg { width: 88%; height: 88%; display: block; }
   #treat {
     position: absolute;
@@ -396,8 +410,10 @@
 
 <script id="sim">
 // ---- Pure simulation (no DOM). Kept separate so it can be tested headlessly. ----
-// Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl, '?' a bowl spot (pick-the-bowl levels).
-// Parts are placed on empty cells: { x, y, part } with part 'chuteR' (→: in the top, out the right), 'chuteL' (←) or 'spring'.
+// Optional intro: said when the level loads (levels that bring in a new part).
+// Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl, '?' a bowl spot (pick-the-bowl levels), 'G' a door (closed until a switch).
+// Parts are placed on empty cells: { x, y, part } with part 'chuteR' (→: in the top, out the right), 'chuteL' (←), 'spring',
+// 'trampR'/'trampL' (up 2, over 2), 'fanR'/'fanL' (wind 3 cells), 'beltR'/'beltL' (ride on top) or 'switch' (opens doors).
 const LEVELS = [
   {
     name: "Step down",
@@ -558,13 +574,131 @@ const LEVELS = [
         { x: 5, y: 5, part: "spring" },
       ],
     },
+  },  // ---- New parts (stage 3; how each part works was chosen by the user). Player 2 has the new part for now. ----
+  {
+    name: "Over the wall",
+    intro: "New part: the trampoline! The treat bounces up 2, then over 2, so it can jump a wall.",
+    grid: [
+      "D.......",
+      "........",
+      ".#######",
+      "........",
+      "...#....",
+      "...#B...",
+    ],
+    trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { trampR: 1 } },
+    solution: [{ x: 0, y: 3, part: "chuteR" }, { x: 1, y: 4, part: "chuteR" }, { x: 2, y: 5, part: "trampR" }],
+  },
+  {
+    name: "Along the shelf",
+    intro: "New part: the belt! The treat rides along the top. Put belts side by side to carry it further.",
+    grid: [
+      "D.......",
+      "...#....",
+      "...B....",
+      "...#....",
+      "........",
+      "........",
+    ],
+    trays: { p1: { chuteR: 1, chuteL: 1 }, p2: { beltR: 2 } },
+    solution: [{ x: 0, y: 1, part: "chuteR" }, { x: 1, y: 3, part: "beltR" }, { x: 2, y: 3, part: "beltR" }],
+  },
+  {
+    name: "Breezy",
+    intro: "New part: the fan! It blows the treat along for 3 spaces. Drop the treat into the wind!",
+    grid: [
+      "D.......",
+      "........",
+      ".######.",
+      "........",
+      "#....B..",
+      "........",
+    ],
+    trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { fanR: 1 } },
+    solution: [{ x: 0, y: 3, part: "chuteR" }, { x: 1, y: 4, part: "fanR" }],
+  },
+  {
+    name: "Knock knock",
+    intro: "New part: the switch! When the treat drops onto it, click! Every door opens.",
+    grid: [
+      ".....D..",
+      "..#.....",
+      "........",
+      "........",
+      "...G.#..",
+      "..#B#...",
+    ],
+    trays: { p1: { chuteL: 2, chuteR: 1 }, p2: { switch: 1 } },
+    solution: [{ x: 5, y: 1, part: "chuteL" }, { x: 4, y: 2, part: "chuteL" }, { x: 3, y: 3, part: "switch" }],
+  },
+  {
+    name: "Hop back",
+    grid: [
+      ".....D..",
+      "........",
+      "...##...",
+      "........",
+      "..#.....",
+      ".B#.....",
+    ],
+    trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { trampL: 1 } },
+    solution: [{ x: 5, y: 3, part: "chuteL" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampL" }],
+  },
+  {
+    name: "Ride along",
+    grid: [
+      "......D.",
+      "........",
+      ".###....",
+      ".B......",
+      ".#......",
+      "........",
+    ],
+    trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { beltL: 2 } },
+    solution: [{ x: 6, y: 1, part: "chuteL" }, { x: 5, y: 2, part: "chuteL" }, { x: 4, y: 3, part: "chuteL" }, { x: 3, y: 4, part: "beltL" }, { x: 2, y: 4, part: "beltL" }],
+  },
+  {
+    name: "Gusty",
+    grid: [
+      ".......D",
+      "........",
+      ".#.#....",
+      "......#.",
+      "#......#",
+      "B.#.....",
+    ],
+    trays: { p1: { chuteL: 2, chuteR: 1 }, p2: { fanL: 2 } },
+    solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 2, part: "chuteL" }, { x: 5, y: 3, part: "fanL" }, { x: 1, y: 5, part: "fanL" }],
+  },
+  {
+    name: "Make room",
+    grid: [
+      "..D.....",
+      "........",
+      "..#..#..",
+      "........",
+      ".....G#.",
+      "....#B#.",
+    ],
+    trays: { p1: { chuteR: 3, chuteL: 1 }, p2: { switch: 1 } },
+    solution: [{ x: 2, y: 1, part: "chuteR" }, { x: 3, y: 2, part: "switch" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 4, part: "chuteR" }],
   },
 ];
 
-const PART_NAMES = { chuteR: "chute →", chuteL: "chute ←", spring: "spring" };
+const PART_NAMES = {
+  chuteR: "chute →", chuteL: "chute ←", spring: "spring",
+  trampR: "trampoline →", trampL: "trampoline ←", fanR: "fan →", fanL: "fan ←",
+  beltR: "belt →", beltL: "belt ←", switch: "switch",
+};
 const DIRS = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 const SPRING_LIFT = 2;   // cells the treat rises after a spring
+const TRAMP_LIFT = 2;    // a trampoline: up 2 cells...
+const TRAMP_HOP = 2;     // ...then 2 cells sideways at the top, so it can jump a wall (chosen by the user)
+const WIND = 3;          // a fan blows along its row for 3 cells (chosen by the user)
 const MAX_TICKS = 200;
+const SIDE = { chuteR: "right", chuteL: "left", trampR: "right", trampL: "left", fanR: "right", fanL: "left", beltR: "right", beltL: "left" };
+const isBelt = part => part === "beltR" || part === "beltL";
+const isFan = part => part === "fanR" || part === "fanL";
 
 function findCell(grid, ch) {
   for (let y = 0; y < grid.length; y++) {
@@ -593,72 +727,115 @@ function canPlace(level, x, y) {
   return y >= 0 && y < level.grid.length && x >= 0 && x < level.grid[0].length && level.grid[y][x] === ".";
 }
 
+// Where the wind blows: { "x,y": "right" | "left" } for the cells up to WIND along the row
+// in front of each fan. Wind stops at walls, closed doors, parts and the edge; the nearest fan wins.
+// parts: { "x,y": part }. Also used by the UI to draw the wind.
+function windCells(level, parts, open = false) {
+  const grid = level.grid, wind = {}, dist = {};
+  for (const [key, part] of Object.entries(parts)) {
+    if (!isFan(part)) continue;
+    const [fx, fy] = key.split(",").map(Number);
+    const d = part === "fanR" ? 1 : -1;
+    for (let k = 1; k <= WIND; k++) {
+      const cx = fx + d * k, c = grid[fy][cx];
+      if (c === undefined || c === "#" || (c === "G" && !open) || parts[cx + "," + fy]) break;
+      const ck = cx + "," + fy;
+      if (!(dist[ck] <= k)) { dist[ck] = k; wind[ck] = SIDE[part]; }
+    }
+  }
+  return wind;
+}
+
 // Parts only work when the treat drops onto them from above. Moving into a part
 // sideways or from below bumps into it, and the treat stops next to it.
-// Returns { ticks: [{x, y, heading}], outcome: 'win' | 'stopped' | 'loop', stoppedAt,
-//   reason?: 'edge' | 'wall' | 'bump' (when stopped), bumped? }
+// Belts are solid: the treat rides along the top of them, and moving into one always bumps.
+// Fans blow along their row for WIND cells; a treat that would fall there is blown sideways.
+// 'G' is a closed door (like a wall) until the treat drops onto a switch, which opens every door.
+// Returns { ticks: [{x, y, heading, opened?}], outcome: 'win' | 'stopped' | 'loop', stoppedAt,
+//   reason?: 'edge' | 'wall' | 'door' | 'bump' (when stopped), bumped? }
 function simulate(level, placed = []) {
   const grid = level.grid;
   const rows = grid.length, cols = grid[0].length;
   const parts = {};
   for (const p of placed) if (canPlace(level, p.x, p.y)) parts[p.x + "," + p.y] = p.part;
+  let open = false;   // have the doors been opened by a switch?
+  let wind = windCells(level, parts, open);
   const start = findCell(grid, "D");
   let pos = { x: start.x, y: start.y };
-  let lift = 0;  // cells of upward travel left after a spring
+  let lift = 0;                 // cells of upward travel left after a spring or trampoline
+  let hop = null, hopLeft = 0;  // sideways cells left at the top of a trampoline bounce
   const ticks = [{ x: pos.x, y: pos.y, heading: "down" }];
   for (let t = 0; t < MAX_TICKS; t++) {
     const part = parts[pos.x + "," + pos.y];
     let heading;
-    if (part === "chuteR") { heading = "right"; lift = 0; }
-    else if (part === "chuteL") { heading = "left"; lift = 0; }
-    else if (part === "spring") { heading = "up"; lift = SPRING_LIFT; }
-    else heading = lift > 0 ? "up" : "down";
+    if (part === "chuteR" || part === "chuteL" || isFan(part)) { heading = SIDE[part]; lift = 0; hopLeft = 0; }
+    else if (part === "spring") { heading = "up"; lift = SPRING_LIFT; hopLeft = 0; }
+    else if (part === "trampR" || part === "trampL") { heading = "up"; lift = TRAMP_LIFT; hop = SIDE[part]; hopLeft = TRAMP_HOP; }
+    else if (lift > 0) heading = "up";
+    else if (hopLeft > 0) { heading = hop; hopLeft--; }
+    else {
+      // Falling, unless it's riding on a belt or caught in the wind. (A switch lets it fall straight through.)
+      const below = parts[pos.x + "," + (pos.y + 1)];
+      heading = isBelt(below) ? SIDE[below] : wind[pos.x + "," + pos.y] || "down";
+    }
     if (heading === "up") lift--;
     const [dx, dy] = DIRS[heading];
     const nx = pos.x + dx, ny = pos.y + dy;
     if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) return { ticks, outcome: "stopped", stoppedAt: pos, reason: "edge" };
     if (grid[ny][nx] === "#") return { ticks, outcome: "stopped", stoppedAt: pos, reason: "wall" };
+    if (grid[ny][nx] === "G" && !open) return { ticks, outcome: "stopped", stoppedAt: pos, reason: "door" };
     const nextPart = parts[nx + "," + ny];
-    if (nextPart && heading !== "down") {
+    if (nextPart && (heading !== "down" || isBelt(nextPart))) {
       return { ticks, outcome: "stopped", stoppedAt: pos, reason: "bump", bumped: { x: nx, y: ny, part: nextPart } };
     }
     pos = { x: nx, y: ny };
-    ticks.push({ x: nx, y: ny, heading });
+    const tick = { x: nx, y: ny, heading };
+    if (nextPart === "switch" && !open) { open = true; tick.opened = true; wind = windCells(level, parts, open); }   // click! every door opens
+    ticks.push(tick);
     if (grid[ny][nx] === "B") return { ticks, outcome: "win", stoppedAt: pos };
   }
   return { ticks, outcome: "loop", stoppedAt: pos };
 }
 
-// Every distinct way to solve a level with its trays. Parts only matter on cells
-// the treat visits, so parts are added one at a time along the current path, in
-// the order the treat reaches them. Returns a list of placements (each sorted).
+// Every distinct way to solve a level with its trays. Parts are added one at a
+// time where they can change the treat's current path: on a cell it visits, a belt
+// under one, or a fan up to WIND cells along the row. A part that doesn't change
+// the path is skipped, so solutions have no spare parts. Returns a list of placements.
 function findSolutions(level) {
   const left = {};
   for (const tray of Object.values(level.trays))
     for (const [part, n] of Object.entries(tray)) left[part] = (left[part] || 0) + n;
-  const found = new Map();
-  (function search(placed, after) {
-    const r = simulate(level, placed);
-    if (r.outcome === "win") {
-      const key = placed.map(p => `${p.part}@${p.x},${p.y}`).sort().join(" ");
-      found.set(key, placed.map(p => ({ ...p })));
-      return;
-    }
+  const found = new Map(), seen = new Set();
+  const keyOf = placed => placed.map(p => `${p.part}@${p.x},${p.y}`).sort().join(" ");
+  const pathOf = r => r.outcome + ":" + r.ticks.map(t => t.x + "," + t.y + (t.opened ? "!" : "")).join(" ");   // a switch counts as a change
+  (function search(placed, r, after) {
+    const key = keyOf(placed);
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (r.outcome === "win") { found.set(key, placed.map(p => ({ ...p }))); return; }
+    const path = pathOf(r);
     const tried = new Set();
-    for (let i = after + 1; i < r.ticks.length; i++) {
-      const { x, y } = r.ticks[i];
-      if (tried.has(x + "," + y) || !canPlace(level, x, y) || placed.some(p => p.x === x && p.y === y)) continue;
-      tried.add(x + "," + y);
+    let i = 0;   // parts are added in the order the treat reaches them
+    const tryAt = (x, y, ok) => {
       for (const part of Object.keys(left)) {
-        if (left[part] <= 0) continue;
+        if (left[part] <= 0 || !ok(part) || tried.has(part + x + "," + y)) continue;
+        if (!canPlace(level, x, y) || placed.some(p => p.x === x && p.y === y)) continue;
+        tried.add(part + x + "," + y);
         left[part]--;
         placed.push({ x, y, part });
-        search(placed, i - 1);
+        const r2 = simulate(level, placed);
+        if (pathOf(r2) !== path) search(placed, r2, i - 1);
         placed.pop();
         left[part]++;
       }
+    };
+    for (i = after + 1; i < r.ticks.length; i++) {
+      const { x, y } = r.ticks[i];
+      tryAt(x, y, part => !isBelt(part));
+      tryAt(x, y + 1, isBelt);
+      for (let k = 1; k <= WIND; k++) { tryAt(x - k, y, isFan); tryAt(x + k, y, isFan); }
     }
-  })([], -1);
+  })([], simulate(level, []), -1);
   return [...found.values()];
 }
 
@@ -683,7 +860,10 @@ function checkLevels() {
 function checkOne(level, i, problems) {
   const left = {};
   for (const [player, tray] of Object.entries(level.trays))
-    for (const [part, n] of Object.entries(tray)) left[part] = (left[part] || 0) + n;
+    for (const [part, n] of Object.entries(tray)) {
+      if (!PART_NAMES[part]) problems.push(`${i}: unknown part '${part}' in ${player}'s tray`);
+      left[part] = (left[part] || 0) + n;
+    }
   for (const p of level.solution) {
     if (!canPlace(level, p.x, p.y)) problems.push(`${i}: can't place ${p.part} at ${p.x},${p.y}`);
     if (!(left[p.part]-- > 0)) problems.push(`${i}: not enough ${p.part} in the trays`);
@@ -699,7 +879,7 @@ function checkOne(level, i, problems) {
         problems.push(`${i}: can be solved without ${player}'s tray: ${sol.map(p => `${p.part}@${p.x},${p.y}`).join(" ")}`);
 }
 
-if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, canPlace, findSolutions, bowlSpots, withBowl };
+if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES };
 </script>
 
 <script>
@@ -746,6 +926,22 @@ function partSVG(part, fill, stroke) {
   const s = `fill="${fill}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
   if (part === "chuteR") return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 8 h30 v34 q0 14 14 14 h36 v32 h-50 q-30 0 -30 -30 z" ${s}/><path d="M27 18 v24 q0 30 30 30 h18 m-10 -10 l10 10 l-10 10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   if (part === "chuteL") return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M88 8 h-30 v34 q0 14 -14 14 h-36 v32 h50 q30 0 30 -30 z" ${s}/><path d="M73 18 v24 q0 30 -30 30 h-18 m10 -10 l-10 10 l10 10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const flip = part.endsWith("L") ? ` transform="matrix(-1 0 0 1 100 0)"` : "";   // ← parts are mirrored → parts
+  const arrow = `fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"`;
+  if (part === "trampR" || part === "trampL")   // up 2, then over 2
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><path d="M20 70 L12 92 M80 70 L88 92" ${arrow}/><rect x="6" y="58" width="88" height="13" rx="6" ${s}/>` +
+      `<path d="M24 50 V18 H76 m-12 -12 l12 12 l-12 12" ${arrow}/></g></svg>`;
+  if (part === "fanR" || part === "fanL")   // a round fan blowing to one side
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><circle cx="34" cy="50" r="28" ${s}/>` +
+      `<path d="M34 50 q-4 -18 10 -20 M34 50 q18 -2 16 14 M34 50 q-14 12 -24 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>` +
+      `<path d="M70 30 h18 M70 70 h18 M70 50 h22 m-9 -9 l9 9 l-9 9" ${arrow}/></g></svg>`;
+  if (part === "beltR" || part === "beltL")   // a belt the treat rides on top of
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><rect x="6" y="46" width="88" height="34" rx="17" ${s}/>` +
+      `<circle cx="24" cy="63" r="8" fill="#fff"/><circle cx="76" cy="63" r="8" fill="#fff"/>` +
+      `<path d="M22 24 H78 m-11 -11 l11 11 l-11 11" ${arrow}/></g></svg>`;
+  if (part === "switch")   // a push button on a base, with a key shape for the doors it opens
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 60 a22 22 0 0 1 44 0 z" ${s}/><rect x="10" y="60" width="80" height="20" rx="6" ${s}/>` +
+      `<path d="M50 12 v24 m-9 -9 l9 9 l9 -9" ${arrow}/></svg>`;
   if (part === "spring") return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="12" width="72" height="14" rx="5" ${s}/><polyline points="50,26 26,38 74,50 26,62 74,74 50,82" fill="none" stroke="${stroke}" stroke-width="7" stroke-linejoin="round"/><rect x="14" y="80" width="72" height="12" rx="5" ${s}/></svg>`;
   return "";
 }
@@ -808,7 +1004,8 @@ function buildBoard() {
     [...row].forEach((ch, x) => {
       const isEmpty = ch === ".", isSpot = ch === "?";
       const c = document.createElement(isEmpty || isSpot ? "button" : "div");
-      c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : isSpot ? " spot" : " empty");
+      c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : ch === "G" ? " door" : isSpot ? " spot" : " empty");
+      if (ch === "G") { c.innerHTML = `<span aria-hidden="true">🔒</span>`; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Closed door. A switch opens it."); }
       if (ICONS[ch]) c.textContent = ICONS[ch];
       c.dataset.x = x; c.dataset.y = y;
       if (isEmpty) c.addEventListener("click", () => tapCell(x, y));
@@ -839,7 +1036,19 @@ function drawParts() {
       ? `${PART_NAMES[p.part]} from ${PLAYERS[p.owner].label}. Tap to take it back.`
       : `Empty space ${+c.dataset.x + 1}, ${+c.dataset.y + 1}`);
   });
+  drawWind();
   drawHint();
+}
+
+// Faint arrows in the cells a fan's wind reaches (‹‹‹ or ›››), so the range is easy to see.
+function drawWind(open = doorsOpen) {
+  const parts = {};
+  for (const p of placed) parts[p.x + "," + p.y] = p.part;
+  const wind = windCells(level, parts, open);
+  board.querySelectorAll(".cell").forEach(c => {
+    const w = c.classList.contains("has-part") ? null : wind[c.dataset.x + "," + c.dataset.y];
+    if (w) c.dataset.wind = w; else delete c.dataset.wind;
+  });
 }
 
 function buildTrays() {
@@ -920,6 +1129,17 @@ function say(text) {
 }
 
 let treatAt = null;   // the treat's current cell, so it can be re-placed on resize
+let doorsOpen = false;   // opened by a switch during a run; closed again on reset
+
+function setDoors(open) {
+  doorsOpen = open;
+  board.querySelectorAll(".cell.door").forEach(c => {
+    c.classList.toggle("open", open);
+    c.querySelector("span").textContent = open ? "🔓" : "🔒";
+    c.setAttribute("aria-label", open ? "Open door." : "Closed door. A switch opens it.");
+  });
+  drawWind();
+}
 
 function moveTreat(x, y, instant) {
   treatAt = { x, y };
@@ -976,6 +1196,7 @@ function reset() {
   document.getElementById("celebrate-buttons").hidden = true;
   document.getElementById("controls").hidden = false;
   board.querySelectorAll(".stop-glow").forEach(c => c.classList.remove("stop-glow"));
+  setDoors(false);
   const s = findCell(level.grid, "D");
   moveTreat(s.x, s.y, true);
   goBtn.disabled = awaitingPick();
@@ -992,7 +1213,10 @@ function stoppedMessage(result) {
   const comp = COMPANIONS[first.companion];
   const who = comp ? comp.emoji + " " : "";
   if (result.outcome === "loop") return `${who}Boing boing! It's going round in circles! Could a part help it out?`;
+  if (result.reason === "bump" && result.bumped.part.startsWith("belt"))
+    return `${who}Bonk! It bumped into the ${PART_NAMES[result.bumped.part]}. Belts carry the treat along on top!`;
   if (result.reason === "bump") return `${who}Bonk! It bumped into the side of the ${PART_NAMES[result.bumped.part]}. Try dropping it in from the top!`;
+  if (result.reason === "door") return `${who}Ooh, so close! It stopped at the closed door. Could a switch open it?`;
   const on = placed.find(q => q.x === result.stoppedAt.x && q.y === result.stoppedAt.y);
   const where = on ? `on the ${PART_NAMES[on.part]}` : result.reason === "edge" ? "at the edge of the board" : "by the wall";
   return `${who}Ooh, so close! It stopped ${where}. Could ${on ? "another" : "a"} part help it keep going?`;
@@ -1058,6 +1282,7 @@ function go() {
     if (i < result.ticks.length) {
       const t = result.ticks[i];
       moveTreat(t.x, t.y);
+      if (t.opened) { setDoors(true); blip("click"); }
       if (t.heading === "up" && result.ticks[i - 1].heading !== "up") blip("bounce");   // just left a spring
       return;
     }
@@ -1131,6 +1356,7 @@ function loadLevel(i) {
   buildTrays();
   drawParts();
   reset();
+  if (level.intro) say(level.intro);   // a level that brings in a new part says how it works
 }
 
 // ---- Setup screen ----
@@ -1234,7 +1460,7 @@ function blip(kind) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === "suspended") audio.resume();
-    const notes = { place: [[520, 0.07]], go: [[392, 0.09], [523, 0.12]], bounce: [[300, 0.06], [600, 0.1]],
+    const notes = { place: [[520, 0.07]], go: [[392, 0.09], [523, 0.12]], bounce: [[300, 0.06], [600, 0.1]], click: [[880, 0.04], [660, 0.05]],
                     win: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.25]] }[kind];
     let t = audio.currentTime;
     for (const [freq, len] of notes) {

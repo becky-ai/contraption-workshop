@@ -1,6 +1,6 @@
 # NEXT
 
-**Where we stopped:** v0 is complete: three levels, two trays and a celebration. Since then: the setup screen, ⭐ Goes first, four pick-the-bowl levels (★ 4–7), names in the win banner, saved progress, a first-time tip card, and friendlier "stopped" messages.
+**Where we stopped:** stages 1–3 are done. Stage 3 added four new parts (trampoline, fan, belt, door and switch) and 8 levels for them (levels 8–15). **Next up is stage 4** (1, 3 and 4 players).
 - **Parts:** chute → and chute ← (a bendy pipe: in the top, out the side) and the spring. They're drawn as shapes with arrows, so the colour is never the only clue. The ↘ ramp was replaced because its arrow suggested diagonal movement (chosen by the user).
 - **New rule (chosen by the user): parts only work when the treat drops onto them from above.** If the treat moves into a chute or spring sideways or from below, it bumps into it and stops next to it, with the message "Bonk! It bumped into the side of the chute →." (proposed wording; the user didn't object). So chutes are laid out as staircases. The spring is only useful for bouncing up into a covered bowl, and the treat must arrive above it sideways from a chute.
 - **Trays:** Player 1 (pink, chutes) and Player 2 (blue, spring). Tap a part, then an empty space; tap a placed part to take it back. Tapping the selected tray part again deselects it.
@@ -50,6 +50,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 
 ## Proposed (user may tweak)
 Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
+- Stage 3: the 8 level layouts and names, putting them after ★ 7 as levels 8–15 (so the old numbers don't change), the four "New part: …" intro lines, the belt-bump and closed-door messages, the part drawings (trampoline with ↑→ arrow, round fan with wind lines, belt with wheels, push-button switch with ↓), the door look (wooden planks with 🔒 / 🔓), the faint wind arrows, and the switch "click" blip.
 - The stopped-message variants (edge, wall, on a part, bump, loop) and the "Maybe a … could help?" hint, listed above.
 - The tip picture captions: "✓ From the top: whoosh!" and "✗ Into the side: bonk!".
 - Stage 2 wording: panel title "⚙️ Grown-ups", the hints under Sound / Calmer motion, the On/Off and "Clear" / "Cleared ✓" button labels, and the blip tunes and pitches.
@@ -70,13 +71,21 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - **Solved levels**: "Clear" moved here from the setup screen (which no longer has the button).
 - Tested: headless check `[]`; Playwright at phone size covered the toggles, saving and reloading, clearing ✓ badges, and a win with sound on, with no console errors. Not heard on a real device.
 
-**Stage 3: New parts (v1).** Suggested model: Opus 5.5 (sim rules and level design need careful reasoning). **Check in upfront** on how each part behaves.
-- Trampoline, fan, conveyor and door/switch, given to trays per the Players table in PLAN.md.
-- Sim rules, `checkLevels`, and 2–3 levels per part.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 3. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+**Stage 3: New parts. DONE.** Next up is stage 4.
+- **How each part behaves (all chosen by the user):**
+  - **Trampoline → / ←** ("hop over"): dropped onto from above, the treat goes up 2, then 2 cells sideways, then falls. It jumps a wall 1 cell wide and up to 2 tall. (At first it moved 1 cell sideways, but then it lands on top of the wall. The user picked "over 2".)
+  - **Fan → / ←** (wind 3 cells long): the 3 cells in front of the fan are windy, and the wind stops at walls, closed doors, parts and the edge. A treat that would fall in a windy cell, or that drops onto the fan, is blown sideways. It comes out 1 cell past the end of the wind (like a chute's exit), then falls. Windy cells show faint ››› / ‹‹‹ arrows.
+  - **Belt → / ←** (ride on top): belts are solid. A treat with a belt under it rides along the row above it, and belts side by side carry it further. It falls off the end. Moving into a belt from any side stops the treat ("Bonk! It bumped into the belt →. Belts carry the treat along on top!").
+  - **Door and switch** (the switch opens the doors): doors are `G` in the grid, drawn as planks with 🔒, and act like walls. When the treat drops onto a switch (click!), every door opens for the rest of the run (🔓, dashed outline) and the treat falls on through. Reset closes them. Stopping at a closed door says "Ooh, so close! It stopped at the closed door. Could a switch open it?"
+- **Trays (chosen by the user):** while there are only 2 players, Player 1 keeps the chutes and Player 2 gets the level's new part. **In stage 4, fans and switches move to the grown-ups' trays** (and trampolines and belts stay with the middle player).
+- **Levels 8–15:** the first level for each part introduces it, then there's a harder one for each. 8 "Over the wall" (trampoline), 9 "Along the shelf" (belt), 10 "Breezy" (fan), 11 "Knock knock" (switch), 12 "Hop back" (trampoline ←), 13 "Ride along" (belt ←, 1 solution), 14 "Gusty" (2× fan ←), 15 "Make room" (the chute staircase needs a gap to fit the switch). The intro levels have an `intro` line that shows in the message bar when they load, e.g. "New part: the fan! It blows the treat along for 3 spaces. Drop the treat into the wind!"
+- **Sim and checks:** `windCells()` is shared by `simulate()` and the UI. `simulate()` has a new stop reason, "door", and marks a tick `opened: true` when a switch opens the doors. `findSolutions()` now also tries belts under the path and fans up to 3 cells along the row. It skips parts that don't change the path (opening doors counts as a change), so solutions have no spare parts. The old levels' solution counts are unchanged. `checkLevels()` also reports unknown part names in trays.
+- **Sounds:** the trampoline uses the spring's bounce blip, and a switch makes a "click" blip.
+- Tested: headless check `[]`; Playwright at phone (390×844) and laptop (1280×800) sizes built and won all 8 new levels by tapping trays and cells. It also checked the intro lines, the door opening in the win, the door and belt messages, and the wind cells, with no console errors.
 
 **Stage 4: 1, 3 and 4 players.** Suggested model: Opus 5.5. **Check in upfront** on how single-player suggestions behave and how 3–4 players split the trays.
 - Enable the 1, 3 and 4 player counts, add trays p3/p4, and re-split level trays by player.
+- From stage 3: move fans and switches to the grown-ups' trays (levels 10, 11, 14, 15), and keep trampolines and belts with the middle player.
 - Single player: the companion "owns" the second tray and suggests moves using `findSolutions`.
 - Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 4. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
 
@@ -98,10 +107,15 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - Chute →: heading becomes right. Chute ←: heading becomes left.
 - Spring: heading becomes up for 2 cells, then the treat falls again (straight back onto the spring, if nothing else happens).
 - Parts only work when entered from above. Moving into a part sideways or upwards stops the treat in its current cell (`bumped` in the result).
+- Trampoline → / ←: up 2, then 2 sideways, then falls (jumps a wall up to 2 tall).
+- Fan → / ←: wind in the 3 cells in front (stopped by walls, closed doors, parts and the edge). A treat that would fall in the wind, or that drops onto the fan, is blown sideways instead.
+- Belt → / ←: solid. If the cell below the treat is a belt, the treat moves along instead of falling. Moving into a belt always bumps.
+- Switch: dropping onto it opens every door (`G`) and the treat keeps falling. Closed doors are like walls (`reason: "door"`).
+- Order each tick: part in this cell (chute, fan, spring, trampoline) → rising after a bounce → the trampoline's sideways hop → otherwise falling, unless it's riding a belt or in the wind.
 - A wall or the board edge in its path: the treat stops ("so close!").
 - Bowl (entered from any side): win.
 - `?` (pick-the-bowl levels): a bowl spot. `withBowl(level, x, y)` makes the picked one the bowl and the rest empty before simulating.
-- A stopped result also says why: `reason` is "edge", "wall" or "bump".
+- A stopped result also says why: `reason` is "edge", "wall", "door" or "bump".
 - Safety cap of 200 ticks, which ends in "it's going round in circles!"
-- Levels are stored as data: `{ name, grid: [...strings], trays: { p1: {chuteR:2, chuteL:1}, p2: {spring:1} }, solution: [{x, y, part}] }`. Parts can only go on empty `.` cells.
+- Levels are stored as data: `{ name, intro?, grid: [...strings], trays: { p1: {chuteR:2, chuteL:1}, p2: {spring:1} }, solution: [{x, y, part}] }`. Parts can only go on empty `.` cells.
 - Design note: the treat moves one column per chute and must drop one row between chutes. To force the spring, put the bowl under a roof, two rows above the spring, with walls so a chute can't feed it from the side.
