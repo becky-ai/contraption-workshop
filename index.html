@@ -224,8 +224,19 @@
     box-shadow: 0 3px 0 var(--line);
     padding: 10px 14px 14px; width: min(100%, 340px);
     display: flex; flex-direction: column; gap: 10px;
+    position: relative;
   }
-  .player-card h3 { margin: 0; font-size: 20px; color: var(--pcd); }
+  .player-card h3 { margin: 0; font-size: 20px; color: var(--pcd); padding-right: 64px; min-height: 52px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  /* "Goes first": one player has the star (chosen by the user: star in the card corner, style B). */
+  .first-btn {
+    position: absolute; top: 10px; right: 10px;
+    width: 52px; height: 52px; padding: 0;
+    border-radius: 26px; border: 3px solid var(--line); background: #fff;
+    font: inherit; font-size: 26px; line-height: 1; color: #6b7593; cursor: pointer;
+  }
+  .first-btn[aria-pressed="true"] { background: var(--go); border-color: var(--go-dark); color: var(--card-ink); }
+  .first-badge { padding: 2px 10px; border-radius: 12px; background: var(--go); color: var(--card-ink); font-size: 14px; }
+  .first-badge[hidden] { display: none; }
   .player-card label { font-weight: bold; font-size: 17px; display: flex; flex-direction: column; gap: 4px; }
   .player-card input {
     font: inherit; font-size: 22px; min-height: 52px; padding: 0 12px;
@@ -474,15 +485,21 @@ const COMPANIONS = {
   cat: { emoji: "🐱", name: "Cat" },
 };
 const SETUP_KEY = "contraption-workshop.players";
-// Saved shape: { count: 2, players: { p1: { name, companion }, p2: {...} } }. Only ever in localStorage.
+// Saved shape: { count: 2, first: "p1", players: { p1: { name, companion }, p2: {...} } }. Only ever in localStorage.
 function loadSetup() {
   try { return JSON.parse(localStorage.getItem(SETUP_KEY)); } catch { return null; }
 }
 function saveSetup(setup) {
   try { localStorage.setItem(SETUP_KEY, JSON.stringify(setup)); } catch { /* private mode: just don't remember */ }
 }
+// Who goes first: the saved choice if it names a player, else Player 1 (older saves have none).
+function firstPlayer(setup) {
+  return setup && PLAYERS[setup.first] ? setup.first : "p1";
+}
 function applySetup(setup) {
+  const first = firstPlayer(setup);
   for (const id of Object.keys(PLAYERS)) {
+    PLAYERS[id].first = id === first;
     const p = setup && setup.players && setup.players[id];
     const fallback = `Player ${id.slice(1)}`;
     const name = (p && typeof p.name === "string" && p.name.trim()) || fallback;
@@ -561,7 +578,7 @@ function buildTrays() {
     box.style.setProperty("--pc", pl.color);
     box.style.setProperty("--pcd", pl.dark);
     box.innerHTML = `<h2></h2><div class="tray-parts"></div>`;
-    box.querySelector("h2").textContent = pl.label;   // names are typed in, so never as HTML
+    box.querySelector("h2").textContent = (pl.first ? "⭐ " : "") + pl.label;   // names are typed in, so never as HTML
     for (const part of Object.keys(tray)) {
       const b = document.createElement("button");
       b.className = "tray-part";
@@ -738,6 +755,7 @@ function openSetup() {
     p2: { name: "", companion: "unicorn" },
   } };
   if (saved && saved.players) for (const id of Object.keys(draft.players)) Object.assign(draft.players[id], saved.players[id] || {});
+  draft.first = firstPlayer(saved);
   const countEl = document.getElementById("setup-count");
   countEl.innerHTML = "";
   for (let n = 1; n <= 4; n++) {
@@ -756,9 +774,11 @@ function openSetup() {
     card.className = "player-card";
     card.style.setProperty("--pc", pl.color);
     card.style.setProperty("--pcd", pl.dark);
-    card.innerHTML = `<h3>Player ${id.slice(1)}</h3>
+    card.innerHTML = `<h3>Player ${id.slice(1)} <span class="first-badge">Goes first</span></h3>
+      <button class="first-btn" aria-label="Player ${id.slice(1)} goes first"></button>
       <label>Name <input type="text" maxlength="14" autocomplete="off" placeholder="Type a name"></label>
       <div class="companions" role="group" aria-label="Pick a companion"></div>`;
+    card.querySelector(".first-btn").addEventListener("click", () => { draft.first = id; showFirst(); });
     const input = card.querySelector("input");
     input.value = d.name || "";
     input.addEventListener("input", () => { d.name = input.value; });
@@ -773,13 +793,26 @@ function openSetup() {
       });
       comps.appendChild(b);
     }
+    card.dataset.player = id;
     cards.appendChild(card);
   }
+  showFirst();
   clearInterval(timer); timer = null;
   setupEl.hidden = false;
   document.getElementById("play").hidden = true;
   document.getElementById("levels").hidden = true;
   playersBtn.hidden = true;
+}
+
+// Only one card has the star: filled ★ and a "Goes first" label (so it's not colour alone).
+function showFirst() {
+  for (const card of document.querySelectorAll("#setup-cards .player-card")) {
+    const on = card.dataset.player === draft.first;
+    const b = card.querySelector(".first-btn");
+    b.textContent = on ? "★" : "☆";
+    b.setAttribute("aria-pressed", on);
+    card.querySelector(".first-badge").hidden = !on;
+  }
 }
 
 function closeSetup() {

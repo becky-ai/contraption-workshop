@@ -22,7 +22,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 
 ## Letting the youngest decide (in progress: decisions so far)
 **Problem:** older players tend to tell younger ones what to do. The fix is to give the younger player a choice that really steers the game, so there's nothing to dictate.
-- **Chosen by the user:** a "⭐ Goes first" toggle on the setup screen (one player only, Player 1 by default, no ages asked). That player chooses first. Their choice is then **locked until GO**, and on a miss they choose first again.
+- **Done: ⭐ Goes first on setup** (style B, chosen by the user). Each player card has a round ★/☆ button (52px) in its top corner. The chosen card also shows a "Goes first" label by its heading, so it's not colour or shape alone. Only one player can have it, Player 1 by default. It's saved as `first: "p1"` in `contraption-workshop.players`, and older saves without it fall back to Player 1 (`firstPlayer()`). In the game, the first player's tray heading starts with ⭐ (e.g. "⭐ 🦄 Sam"), but it doesn't change play yet. Later (from the user's earlier choices): that player chooses first, their choice is **locked until GO**, and on a miss they choose first again.
 - **Design finding:** under the from-above rule with one spring and a covered bowl, the youngest player's chutes can't have 3 or more good places on an 8×6 board. A search of thousands of random levels with `findSolutions()` found at most 4 solutions per level, and never 3 different first-player chute layouts. The spring must sit 2 below the bowl, which fixes the staircase.
 - **Chosen by the user:** a new optional play mode, **"Pick the bowl"**. The ⭐ player taps which bowl spot their companion waits in, and everyone then builds the route to it. The normal mode stays as it is.
 - **Pick-the-bowl decisions (chosen by the user from the mock-ups):**
@@ -42,12 +42,11 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
   - **Still to decide when building:** the wording of the prompt asking the ⭐ player to pick (e.g. "⭐ Sam, where is your companion's bowl?"), and whether changing your mind (picking the other spot) is allowed before GO.
 
 **Candidate next steps (you pick one; each is a 20–30 min session):**
-1. **⭐ Goes first on setup.** (Needed before the pick-the-bowl level, so the game knows who picks.) Add the toggle to the player cards and save it with the players (wording and look shown first).
-2. **Build the first pick-the-bowl level.** Add `?` spots to the level data, a "spots" check in `checkLevels()` (every spot solvable and needing every tray), tap-to-pick on the board, and a ★ level button. The prompt wording gets agreed first.
-3. **Use names in messages.** Put the players' names and companions into the celebration banner and the "stopped" messages (e.g. "🐹 Ana and 🦄 Sam did it!").
-4. **Remember progress.** Save the current level (and which levels are solved) in `localStorage`, and mark solved levels on the level buttons.
-5. **Show the rule.** A small first-time tip, or a ghost animation, showing that parts only work when the treat drops onto them from above.
-6. **Friendlier "stopped" messages.** Say where the treat stopped and give a gentle nudge (the first of the hint stages in PLAN.md).
+1. **Build the first pick-the-bowl level.** Add `?` spots to the level data, a "spots" check in `checkLevels()` (every spot solvable and needing every tray), tap-to-pick on the board, and a ★ level button. The prompt wording gets agreed first.
+2. **Use names in messages.** Put the players' names and companions into the celebration banner and the "stopped" messages (e.g. "🐹 Ana and 🦄 Sam did it!").
+3. **Remember progress.** Save the current level (and which levels are solved) in `localStorage`, and mark solved levels on the level buttons.
+4. **Show the rule.** A small first-time tip, or a ghost animation, showing that parts only work when the treat drops onto them from above.
+5. **Friendlier "stopped" messages.** Say where the treat stopped and give a gentle nudge (the first of the hint stages in PLAN.md).
 
 ## Simulation rules
 - The treat has a position and a heading (down, left, right or up). On each tick it moves one cell.
