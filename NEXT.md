@@ -13,11 +13,11 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 ```
 `checkLevels()` confirms that each level's solution fits its trays, uses every player's tray, reaches the bowl, and that the empty board does not win.
 
-**Waiting on you:** pick a colour scheme from the options page (A–E, or a mix). Nothing has changed in the game's colours yet.
+**Colour scheme chosen: E, "Night sky".** There's a navy table (`#1d2747`), a pale board (`#e9eef9`, cell lines `#c3cce3`) and slate walls (`#3a4466`, edge `#272f4a`). Player 1 is magenta (`#d64d8a` / dark `#9e2d60`) and Player 2 is cyan (`#2499b5` / dark `#146a80`). The GO button is amber (`#f0a92c` / `#b67a12`), Reset is slate blue (`#5d6a8f` / `#424c6b`) and the dropper/bowl spots are `#fff1c9`. The treat stays orange. White text on the amber GO is hard to read, so check with the user before choosing the fix (darker amber or dark text). The game hasn't been changed yet.
 
 **Candidate next steps (you pick one; each is a 20–30 min session):**
 1. **Celebration screen.** When the treat reaches the bowl, show a papercraft overlay (bowl, confetti, "Yum!") with a "Play again" button. This finishes v0. Before building it, I'll check the wording and look with you.
-2. **Colour scheme.** Apply the palette you chose. All the colours are in one block at the top of `index.html`, so this is quick. It would also be a good small first edit for you to make yourself.
+2. **Apply colour scheme E.** All the colours are in one block at the top of `index.html`, and the title and message text need to be light on navy. This one is quick.
 3. **Level 2.** A second puzzle that uses ramp ↙. I'll show 2–3 layout sketches first.
 4. **Setup screen (start of v1).** 1–4 players, with names and companions saved only in `localStorage`. The trays would use those names.
 
