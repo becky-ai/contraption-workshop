@@ -40,7 +40,7 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 - Single-player mode (one tray with every part)
 
 **v2 – polish and hosting**
-- Full papercraft look: torn-paper edges, felt textures, sticker parts, and slight wobble animations
+- Full papercraft look (done in stage 5): a felt board with stitched, ragged edges, torn-paper trays, sticker parts, felt companions, and a wobble when parts are placed
 - Optional sound, level-select map, and a "free build" sandbox (good for creativity, with no goal)
 - GitHub Pages, and Add to Home Screen notes for the iPad and phones
 - Casting tips for the TV: big targets and readable text from across the room

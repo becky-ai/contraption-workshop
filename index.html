@@ -8,10 +8,16 @@
   :root {
     /* Colour scheme E, "Night sky" */
     --paper: #1d2747;      /* navy table behind everything */
-    --card: #e9eef9;       /* pale board, trays and message */
+    --card: #f3ead6;       /* cream paper: trays, message and cards (stage 5) */
     --ink: #e9eef9;        /* text on the navy table */
     --card-ink: #1d2747;   /* text on the pale card */
-    --line: #c3cce3;
+    --line: #d9cdb3;
+    /* Stage 5 papercraft (chosen by the user: C "Felt board"): teal felt board, cut-card walls. */
+    --felt: #3a7d8a;
+    --stitch: rgba(255, 255, 255, 0.55);
+    --card-wall: #8a5a35;
+    --card-wall-top: #a8724a;
+    --card-wall-edge: #6b4426;
     --spot: #fff1c9;       /* dropper and bowl spaces */
     --wall: #3a4466;
     --wall-edge: #272f4a;
@@ -44,16 +50,24 @@
     user-select: none;
   }
   h1 { margin: 4px 0 0; font-size: clamp(22px, 5vw, 36px); letter-spacing: 0.5px; }
+  /* The board is a piece of felt with a stitched edge and a slightly ragged outline; the shadow sits on the wrapper
+     because clip-path would cut it off. */
+  #board-wrap { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45)); }
   #board {
     display: grid;
     grid-template-columns: repeat(var(--cols), var(--cellpx));
     grid-template-rows: repeat(var(--rows), var(--cellpx));
     gap: 3px;
-    padding: 10px;
-    background: var(--card);
+    padding: 12px;
+    background-color: var(--felt);
+    background-image: var(--felt-texture);
     border-radius: 14px;
-    box-shadow: 0 3px 0 var(--line), 0 6px 14px rgba(0,0,0,0.12);
+    clip-path: var(--torn-board);
     position: relative;
+  }
+  #board::before {
+    content: ""; position: absolute; inset: 4px; pointer-events: none;
+    border: 2px dashed var(--stitch); border-radius: 10px;
   }
   .cell {
     border: 2px dashed var(--line);
@@ -65,16 +79,25 @@
     line-height: 1;
     padding: 0;
   }
-  .cell.empty { cursor: pointer; background: transparent; font: inherit; }
+  .cell { border-color: rgba(255, 255, 255, 0.4); }
+  .cell.empty { cursor: pointer; background: rgba(255, 255, 255, 0.04); font: inherit; }
+  /* Walls are pieces of brown card with a lighter top edge. */
   .cell.wall {
-    background: var(--wall);
-    border: 2px solid var(--wall-edge);
-    box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15);
+    background: var(--card-wall);
+    border: 2px solid var(--card-wall-edge);
+    box-shadow: inset 0 5px 0 var(--card-wall-top), 0 3px 0 rgba(0, 0, 0, 0.25);
+    border-radius: 6px;
   }
-  .cell.dropper, .cell.bowl { border-style: solid; background: var(--spot); }
+  .cell.dropper, .cell.bowl { border: none; background: transparent; position: relative; }
+  .cell.dropper svg, .cell.bowl svg { width: 100%; height: 100%; display: block; }
+  /* The ⭐ player's companion waits in the bowl (chosen by the user), peeking over the paper bowl. */
+  .cell.bowl .companion { position: absolute; left: 8%; top: -2%; width: 84%; height: 84%; }
+  /* On a win the treat settles low in the bowl, so the companion's face stays visible. */
+  #treat.in-bowl span { transform: translateY(42%) scale(0.75); }
+  .cell.bowl .bowl-front { position: absolute; inset: 0; }
   /* A bowl spot to pick (chosen by the user: dotted amber square with a big "?"). */
   .cell.spot {
-    border: 3px dashed var(--go-dark); background: transparent; color: var(--go-dark);
+    border: 3px dashed #ffd27a; background: rgba(255, 210, 122, 0.12); color: #ffe3a3;
     font: inherit; font-weight: bold; font-size: calc(var(--cellpx) * 0.55); cursor: pointer;
   }
   /* Trays wait (dimmed) until the bowl is picked. */
@@ -90,11 +113,20 @@
   .cell[data-wind] { position: relative; }
   .cell[data-wind]::after {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-size: calc(var(--cellpx) * 0.4); font-weight: bold; letter-spacing: -0.1em; color: var(--p2-dark); opacity: 0.5; pointer-events: none;
+    font-size: calc(var(--cellpx) * 0.4); font-weight: bold; letter-spacing: -0.1em; color: #fff; opacity: 0.6; pointer-events: none;
   }
   .cell[data-wind="right"]::after { content: "›››"; }
   .cell[data-wind="left"]::after { content: "‹‹‹"; }
-  .cell svg, .tray-part svg { width: 88%; height: 88%; display: block; }
+  .cell svg, .tray-part svg { width: 92%; height: 92%; display: block; }
+  /* Parts are die-cut stickers, each tilted a little (--tilt). A sticker wobbles when it's placed, picked or
+     taken back (chosen by the user: wobble only on actions). */
+  .cell.has-part svg, .tray-part svg, .cell .ghost svg { rotate: var(--tilt, 0deg); }
+  .wobble { animation: wobble 0.5s ease-out; }
+  @keyframes wobble { 0% { transform: rotate(0); } 25% { transform: rotate(9deg) scale(1.06); } 50% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } 100% { transform: rotate(0); } }
+  /* The companion in the bowl bobs when the treat stops (a gentle "hmm") and cheers on a win. */
+  .bob .companion { animation: bob 0.45s ease-in-out 2 alternate; }
+  .cheer .companion { animation: bob 0.4s ease-in-out 6 alternate; }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-14%); } }
   #treat {
     position: absolute;
     left: 0; top: 0;
@@ -137,23 +169,29 @@
     background: #237a4b; color: #fff; border: 2px solid #fff;
     font-size: 15px; line-height: 22px; box-sizing: border-box;
   }
-  #trays { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  #trays { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.4)); }
+  /* Trays are torn sheets of cream paper, taped on with a strip of tape in the player's colour. */
   .tray {
     background: var(--card);
-    border-radius: 14px;
-    padding: 8px 10px 10px;
-    box-shadow: 0 3px 0 var(--line);
-    border-top: 6px solid var(--pc);
+    padding: 16px 14px 12px;
+    clip-path: var(--torn-tray);
     text-align: center;
+    position: relative;
   }
-  .tray h2 { margin: 0 0 6px; font-size: 18px; color: var(--pcd); }
+  .tray::before {
+    content: ""; position: absolute; left: 50%; top: 0; width: 64px; height: 12px; margin-left: -32px;
+    background: var(--pc); opacity: 0.85; rotate: -3deg;
+  }
+  .tray h2 { margin: 0 0 6px; font-size: 18px; color: var(--pcd); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 4px; }
+  .companion { flex: none; }
+  .tray h2 .companion { width: 34px; height: 34px; }
   .tray-parts { display: flex; gap: 8px; justify-content: center; }
   .tray-part {
     position: relative;
     width: 64px; height: 64px;
     min-width: 0; min-height: 0;
     padding: 4px;
-    background: #fff;
+    background: #fffaf0;
     border: 3px solid var(--line);
     border-radius: 12px;
     box-shadow: 0 3px 0 var(--line);
@@ -204,7 +242,8 @@
   /* Phones: 8 cells x 48px only just fit, so drop the gaps (cells keep their dashed borders). */
   @media (max-width: 440px) {
     body { padding: 12px 0; }
-    #board { gap: 0; padding: 2px; border-radius: 8px; }
+    #board { gap: 0; padding: 2px; border-radius: 8px; clip-path: none; }
+    #board::before { display: none; }
   }
   /* Celebration (style B, chosen by the user): banner and confetti over the board, which stays visible. */
   #celebrate { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; z-index: 5; }
@@ -290,7 +329,7 @@
     background: #fff; border: 3px solid var(--line); border-radius: 12px; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   }
-  .companions button span { font-size: 30px; line-height: 1; }
+  .companions button .companion { width: 44px; height: 44px; }
   .companions button[aria-pressed="true"] { border-color: var(--pcd); box-shadow: 0 0 0 4px var(--pc); }
   #setup-done {
     min-height: 56px; padding: 0 24px; border: none; border-radius: 14px; cursor: pointer;
@@ -321,13 +360,13 @@
   .cell.stop-glow { outline: 5px solid var(--go); outline-offset: -3px; animation: stopglow 0.7s ease-in-out 3 alternate; }
   @keyframes stopglow { from { outline-color: var(--go); } to { outline-color: transparent; } }
   @media (prefers-reduced-motion: reduce) {
-    .cell.stop-glow, .cell.hint-cell { animation: none; }
+    .cell.stop-glow, .cell.hint-cell, .wobble, .bob .companion, .cheer .companion { animation: none; }
     #treat { transition: none; }
     .confetti i { animation: none; top: var(--y); }
     .banner { animation: none; }
   }
   /* "Calmer motion" switch in the grown-ups panel: same as the system setting. */
-  .calm .cell.stop-glow, .calm .cell.hint-cell { animation: none; }
+  .calm .cell.stop-glow, .calm .cell.hint-cell, .calm .wobble, .calm .bob .companion, .calm .cheer .companion { animation: none; }
   .calm #treat { transition: none; }
   .calm .confetti i { animation: none; top: var(--y); }
   .calm .banner { animation: none; }
@@ -363,6 +402,12 @@
 </style>
 </head>
 <body>
+  <!-- Papercraft filters (stage 5): felt texture for the companions, and a white die-cut edge for part stickers. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false"><defs>
+    <filter id="cw-felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.2" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.2"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-opacity=".3"/></filter>
+    <filter id="cw-sticker" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feDropShadow in="w" dx="1" dy="2.5" stdDeviation="1.5" flood-opacity=".35" result="ws"/><feMerge><feMergeNode in="ws"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="cw-paper" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.2" dy="2" stdDeviation="1.1" flood-color="#2a1d16" flood-opacity=".35"/></filter>
+  </defs></svg>
   <header>
     <h1>Contraption Workshop</h1>
     <button id="players-btn" hidden>👥 Players</button>
@@ -396,7 +441,7 @@
     </div>
   </div>
   <div id="play">
-    <div id="board" aria-label="Puzzle board"></div>
+    <div id="board-wrap"><div id="board" aria-label="Puzzle board"></div></div>
     <div id="side">
       <div id="message" role="status" aria-live="polite"></div>
       <div id="celebrate-buttons" hidden>
@@ -976,7 +1021,157 @@ function trayLabel(trayId, star) {
   return trayPlayers(trayId).map(id => (star && playerCount > 1 && PLAYERS[id].first ? "⭐ " : "") + PLAYERS[id].label).join(" & ");
 }
 
+// Companion drawings (stage 5: felt and stitches, chosen by the user). Original art on a 120x120 grid.
+// Each layer is [svg, felt]: felt layers get the fuzzy felt texture and a white running stitch; small details don't.
+const COMPANION_ART = {
+  guineapig: [
+    ["<ellipse cx=\"27\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(-25 27 44)\" fill=\"#e7a99f\"/>", true],
+    ["<ellipse cx=\"93\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(25 93 44)\" fill=\"#e7a99f\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"70\" rx=\"45\" ry=\"38\" fill=\"#c9874a\"/>", true],
+    ["<path d=\"M44 34 Q60 28 76 34 Q72 70 82 104 Q60 112 38 104 Q48 70 44 34 Z\" fill=\"#f7ecda\"/>", true],
+    ["<ellipse cx=\"44\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
+    ["<ellipse cx=\"76\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
+    ["<circle cx=\"40\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"80\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/>", false],
+    ["<circle cx=\"41.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"81.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false],
+    ["<ellipse cx=\"60\" cy=\"80\" rx=\"6\" ry=\"4\" fill=\"#d9807a\"/>", false],
+    ["<path d=\"M60 84 q-4 6 -10 4 M60 84 q4 6 10 4\" fill=\"none\" stroke=\"#7a4a2e\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"32\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"88\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
+  ],
+  unicorn: [
+    ["<path d=\"M78 30 Q104 34 102 62 Q108 80 96 100 Q86 84 88 66 Q86 46 74 40 Z\" fill=\"#b48be8\"/>", true],
+    ["<path d=\"M74 34 Q96 40 94 64 Q98 82 86 96 Q80 78 82 62 Q80 46 70 42 Z\" fill=\"#f28dc0\"/>", true],
+    ["<path d=\"M36 40 L30 16 L50 32 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M84 40 L90 16 L70 32 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M36 34 L33 23 L43 31 Z M84 34 L87 23 L77 31 Z\" fill=\"#f6b8d6\"/>", false],
+    ["<path d=\"M60 28 C86 28 92 52 88 74 C86 92 78 108 60 108 C42 108 34 92 32 74 C28 52 34 28 60 28 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M50 30 L60 2 L70 30 Z\" fill=\"#f2c14e\"/>", true],
+    ["<path d=\"M53 22 L66 18 M55 14 L64 11\" stroke=\"#c9922a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M44 26 Q58 20 74 30 Q62 32 56 44 Q50 34 44 26 Z\" fill=\"#7fc8f0\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"92\" rx=\"21\" ry=\"14\" fill=\"#f6d6e8\"/>", true],
+    ["<ellipse cx=\"53\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/><ellipse cx=\"67\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/>", false],
+    ["<circle cx=\"46\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/><circle cx=\"74\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/>", false],
+    ["<circle cx=\"47.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"75.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false],
+    ["<path d=\"M41 58 l-4 -3 M43 56 l-2 -4\" stroke=\"#2b2140\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M18 22 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z\" fill=\"#f2c14e\"/>", false],
+    ["<circle cx=\"38\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/><circle cx=\"82\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/>", false],
+  ],
+  robot: [
+    ["<path d=\"M60 34 V16\" stroke=\"#5f7f96\" stroke-width=\"5\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"60\" cy=\"13\" r=\"7\" fill=\"#f0a92c\"/>", true],
+    ["<rect x=\"12\" y=\"56\" width=\"12\" height=\"24\" rx=\"4\" fill=\"#5f7f96\"/>", true],
+    ["<rect x=\"96\" y=\"56\" width=\"12\" height=\"24\" rx=\"4\" fill=\"#5f7f96\"/>", true],
+    ["<rect x=\"20\" y=\"32\" width=\"80\" height=\"70\" rx=\"16\" fill=\"#8fb6cc\"/>", true],
+    ["<rect x=\"30\" y=\"44\" width=\"60\" height=\"42\" rx=\"10\" fill=\"#24354f\"/>", true],
+    ["<circle cx=\"46\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/><circle cx=\"74\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/>", false],
+    ["<circle cx=\"48\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"76\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/>", false],
+    ["<path d=\"M48 75 Q60 83 72 75\" fill=\"none\" stroke=\"#7fe3ff\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>", false],
+    ["<rect x=\"38\" y=\"104\" width=\"44\" height=\"12\" rx=\"5\" fill=\"#5f7f96\"/>", true],
+    ["<circle cx=\"30\" cy=\"94\" r=\"3\" fill=\"#f28dc0\"/><circle cx=\"90\" cy=\"94\" r=\"3\" fill=\"#f0a92c\"/>", false],
+  ],
+  fox: [
+    ["<path d=\"M22 50 L26 10 L52 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M98 50 L94 10 L68 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M27 22 L26 12 L36 21 Z M93 22 L94 12 L84 21 Z\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M30 34 L31 24 L44 36 Z M90 34 L89 24 L76 36 Z\" fill=\"#f7d9b8\"/>", false],
+    ["<path d=\"M60 108 C40 102 14 80 16 56 C18 40 34 32 60 32 C86 32 102 40 104 56 C106 80 80 102 60 108 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M60 108 C46 104 24 86 20 66 C34 72 48 74 60 86 C72 74 86 72 100 66 C96 86 74 104 60 108 Z\" fill=\"#fbf3e6\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"96\" rx=\"6.5\" ry=\"5\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M40 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M68 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"34\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"86\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
+  ],
+  puppy: [
+    ["<path d=\"M60 26 C88 26 98 44 96 66 C94 92 80 108 60 108 C40 108 26 92 24 66 C22 44 32 26 60 26 Z\" fill=\"#e3b57c\"/>", true],
+    ["<ellipse cx=\"44\" cy=\"60\" rx=\"13\" ry=\"12\" fill=\"#c58a52\"/>", false],
+    ["<path d=\"M30 32 C14 30 6 52 12 74 C16 86 26 84 30 72 C34 58 38 44 30 32 Z\" fill=\"#7e5132\"/>", true],
+    ["<path d=\"M90 32 C106 30 114 52 108 74 C104 86 94 84 90 72 C86 58 82 44 90 32 Z\" fill=\"#7e5132\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"88\" rx=\"22\" ry=\"16\" fill=\"#f7e8d2\"/>", true],
+    ["<path d=\"M54 98 Q60 112 66 98 Z\" fill=\"#f08a9c\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"82\" rx=\"8\" ry=\"5.5\" fill=\"#2a1d16\"/>", false],
+    ["<path d=\"M60 87 v5 M60 92 q-6 4 -10 0 M60 92 q6 4 10 0\" fill=\"none\" stroke=\"#2a1d16\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"45\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"75\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/>", false],
+    ["<circle cx=\"46.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"76.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/>", false],
+  ],
+  cat: [
+    ["<path d=\"M22 56 L24 14 L54 36 Z\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M98 56 L96 14 L66 36 Z\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M30 40 L30 26 L44 36 Z M90 40 L90 26 L76 36 Z\" fill=\"#f2b8c6\"/>", false],
+    ["<ellipse cx=\"60\" cy=\"70\" rx=\"44\" ry=\"38\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M52 34 l2 12 M60 32 v14 M68 34 l-2 12\" stroke=\"#6f788c\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false],
+    ["<ellipse cx=\"60\" cy=\"90\" rx=\"20\" ry=\"13\" fill=\"#eef0f5\"/>", true],
+    ["<ellipse cx=\"43\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/><ellipse cx=\"77\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/>", false],
+    ["<ellipse cx=\"43\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/><ellipse cx=\"77\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/>", false],
+    ["<path d=\"M55 82 h10 l-5 6 z\" fill=\"#e88aa0\"/>", false],
+    ["<path d=\"M60 88 q-5 6 -10 3 M60 88 q5 6 10 3\" fill=\"none\" stroke=\"#555d6e\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M36 86 h-22 M36 92 l-20 5 M84 86 h22 M84 92 l20 5\" stroke=\"#555d6e\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false],
+  ],
+};
+
+function companionSVG(key, label) {
+  const layers = COMPANION_ART[key];
+  if (!layers) return "";
+  let body = "";
+  for (const [el, felt] of layers) {
+    if (!felt) { body += el; continue; }
+    body += `<g filter="url(#cw-felt)">${el}</g>` +   // the felt piece, then its running stitch just inside the edge
+      `<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 3" transform="translate(60 60) scale(.93) translate(-60 -60)">${el.replace('fill="', 'data-f="')}</g>`;
+  }
+  const a = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
+  return `<svg class="companion" viewBox="-6 -6 132 132" ${a}>${body}</svg>`;
+}
+
+// Torn-paper outline for clip-path: a polygon whose edges wander inward a little. Seeded, so it never changes.
+function tornEdge(seed, n, amp) {
+  let r = seed;
+  const rnd = () => { r = (r * 16807) % 2147483647; return (r / 2147483647) * amp; };
+  const pts = [];
+  for (let i = 0; i < n; i++) pts.push([i * 100 / n, rnd()]);
+  for (let i = 0; i < n; i++) pts.push([100 - rnd(), i * 100 / n]);
+  for (let i = 0; i < n; i++) pts.push([100 - i * 100 / n, 100 - rnd()]);
+  for (let i = 0; i < n; i++) pts.push([rnd(), 100 - i * 100 / n]);
+  return "polygon(" + pts.map(([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`).join(",") + ")";
+}
+{
+  const root = document.documentElement.style;
+  root.setProperty("--torn-board", tornEdge(67, 26, 0.9));
+  root.setProperty("--torn-tray", tornEdge(5, 14, 2.2));
+  // Felt fuzz: white speckles from SVG noise, drawn locally (no files or network).
+  const fuzz = `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/>` +
+    `<feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.12'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>`;
+  root.setProperty("--felt-texture", `url("data:image/svg+xml,${encodeURIComponent(fuzz)}")`);
+}
+
+// The dropper (a paper funnel) and the bowl (a paper bowl in the ⭐ player's colour, with their companion in it).
+const DROPPER_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#cw-paper)"><path d="M6 5 H34 L26 23 V31 H14 V23 Z" fill="#f0a92c"/><path d="M6 5 H34 V10 H6 Z" fill="#c9861a"/></g></svg>`;
+function bowlHTML() {
+  const id = Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1";
+  const pl = PLAYERS[id];
+  return (pl.companion ? companionSVG(pl.companion) : "") +
+    `<svg class="bowl-front" viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#cw-paper)"><path d="M3 23 H37 Q36 38 20 38 Q4 38 3 23 Z" fill="${pl.color}"/>` +
+    `<path d="M3 23 H37" stroke="${pl.dark}" stroke-width="2.5"/></g></svg>`;
+}
+function bowlLabel() {
+  const id = Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1";
+  const comp = COMPANIONS[PLAYERS[id].companion];
+  return comp ? `The bowl, with the ${comp.name.toLowerCase()} waiting` : "The bowl";
+}
+
+// A small, fixed tilt for each sticker, so the board looks hand-made but never changes between taps.
+function tiltAt(x, y) { return `${[-4, 2, -1, 3, -3, 1, 4, -2][(x * 3 + y * 5) % 8]}deg`; }
+function wobble(el) {
+  const svg = el && el.querySelector("svg");
+  if (!svg) return;
+  svg.classList.remove("wobble"); svg.getBoundingClientRect(); svg.classList.add("wobble");
+}
+
+// Parts are stickers: the drawing gets a white die-cut edge (the cw-sticker filter) and a little more room for it.
 function partSVG(part, fill, stroke) {
+  return rawPartSVG(part, fill, stroke)
+    .replace('<svg viewBox="0 0 100 100" aria-hidden="true">', '<svg viewBox="-8 -8 116 116" aria-hidden="true"><g filter="url(#cw-sticker)">')
+    .replace(/<\/svg>$/, "</g></svg>");
+}
+
+function rawPartSVG(part, fill, stroke) {
   const s = `fill="${fill}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
   if (part === "chuteR") return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 8 h30 v34 q0 14 14 14 h36 v32 h-50 q-30 0 -30 -30 z" ${s}/><path d="M27 18 v24 q0 30 30 30 h18 m-10 -10 l10 10 l-10 10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   if (part === "chuteL") return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M88 8 h-30 v34 q0 14 -14 14 h-36 v32 h50 q30 0 30 -30 z" ${s}/><path d="M73 18 v24 q0 30 -30 30 h-18 m10 -10 l-10 10 l10 10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1007,7 +1202,6 @@ const traysEl = document.getElementById("trays");
 const goBtn = document.getElementById("go");
 const resetBtn = document.getElementById("reset");
 const msg = document.getElementById("message");
-const ICONS = { D: "🪣", B: "🥣" };
 let timer = null;
 let placed = [];        // [{ x, y, part, owner }]
 let selected = null;    // { owner, part }
@@ -1060,7 +1254,8 @@ function buildBoard() {
       const c = document.createElement(isEmpty || isSpot ? "button" : "div");
       c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : ch === "G" ? " door" : isSpot ? " spot" : " empty");
       if (ch === "G") { c.innerHTML = `<span aria-hidden="true">🔒</span>`; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Closed door. A switch opens it."); }
-      if (ICONS[ch]) c.textContent = ICONS[ch];
+      if (ch === "D") { c.innerHTML = DROPPER_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "The dropper, where the treat starts"); }
+      if (ch === "B") { c.innerHTML = bowlHTML(); c.setAttribute("role", "img"); c.setAttribute("aria-label", bowlLabel()); }
       c.dataset.x = x; c.dataset.y = y;
       if (isEmpty) c.addEventListener("click", () => tapCell(x, y));
       if (isSpot) {
@@ -1086,6 +1281,7 @@ function drawParts() {
     const p = placed.find(q => q.x === +c.dataset.x && q.y === +c.dataset.y);
     c.classList.toggle("has-part", !!p);
     c.innerHTML = p ? partSVG(p.part, PLAYERS[p.owner].color, PLAYERS[p.owner].dark) : "";
+    c.style.setProperty("--tilt", tiltAt(+c.dataset.x, +c.dataset.y));
     c.setAttribute("aria-label", p
       ? `${PART_NAMES[p.part]} from ${trayLabel(p.owner)}. Tap to take it back.`
       : `Empty space ${+c.dataset.x + 1}, ${+c.dataset.y + 1}`);
@@ -1114,20 +1310,30 @@ function buildTrays() {
     box.style.setProperty("--pc", pl.color);
     box.style.setProperty("--pcd", pl.dark);
     box.innerHTML = `<h2></h2><div class="tray-parts"></div>`;
-    box.querySelector("h2").textContent = trayLabel(owner, true);   // names are typed in, so never as HTML
-    for (const part of Object.keys(tray)) {
+    // "⭐ [unicorn] Sam": the companion is a drawing; names are typed in, so they're only ever set as text.
+    const h2 = box.querySelector("h2");
+    trayPlayers(owner).forEach((id, i) => {
+      if (i) h2.append(" & ");
+      if (playerCount > 1 && PLAYERS[id].first) h2.append("⭐ ");
+      const comp = COMPANIONS[PLAYERS[id].companion];
+      if (comp) h2.insertAdjacentHTML("beforeend", companionSVG(PLAYERS[id].companion, comp.name));
+      h2.append(PLAYERS[id].name);
+    });
+    Object.keys(tray).forEach((part, i) => {
       const b = document.createElement("button");
       b.className = "tray-part";
+      b.style.setProperty("--tilt", ["-3deg", "2deg", "-1deg", "3deg"][i % 4]);
       b.dataset.owner = owner; b.dataset.part = part;
       b.addEventListener("click", () => {
         if (awaitingPick()) { say(pickPrompt()); return; }
         selected = selected && selected.owner === owner && selected.part === part ? null : { owner, part };
         refreshTrays();
+        if (selected) wobble(b);
         if (selected) say(`Now tap a space for the ${PART_NAMES[part]}.`);
         else say("");
       });
       box.querySelector(".tray-parts").appendChild(b);
-    }
+    });
     traysEl.appendChild(box);
   }
   refreshTrays();
@@ -1153,8 +1359,9 @@ function tapCell(x, y) {
   if (timer) return;
   if (awaitingPick()) { say(pickPrompt()); return; }
   const i = placed.findIndex(p => p.x === x && p.y === y);
+  let back = null;
   if (i !== -1) {
-    placed.splice(i, 1);           // tap a placed part to take it back
+    back = placed.splice(i, 1)[0];   // tap a placed part to take it back
   } else if (selected && remaining(selected.owner, selected.part) > 0) {
     placed.push({ x, y, part: selected.part, owner: selected.owner });
     blip("place");
@@ -1165,6 +1372,8 @@ function tapCell(x, y) {
   reset();
   drawParts();
   refreshTrays();
+  if (back) wobble(traysEl.querySelector(`.tray-part[data-owner="${back.owner}"][data-part="${back.part}"]`));
+  else wobble(cellEl(x, y));
 }
 
 function cellEl(x, y) { return board.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`); }
@@ -1225,6 +1434,8 @@ function celebrate() {
   // "🐹 Ana and 🦄 Sam got the treat to the bowl" (chosen by the user). Names are typed in, so set as text.
   cel.querySelector("small").textContent = `${teamNames()} got the treat to the bowl`;
   cel.hidden = false;
+  bowlMood("cheer");
+  document.getElementById("treat").classList.add("in-bowl");
   // The buttons sit beside/below the board so the whole contraption stays visible.
   document.getElementById("next").textContent = last ? "Back to level 1" : "Next level ▶";
   document.getElementById("celebrate-buttons").hidden = false;
@@ -1250,6 +1461,8 @@ function reset() {
   document.getElementById("celebrate-buttons").hidden = true;
   document.getElementById("controls").hidden = false;
   board.querySelectorAll(".stop-glow").forEach(c => c.classList.remove("stop-glow"));
+  bowlMood(null);
+  document.getElementById("treat").classList.remove("in-bowl");
   setDoors(false);
   const s = findCell(level.grid, "D");
   moveTreat(s.x, s.y, true);
@@ -1322,6 +1535,15 @@ function missed(result) {
   drawParts();
   const c = cellEl(result.stoppedAt.x, result.stoppedAt.y);
   if (c) c.classList.add("stop-glow");
+  bowlMood("bob");
+}
+
+// The companion in the bowl bobs when the treat stops, and cheers on a win.
+function bowlMood(mood) {
+  const b = board.querySelector(".cell.bowl");
+  if (!b) return;
+  b.classList.remove("bob", "cheer");
+  if (mood) { b.getBoundingClientRect(); b.classList.add(mood); }
 }
 
 function go() {
@@ -1485,7 +1707,7 @@ function buildSetup() {
     const comps = card.querySelector(".companions");
     for (const [key, c] of Object.entries(COMPANIONS)) {
       const b = document.createElement("button");
-      b.innerHTML = `<span aria-hidden="true">${c.emoji}</span>${c.name}`;
+      b.innerHTML = companionSVG(key) + c.name;
       b.setAttribute("aria-pressed", d.companion === key);
       b.addEventListener("click", () => {
         d.companion = key;
