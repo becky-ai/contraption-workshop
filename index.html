@@ -6,18 +6,24 @@
 <title>Contraption Workshop</title>
 <style>
   :root {
-    --paper: #f6efe2;
-    --card: #fffaf0;
-    --ink: #3b3226;
-    --line: #d9cbb2;
-    --wall: #a08566;
-    --go: #4caf6a;
-    --go-dark: #2f8049;
+    /* Colour scheme E, "Night sky" */
+    --paper: #1d2747;      /* navy table behind everything */
+    --card: #e9eef9;       /* pale board, trays and message */
+    --ink: #e9eef9;        /* text on the navy table */
+    --card-ink: #1d2747;   /* text on the pale card */
+    --line: #c3cce3;
+    --spot: #fff1c9;       /* dropper and bowl spaces */
+    --wall: #3a4466;
+    --wall-edge: #272f4a;
+    --go: #b06e14;         /* darker amber so the white GO text is easy to read */
+    --go-dark: #7a4b0a;
+    --reset: #5d6a8f;
+    --reset-dark: #424c6b;
     --treat: #e8a33d;
-    --p1: #d9668a;
-    --p1-dark: #a8445f;
-    --p2: #4a8fd1;
-    --p2-dark: #2f6699;
+    --p1: #d64d8a;
+    --p1-dark: #9e2d60;
+    --p2: #2499b5;
+    --p2-dark: #146a80;
     --cell: min(11vw, 8vh, 84px);
     --cellpx: max(48px, var(--cell));
   }
@@ -60,10 +66,10 @@
   .cell.empty { cursor: pointer; background: transparent; font: inherit; }
   .cell.wall {
     background: var(--wall);
-    border: 2px solid #8a6f52;
+    border: 2px solid var(--wall-edge);
     box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15);
   }
-  .cell.dropper, .cell.bowl { border-style: solid; background: #fdf3dc; }
+  .cell.dropper, .cell.bowl { border-style: solid; background: var(--spot); }
   .cell.has-part { border-style: solid; border-color: transparent; cursor: pointer; }
   .cell svg, .tray-part svg { width: 88%; height: 88%; display: block; }
   #treat {
@@ -137,8 +143,8 @@
   }
   #go { background: var(--go); box-shadow: 0 4px 0 var(--go-dark); }
   #go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--go-dark); }
-  #reset { background: #8c7a62; box-shadow: 0 4px 0 #66573f; }
-  #reset:active { transform: translateY(3px); box-shadow: 0 1px 0 #66573f; }
+  #reset { background: var(--reset); box-shadow: 0 4px 0 var(--reset-dark); }
+  #reset:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--reset-dark); }
   #controls button:disabled { opacity: 0.5; cursor: default; }
   #message {
     min-height: 1.6em;
@@ -147,7 +153,7 @@
     padding: 6px 14px;
     border-radius: 12px;
   }
-  #message.show { background: var(--card); box-shadow: 0 2px 0 var(--line); }
+  #message.show { color: var(--card-ink); background: var(--card); box-shadow: 0 2px 0 var(--line); }
   /* Phones: 8 cells x 48px only just fit, so drop the gaps (cells keep their dashed borders). */
   @media (max-width: 440px) {
     body { padding: 12px 0; }
