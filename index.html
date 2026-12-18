@@ -138,6 +138,7 @@
     font-size: 15px; font-weight: bold; line-height: 26px;
   }
   #controls { display: flex; gap: 12px; }
+  #controls[hidden] { display: none; }
   #controls button {
     min-width: 120px;
     min-height: 56px;
@@ -167,7 +168,40 @@
     body { padding: 12px 0; }
     #board { gap: 0; padding: 2px; border-radius: 8px; }
   }
-  @media (prefers-reduced-motion: reduce) { #treat { transition: none; } }
+  /* Celebration (style B, chosen by the user): banner and confetti over the board, which stays visible. */
+  #celebrate { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; z-index: 5; }
+  #celebrate[hidden] { display: none; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; }
+  .confetti i {
+    position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px;
+    animation: fall 2.6s linear infinite;
+  }
+  .confetti i.round { width: 8px; height: 8px; border-radius: 50%; }
+  @keyframes fall { to { transform: translateY(calc(var(--cellpx) * 7)) rotate(540deg); } }
+  .banner {
+    position: absolute; left: -6px; right: -6px; top: 6%;
+    background: var(--go); color: var(--card-ink);
+    text-align: center; padding: 10px 8px 12px;
+    font-size: clamp(22px, 5vw, 32px); font-weight: bold;
+    transform: rotate(-2deg);
+    box-shadow: 0 4px 0 var(--go-dark), 0 8px 16px rgba(0,0,0,0.3);
+    animation: sweep 0.5s ease-out;
+  }
+  .banner small { display: block; font-size: 0.55em; font-weight: normal; }
+  @keyframes sweep { from { transform: translateX(-110%) rotate(-2deg); } }
+  #celebrate-buttons { display: flex; justify-content: center; gap: 10px; }
+  #celebrate-buttons[hidden] { display: none; }
+  #celebrate-buttons button {
+    min-height: 52px; padding: 0 18px; border: none; border-radius: 12px; cursor: pointer;
+    font: inherit; font-size: 19px; font-weight: bold;
+  }
+  #again { background: var(--reset); color: #fff; box-shadow: 0 4px 0 var(--reset-dark); }
+  #next { background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark); }
+  @media (prefers-reduced-motion: reduce) {
+    #treat { transition: none; }
+    .confetti i { animation: none; top: var(--y); }
+    .banner { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -177,6 +211,10 @@
     <div id="board" aria-label="Puzzle board"></div>
     <div id="side">
       <div id="message" role="status" aria-live="polite"></div>
+      <div id="celebrate-buttons" hidden>
+        <button id="again">Play again</button>
+        <button id="next">Next level ▶</button>
+      </div>
       <div id="controls">
         <button id="go">GO ▶</button>
         <button id="reset">Reset</button>
@@ -409,6 +447,10 @@ function buildBoard() {
   treat.id = "treat";
   treat.innerHTML = "<span></span>";
   board.appendChild(treat);
+  const cel = document.createElement("div");
+  cel.id = "celebrate";
+  cel.hidden = true;
+  board.appendChild(cel);
 }
 
 function drawParts() {
@@ -493,10 +535,52 @@ function say(text) {
   msg.classList.toggle("show", !!text);
 }
 
+let treatAt = null;   // the treat's current cell, so it can be re-placed on resize
+
+function moveTreat(x, y, instant) {
+  treatAt = { x, y };
+  placeTreat(x, y, instant);
+}
+
+function celebrate() {
+  const cel = document.getElementById("celebrate");
+  const colors = ["var(--p1)", "var(--p2)", "var(--go)", "var(--card)", "var(--treat)"];
+  let confetti = "";
+  for (let i = 0; i < 26; i++) {
+    confetti += `<i class="${i % 3 ? "" : "round"}" style="left:${(i * 37) % 100}%; --y:${(i * 53) % 90}%; ` +
+      `background:${colors[i % 5]}; animation-delay:${((i * 0.17) % 2.6).toFixed(2)}s"></i>`;
+  }
+  const idx = LEVELS.indexOf(level);
+  const last = idx === LEVELS.length - 1;
+  cel.innerHTML = `<div class="confetti">${confetti}</div>
+    <div class="banner" role="status">🎉 You did it! 🎉<small>The treat landed in the bowl</small></div>`;
+  cel.hidden = false;
+  // The buttons sit beside/below the board so the whole contraption stays visible.
+  document.getElementById("next").textContent = last ? "Back to level 1" : "Next level ▶";
+  document.getElementById("celebrate-buttons").hidden = false;
+  document.getElementById("controls").hidden = true;
+  document.getElementById("next").focus();
+}
+
+document.getElementById("again").addEventListener("click", () => {
+  placed = [];                  // start this level fresh
+  selected = null;
+  drawParts();
+  refreshTrays();
+  reset();
+});
+document.getElementById("next").addEventListener("click", () => {
+  const idx = LEVELS.indexOf(level);
+  loadLevel(idx === LEVELS.length - 1 ? 0 : idx + 1);
+});
+
 function reset() {
   clearInterval(timer); timer = null;
+  document.getElementById("celebrate").hidden = true;
+  document.getElementById("celebrate-buttons").hidden = true;
+  document.getElementById("controls").hidden = false;
   const s = findCell(level.grid, "D");
-  placeTreat(s.x, s.y, true);
+  moveTreat(s.x, s.y, true);
   goBtn.disabled = false;
   say("");
 }
@@ -509,12 +593,12 @@ function go() {
   timer = setInterval(() => {
     i++;
     if (i < result.ticks.length) {
-      placeTreat(result.ticks[i].x, result.ticks[i].y);
+      moveTreat(result.ticks[i].x, result.ticks[i].y);
       return;
     }
     clearInterval(timer); timer = null;
     goBtn.disabled = false;
-    if (result.outcome === "win") say("🎉 Yum! The treat reached the bowl!");
+    if (result.outcome === "win") celebrate();
     else if (result.outcome === "loop") say("Boing boing! It's going round in circles!");
     else if (result.bumped) {
       say(`Bonk! It bumped into the side of the ${PART_NAMES[result.bumped.part]}.`);
@@ -527,7 +611,7 @@ function go() {
 
 goBtn.addEventListener("click", go);
 resetBtn.addEventListener("click", reset);
-window.addEventListener("resize", () => { if (!timer) reset(); });
+window.addEventListener("resize", () => { if (treatAt) placeTreat(treatAt.x, treatAt.y, true); });
 function buildLevelButtons() {
   const nav = document.getElementById("levels");
   nav.innerHTML = "";
