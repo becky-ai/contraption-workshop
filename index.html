@@ -113,6 +113,14 @@
     background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge);
   }
   #levels button[aria-current="true"] { background: var(--card); color: var(--card-ink); border-color: var(--go); }
+  #levels button { position: relative; }
+  /* Solved levels get a ✓ badge (chosen by the user), like the part counts on the trays. */
+  #levels .solved {
+    position: absolute; right: -9px; top: -9px;
+    min-width: 26px; height: 26px; border-radius: 13px;
+    background: #237a4b; color: #fff; border: 2px solid #fff;
+    font-size: 15px; line-height: 22px; box-sizing: border-box;
+  }
   #trays { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .tray {
     background: var(--card);
@@ -259,6 +267,12 @@
   }
   .companions button span { font-size: 30px; line-height: 1; }
   .companions button[aria-pressed="true"] { border-color: var(--pcd); box-shadow: 0 0 0 4px var(--pc); }
+  #clear-progress {
+    min-height: 48px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+    font: inherit; font-size: 17px; background: transparent; color: var(--ink); border: 2px solid var(--reset);
+  }
+  #clear-progress[hidden] { display: none; }
+  #clear-progress:disabled { opacity: 0.7; cursor: default; }
   #setup-done {
     min-height: 56px; padding: 0 24px; border: none; border-radius: 14px; cursor: pointer;
     font: inherit; font-size: 22px; font-weight: bold;
@@ -284,6 +298,7 @@
     </div>
     <div id="setup-cards"></div>
     <button id="setup-done">Let's build! ▶</button>
+    <button id="clear-progress" hidden>Clear solved levels</button>
   </section>
   <nav id="levels" aria-label="Levels"></nav>
   <div id="play">
@@ -689,6 +704,21 @@ function pickBowl(x, y) {
   reset();
 }
 
+// ---- Progress: the current level and which levels are solved, by level name, in localStorage. ----
+const PROGRESS_KEY = "contraption-workshop.progress";
+// Saved shape: { current: "Step down", solved: ["Step down", ...] }
+function loadProgress() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+    return { current: p && p.current, solved: p && Array.isArray(p.solved) ? p.solved : [] };
+  } catch { return { current: null, solved: [] }; }
+}
+let progress = loadProgress();
+function saveProgress() {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch { /* private mode: just don't remember */ }
+}
+function isSolved(i) { return progress.solved.includes(LEVELS[i].name); }
+
 function remaining(owner, part) {
   return level.trays[owner][part] - placed.filter(p => p.owner === owner && p.part === part).length;
 }
@@ -824,6 +854,11 @@ function teamNames() {
 }
 
 function celebrate() {
+  if (!isSolved(levelIndex)) {
+    progress.solved.push(LEVELS[levelIndex].name);
+    saveProgress();
+    buildLevelButtons();
+  }
   const cel = document.getElementById("celebrate");
   const colors = ["var(--p1)", "var(--p2)", "var(--go)", "var(--card)", "var(--treat)"];
   let confetti = "";
@@ -901,7 +936,8 @@ function buildLevelButtons() {
   LEVELS.forEach((lv, i) => {
     const b = document.createElement("button");
     b.textContent = lv.pick ? `★ ${i + 1}` : i + 1;
-    b.setAttribute("aria-label", `Level ${i + 1}: ${lv.name}` + (lv.pick ? " (pick the bowl)" : ""));
+    if (isSolved(i)) b.insertAdjacentHTML("beforeend", `<span class="solved" aria-hidden="true">✓</span>`);
+    b.setAttribute("aria-label", `Level ${i + 1}: ${lv.name}` + (lv.pick ? " (pick the bowl)" : "") + (isSolved(i) ? ", solved" : ""));
     b.setAttribute("aria-current", i === levelIndex);
     b.addEventListener("click", () => loadLevel(i));
     nav.appendChild(b);
@@ -912,6 +948,8 @@ function loadLevel(i) {
   clearInterval(timer); timer = null;
   levelIndex = i;
   level = LEVELS[i];
+  progress.current = level.name;   // reopen here next time (chosen by the user)
+  saveProgress();
   placed = [];
   selected = null;
   buildLevelButtons();
@@ -975,6 +1013,10 @@ function openSetup() {
     cards.appendChild(card);
   }
   showFirst();
+  const clearBtn = document.getElementById("clear-progress");
+  clearBtn.hidden = progress.solved.length === 0;
+  clearBtn.disabled = false;
+  clearBtn.textContent = "Clear solved levels";
   clearInterval(timer); timer = null;
   setupEl.hidden = false;
   document.getElementById("play").hidden = true;
@@ -1005,15 +1047,18 @@ function closeSetup() {
 }
 
 document.getElementById("setup-done").addEventListener("click", closeSetup);
+document.getElementById("clear-progress").addEventListener("click", e => {
+  progress.solved = [];
+  saveProgress();
+  e.currentTarget.textContent = "Solved levels cleared ✓";
+  e.currentTarget.disabled = true;
+});
 playersBtn.addEventListener("click", openSetup);
 
 const savedSetup = loadSetup();
 applySetup(savedSetup);
-buildLevelButtons();
-buildBoard();
-buildTrays();
-drawParts();
-reset();
+const startAt = LEVELS.findIndex(lv => lv.name === progress.current);
+loadLevel(startAt === -1 ? 0 : startAt);
 if (savedSetup) playersBtn.hidden = false;
 else openSetup();   // first launch
 </script>
