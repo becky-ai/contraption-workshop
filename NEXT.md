@@ -15,10 +15,15 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 
 **Colour scheme E ("Night sky") is applied.** All the colours are named in one block at the top of `index.html`. The GO button is the bright amber (`#f0a92c`) with navy text, which the user chose over a darker amber. Message text is navy on the pale card.
 
+**Level 2 is in: "Round the curtain"** (layout B, chosen by the user from three sketches). A tall wall and a covered bowl: the treat goes left under the wall, then springs up. Player 1 has 3× ramp ↙ and 1× ramp ↘; Player 2 has the spring. There are 9 ways to solve it, all needing the spring. Level buttons "1" and "2" sit above the board (also chosen by the user). Switching level clears the placed parts.
+
 **Candidate next steps (you pick one; each is a 20–30 min session):**
 1. **Celebration screen.** When the treat reaches the bowl, show a papercraft overlay (bowl, confetti, "Yum!") with a "Play again" button. This finishes v0. Before building it, I'll check the wording and look with you.
-2. **Level 2.** A second puzzle that uses ramp ↙. I'll show 2–3 layout sketches first.
+2. **Level 3: "Either way round".** The user saw this layout as option C for level 2. Grid: `".....D..","........","....##..","....#B#.","........","........"`. Trays: Player 1 has 2× ramp ↙ and 2× ramp ↘, Player 2 has 1× spring. There are 12 ways to solve it, and every one uses all three part types. Solution: ramp ↙ at (5,1) and (4,1), ramp ↘ at (3,5) and (4,5), spring at (5,5).
 3. **Setup screen (start of v1).** 1–4 players, with names and companions saved only in `localStorage`. The trays would use those names.
+4. **Remember progress.** Save the current level (and which levels have been solved) in `localStorage`, and mark solved levels on the level buttons.
+
+**Level design tip:** to sketch levels, count every way of solving a layout with a path-guided search. It adds parts only on cells the treat visits, in visit order, so it takes milliseconds rather than minutes. Each part on the path is either kept or swapped out. Check that every solution uses every player's tray.
 
 ## Simulation rules for v0
 - The treat has a position and a heading (down, left, right or up). On each tick it moves one cell.

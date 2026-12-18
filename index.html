@@ -98,6 +98,14 @@
     #side { width: 300px; }
     #trays { flex-direction: column; align-items: stretch; }
   }
+  #levels { display: flex; gap: 10px; }
+  #levels button {
+    min-width: 56px; min-height: 52px;
+    font: inherit; font-size: 22px; font-weight: bold;
+    border-radius: 12px; cursor: pointer;
+    background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge);
+  }
+  #levels button[aria-current="true"] { background: var(--card); color: var(--card-ink); border-color: var(--go); }
   #trays { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .tray {
     background: var(--card);
@@ -164,6 +172,7 @@
 </head>
 <body>
   <h1>Contraption Workshop</h1>
+  <nav id="levels" aria-label="Levels"></nav>
   <div id="play">
     <div id="board" aria-label="Puzzle board"></div>
     <div id="side">
@@ -195,6 +204,24 @@ const LEVELS = [
     solution: [
       { x: 0, y: 5, part: "rampR" },
       { x: 1, y: 5, part: "rampR" },
+      { x: 2, y: 5, part: "spring" },
+    ],
+  },
+  {
+    name: "Round the curtain",
+    grid: [
+      "....#D..",
+      "..#.#...",
+      "..#.#...",
+      "..B.#...",
+      "........",
+      "........",
+    ],
+    trays: { p1: { rampL: 3, rampR: 1 }, p2: { spring: 1 } },
+    solution: [
+      { x: 5, y: 5, part: "rampL" },
+      { x: 4, y: 5, part: "rampL" },
+      { x: 3, y: 5, part: "rampL" },
       { x: 2, y: 5, part: "spring" },
     ],
   },
@@ -287,7 +314,7 @@ function partSVG(part, fill, stroke) {
   return "";
 }
 
-const level = LEVELS[0];
+let level = LEVELS[0];
 const board = document.getElementById("board");
 const traysEl = document.getElementById("trays");
 const goBtn = document.getElementById("go");
@@ -438,6 +465,32 @@ function go() {
 goBtn.addEventListener("click", go);
 resetBtn.addEventListener("click", reset);
 window.addEventListener("resize", () => { if (!timer) reset(); });
+function buildLevelButtons() {
+  const nav = document.getElementById("levels");
+  nav.innerHTML = "";
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement("button");
+    b.textContent = i + 1;
+    b.setAttribute("aria-label", `Level ${i + 1}: ${lv.name}`);
+    b.setAttribute("aria-current", lv === level);
+    b.addEventListener("click", () => loadLevel(i));
+    nav.appendChild(b);
+  });
+}
+
+function loadLevel(i) {
+  clearInterval(timer); timer = null;
+  level = LEVELS[i];
+  placed = [];
+  selected = null;
+  buildLevelButtons();
+  buildBoard();
+  buildTrays();
+  drawParts();
+  reset();
+}
+
+buildLevelButtons();
 buildBoard();
 buildTrays();
 drawParts();
