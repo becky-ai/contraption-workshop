@@ -1,6 +1,6 @@
 # NEXT
 
-**Where we stopped:** stages 1–5 are done, and **the relay (R1)** replaced the shared board with separate trays for 2–4 players (see "Relay" below). **Next up is stage R2** (more grown-up sections), then stage 6 (hosting and polish).
+**Where we stopped:** stages 1–5 are done, **the relay (R1)** replaced the shared board with separate trays for 2–4 players (see "Relay" below), and **stage R2** added 7 grown-up sections. **Next up is stage R3** (more kid sections), then stage 6 (hosting and polish).
 
 ## Relay (R1, done; every choice below made by the user)
 **Why:** with separate trays on one shared puzzle, each player had to solve the whole puzzle before placing their first part.
@@ -11,10 +11,10 @@
 - **Sections (designs proposed; the user may tweak):**
   - Kid middles: Little slide, Over the bump, Shelf ride, Two steps, Hop the fence, Belt home, Corner drop.
   - Kid finals: the 11 non-★ levels (Step down … Make room).
-  - Grown-up middles: Locked tunnel, Up and over, Boing and blow, Through the door, Hop back down.
-  - Grown-up finals: Bounce gate and blow, Boing into the wind, Gust through the gate, The long way round.
+  - Grown-up middles: Locked tunnel, Up and over, Boing and blow, Through the door, Hop back down, and (R2) Hop under the roof, Tight squeeze, Hop into the wind.
+  - Grown-up finals: Bounce gate and blow, Boing into the wind, Gust through the gate, The long way round, and (R2) Click then hop, Boing from below, Blown to the gate, Wind tunnel.
 
-  With only 4 grown-up finals, a grown-up ending a relay sees repeats after about 4 relays (stage R2 adds more).
+  With 8 grown-up finals (16 with mirrors), a grown-up ending a relay sees repeats after about 8 relays.
 - **Code:** `SECTIONS = { kid: { middle, final }, grown: { middle, final } }`, plus:
   - `mirror(sec)`, `sectionLevel(sec, owner)` and `buildRelay(roles, seen, seed, fixed, avoid)`, a pure function that backtracks so each `D` column matches the previous `E`
   - `simulateRelay(sections, placedBySection)`
@@ -85,6 +85,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 
 ## Proposed (user may tweak)
 Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
+- Stage R2: the 7 new grown-up section layouts and names (listed under "Stage R2" below), and letting tray parts wrap onto a second row.
 - Relay (R1):
   - all 16 new section layouts and names
   - kid finals being the old levels, including their fan and switch levels
@@ -150,10 +151,13 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
   - **Wobble only on actions:** a sticker wobbles when it's placed, picked in the tray or taken back (it wobbles back in the tray), and the bowl companion bobs on a miss and cheers on a win. Calmer motion and the system reduced-motion setting switch it all off.
 - Tested: headless check `[]`; Playwright won every level (both spots of ★ levels) by tapping trays and cells, with 1 player on a phone (iPhone 13) and 2 and 4 players on a laptop, with no console errors. Screenshots checked at both sizes, including the setup screen.
 
-**Stage R2: More grown-up sections.** Suggested model: Opus 5.5. No check-in needed (level designs are Claude's call).
-- Add about 4 grown-up finals and 3 grown-up middles, with a spread of `D`/`E` columns, so grown-ups repeat less. Keep the grown-up rules (5+ parts, 2+ tricky types, decoys); `checkLevels()` enforces them.
-- Tip from R1: random layouts almost never pass. Design the route first, then wall off every shortcut, checking with `findSolutions()` (in a scratch script) until the shortest solution has 5+ parts.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage R2. Build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+**Stage R2: More grown-up sections. DONE.** Next up is stage R3.
+- **4 new grown-up finals** (dropper column, then the mirror's): "Click, then hop" (D5/D2: 3 belts, switch, trampoline over a wall to the door), "Boing from below" (D2/D5: 2 belts, switch, chute, trampoline onto a spring that bounces up into a covered bowl), "Blown to the gate" (D3/D4: 2 belts, switch, fan, trampoline), "Wind tunnel" (D0/D7: 3 belts, switch, fan blows it under a roof to the bowl).
+- **3 new grown-up middles** (D→E, then mirrored): "Hop under the roof" (1→2 / 6→5), "Tight squeeze" (4→5 / 3→2), "Hop into the wind" (0→7 / 7→0). Exits 2 and 5 were missing before; now every column 0–7 is an exit of some grown-up middle.
+- Every new section's shortest solution is 5 parts (checked by `findSolutions()` in `checkLevels()`), with 2+ tricky types and 1–3 decoys in the tray.
+- **How they were made:** a scratch "climber" script took a rough layout plus the intended route, then kept adding walls on the paths of the shortest solutions (never on the intended route) until the shortest needed 5 parts, then walled off cells no solution uses. Tip for later: keep the hop or wind row under a **wall** roof, not under the belts, or the treat can skip the belts and drop straight in.
+- **Fix:** tray parts now wrap onto a second row. Grown-up trays have 6 kinds of part, which on a 1280×800 laptop stuck out of the side column and covered the board's right-hand column (an R1 bug found by this stage's Playwright run).
+- Tested: headless check `[]`. Playwright with 4 grown-ups: 4 relays in a row at 1280×800 and 1 on an iPhone 13, set up by tapping trays and cells, plus a forced relay ending in "Wind tunnel". All 7 new sections (some mirrored) were won in the browser, with no console errors.
 
 **Stage R3: More kid sections.** Suggested model: Sonnet 5.5. No check-in needed.
 - Add about 5 kid middles (2–4 parts each, no decoys) with varied `D`/`E` columns. Consider saving a relay in progress, so a reload doesn't lose it.

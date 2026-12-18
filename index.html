@@ -185,7 +185,7 @@
   .tray h2 { margin: 0 0 6px; font-size: 18px; color: var(--pcd); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 4px; }
   .companion { flex: none; }
   .tray h2 .companion { width: 34px; height: 34px; }
-  .tray-parts { display: flex; gap: 8px; justify-content: center; }
+  .tray-parts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .tray-part {
     position: relative;
     width: 64px; height: 64px;
@@ -1061,6 +1061,33 @@ const GROWN_MIDDLES = [
       "###E####"],
     tray: { beltL: 2, switch: 1, trampL: 1, chuteR: 1, chuteL: 1, fanL: 1 },
     solution: [{ x: 6, y: 1, part: "beltL" }, { x: 5, y: 1, part: "beltL" }, { x: 4, y: 2, part: "trampL" }, { x: 2, y: 2, part: "switch" }, { x: 2, y: 4, part: "chuteR" }] },
+  { name: "Hop under the roof", grid: [
+      "#D...###",
+      "#.....##",
+      "#.##..##",
+      "##....##",
+      "##G#..##",
+      "##E#.###"],
+    tray: { beltR: 3, switch: 1, trampL: 1, chuteL: 1, fanL: 1, chuteR: 1 },
+    solution: [{ x: 1, y: 1, part: "beltR" }, { x: 2, y: 1, part: "beltR" }, { x: 3, y: 1, part: "beltR" }, { x: 4, y: 1, part: "switch" }, { x: 4, y: 5, part: "trampL" }] },
+  { name: "Tight squeeze", grid: [
+      "##..D###",
+      "##...###",
+      "##.#####",
+      "##...###",
+      "##.#.G##",
+      "##.##E##"],
+    tray: { beltL: 3, switch: 1, trampR: 1, chuteR: 1, fanL: 1, chuteL: 1 },
+    solution: [{ x: 4, y: 1, part: "beltL" }, { x: 3, y: 1, part: "beltL" }, { x: 2, y: 1, part: "switch" }, { x: 2, y: 5, part: "trampR" }, { x: 4, y: 4, part: "chuteR" }] },
+  { name: "Hop into the wind", grid: [
+      "D..#####",
+      "...#####",
+      "##......",
+      "........",
+      "##.....G",
+      "##.####E"],
+    tray: { beltR: 3, switch: 1, trampR: 1, fanR: 1, chuteR: 1, chuteL: 1 },
+    solution: [{ x: 0, y: 1, part: "beltR" }, { x: 1, y: 1, part: "beltR" }, { x: 2, y: 1, part: "switch" }, { x: 2, y: 5, part: "trampR" }, { x: 3, y: 4, part: "fanR" }] },
 ];
 const GROWN_FINALS = [
   { name: "Bounce, gate and blow", grid: [
@@ -1099,6 +1126,42 @@ const GROWN_FINALS = [
       "########"],
     tray: { beltL: 3, switch: 1, chuteL: 1, trampL: 1, chuteR: 1, fanL: 1 },
     solution: [{ x: 7, y: 1, part: "beltL" }, { x: 6, y: 1, part: "beltL" }, { x: 5, y: 1, part: "beltL" }, { x: 4, y: 1, part: "switch" }, { x: 4, y: 2, part: "chuteL" }, { x: 3, y: 4, part: "trampL" }] },
+  { name: "Click, then hop", grid: [
+      "##...D##",
+      "......##",
+      "...##.##",
+      ".....###",
+      "...#G###",
+      "#..#B###"],
+    tray: { beltL: 3, switch: 1, trampR: 1, chuteR: 1, fanR: 1, chuteL: 1 },
+    solution: [{ x: 5, y: 1, part: "beltL" }, { x: 4, y: 1, part: "beltL" }, { x: 3, y: 1, part: "beltL" }, { x: 2, y: 1, part: "switch" }, { x: 2, y: 5, part: "trampR" }] },
+  { name: "Boing from below", grid: [
+      "##D...##",
+      "##....##",
+      "#B##G.##",
+      "#.......",
+      "........",
+      "#.#.####"],
+    tray: { beltR: 3, switch: 1, chuteL: 1, trampL: 1, spring: 1, fanL: 1 },
+    solution: [{ x: 2, y: 1, part: "beltR" }, { x: 3, y: 1, part: "beltR" }, { x: 4, y: 1, part: "switch" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampL" }, { x: 1, y: 4, part: "spring" }] },
+  { name: "Blown to the gate", grid: [
+      "#..D####",
+      "#...####",
+      "#.######",
+      "#.##...#",
+      ".....#G#",
+      "#.##.#B#"],
+    tray: { beltL: 3, switch: 1, fanR: 1, trampR: 1, chuteR: 1, spring: 1 },
+    solution: [{ x: 3, y: 1, part: "beltL" }, { x: 2, y: 1, part: "beltL" }, { x: 1, y: 1, part: "switch" }, { x: 0, y: 4, part: "fanR" }, { x: 4, y: 5, part: "trampR" }] },
+  { name: "Wind tunnel", grid: [
+      "D...####",
+      "....####",
+      "###G..##",
+      "##....##",
+      "##.....#",
+      "####..B#"],
+    tray: { beltR: 3, switch: 1, fanR: 1, chuteR: 1, trampR: 1, chuteL: 1 },
+    solution: [{ x: 0, y: 1, part: "beltR" }, { x: 1, y: 1, part: "beltR" }, { x: 2, y: 1, part: "beltR" }, { x: 3, y: 1, part: "switch" }, { x: 2, y: 4, part: "fanR" }] },
 ];
 const SECTIONS = {
   kid: {
