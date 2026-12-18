@@ -1,17 +1,22 @@
 # NEXT
 
-**Where we stopped:** `index.html` exists and works. It has an 8×6 board with a dropper (top left), a bowl (bottom right) and two fixed walls, plus GO and Reset buttons. Pressing GO animates the treat falling straight down column 1, and it stops at the bottom edge with "Ooh, it stopped! So close — try again?". The simulation is the pure function `simulate(level)` in the `<script id="sim">` block. It returns `{ ticks, outcome, stoppedAt }`, and every cell currently just applies gravity. Cells are at least 48px, and on phones under 440px wide the gaps between cells are removed so the board fits.
+**Where we stopped:** v0 is playable apart from the celebration screen.
+- There are three parts: ramp ↘, ramp ↙ and the spring. The simulation rules below are now coded in the pure function `simulate(level, placed)`, in the `<script id="sim">` block.
+- There are two trays: Player 1 (pink, ramps) and Player 2 (blue, spring). Tap a part in a tray, then tap an empty space to place it. Tap a placed part to send it back to its tray. Each tray part shows how many are left. Parts are drawn as shapes with arrows, so the colour is never the only clue.
+- On laptops and TVs (wide landscape screens), GO and the trays sit beside the board so everything fits on a 720p screen. On phones they sit below the board.
+- Level 1 ("Under and up") was redesigned. Under these rules an empty cell always pulls the treat down, so a ramp only pushes it one cell sideways and the treat never rises except on a spring. Now a wall cuts off the bowl from above. Solution: ramp ↘ at (0,5), ramp ↘ at (1,5), spring at (2,5), and the treat bounces up into the bowl. A brute-force search found no win that skips either tray.
+- A win currently only shows the message "🎉 Yum! The treat reached the bowl!".
 
-Headless check (no browser needed):
+Headless check, which should print `[]`:
 ```
-node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={exports:{}};new Function("module",h.match(/<script id="sim">([\s\S]*?)<\/script>/)[1])(m);const r=m.exports.simulate(m.exports.LEVELS[0]);console.log(r.outcome,r.stoppedAt)'
+node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={exports:{}};new Function("module",h.match(/<script id="sim">([\s\S]*?)<\/script>/)[1])(m);console.log(m.exports.checkLevels())'
 ```
-This currently prints `stopped { x: 0, y: 5 }`.
+`checkLevels()` confirms that each level's solution fits its trays, uses every player's tray, reaches the bowl, and that the empty board does not win.
 
 **Next small step (one 20–30 min session):**
-Add ramp ↘, ramp ↙ and the spring to `simulate(level, placed)` using the rules below. Add two trays (Player 1: ramps, Player 2: spring) and tap-to-place (tap a part in a tray, then a cell; tap a placed part to remove it). Give level 1 a `trays` entry and a `solution`, and extend the headless check so the solution reaches the bowl.
+The celebration screen. When the treat reaches the bowl, show a papercraft overlay (the bowl, some confetti, "Yum!") with a "Play again" button that clears the parts. Respect reduced motion. After that, v0 is complete.
 
-**Step after that:** the celebration screen when the treat reaches the bowl, then start v1 (the setup screen with names and companions in `localStorage`).
+**Step after that:** start v1 with the setup screen: 1–4 players, names and a companion each, saved only in `localStorage`. The tray labels then use those names instead of "Player 1/2".
 
 ## Simulation rules for v0
 - The treat has a position and a heading (down, left, right or up). On each tick it moves one cell.
@@ -21,4 +26,5 @@ Add ramp ↘, ramp ↙ and the spring to `simulate(level, placed)` using the rul
 - A wall or the board edge in its path: the treat stops ("so close!").
 - Bowl: win.
 - Safety cap of 200 ticks, which ends in "it's going round in circles!"
-- Levels are stored as data, e.g. `{ grid: [...strings], trays: { p1: {rampR:2, rampL:1}, p2: {spring:1} }, solution: [...] }`
+- Levels are stored as data: `{ name, grid: [...strings], trays: { p1: {rampR:2, rampL:1}, p2: {spring:1} }, solution: [{x, y, part}] }`. Parts can only go on empty `.` cells.
+- Design note: the treat only moves sideways on ramps (one cell per ramp) and only rises on a spring, so design levels around short hops.

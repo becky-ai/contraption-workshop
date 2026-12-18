@@ -14,10 +14,15 @@
     --go: #4caf6a;
     --go-dark: #2f8049;
     --treat: #e8a33d;
-    --cell: min(11vw, 9vh, 84px);
+    --p1: #d9668a;
+    --p1-dark: #a8445f;
+    --p2: #4a8fd1;
+    --p2-dark: #2f6699;
+    --cell: min(11vw, 8vh, 84px);
+    --cellpx: max(48px, var(--cell));
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; min-height: 100%; }
   body {
     background: var(--paper);
     color: var(--ink);
@@ -25,7 +30,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
     padding: 16px;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
@@ -33,8 +38,8 @@
   h1 { margin: 4px 0 0; font-size: clamp(22px, 5vw, 36px); letter-spacing: 0.5px; }
   #board {
     display: grid;
-    grid-template-columns: repeat(var(--cols), max(48px, var(--cell)));
-    grid-template-rows: repeat(var(--rows), max(48px, var(--cell)));
+    grid-template-columns: repeat(var(--cols), var(--cellpx));
+    grid-template-rows: repeat(var(--rows), var(--cellpx));
     gap: 3px;
     padding: 10px;
     background: var(--card);
@@ -48,19 +53,24 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: calc(max(48px, var(--cell)) * 0.55);
+    font-size: calc(var(--cellpx) * 0.55);
     line-height: 1;
+    padding: 0;
   }
+  .cell.empty { cursor: pointer; background: transparent; font: inherit; }
   .cell.wall {
     background: var(--wall);
     border: 2px solid #8a6f52;
     box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15);
   }
   .cell.dropper, .cell.bowl { border-style: solid; background: #fdf3dc; }
+  .cell.has-part { border-style: solid; border-color: transparent; cursor: pointer; }
+  .cell svg, .tray-part svg { width: 88%; height: 88%; display: block; }
   #treat {
     position: absolute;
-    width: max(48px, var(--cell));
-    height: max(48px, var(--cell));
+    left: 0; top: 0;
+    width: var(--cellpx);
+    height: var(--cellpx);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -68,14 +78,53 @@
     transition: transform 0.22s linear;
   }
   #treat span {
-    width: 55%;
-    height: 55%;
+    width: 50%;
+    height: 50%;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #ffd68a, var(--treat) 60%, #b97a1f);
     box-shadow: 0 2px 0 rgba(0,0,0,0.2);
   }
+  #play, #side { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  /* Laptops and TVs: trays and GO sit beside the board so everything fits on one screen. */
+  @media (min-width: 900px) and (orientation: landscape) {
+    :root { --cell: min(10vh, 84px); }
+    #play { flex-direction: row; align-items: flex-start; gap: 24px; }
+    #side { width: 300px; }
+    #trays { flex-direction: column; align-items: stretch; }
+  }
+  #trays { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .tray {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 8px 10px 10px;
+    box-shadow: 0 3px 0 var(--line);
+    border-top: 6px solid var(--pc);
+    text-align: center;
+  }
+  .tray h2 { margin: 0 0 6px; font-size: 18px; color: var(--pcd); }
+  .tray-parts { display: flex; gap: 8px; justify-content: center; }
+  .tray-part {
+    position: relative;
+    width: 64px; height: 64px;
+    min-width: 0; min-height: 0;
+    padding: 4px;
+    background: #fff;
+    border: 3px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 var(--line);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tray-part.selected { border-color: var(--pcd); box-shadow: 0 0 0 4px var(--pc); transform: translateY(-2px); }
+  .tray-part:disabled { opacity: 0.35; }
+  .tray-part .count {
+    position: absolute; right: -8px; top: -8px;
+    min-width: 26px; height: 26px; border-radius: 13px;
+    background: var(--pcd); color: #fff;
+    font-size: 15px; font-weight: bold; line-height: 26px;
+  }
   #controls { display: flex; gap: 12px; }
-  button {
+  #controls button {
     min-width: 120px;
     min-height: 56px;
     font: inherit;
@@ -90,7 +139,7 @@
   #go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--go-dark); }
   #reset { background: #8c7a62; box-shadow: 0 4px 0 #66573f; }
   #reset:active { transform: translateY(3px); box-shadow: 0 1px 0 #66573f; }
-  button:disabled { opacity: 0.5; cursor: default; }
+  #controls button:disabled { opacity: 0.5; cursor: default; }
   #message {
     min-height: 1.6em;
     font-size: clamp(18px, 4vw, 26px);
@@ -109,31 +158,46 @@
 </head>
 <body>
   <h1>Contraption Workshop</h1>
-  <div id="board" aria-label="Puzzle board"></div>
-  <div id="controls">
-    <button id="go">GO ▶</button>
-    <button id="reset">Reset</button>
+  <div id="play">
+    <div id="board" aria-label="Puzzle board"></div>
+    <div id="side">
+      <div id="message" role="status" aria-live="polite"></div>
+      <div id="controls">
+        <button id="go">GO ▶</button>
+        <button id="reset">Reset</button>
+      </div>
+      <div id="trays"></div>
+    </div>
   </div>
-  <div id="message" role="status" aria-live="polite"></div>
 
 <script id="sim">
 // ---- Pure simulation (no DOM). Kept separate so it can be tested headlessly. ----
 // Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl.
+// Parts are placed on empty cells: { x, y, part } with part 'rampR' (↘), 'rampL' (↙) or 'spring'.
 const LEVELS = [
   {
-    name: "First drop",
+    name: "Under and up",
     grid: [
-      "D.......",
-      "........",
-      "...#....",
-      "........",
+      "D#......",
+      ".#...#..",
+      ".#......",
+      ".#B.....",
       "......#.",
-      ".......B",
+      "........",
+    ],
+    trays: { p1: { rampR: 2, rampL: 1 }, p2: { spring: 1 } },
+    solution: [
+      { x: 0, y: 5, part: "rampR" },
+      { x: 1, y: 5, part: "rampR" },
+      { x: 2, y: 5, part: "spring" },
     ],
   },
 ];
 
+const PART_NAMES = { rampR: "ramp ↘", rampL: "ramp ↙", spring: "spring" };
 const DIRS = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
+const SPRING_LIFT = 2;   // cells the treat rises after a spring
+const MAX_TICKS = 200;
 
 function findCell(grid, ch) {
   for (let y = 0; y < grid.length; y++) {
@@ -143,15 +207,29 @@ function findCell(grid, ch) {
   return null;
 }
 
+// Can a part go on this cell? Only on empty cells inside the board.
+function canPlace(level, x, y) {
+  return y >= 0 && y < level.grid.length && x >= 0 && x < level.grid[0].length && level.grid[y][x] === ".";
+}
+
 // Returns { ticks: [{x, y, heading}], outcome: 'win' | 'stopped' | 'loop', stoppedAt }
-function simulate(level) {
+function simulate(level, placed = []) {
   const grid = level.grid;
   const rows = grid.length, cols = grid[0].length;
+  const parts = {};
+  for (const p of placed) if (canPlace(level, p.x, p.y)) parts[p.x + "," + p.y] = p.part;
   const start = findCell(grid, "D");
   let pos = { x: start.x, y: start.y };
+  let lift = 0;  // cells of upward travel left after a spring
   const ticks = [{ x: pos.x, y: pos.y, heading: "down" }];
-  for (let t = 0; t < 200; t++) {
-    const heading = "down"; // v0: every cell applies gravity
+  for (let t = 0; t < MAX_TICKS; t++) {
+    const part = parts[pos.x + "," + pos.y];
+    let heading;
+    if (part === "rampR") { heading = "right"; lift = 0; }
+    else if (part === "rampL") { heading = "left"; lift = 0; }
+    else if (part === "spring") { heading = "up"; lift = SPRING_LIFT; }
+    else heading = lift > 0 ? "up" : "down";
+    if (heading === "up") lift--;
     const [dx, dy] = DIRS[heading];
     const nx = pos.x + dx, ny = pos.y + dy;
     if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || grid[ny][nx] === "#") {
@@ -164,18 +242,59 @@ function simulate(level) {
   return { ticks, outcome: "loop", stoppedAt: pos };
 }
 
-if (typeof module !== "undefined") module.exports = { LEVELS, simulate };
+// Headless check: each level's known solution fits its trays, uses every
+// player's tray, and reaches the bowl. Returns a list of problems (empty = all good).
+function checkLevels() {
+  const problems = [];
+  LEVELS.forEach((level, i) => {
+    const left = {};
+    for (const [player, tray] of Object.entries(level.trays))
+      for (const [part, n] of Object.entries(tray)) left[part] = (left[part] || 0) + n;
+    for (const p of level.solution) {
+      if (!canPlace(level, p.x, p.y)) problems.push(`level ${i + 1}: can't place ${p.part} at ${p.x},${p.y}`);
+      if (!(left[p.part]-- > 0)) problems.push(`level ${i + 1}: not enough ${p.part} in the trays`);
+    }
+    for (const [player, tray] of Object.entries(level.trays))
+      if (!level.solution.some(p => tray[p.part])) problems.push(`level ${i + 1}: solution uses nothing from ${player}`);
+    const r = simulate(level, level.solution);
+    if (r.outcome !== "win") problems.push(`level ${i + 1}: solution ends '${r.outcome}' at ${r.stoppedAt.x},${r.stoppedAt.y}`);
+    if (simulate(level, []).outcome === "win") problems.push(`level ${i + 1}: wins with no parts`);
+  });
+  return problems;
+}
+
+if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, canPlace };
 </script>
 
 <script>
 // ---- UI ----
+const PLAYERS = {
+  p1: { label: "Player 1", color: "var(--p1)", dark: "var(--p1-dark)" },
+  p2: { label: "Player 2", color: "var(--p2)", dark: "var(--p2-dark)" },
+};
+
+function partSVG(part, fill, stroke) {
+  const s = `fill="${fill}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+  if (part === "rampR") return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="8,14 92,88 8,88" ${s}/><path d="M22 52 l26 23 m0 0 v-12 m0 12 h-12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>`;
+  if (part === "rampL") return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="92,14 8,88 92,88" ${s}/><path d="M78 52 l-26 23 m0 0 v-12 m0 12 h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>`;
+  if (part === "spring") return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="12" width="72" height="14" rx="5" ${s}/><polyline points="50,26 26,38 74,50 26,62 74,74 50,82" fill="none" stroke="${stroke}" stroke-width="7" stroke-linejoin="round"/><rect x="14" y="80" width="72" height="12" rx="5" ${s}/></svg>`;
+  return "";
+}
+
 const level = LEVELS[0];
 const board = document.getElementById("board");
+const traysEl = document.getElementById("trays");
 const goBtn = document.getElementById("go");
 const resetBtn = document.getElementById("reset");
 const msg = document.getElementById("message");
 const ICONS = { D: "🪣", B: "🥣" };
 let timer = null;
+let placed = [];        // [{ x, y, part, owner }]
+let selected = null;    // { owner, part }
+
+function remaining(owner, part) {
+  return level.trays[owner][part] - placed.filter(p => p.owner === owner && p.part === part).length;
+}
 
 function buildBoard() {
   board.style.setProperty("--cols", level.grid[0].length);
@@ -183,10 +302,12 @@ function buildBoard() {
   board.innerHTML = "";
   level.grid.forEach((row, y) => {
     [...row].forEach((ch, x) => {
-      const c = document.createElement("div");
-      c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : "");
+      const isEmpty = ch === ".";
+      const c = document.createElement(isEmpty ? "button" : "div");
+      c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : " empty");
       if (ICONS[ch]) c.textContent = ICONS[ch];
       c.dataset.x = x; c.dataset.y = y;
+      if (isEmpty) c.addEventListener("click", () => tapCell(x, y));
       board.appendChild(c);
     });
   });
@@ -196,13 +317,79 @@ function buildBoard() {
   board.appendChild(treat);
 }
 
+function drawParts() {
+  board.querySelectorAll(".cell.empty").forEach(c => {
+    const p = placed.find(q => q.x === +c.dataset.x && q.y === +c.dataset.y);
+    c.classList.toggle("has-part", !!p);
+    c.innerHTML = p ? partSVG(p.part, PLAYERS[p.owner].color, PLAYERS[p.owner].dark) : "";
+    c.setAttribute("aria-label", p
+      ? `${PART_NAMES[p.part]} from ${PLAYERS[p.owner].label}. Tap to take it back.`
+      : `Empty space ${+c.dataset.x + 1}, ${+c.dataset.y + 1}`);
+  });
+}
+
+function buildTrays() {
+  traysEl.innerHTML = "";
+  for (const [owner, tray] of Object.entries(level.trays)) {
+    const pl = PLAYERS[owner];
+    const box = document.createElement("div");
+    box.className = "tray";
+    box.style.setProperty("--pc", pl.color);
+    box.style.setProperty("--pcd", pl.dark);
+    box.innerHTML = `<h2>${pl.label}</h2><div class="tray-parts"></div>`;
+    for (const part of Object.keys(tray)) {
+      const b = document.createElement("button");
+      b.className = "tray-part";
+      b.dataset.owner = owner; b.dataset.part = part;
+      b.addEventListener("click", () => {
+        selected = selected && selected.owner === owner && selected.part === part ? null : { owner, part };
+        refreshTrays();
+        if (selected) say(`Now tap a space for the ${PART_NAMES[part]}.`);
+        else say("");
+      });
+      box.querySelector(".tray-parts").appendChild(b);
+    }
+    traysEl.appendChild(box);
+  }
+  refreshTrays();
+}
+
+function refreshTrays() {
+  traysEl.querySelectorAll(".tray-part").forEach(b => {
+    const { owner, part } = b.dataset;
+    const n = remaining(owner, part);
+    if (selected && selected.owner === owner && selected.part === part && n <= 0) selected = null;
+    const isSel = !!selected && selected.owner === owner && selected.part === part;
+    b.innerHTML = partSVG(part, PLAYERS[owner].color, PLAYERS[owner].dark) + `<span class="count">${n}</span>`;
+    b.disabled = n <= 0;
+    b.classList.toggle("selected", isSel);
+    b.setAttribute("aria-pressed", isSel);
+    b.setAttribute("aria-label", `${PART_NAMES[part]}, ${n} left`);
+  });
+}
+
+function tapCell(x, y) {
+  if (timer) return;
+  const i = placed.findIndex(p => p.x === x && p.y === y);
+  if (i !== -1) {
+    placed.splice(i, 1);           // tap a placed part to take it back
+  } else if (selected && remaining(selected.owner, selected.part) > 0) {
+    placed.push({ x, y, part: selected.part, owner: selected.owner });
+  } else {
+    say("Pick a part from a tray first, then tap here.");
+    return;
+  }
+  reset();
+  drawParts();
+  refreshTrays();
+}
+
 function cellEl(x, y) { return board.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`); }
 
 function placeTreat(x, y, instant) {
   const treat = document.getElementById("treat");
   const c = cellEl(x, y);
   if (instant) treat.style.transition = "none";
-  treat.style.left = "0px"; treat.style.top = "0px";
   treat.style.transform = `translate(${c.offsetLeft}px, ${c.offsetTop}px)`;
   if (instant) { treat.offsetHeight; treat.style.transition = ""; }
 }
@@ -214,7 +401,7 @@ function say(text) {
 
 function reset() {
   clearInterval(timer); timer = null;
-  const s = simulate(level).ticks[0];
+  const s = findCell(level.grid, "D");
   placeTreat(s.x, s.y, true);
   goBtn.disabled = false;
   say("");
@@ -223,7 +410,7 @@ function reset() {
 function go() {
   reset();
   goBtn.disabled = true;
-  const result = simulate(level);
+  const result = simulate(level, placed);
   let i = 0;
   timer = setInterval(() => {
     i++;
@@ -234,8 +421,11 @@ function go() {
     clearInterval(timer); timer = null;
     goBtn.disabled = false;
     if (result.outcome === "win") say("🎉 Yum! The treat reached the bowl!");
-    else if (result.outcome === "loop") say("It's going round in circles!");
-    else say("Ooh, it stopped! So close — try again?");
+    else if (result.outcome === "loop") say("Boing boing! It's going round in circles!");
+    else {
+      const p = placed.find(q => q.x === result.stoppedAt.x && q.y === result.stoppedAt.y);
+      say(p ? `Ooh, so close! It stopped on the ${PART_NAMES[p.part]}.` : "Ooh, it stopped! So close — try again?");
+    }
   }, 250);
 }
 
@@ -243,6 +433,8 @@ goBtn.addEventListener("click", go);
 resetBtn.addEventListener("click", reset);
 window.addEventListener("resize", () => { if (!timer) reset(); });
 buildBoard();
+buildTrays();
+drawParts();
 reset();
 </script>
 </body>
