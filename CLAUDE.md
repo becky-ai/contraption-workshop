@@ -11,8 +11,9 @@ A collaborative family puzzle game. Read PLAN.md for the design and NEXT.md for 
 - It must work on iPad/tablet, phones and a laptop cast to the TV, with large tap targets (at least 48px).
 - Sound is off by default.
 
-## How we work (the user stays in control)
-- **The user picks the step.** NEXT.md lists a few candidate next steps. If the user hasn't named one, show the list and ask which to do. Don't pick yourself, and don't treat "do the next step" as permission to choose a different one.
-- **Check in before design choices.** Before deciding anything the family will see or feel, stop and ask: colours, wording and messages, level layouts, how parts behave, new parts, art and characters. Give 2–3 concrete options (a mock-up page or screenshots where it helps). Purely technical choices (code structure, tests) don't need a check-in.
+## How we work (the user stays in control of the big things)
+- **Stages.** NEXT.md lists numbered stages, each with a start prompt and a suggested model. The user starts a fresh session per stage. Do the stage you're asked for (normally the next one), then update NEXT.md, commit and push.
+- **Decide small design choices yourself:** wording and messages, colours, layouts, level designs, small UI behaviour. Follow the existing style, and log each choice under "Proposed (user may tweak)" in NEXT.md so the user can change it later.
+- **Check in only for big changes:** new parts or changes to how parts behave, new modes or rules, art and characters. Ask everything upfront in one batch with concrete options (a mock-up where it helps), then carry on without stopping again.
 - If doing the step turns up a design problem (e.g. a level can't be solved under the rules), explain it and offer options rather than quietly redesigning.
 - **Commit straight to `main`** and push it at the end of each session (the user has approved this).

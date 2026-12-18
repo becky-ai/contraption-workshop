@@ -20,7 +20,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 ```
 `checkLevels()` confirms that each level's stored solution fits its trays and reaches the bowl, that the empty board doesn't win, and (using `findSolutions()`) that **every** possible solution needs every player's tray. `findSolutions(level)` lists every distinct way to solve a level, which is handy for sketching new ones.
 
-## Letting the youngest decide (in progress: decisions so far)
+## Letting the youngest decide (done)
 **Problem:** older players tend to tell younger ones what to do. The fix is to give the younger player a choice that really steers the game, so there's nothing to dictate.
 - **Done: ⭐ Goes first on setup** (style B, chosen by the user). Each player card has a round ★/☆ button (52px) in its top corner. The chosen card also shows a "Goes first" label by its heading, so it's not colour or shape alone. Only one player can have it, Player 1 by default. It's saved as `first: "p1"` in `contraption-workshop.players`, and older saves without it fall back to Player 1 (`firstPlayer()`). In the game, the first player's tray heading starts with ⭐ (e.g. "⭐ 🦄 Sam"), but it doesn't change play yet. Later (from the user's earlier choices): that player chooses first, their choice is **locked until GO**, and on a miss they choose first again.
 - **Design finding:** under the from-above rule with one spring and a covered bowl, the youngest player's chutes can't have 3 or more good places on an 8×6 board. A search of thousands of random levels with `findSolutions()` found at most 4 solutions per level, and never 3 different first-player chute layouts. The spring must sit 2 below the bowl, which fixes the staircase.
@@ -48,12 +48,50 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
   - loop: "🦄 Boing boing! It's going round in circles! Could a part help it out?"
   - From the 3rd miss on a level, it adds e.g. " Maybe a pink chute → could help?", naming the first part of the level's stored solution that isn't on the board yet. The count resets when a level is loaded.
 
-**Candidate next steps (you pick one; each is a 20–30 min session):**
-1. **Check the proposed wording.** Review the stopped-message variants, the tip captions and "Solved levels cleared ✓", and change any you don't like.
-2. **Hint stages 2 and 3** (PLAN.md): after more misses, highlight the cell where the suggested part goes, then show a ghost part. Skip stays available.
-3. **Sound (off by default) and a ⚙️ Grown-ups panel**, as in PLAN.md v2.
-4. **Single-player mode:** your companion "owns" the second tray and suggests where its parts go.
-5. **Papercraft look:** first sketches of the companions and parts to replace the emoji (mock-ups first).
+## Proposed (user may tweak)
+Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
+- The stopped-message variants (edge, wall, on a part, bump, loop) and the "Maybe a … could help?" hint, listed above.
+- The tip picture captions: "✓ From the top: whoosh!" and "✗ Into the side: bonk!".
+- "Solved levels cleared ✓", shown after "Clear solved levels" is tapped.
+
+## Stages
+Start a fresh session for each stage and paste its start prompt. The model is a suggestion.
+
+**Stage 1: Hints and Skip.** Suggested model: Sonnet 5.5 (UI work on existing code). No check-in needed.
+- Hint stage 2: after 5 misses, highlight the cell where the suggested part goes.
+- Hint stage 3: after 7 misses, show a ghost part there.
+- A **Skip ▶** button that's always there. A skipped level stays open, with no ✓.
+- Reuse `partHint()`, `missed()` and `misses`.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 1. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Stage 2: ⚙️ Grown-ups panel.** Suggested model: Sonnet 5.5. No check-in needed.
+- A gear button opens a panel with:
+  - Sound, off by default: simple WebAudio blips for place, GO, bounce and win (no sound files, no network).
+  - Reduced motion, on top of the system setting.
+  - "Clear solved levels", moved there from setup.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 2. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Stage 3: New parts (v1).** Suggested model: Opus 5.5 (sim rules and level design need careful reasoning). **Check in upfront** on how each part behaves.
+- Trampoline, fan, conveyor and door/switch, given to trays per the Players table in PLAN.md.
+- Sim rules, `checkLevels`, and 2–3 levels per part.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 3. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Stage 4: 1, 3 and 4 players.** Suggested model: Opus 5.5. **Check in upfront** on how single-player suggestions behave and how 3–4 players split the trays.
+- Enable the 1, 3 and 4 player counts, add trays p3/p4, and re-split level trays by player.
+- Single player: the companion "owns" the second tray and suggests moves using `findSolutions`.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 4. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Stage 5: Papercraft look (v2).** Suggested model: Opus 5.5 (art quality). **Check in upfront** on art and characters: one mock-up page, picked once.
+- Torn-paper edges, felt textures, sticker parts, slight wobble.
+- SVG companions to replace the emoji. Original art only.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 5. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Stage 6: Hosting and polish.** Suggested model: Sonnet 5.5. No check-in needed.
+- GitHub Pages, and Add to Home Screen notes for iPad and phones.
+- TV casting tips, an accessibility pass, and a level-select map.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 6. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Any time: wording tweaks.** Suggested model: Haiku 5.5 (small, mechanical edits). Tell it which texts from "Proposed" to change.
 
 ## Simulation rules
 - The treat has a position and a heading (down, left, right or up). On each tick it moves one cell.
