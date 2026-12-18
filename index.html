@@ -105,7 +105,7 @@
     #side { width: 300px; }
     #trays { flex-direction: column; align-items: stretch; }
   }
-  #levels { display: flex; gap: 10px; }
+  #levels { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   #levels button {
     min-width: 56px; min-height: 52px;
     font: inherit; font-size: 22px; font-weight: bold;
@@ -384,6 +384,86 @@ const LEVELS = [
         { x: 4, y: 3, part: "chuteR" },
         { x: 5, y: 4, part: "chuteR" },
         { x: 6, y: 5, part: "spring" },
+      ],
+    },
+  },
+  {
+    name: "High and low",
+    pick: true,
+    grid: [
+      "...D....",
+      ".##.....",
+      "#?...##.",
+      "......?#",
+      "........",
+      "........",
+    ],
+    trays: { p1: { chuteL: 2, chuteR: 3 }, p2: { spring: 1 } },
+    solutions: {
+      "1,2": [
+        { x: 3, y: 2, part: "chuteL" },
+        { x: 2, y: 3, part: "chuteL" },
+        { x: 1, y: 4, part: "spring" },
+      ],
+      "6,3": [
+        { x: 3, y: 1, part: "chuteR" },
+        { x: 4, y: 3, part: "chuteR" },
+        { x: 5, y: 4, part: "chuteR" },
+        { x: 6, y: 5, part: "spring" },
+      ],
+    },
+  },
+  {
+    name: "Long way, short way",
+    pick: true,
+    grid: [
+      "......D.",
+      "........",
+      "..##..##",
+      ".#?....?",
+      "........",
+      "........",
+    ],
+    trays: { p1: { chuteL: 4, chuteR: 2 }, p2: { spring: 1 } },
+    solutions: {
+      "2,3": [
+        { x: 6, y: 1, part: "chuteL" },
+        { x: 5, y: 2, part: "chuteL" },
+        { x: 4, y: 3, part: "chuteL" },
+        { x: 3, y: 4, part: "chuteL" },
+        { x: 2, y: 5, part: "spring" },
+      ],
+      "7,3": [
+        { x: 6, y: 1, part: "chuteL" },
+        { x: 5, y: 3, part: "chuteR" },
+        { x: 6, y: 4, part: "chuteR" },
+        { x: 7, y: 5, part: "spring" },
+      ],
+    },
+  },
+  {
+    name: "By the edge",
+    pick: true,
+    grid: [
+      "..D.....",
+      "........",
+      "##..##..",
+      "?....?#.",
+      "........",
+      "........",
+    ],
+    trays: { p1: { chuteL: 2, chuteR: 3 }, p2: { spring: 1 } },
+    solutions: {
+      "0,3": [
+        { x: 2, y: 3, part: "chuteL" },
+        { x: 1, y: 4, part: "chuteL" },
+        { x: 0, y: 5, part: "spring" },
+      ],
+      "5,3": [
+        { x: 2, y: 1, part: "chuteR" },
+        { x: 3, y: 3, part: "chuteR" },
+        { x: 4, y: 4, part: "chuteR" },
+        { x: 5, y: 5, part: "spring" },
       ],
     },
   },
