@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contraption Workshop</title>
+<style>
+  :root {
+    --paper: #f6efe2;
+    --card: #fffaf0;
+    --ink: #3b3226;
+    --line: #d9cbb2;
+    --wall: #a08566;
+    --go: #4caf6a;
+    --go-dark: #2f8049;
+    --treat: #e8a33d;
+    --cell: min(11vw, 9vh, 84px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  h1 { margin: 4px 0 0; font-size: clamp(22px, 5vw, 36px); letter-spacing: 0.5px; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), max(48px, var(--cell)));
+    grid-template-rows: repeat(var(--rows), max(48px, var(--cell)));
+    gap: 3px;
+    padding: 10px;
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 3px 0 var(--line), 0 6px 14px rgba(0,0,0,0.12);
+    position: relative;
+  }
+  .cell {
+    border: 2px dashed var(--line);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(max(48px, var(--cell)) * 0.55);
+    line-height: 1;
+  }
+  .cell.wall {
+    background: var(--wall);
+    border: 2px solid #8a6f52;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15);
+  }
+  .cell.dropper, .cell.bowl { border-style: solid; background: #fdf3dc; }
+  #treat {
+    position: absolute;
+    width: max(48px, var(--cell));
+    height: max(48px, var(--cell));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: transform 0.22s linear;
+  }
+  #treat span {
+    width: 55%;
+    height: 55%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffd68a, var(--treat) 60%, #b97a1f);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+  }
+  #controls { display: flex; gap: 12px; }
+  button {
+    min-width: 120px;
+    min-height: 56px;
+    font: inherit;
+    font-size: 22px;
+    font-weight: bold;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    color: #fff;
+  }
+  #go { background: var(--go); box-shadow: 0 4px 0 var(--go-dark); }
+  #go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--go-dark); }
+  #reset { background: #8c7a62; box-shadow: 0 4px 0 #66573f; }
+  #reset:active { transform: translateY(3px); box-shadow: 0 1px 0 #66573f; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  #message {
+    min-height: 1.6em;
+    font-size: clamp(18px, 4vw, 26px);
+    text-align: center;
+    padding: 6px 14px;
+    border-radius: 12px;
+  }
+  #message.show { background: var(--card); box-shadow: 0 2px 0 var(--line); }
+  /* Phones: 8 cells x 48px only just fit, so drop the gaps (cells keep their dashed borders). */
+  @media (max-width: 440px) {
+    body { padding: 12px 0; }
+    #board { gap: 0; padding: 2px; border-radius: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #treat { transition: none; } }
+</style>
+</head>
+<body>
+  <h1>Contraption Workshop</h1>
+  <div id="board" aria-label="Puzzle board"></div>
+  <div id="controls">
+    <button id="go">GO ▶</button>
+    <button id="reset">Reset</button>
+  </div>
+  <div id="message" role="status" aria-live="polite"></div>
+
+<script id="sim">
+// ---- Pure simulation (no DOM). Kept separate so it can be tested headlessly. ----
+// Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl.
+const LEVELS = [
+  {
+    name: "First drop",
+    grid: [
+      "D.......",
+      "........",
+      "...#....",
+      "........",
+      "......#.",
+      ".......B",
+    ],
+  },
+];
+
+const DIRS = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
+
+function findCell(grid, ch) {
+  for (let y = 0; y < grid.length; y++) {
+    const x = grid[y].indexOf(ch);
+    if (x !== -1) return { x, y };
+  }
+  return null;
+}
+
+// Returns { ticks: [{x, y, heading}], outcome: 'win' | 'stopped' | 'loop', stoppedAt }
+function simulate(level) {
+  const grid = level.grid;
+  const rows = grid.length, cols = grid[0].length;
+  const start = findCell(grid, "D");
+  let pos = { x: start.x, y: start.y };
+  const ticks = [{ x: pos.x, y: pos.y, heading: "down" }];
+  for (let t = 0; t < 200; t++) {
+    const heading = "down"; // v0: every cell applies gravity
+    const [dx, dy] = DIRS[heading];
+    const nx = pos.x + dx, ny = pos.y + dy;
+    if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || grid[ny][nx] === "#") {
+      return { ticks, outcome: "stopped", stoppedAt: pos };
+    }
+    pos = { x: nx, y: ny };
+    ticks.push({ x: nx, y: ny, heading });
+    if (grid[ny][nx] === "B") return { ticks, outcome: "win", stoppedAt: pos };
+  }
+  return { ticks, outcome: "loop", stoppedAt: pos };
+}
+
+if (typeof module !== "undefined") module.exports = { LEVELS, simulate };
+</script>
+
+<script>
+// ---- UI ----
+const level = LEVELS[0];
+const board = document.getElementById("board");
+const goBtn = document.getElementById("go");
+const resetBtn = document.getElementById("reset");
+const msg = document.getElementById("message");
+const ICONS = { D: "🪣", B: "🥣" };
+let timer = null;
+
+function buildBoard() {
+  board.style.setProperty("--cols", level.grid[0].length);
+  board.style.setProperty("--rows", level.grid.length);
+  board.innerHTML = "";
+  level.grid.forEach((row, y) => {
+    [...row].forEach((ch, x) => {
+      const c = document.createElement("div");
+      c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : "");
+      if (ICONS[ch]) c.textContent = ICONS[ch];
+      c.dataset.x = x; c.dataset.y = y;
+      board.appendChild(c);
+    });
+  });
+  const treat = document.createElement("div");
+  treat.id = "treat";
+  treat.innerHTML = "<span></span>";
+  board.appendChild(treat);
+}
+
+function cellEl(x, y) { return board.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`); }
+
+function placeTreat(x, y, instant) {
+  const treat = document.getElementById("treat");
+  const c = cellEl(x, y);
+  if (instant) treat.style.transition = "none";
+  treat.style.left = "0px"; treat.style.top = "0px";
+  treat.style.transform = `translate(${c.offsetLeft}px, ${c.offsetTop}px)`;
+  if (instant) { treat.offsetHeight; treat.style.transition = ""; }
+}
+
+function say(text) {
+  msg.textContent = text;
+  msg.classList.toggle("show", !!text);
+}
+
+function reset() {
+  clearInterval(timer); timer = null;
+  const s = simulate(level).ticks[0];
+  placeTreat(s.x, s.y, true);
+  goBtn.disabled = false;
+  say("");
+}
+
+function go() {
+  reset();
+  goBtn.disabled = true;
+  const result = simulate(level);
+  let i = 0;
+  timer = setInterval(() => {
+    i++;
+    if (i < result.ticks.length) {
+      placeTreat(result.ticks[i].x, result.ticks[i].y);
+      return;
+    }
+    clearInterval(timer); timer = null;
+    goBtn.disabled = false;
+    if (result.outcome === "win") say("🎉 Yum! The treat reached the bowl!");
+    else if (result.outcome === "loop") say("It's going round in circles!");
+    else say("Ooh, it stopped! So close — try again?");
+  }, 250);
+}
+
+goBtn.addEventListener("click", go);
+resetBtn.addEventListener("click", reset);
+window.addEventListener("resize", () => { if (!timer) reset(); });
+buildBoard();
+reset();
+</script>
+</body>
+</html>

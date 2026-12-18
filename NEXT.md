@@ -1,11 +1,17 @@
 # NEXT
 
-**Where we stopped:** planning is done (see PLAN.md). No code yet.
+**Where we stopped:** `index.html` exists and works. It has an 8×6 board with a dropper (top left), a bowl (bottom right) and two fixed walls, plus GO and Reset buttons. Pressing GO animates the treat falling straight down column 1, and it stops at the bottom edge with "Ooh, it stopped! So close — try again?". The simulation is the pure function `simulate(level)` in the `<script id="sim">` block. It returns `{ ticks, outcome, stoppedAt }`, and every cell currently just applies gravity. Cells are at least 48px, and on phones under 440px wide the gaps between cells are removed so the board fits.
+
+Headless check (no browser needed):
+```
+node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={exports:{}};new Function("module",h.match(/<script id="sim">([\s\S]*?)<\/script>/)[1])(m);const r=m.exports.simulate(m.exports.LEVELS[0]);console.log(r.outcome,r.stoppedAt)'
+```
+This currently prints `stopped { x: 0, y: 5 }`.
 
 **Next small step (one 20–30 min session):**
-Create `index.html` with an 8×6 grid board, a dropper (top left), a bowl (bottom right) and the GO button. Code the treat's tick-by-tick movement (it falls straight down) and animate it. The step is done when pressing GO makes the treat fall and stop with a friendly "it stopped!" message.
+Add ramp ↘, ramp ↙ and the spring to `simulate(level, placed)` using the rules below. Add two trays (Player 1: ramps, Player 2: spring) and tap-to-place (tap a part in a tray, then a cell; tap a placed part to remove it). Give level 1 a `trays` entry and a `solution`, and extend the headless check so the solution reaches the bowl.
 
-**Step after that:** add ramp ↘, ramp ↙ and the spring, two trays, and tap-to-place. Then make level 1 solvable and add the celebration screen.
+**Step after that:** the celebration screen when the treat reaches the bowl, then start v1 (the setup screen with names and companions in `localStorage`).
 
 ## Simulation rules for v0
 - The treat has a position and a heading (down, left, right or up). On each tick it moves one cell.
