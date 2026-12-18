@@ -2,9 +2,9 @@
 
 **Where we stopped:** v0 is playable apart from the celebration screen.
 - There are three parts: chute →, chute ← and the spring. The simulation rules below are now coded in the pure function `simulate(level, placed)`, in the `<script id="sim">` block.
-- There are two trays: Player 1 (pink, ramps) and Player 2 (blue, spring). Tap a part in a tray, then tap an empty space to place it. Tap a placed part to send it back to its tray. Each tray part shows how many are left. Parts are drawn as shapes with arrows, so the colour is never the only clue.
+- There are two trays: Player 1 (pink, chutes) and Player 2 (blue, spring). Tap a part in a tray, then tap an empty space to place it. Tap a placed part to send it back to its tray. Each tray part shows how many are left. Parts are drawn as shapes with arrows, so the colour is never the only clue.
 - On laptops and TVs (wide landscape screens), GO and the trays sit beside the board so everything fits on a 720p screen. On phones they sit below the board.
-- Level 1 ("Under and up") was redesigned. Under these rules an empty cell always pulls the treat down, so a ramp only pushes it one cell sideways and the treat never rises except on a spring. Now a wall cuts off the bowl from above. Solution: chute → at (0,5), chute → at (1,5), spring at (2,5), and the treat bounces up into the bowl. A brute-force search found no win that skips either tray.
+- Level 1 ("Under and up") was redesigned. Under these rules an empty cell always pulls the treat down, so a chute only pushes it one cell sideways and the treat never rises except on a spring. Now a wall cuts off the bowl from above. Solution: chute → at (0,5), chute → at (1,5), spring at (2,5), and the treat bounces up into the bowl. A brute-force search found no win that skips either tray.
 - A win currently only shows the message "🎉 Yum! The treat reached the bowl!".
 
 Headless check, which should print `[]`:
