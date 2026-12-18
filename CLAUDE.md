@@ -10,3 +10,8 @@ A collaborative family puzzle game. Read PLAN.md for the design and NEXT.md for 
 - Keep the level simulation deterministic and testable without the UI (a pure function from level and placed parts to a list of ticks). Check each level's known solution reaches the bowl.
 - It must work on iPad/tablet, phones and a laptop cast to the TV, with large tap targets (at least 48px).
 - Sound is off by default.
+
+## How we work (the user stays in control)
+- **The user picks the step.** NEXT.md lists a few candidate next steps. If the user hasn't named one, show the list and ask which to do. Don't pick yourself, and don't treat "do the next step" as permission to choose a different one.
+- **Check in before design choices.** Before deciding anything the family will see or feel, stop and ask: colours, wording and messages, level layouts, how parts behave, new parts, art and characters. Give 2–3 concrete options (a mock-up page or screenshots where it helps). Purely technical choices (code structure, tests) don't need a check-in.
+- If doing the step turns up a design problem (e.g. a level can't be solved under the rules), explain it and offer options rather than quietly redesigning.
