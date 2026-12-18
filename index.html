@@ -70,6 +70,13 @@
     box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15);
   }
   .cell.dropper, .cell.bowl { border-style: solid; background: var(--spot); }
+  /* A bowl spot to pick (chosen by the user: dotted amber square with a big "?"). */
+  .cell.spot {
+    border: 3px dashed var(--go-dark); background: transparent; color: var(--go-dark);
+    font: inherit; font-weight: bold; font-size: calc(var(--cellpx) * 0.55); cursor: pointer;
+  }
+  /* Trays wait (dimmed) until the bowl is picked. */
+  #trays.waiting .tray { opacity: 0.45; }
   .cell.has-part { border-style: solid; border-color: transparent; cursor: pointer; }
   .cell svg, .tray-part svg { width: 88%; height: 88%; display: block; }
   #treat {
@@ -297,7 +304,7 @@
 
 <script id="sim">
 // ---- Pure simulation (no DOM). Kept separate so it can be tested headlessly. ----
-// Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl.
+// Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl, '?' a bowl spot (pick-the-bowl levels).
 // Parts are placed on empty cells: { x, y, part } with part 'chuteR' (→: in the top, out the right), 'chuteL' (←) or 'spring'.
 const LEVELS = [
   {
@@ -353,6 +360,33 @@ const LEVELS = [
       { x: 3, y: 5, part: "spring" },
     ],
   },
+  {
+    // Pick the bowl (chosen by the user): the ⭐ player taps a "?" spot first, then everyone builds.
+    name: "Which way?",
+    pick: true,
+    grid: [
+      "...D....",
+      "........",
+      ".##..##.",
+      "#?....?#",
+      "........",
+      "........",
+    ],
+    trays: { p1: { chuteL: 2, chuteR: 3 }, p2: { spring: 1 } },
+    solutions: {   // one known solution per bowl spot, keyed "x,y"
+      "1,3": [
+        { x: 3, y: 3, part: "chuteL" },
+        { x: 2, y: 4, part: "chuteL" },
+        { x: 1, y: 5, part: "spring" },
+      ],
+      "6,3": [
+        { x: 3, y: 1, part: "chuteR" },
+        { x: 4, y: 3, part: "chuteR" },
+        { x: 5, y: 4, part: "chuteR" },
+        { x: 6, y: 5, part: "spring" },
+      ],
+    },
+  },
 ];
 
 const PART_NAMES = { chuteR: "chute →", chuteL: "chute ←", spring: "spring" };
@@ -366,6 +400,20 @@ function findCell(grid, ch) {
     if (x !== -1) return { x, y };
   }
   return null;
+}
+
+// The "?" spots of a pick-the-bowl level, as [{x, y}].
+function bowlSpots(level) {
+  const spots = [];
+  level.grid.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "?") spots.push({ x, y }); }));
+  return spots;
+}
+
+// A pick-the-bowl level once a spot is picked: that spot becomes the bowl and the
+// other spots become empty cells. Returns a new level; the original is unchanged.
+function withBowl(level, x, y) {
+  const grid = level.grid.map((row, ry) => [...row].map((ch, rx) => ch !== "?" ? ch : (rx === x && ry === y ? "B" : ".")).join(""));
+  return { ...level, grid, solution: level.solutions[x + "," + y] };
 }
 
 // Can a part go on this cell? Only on empty cells inside the board.
@@ -446,28 +494,40 @@ function findSolutions(level) {
 // player's tray, and reaches the bowl. Returns a list of problems (empty = all good).
 function checkLevels() {
   const problems = [];
-  LEVELS.forEach((level, i) => {
-    const left = {};
-    for (const [player, tray] of Object.entries(level.trays))
-      for (const [part, n] of Object.entries(tray)) left[part] = (left[part] || 0) + n;
-    for (const p of level.solution) {
-      if (!canPlace(level, p.x, p.y)) problems.push(`level ${i + 1}: can't place ${p.part} at ${p.x},${p.y}`);
-      if (!(left[p.part]-- > 0)) problems.push(`level ${i + 1}: not enough ${p.part} in the trays`);
+  LEVELS.forEach((lv, i) => {
+    if (!lv.pick) return checkOne(lv, `level ${i + 1}`, problems);
+    const spots = bowlSpots(lv);
+    if (spots.length < 2) problems.push(`level ${i + 1}: a pick-the-bowl level needs at least 2 spots`);
+    if (findCell(lv.grid, "B")) problems.push(`level ${i + 1}: a pick-the-bowl level shouldn't have a fixed bowl`);
+    for (const { x, y } of spots) {
+      if (!lv.solutions[x + "," + y]) { problems.push(`level ${i + 1}: no solution for spot ${x},${y}`); continue; }
+      checkOne(withBowl(lv, x, y), `level ${i + 1} spot ${x},${y}`, problems);
     }
-    for (const [player, tray] of Object.entries(level.trays))
-      if (!level.solution.some(p => tray[p.part])) problems.push(`level ${i + 1}: solution uses nothing from ${player}`);
-    const r = simulate(level, level.solution);
-    if (r.outcome !== "win") problems.push(`level ${i + 1}: solution ends '${r.outcome}' at ${r.stoppedAt.x},${r.stoppedAt.y}`);
-    if (simulate(level, []).outcome === "win") problems.push(`level ${i + 1}: wins with no parts`);
-    for (const sol of findSolutions(level))
-      for (const [player, tray] of Object.entries(level.trays))
-        if (!sol.some(p => tray[p.part]))
-          problems.push(`level ${i + 1}: can be solved without ${player}'s tray: ${sol.map(p => `${p.part}@${p.x},${p.y}`).join(" ")}`);
   });
   return problems;
 }
 
-if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, canPlace, findSolutions };
+// The checks for one playable level (a fixed bowl and a known solution).
+function checkOne(level, i, problems) {
+  const left = {};
+  for (const [player, tray] of Object.entries(level.trays))
+    for (const [part, n] of Object.entries(tray)) left[part] = (left[part] || 0) + n;
+  for (const p of level.solution) {
+    if (!canPlace(level, p.x, p.y)) problems.push(`${i}: can't place ${p.part} at ${p.x},${p.y}`);
+    if (!(left[p.part]-- > 0)) problems.push(`${i}: not enough ${p.part} in the trays`);
+  }
+  for (const [player, tray] of Object.entries(level.trays))
+    if (!level.solution.some(p => tray[p.part])) problems.push(`${i}: solution uses nothing from ${player}`);
+  const r = simulate(level, level.solution);
+  if (r.outcome !== "win") problems.push(`${i}: solution ends '${r.outcome}' at ${r.stoppedAt.x},${r.stoppedAt.y}`);
+  if (simulate(level, []).outcome === "win") problems.push(`${i}: wins with no parts`);
+  for (const sol of findSolutions(level))
+    for (const [player, tray] of Object.entries(level.trays))
+      if (!sol.some(p => tray[p.part]))
+        problems.push(`${i}: can be solved without ${player}'s tray: ${sol.map(p => `${p.part}@${p.x},${p.y}`).join(" ")}`);
+}
+
+if (typeof module !== "undefined") module.exports = { LEVELS, simulate, checkLevels, canPlace, findSolutions, bowlSpots, withBowl };
 </script>
 
 <script>
@@ -518,7 +578,8 @@ function partSVG(part, fill, stroke) {
   return "";
 }
 
-let level = LEVELS[0];
+let levelIndex = 0;
+let level = LEVELS[0];   // on a pick-the-bowl level: the level with "?" spots until a bowl is picked, then withBowl()
 const board = document.getElementById("board");
 const traysEl = document.getElementById("trays");
 const goBtn = document.getElementById("go");
@@ -528,6 +589,25 @@ const ICONS = { D: "🪣", B: "🥣" };
 let timer = null;
 let placed = [];        // [{ x, y, part, owner }]
 let selected = null;    // { owner, part }
+
+// A pick-the-bowl level whose bowl hasn't been picked yet: trays and GO wait.
+function awaitingPick() { return !!level.pick && bowlSpots(level).length > 0; }
+
+// "⭐ Sam, where should 🦄 wait? Tap a ? to pick the bowl." (wording chosen by the user)
+function pickPrompt() {
+  const first = Object.values(PLAYERS).find(p => p.first) || PLAYERS.p1;
+  const comp = COMPANIONS[first.companion];
+  return `⭐ ${first.name}, where should ${comp ? comp.emoji : "your companion"} wait? Tap a ? to pick the bowl.`;
+}
+
+function pickBowl(x, y) {
+  if (timer || !awaitingPick()) return;
+  level = withBowl(LEVELS[levelIndex], x, y);   // locked until Play again (chosen by the user)
+  buildBoard();
+  drawParts();
+  refreshTrays();
+  reset();
+}
 
 function remaining(owner, part) {
   return level.trays[owner][part] - placed.filter(p => p.owner === owner && p.part === part).length;
@@ -539,12 +619,17 @@ function buildBoard() {
   board.innerHTML = "";
   level.grid.forEach((row, y) => {
     [...row].forEach((ch, x) => {
-      const isEmpty = ch === ".";
-      const c = document.createElement(isEmpty ? "button" : "div");
-      c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : " empty");
+      const isEmpty = ch === ".", isSpot = ch === "?";
+      const c = document.createElement(isEmpty || isSpot ? "button" : "div");
+      c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : isSpot ? " spot" : " empty");
       if (ICONS[ch]) c.textContent = ICONS[ch];
       c.dataset.x = x; c.dataset.y = y;
       if (isEmpty) c.addEventListener("click", () => tapCell(x, y));
+      if (isSpot) {
+        c.textContent = "?";
+        c.setAttribute("aria-label", "Bowl spot. Tap to put the bowl here.");
+        c.addEventListener("click", () => pickBowl(x, y));
+      }
       board.appendChild(c);
     });
   });
@@ -584,6 +669,7 @@ function buildTrays() {
       b.className = "tray-part";
       b.dataset.owner = owner; b.dataset.part = part;
       b.addEventListener("click", () => {
+        if (awaitingPick()) { say(pickPrompt()); return; }
         selected = selected && selected.owner === owner && selected.part === part ? null : { owner, part };
         refreshTrays();
         if (selected) say(`Now tap a space for the ${PART_NAMES[part]}.`);
@@ -597,6 +683,8 @@ function buildTrays() {
 }
 
 function refreshTrays() {
+  const waiting = awaitingPick();
+  traysEl.classList.toggle("waiting", waiting);
   traysEl.querySelectorAll(".tray-part").forEach(b => {
     const { owner, part } = b.dataset;
     const n = remaining(owner, part);
@@ -606,12 +694,13 @@ function refreshTrays() {
     b.disabled = n <= 0;
     b.classList.toggle("selected", isSel);
     b.setAttribute("aria-pressed", isSel);
-    b.setAttribute("aria-label", `${PART_NAMES[part]}, ${n} left`);
+    b.setAttribute("aria-label", `${PART_NAMES[part]}, ${n} left` + (waiting ? ". Waiting for the bowl to be picked." : ""));
   });
 }
 
 function tapCell(x, y) {
   if (timer) return;
+  if (awaitingPick()) { say(pickPrompt()); return; }
   const i = placed.findIndex(p => p.x === x && p.y === y);
   if (i !== -1) {
     placed.splice(i, 1);           // tap a placed part to take it back
@@ -656,8 +745,7 @@ function celebrate() {
     confetti += `<i class="${i % 3 ? "" : "round"}" style="left:${(i * 37) % 100}%; --y:${(i * 53) % 90}%; ` +
       `background:${colors[i % 5]}; animation-delay:${((i * 0.17) % 2.6).toFixed(2)}s"></i>`;
   }
-  const idx = LEVELS.indexOf(level);
-  const last = idx === LEVELS.length - 1;
+  const last = levelIndex === LEVELS.length - 1;
   cel.innerHTML = `<div class="confetti">${confetti}</div>
     <div class="banner" role="status">🎉 You did it! 🎉<small>The treat landed in the bowl</small></div>`;
   cel.hidden = false;
@@ -669,6 +757,7 @@ function celebrate() {
 }
 
 document.getElementById("again").addEventListener("click", () => {
+  if (level.pick) return loadLevel(levelIndex);   // a fresh pick of the bowl, and no parts
   placed = [];                  // start this level fresh
   selected = null;
   drawParts();
@@ -676,8 +765,7 @@ document.getElementById("again").addEventListener("click", () => {
   reset();
 });
 document.getElementById("next").addEventListener("click", () => {
-  const idx = LEVELS.indexOf(level);
-  loadLevel(idx === LEVELS.length - 1 ? 0 : idx + 1);
+  loadLevel(levelIndex === LEVELS.length - 1 ? 0 : levelIndex + 1);
 });
 
 function reset() {
@@ -687,11 +775,12 @@ function reset() {
   document.getElementById("controls").hidden = false;
   const s = findCell(level.grid, "D");
   moveTreat(s.x, s.y, true);
-  goBtn.disabled = false;
-  say("");
+  goBtn.disabled = awaitingPick();
+  say(awaitingPick() ? pickPrompt() : "");
 }
 
 function go() {
+  if (awaitingPick()) return;
   reset();
   goBtn.disabled = true;
   const result = simulate(level, placed);
@@ -723,9 +812,9 @@ function buildLevelButtons() {
   nav.innerHTML = "";
   LEVELS.forEach((lv, i) => {
     const b = document.createElement("button");
-    b.textContent = i + 1;
-    b.setAttribute("aria-label", `Level ${i + 1}: ${lv.name}`);
-    b.setAttribute("aria-current", lv === level);
+    b.textContent = lv.pick ? `★ ${i + 1}` : i + 1;
+    b.setAttribute("aria-label", `Level ${i + 1}: ${lv.name}` + (lv.pick ? " (pick the bowl)" : ""));
+    b.setAttribute("aria-current", i === levelIndex);
     b.addEventListener("click", () => loadLevel(i));
     nav.appendChild(b);
   });
@@ -733,6 +822,7 @@ function buildLevelButtons() {
 
 function loadLevel(i) {
   clearInterval(timer); timer = null;
+  levelIndex = i;
   level = LEVELS[i];
   placed = [];
   selected = null;
@@ -823,7 +913,7 @@ function closeSetup() {
   document.getElementById("play").hidden = false;
   document.getElementById("levels").hidden = false;
   playersBtn.hidden = false;
-  loadLevel(LEVELS.indexOf(level));
+  loadLevel(levelIndex);
 }
 
 document.getElementById("setup-done").addEventListener("click", closeSetup);

@@ -1,6 +1,6 @@
 # NEXT
 
-**Where we stopped:** v0 is complete: three levels, two trays and a celebration.
+**Where we stopped:** v0 is complete: three levels, two trays and a celebration. Since then: the setup screen, ⭐ Goes first, and the first pick-the-bowl level (★ 4).
 - **Parts:** chute → and chute ← (a bendy pipe: in the top, out the side) and the spring. They're drawn as shapes with arrows, so the colour is never the only clue. The ↘ ramp was replaced because its arrow suggested diagonal movement (chosen by the user).
 - **New rule (chosen by the user): parts only work when the treat drops onto them from above.** If the treat moves into a chute or spring sideways or from below, it bumps into it and stops next to it, with the message "Bonk! It bumped into the side of the chute →." (proposed wording; the user didn't object). So chutes are laid out as staircases. The spring is only useful for bouncing up into a covered bowl, and the treat must arrive above it sideways from a chute.
 - **Trays:** Player 1 (pink, chutes) and Player 2 (blue, spring). Tap a part, then an empty space; tap a placed part to take it back. Tapping the selected tray part again deselects it.
@@ -30,19 +30,14 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
   - **Pick-the-bowl levels are their own levels** in the level list, marked with a ★. There's no setting.
   - **Unpicked spots: a dotted amber square with a big "?"** (at least 48px). Once one is tapped, the other spot disappears and the picked one becomes the real bowl.
   - **The ⭐ player keeps their tray:** after picking, they place their own parts as usual.
-  - **First level, already checked with the simulator.** Trays: P1 2× chute ←, 3× chute →; P2 1 spring. Spots are at (1,3) and (6,3). Left needs chute ← at (3,3) and (2,4) and the spring at (1,5): 1 solution. Right needs chute → at (3,1) or (3,2), then (4,3) and (5,4), and the spring at (6,5): 2 solutions.
-    ```
-    ...D....
-    ........
-    .##..##.
-    #?....?#
-    ........
-    ........
-    ```
-  - **Still to decide when building:** the wording of the prompt asking the ⭐ player to pick (e.g. "⭐ Sam, where is your companion's bowl?"), and whether changing your mind (picking the other spot) is allowed before GO.
+  - **Done: level ★ 4 "Which way?"** (name chosen by the user). The grid uses `?` for bowl spots. `withBowl(level, x, y)` turns the picked spot into the bowl and the other spots into empty cells, so `simulate()` is unchanged. The level stores one known solution per spot in `solutions: { "x,y": [...] }`.
+    - **Before the pick:** the message says "⭐ Sam, where should 🦄 wait? Tap a ? to pick the bowl." (wording chosen by the user; a blank name shows "Player 1/2"). The trays are dimmed and GO is greyed out. Tapping a tray or the board repeats the message.
+    - **After the pick:** the bowl is **locked until Play again** (chosen by the user), which starts with a fresh pick and no parts. A miss doesn't unlock it.
+    - **Level button:** shows "★ 4", and screen readers hear "Level 4: Which way? (pick the bowl)".
+    - **Checks:** `checkLevels()` runs every normal check on each spot (solution reaches the bowl, the empty board doesn't win, every solution needs every tray). It also requires at least 2 spots, a stored solution for each, and no fixed bowl.
 
 **Candidate next steps (you pick one; each is a 20–30 min session):**
-1. **Build the first pick-the-bowl level.** Add `?` spots to the level data, a "spots" check in `checkLevels()` (every spot solvable and needing every tray), tap-to-pick on the board, and a ★ level button. The prompt wording gets agreed first.
+1. **More pick-the-bowl levels.** Sketch 1–2 more two-spot levels (e.g. bowls at different heights, or the dropper off-centre) for you to choose from, each checked with `checkLevels()`.
 2. **Use names in messages.** Put the players' names and companions into the celebration banner and the "stopped" messages (e.g. "🐹 Ana and 🦄 Sam did it!").
 3. **Remember progress.** Save the current level (and which levels are solved) in `localStorage`, and mark solved levels on the level buttons.
 4. **Show the rule.** A small first-time tip, or a ghost animation, showing that parts only work when the treat drops onto them from above.
