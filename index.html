@@ -278,6 +278,26 @@
     font: inherit; font-size: 22px; font-weight: bold;
     background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark);
   }
+  /* First-time tip: how parts work (chosen by the user: a tip card, shown once, with a ? to see it again). */
+  #tip { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.7); }
+  #tip[hidden] { display: none; }
+  #tip .card {
+    background: var(--card); color: var(--card-ink); border-radius: 18px; border-top: 8px solid var(--go);
+    padding: 18px 20px 20px; max-width: 460px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+  }
+  #tip h2 { margin: 0; font-size: clamp(24px, 6vw, 30px); }
+  #tip p { margin: 0; font-size: 19px; line-height: 1.35; }
+  #tip .examples { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  #tip figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 16px; font-weight: bold; }
+  #tip .mini { display: grid; gap: 4px; }
+  #tip .mini div { width: 60px; height: 60px; border-radius: 8px; border: 2px dashed var(--line); box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold; }
+  #tip .mini svg { width: 88%; height: 88%; }
+  #tip .ball { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffd68a, var(--treat) 60%, #b97a1f); }
+  #tip-ok {
+    min-height: 56px; min-width: 160px; border: none; border-radius: 14px; cursor: pointer;
+    font: inherit; font-size: 22px; font-weight: bold; background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark);
+  }
+  #levels .help { background: transparent; border-color: var(--reset); }
   @media (prefers-reduced-motion: reduce) {
     #treat { transition: none; }
     .confetti i { animation: none; top: var(--y); }
@@ -301,6 +321,14 @@
     <button id="clear-progress" hidden>Clear solved levels</button>
   </section>
   <nav id="levels" aria-label="Levels"></nav>
+  <div id="tip" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="tip-title" aria-describedby="tip-text">
+      <h2 id="tip-title">Drop it in from the top!</h2>
+      <p id="tip-text">Parts only work when the treat falls onto them from above.</p>
+      <div class="examples"></div>
+      <button id="tip-ok">Got it!</button>
+    </div>
+  </div>
   <div id="play">
     <div id="board" aria-label="Puzzle board"></div>
     <div id="side">
@@ -930,6 +958,30 @@ function go() {
 goBtn.addEventListener("click", go);
 resetBtn.addEventListener("click", reset);
 window.addEventListener("resize", () => { if (treatAt) placeTreat(treatAt.x, treatAt.y, true); });
+// ---- How-parts-work tip: shown once on the first visit, and again from the ? button. ----
+const TIP_KEY = "contraption-workshop.tipSeen";
+const tipEl = document.getElementById("tip");
+let tipReturn = null;   // where focus goes back to when the tip closes
+function tipSeen() { try { return localStorage.getItem(TIP_KEY) === "yes"; } catch { return false; } }
+function showTip() {
+  const chute = partSVG("chuteR", PLAYERS.p1.color, PLAYERS.p1.dark);
+  tipEl.querySelector(".examples").innerHTML = `
+    <figure><div class="mini"><div style="flex-direction: column; gap: 0"><span class="ball" aria-hidden="true"></span><span aria-hidden="true" style="font-size: 20px; line-height: 1">↓</span></div><div>${chute}</div></div>
+      <figcaption>✓ From the top: whoosh!</figcaption></figure>
+    <figure><div class="mini" style="grid-template-columns: repeat(2, 60px)"><div style="gap: 2px"><span class="ball" aria-hidden="true"></span><span aria-hidden="true" style="font-size: 20px; line-height: 1">→</span></div><div>${chute}</div></div>
+      <figcaption>✗ Into the side: bonk!</figcaption></figure>`;
+  tipReturn = document.activeElement;
+  tipEl.hidden = false;
+  document.getElementById("tip-ok").focus();
+}
+function closeTip() {
+  tipEl.hidden = true;
+  try { localStorage.setItem(TIP_KEY, "yes"); } catch { /* private mode: it may show again */ }
+  if (tipReturn && document.body.contains(tipReturn)) tipReturn.focus();
+}
+document.getElementById("tip-ok").addEventListener("click", closeTip);
+tipEl.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); if (e.key === "Escape") closeTip(); } });
+
 function buildLevelButtons() {
   const nav = document.getElementById("levels");
   nav.innerHTML = "";
@@ -942,6 +994,12 @@ function buildLevelButtons() {
     b.addEventListener("click", () => loadLevel(i));
     nav.appendChild(b);
   });
+  const help = document.createElement("button");
+  help.className = "help";
+  help.textContent = "?";
+  help.setAttribute("aria-label", "How parts work");
+  help.addEventListener("click", showTip);
+  nav.appendChild(help);
 }
 
 function loadLevel(i) {
@@ -1044,6 +1102,7 @@ function closeSetup() {
   document.getElementById("levels").hidden = false;
   playersBtn.hidden = false;
   loadLevel(levelIndex);
+  if (!tipSeen()) showTip();   // first visit
 }
 
 document.getElementById("setup-done").addEventListener("click", closeSetup);
@@ -1059,8 +1118,8 @@ const savedSetup = loadSetup();
 applySetup(savedSetup);
 const startAt = LEVELS.findIndex(lv => lv.name === progress.current);
 loadLevel(startAt === -1 ? 0 : startAt);
-if (savedSetup) playersBtn.hidden = false;
-else openSetup();   // first launch
+if (savedSetup) { playersBtn.hidden = false; if (!tipSeen()) showTip(); }
+else openSetup();   // first launch; the tip follows "Let's build!"
 </script>
 </body>
 </html>
