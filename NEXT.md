@@ -1,6 +1,6 @@
 # NEXT
 
-**Where we stopped:** stages 1–5 are done, **the relay (R1)** replaced the shared board with separate trays for 2–4 players (see "Relay" below), and **stage R2** added 7 grown-up sections. **Next up is stage R3** (more kid sections), then stage 6 (hosting and polish).
+**Where we stopped:** stages 1–5 are done, **the relay (R1)** replaced the shared board with separate trays for 2–4 players (see "Relay" below), **stage R2** added 7 grown-up sections and **stage R3** added 5 kid sections and saves a relay in progress. **Next up is stage 6** (hosting and polish).
 
 ## Relay (R1, done; every choice below made by the user)
 **Why:** with separate trays on one shared puzzle, each player had to solve the whole puzzle before placing their first part.
@@ -9,7 +9,7 @@
 - **Kids and grown-ups:** each setup card has a **Kid / Grown-up** choice (Players 1–2 start as Kid, 3–4 as Grown-up). Both kids get the same kid difficulty. **Grown-up sections are harder:** every possible solution needs 5 or more parts, at least 2 tricky part types work together (switch and door, fan, trampoline, belt, spring), and the tray holds decoy parts that aren't needed.
 - **No copying:** a relay prefers sections nobody has seen (then the oldest seen). Every section in a relay counts as seen by everyone. Each section can also appear mirrored (→ parts become ← parts).
 - **Sections (designs proposed; the user may tweak):**
-  - Kid middles: Little slide, Over the bump, Shelf ride, Two steps, Hop the fence, Belt home, Corner drop.
+  - Kid middles: Little slide, Over the bump, Shelf ride, Two steps, Hop the fence, Belt home, Corner drop, and (R3) Zig and zag, Click and drop, Hop and slide, Breezy ride, Long shelf.
   - Kid finals: the 11 non-★ levels (Step down … Make room).
   - Grown-up middles: Locked tunnel, Up and over, Boing and blow, Through the door, Hop back down, and (R2) Hop under the roof, Tight squeeze, Hop into the wind.
   - Grown-up finals: Bounce gate and blow, Boing into the wind, Gust through the gate, The long way round, and (R2) Click then hop, Boing from below, Blown to the gate, Wind tunnel.
@@ -21,7 +21,7 @@
   - `simulate()` returns `outcome: "exit"` at `E`, and `findSolutions()` treats an exit as solved
   - in the UI, `relay = { order, sections, built, turn, showing, phase, tested }`
 
-  Saved in `contraption-workshop.relay` = `{ seen: [names, oldest first], done }`. A relay in progress isn't saved, so a reload starts a new one.
+  Saved in `contraption-workshop.relay` = `{ seen: [names, oldest first], done }`. Since R3 a relay in progress is saved too (see Stage R3).
 - **Checks:** `checkLevels()` checks the 1-player levels (one merged tray) and every section and its mirror:
   - the shape is 8×6, with a `D` in the top row and one `E` (middles) or one bowl (finals)
   - the stored solution fits the tray and gets through, and the empty board doesn't
@@ -85,6 +85,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 
 ## Proposed (user may tweak)
 Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
+- Stage R3: the 5 new kid section layouts and names; a reload carrying on a saved relay (with the handover card for whoever's turn it is, or straight back to "Run the whole relay ▶"), while saving the setup or switching to 1 player starts fresh.
 - Stage R2: the 7 new grown-up section layouts and names (listed under "Stage R2" below), and letting tray parts wrap onto a second row.
 - Relay (R1):
   - all 16 new section layouts and names
@@ -159,9 +160,16 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - **Fix:** tray parts now wrap onto a second row. Grown-up trays have 6 kinds of part, which on a 1280×800 laptop stuck out of the side column and covered the board's right-hand column (an R1 bug found by this stage's Playwright run).
 - Tested: headless check `[]`. Playwright with 4 grown-ups: 4 relays in a row at 1280×800 and 1 on an iPhone 13, set up by tapping trays and cells, plus a forced relay ending in "Wind tunnel". All 7 new sections (some mirrored) were won in the browser, with no console errors.
 
-**Stage R3: More kid sections.** Suggested model: Sonnet 5.5. No check-in needed.
-- Add about 5 kid middles (2–4 parts each, no decoys) with varied `D`/`E` columns. Consider saving a relay in progress, so a reload doesn't lose it.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage R3. Build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+**Stage R3: More kid sections. DONE.** Next up is stage 6.
+- **5 new kid middles** (D→E, then the mirror's), each tray exactly the parts needed (no decoys):
+  - "Zig and zag" (0→1 / 7→6): chute →, chute →, then chute ← under a little wall step. 1 solution.
+  - "Click and drop" (2→1 / 5→6): a switch opens the only door in a wall, then a chute ← below it. 2 solutions.
+  - "Hop and slide" (6→3 / 1→4): trampoline ← over a 2-tall wall, then a chute ←. 2 parts, several ways.
+  - "Breezy ride" (2→7 / 5→0): a fan blows it across, then a chute → into the corner exit. 2 parts.
+  - "Long shelf" (7→3 / 0→4): chute ← and 3 belts ← over a wall shelf. 4 parts.
+  Every possible solution of each uses 2+ parts (`findSolutions()`), and none gets through empty. Kid middles now cover new pairs 2→1, 2→7, 7→3, 0→1, 6→3 (and mirrors).
+- **A relay in progress is saved** in `contraption-workshop.relayNow` = `{ order, roles, sections: [{ name, mirrored }], built, turn }`, after every part placed or taken back, Done ▶, Skip ▶ and a new relay. `built[turn]` is the current builder's parts so far. On reload (`startGame(true)`), `loadRelayNow()` carries on if the play order and kid/grown-up choices still match and the sections still exist and line up (parts that no longer fit are dropped). The builder's handover card shows again with their parts in place (they test again before Done ▶). If everyone had built, it goes straight back to "Run the whole relay ▶" (only if the saved parts still get through). A won relay, saving the setup, or 1 player clears it.
+- Tested: headless check `[]`. Playwright (laptop 1280×800, every new section and its mirror; iPhone 13, every new section): each forced relay started with the new section, was built by tapping trays and cells, reloaded half-way through turn 2 (same sections, turn and parts came back), finished, reloaded again before the big run (came back at "Run the whole relay ▶"), and won; then the saved relay was gone and a reload started a fresh relay. No console errors.
 
 **Stage 6: Hosting and polish.** Suggested model: Sonnet 5.5. No check-in needed.
 - Also check the felt filters run smoothly on an older iPad (if not, drop the `cw-felt` displacement step).

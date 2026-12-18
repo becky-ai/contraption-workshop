@@ -1014,6 +1014,47 @@ const KID_MIDDLES = [
       "........",
       "E#######"],
     tray: { chuteL: 3 }, solution: [{ x: 3, y: 1, part: "chuteL" }, { x: 2, y: 2, part: "chuteL" }, { x: 1, y: 3, part: "chuteL" }] },
+  // Stage R3
+  { name: "Zig and zag", grid: [
+      "D.......",
+      "........",
+      "#.......",
+      "##......",
+      "#.......",
+      "#E######"],
+    tray: { chuteR: 2, chuteL: 1 }, solution: [{ x: 0, y: 1, part: "chuteR" }, { x: 1, y: 2, part: "chuteR" }, { x: 2, y: 4, part: "chuteL" }] },
+  { name: "Click and drop", grid: [
+      "..D.....",
+      "........",
+      "##G#####",
+      "........",
+      "........",
+      "#E######"],
+    tray: { switch: 1, chuteL: 1 }, solution: [{ x: 2, y: 1, part: "switch" }, { x: 2, y: 3, part: "chuteL" }] },
+  { name: "Hop and slide", grid: [
+      "......D.",
+      "........",
+      "........",
+      ".....#..",
+      ".....#..",
+      "###E####"],
+    tray: { trampL: 1, chuteL: 1 }, solution: [{ x: 6, y: 4, part: "trampL" }, { x: 4, y: 3, part: "chuteL" }] },
+  { name: "Breezy ride", grid: [
+      "..D.....",
+      "........",
+      "........",
+      "........",
+      "........",
+      "#######E"],
+    tray: { fanR: 1, chuteR: 1 }, solution: [{ x: 2, y: 2, part: "fanR" }, { x: 6, y: 3, part: "chuteR" }] },
+  { name: "Long shelf", grid: [
+      ".......D",
+      "........",
+      "........",
+      "........",
+      "....####",
+      "###E####"],
+    tray: { chuteL: 1, beltL: 3 }, solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 3, part: "beltL" }, { x: 5, y: 3, part: "beltL" }, { x: 4, y: 3, part: "beltL" }] },
 ];
 const GROWN_MIDDLES = [
   { name: "Locked tunnel", grid: [
@@ -1728,7 +1769,7 @@ function tapCell(x, y) {
     say("Pick a part from a tray first, then tap here.");
     return;
   }
-  if (relay) relay.tested = false;   // changed: test it again before passing it on
+  if (relay) { relay.tested = false; saveRelayNow(); }   // changed: test it again before passing it on
   reset();
   drawParts();
   refreshTrays();
@@ -1780,6 +1821,7 @@ function celebrate() {
     relay.phase = "won";
     relayProgress.done++;
     saveRelayProgress();
+    saveRelayNow();   // a finished relay isn't resumed
   } else if (!isSolved(levelIndex)) {
     progress.solved.push(LEVELS[levelIndex].name);
     saveProgress();
@@ -2053,6 +2095,64 @@ function newRelay() {
   relay = { order, sections, built: sections.map(() => []), turn: 0, showing: 0, phase: "build", tested: false };
   markSeen(sections.map(s => s.name));
   loadTurn();
+  saveRelayNow();
+  showHandover();
+}
+
+// A relay in progress is saved, so a reload carries on where it was (stage R3).
+// Saved shape: { order: ["p1", ...], roles: ["kid", ...], sections: [{ name, mirrored }], built: [[{x, y, part}]], turn }
+// built[turn] holds the parts the current builder has placed so far. Nothing is saved once the relay is won.
+const RELAY_NOW_KEY = "contraption-workshop.relayNow";
+function saveRelayNow() {
+  try {
+    if (!relay || relay.phase === "won") { localStorage.removeItem(RELAY_NOW_KEY); return; }
+    const built = relay.built.map((b, i) => (relay.phase === "build" && i === relay.turn ? placed : b).map(({ x, y, part }) => ({ x, y, part })));
+    localStorage.setItem(RELAY_NOW_KEY, JSON.stringify({ order: relay.order, roles: rolesOf(relay.order),
+      sections: relay.sections.map(s => ({ name: s.name, mirrored: !!s.mirrored })), built, turn: relay.turn }));
+  } catch { /* private mode */ }
+}
+// The saved relay, if it still fits the players (same order and kid/grown-up choices, sections that still exist
+// and line up). Parts that no longer fit are dropped. Else null.
+function loadRelayNow() {
+  try {
+    const s = JSON.parse(localStorage.getItem(RELAY_NOW_KEY));
+    const order = playOrder(), roles = rolesOf(order);
+    if (!s || JSON.stringify(s.order) !== JSON.stringify(order) || JSON.stringify(s.roles) !== JSON.stringify(roles)) return null;
+    const sections = s.sections.map((saved, i) => {
+      const base = SECTIONS[roles[i]][i === roles.length - 1 ? "final" : "middle"].find(b => b.name === saved.name);
+      return base && (saved.mirrored ? mirror(base) : base);
+    });
+    if (sections.length !== order.length || sections.some(sec => !sec)) return null;
+    if (sections.some((sec, i) => i && entryCol(sec) !== exitCol(sections[i - 1]))) return null;
+    if (!Number.isInteger(s.turn) || s.turn < 0 || s.turn > sections.length) return null;
+    const built = sections.map((sec, i) => {
+      const lv = sectionLevel(sec, order[i]), left = { ...sec.tray }, ok = [];
+      for (const p of Array.isArray(s.built) && Array.isArray(s.built[i]) ? s.built[i] : [])
+        if (p && left[p.part] > 0 && Number.isInteger(p.x) && Number.isInteger(p.y) && canPlace(lv, p.x, p.y) && !ok.some(q => q.x === p.x && q.y === p.y)) {
+          left[p.part]--;
+          ok.push({ x: p.x, y: p.y, part: p.part, owner: order[i] });
+        }
+      return ok;
+    });
+    // The big run only resumes if every section still gets through.
+    if (s.turn === sections.length && simulateRelay(sections, built).outcome !== "win") return null;
+    return { order, sections, built, turn: s.turn };
+  } catch { return null; }
+}
+function resumeRelay(s) {
+  relay = { ...s, showing: 0, phase: "build", tested: false };
+  if (s.turn === s.sections.length) {   // everyone had built their bit: back to the big run
+    relay.turn = s.sections.length - 1;
+    loadTurn();
+    relay.tested = true;   // every section was tested before it was passed on
+    turnDone();
+    return;
+  }
+  const mine = relay.built[relay.turn];
+  loadTurn();
+  placed = mine.map(p => ({ ...p }));
+  drawParts();
+  refreshTrays();
   showHandover();
 }
 
@@ -2139,12 +2239,14 @@ function turnDone() {
   if (relay.turn < relay.sections.length - 1) {
     relay.turn++;
     loadTurn();
+    saveRelayNow();
     showHandover();
     return;
   }
   // Everyone's built their bit: the big run.
   relay.phase = "run";
   relay.turn = relay.sections.length;
+  saveRelayNow();
   misses = 0;
   traysEl.hidden = true;
   showSection(0);
@@ -2197,17 +2299,21 @@ function skipSection() {
   relay.built = relay.built.slice(0, relay.turn).concat(next.slice(relay.turn).map(() => []));
   markSeen(next.slice(relay.turn).map(s => s.name));
   loadTurn();
+  saveRelayNow();
   say("Here's a different section to try.");
 }
 
-// 1 player: the levels. 2–4 players: a relay.
-function startGame() {
+// 1 player: the levels. 2–4 players: a relay. resume: carry on a saved relay (when the page opens).
+function startGame(resume) {
   const isRelay = playerCount >= 2;
   document.getElementById("levels").hidden = isRelay;
   document.getElementById("relay-bar").hidden = !isRelay;
   document.getElementById("again").hidden = false;
+  const saved = isRelay && resume && loadRelayNow();
+  if (saved) return resumeRelay(saved);
   if (isRelay) return newRelay();
   relay = null;
+  saveRelayNow();   // 1 player: no relay to carry on
   traysEl.hidden = false;
   loadLevel(levelIndex);
 }
@@ -2412,7 +2518,7 @@ const startAt = LEVELS.findIndex(lv => lv.name === progress.current);
 levelIndex = startAt === -1 ? 0 : startAt;
 if (savedSetup) {
   playersBtn.hidden = false;
-  startGame();
+  startGame(true);
   if (!tipSeen()) tipFirst();
 } else {
   loadLevel(levelIndex);
