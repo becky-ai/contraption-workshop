@@ -245,7 +245,9 @@ function canPlace(level, x, y) {
   return y >= 0 && y < level.grid.length && x >= 0 && x < level.grid[0].length && level.grid[y][x] === ".";
 }
 
-// Returns { ticks: [{x, y, heading}], outcome: 'win' | 'stopped' | 'loop', stoppedAt }
+// Parts only work when the treat drops onto them from above. Moving into a part
+// sideways or from below bumps into it, and the treat stops next to it.
+// Returns { ticks: [{x, y, heading}], outcome: 'win' | 'stopped' | 'loop', stoppedAt, bumped? }
 function simulate(level, placed = []) {
   const grid = level.grid;
   const rows = grid.length, cols = grid[0].length;
@@ -267,6 +269,10 @@ function simulate(level, placed = []) {
     const nx = pos.x + dx, ny = pos.y + dy;
     if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || grid[ny][nx] === "#") {
       return { ticks, outcome: "stopped", stoppedAt: pos };
+    }
+    const nextPart = parts[nx + "," + ny];
+    if (nextPart && heading !== "down") {
+      return { ticks, outcome: "stopped", stoppedAt: pos, bumped: { x: nx, y: ny, part: nextPart } };
     }
     pos = { x: nx, y: ny };
     ticks.push({ x: nx, y: ny, heading });
