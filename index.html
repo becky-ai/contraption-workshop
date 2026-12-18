@@ -188,7 +188,7 @@
 <script id="sim">
 // ---- Pure simulation (no DOM). Kept separate so it can be tested headlessly. ----
 // Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl.
-// Parts are placed on empty cells: { x, y, part } with part 'rampR' (↘), 'rampL' (↙) or 'spring'.
+// Parts are placed on empty cells: { x, y, part } with part 'chuteR' (→: in the top, out the right), 'chuteL' (←) or 'spring'.
 const LEVELS = [
   {
     name: "Under and up",
@@ -200,10 +200,10 @@ const LEVELS = [
       "......#.",
       "........",
     ],
-    trays: { p1: { rampR: 2, rampL: 1 }, p2: { spring: 1 } },
+    trays: { p1: { chuteR: 2, chuteL: 1 }, p2: { spring: 1 } },
     solution: [
-      { x: 0, y: 5, part: "rampR" },
-      { x: 1, y: 5, part: "rampR" },
+      { x: 0, y: 5, part: "chuteR" },
+      { x: 1, y: 5, part: "chuteR" },
       { x: 2, y: 5, part: "spring" },
     ],
   },
@@ -217,17 +217,17 @@ const LEVELS = [
       "........",
       "........",
     ],
-    trays: { p1: { rampL: 3, rampR: 1 }, p2: { spring: 1 } },
+    trays: { p1: { chuteL: 3, chuteR: 1 }, p2: { spring: 1 } },
     solution: [
-      { x: 5, y: 5, part: "rampL" },
-      { x: 4, y: 5, part: "rampL" },
-      { x: 3, y: 5, part: "rampL" },
+      { x: 5, y: 5, part: "chuteL" },
+      { x: 4, y: 5, part: "chuteL" },
+      { x: 3, y: 5, part: "chuteL" },
       { x: 2, y: 5, part: "spring" },
     ],
   },
 ];
 
-const PART_NAMES = { rampR: "ramp ↘", rampL: "ramp ↙", spring: "spring" };
+const PART_NAMES = { chuteR: "chute →", chuteL: "chute ←", spring: "spring" };
 const DIRS = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 const SPRING_LIFT = 2;   // cells the treat rises after a spring
 const MAX_TICKS = 200;
@@ -258,8 +258,8 @@ function simulate(level, placed = []) {
   for (let t = 0; t < MAX_TICKS; t++) {
     const part = parts[pos.x + "," + pos.y];
     let heading;
-    if (part === "rampR") { heading = "right"; lift = 0; }
-    else if (part === "rampL") { heading = "left"; lift = 0; }
+    if (part === "chuteR") { heading = "right"; lift = 0; }
+    else if (part === "chuteL") { heading = "left"; lift = 0; }
     else if (part === "spring") { heading = "up"; lift = SPRING_LIFT; }
     else heading = lift > 0 ? "up" : "down";
     if (heading === "up") lift--;
@@ -308,8 +308,8 @@ const PLAYERS = {
 
 function partSVG(part, fill, stroke) {
   const s = `fill="${fill}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
-  if (part === "rampR") return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="8,14 92,88 8,88" ${s}/><path d="M22 52 l26 23 m0 0 v-12 m0 12 h-12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>`;
-  if (part === "rampL") return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="92,14 8,88 92,88" ${s}/><path d="M78 52 l-26 23 m0 0 v-12 m0 12 h12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>`;
+  if (part === "chuteR") return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 8 h30 v34 q0 14 14 14 h36 v32 h-50 q-30 0 -30 -30 z" ${s}/><path d="M27 18 v24 q0 30 30 30 h18 m-10 -10 l10 10 l-10 10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if (part === "chuteL") return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M88 8 h-30 v34 q0 14 -14 14 h-36 v32 h50 q30 0 30 -30 z" ${s}/><path d="M73 18 v24 q0 30 -30 30 h-18 m10 -10 l-10 10 l10 10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   if (part === "spring") return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="12" width="72" height="14" rx="5" ${s}/><polyline points="50,26 26,38 74,50 26,62 74,74 50,82" fill="none" stroke="${stroke}" stroke-width="7" stroke-linejoin="round"/><rect x="14" y="80" width="72" height="12" rx="5" ${s}/></svg>`;
   return "";
 }
