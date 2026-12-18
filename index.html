@@ -197,6 +197,55 @@
   }
   #again { background: var(--reset); color: #fff; box-shadow: 0 4px 0 var(--reset-dark); }
   #next { background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark); }
+  /* Setup screen: who's playing (names and companions stay on this device, in localStorage). */
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  #players-btn {
+    min-height: 48px; padding: 0 14px; font: inherit; font-size: 18px; font-weight: bold;
+    border-radius: 12px; cursor: pointer;
+    background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge);
+  }
+  #setup[hidden], #play[hidden], #levels[hidden], #players-btn[hidden] { display: none; }
+  #setup { display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(100%, 760px); }
+  #setup h2 { margin: 0; font-size: clamp(22px, 5vw, 30px); }
+  .count-row { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .count-row > div { display: flex; gap: 10px; }
+  .count-row button {
+    min-width: 56px; min-height: 52px; font: inherit; font-size: 22px; font-weight: bold;
+    border-radius: 12px; cursor: pointer;
+    background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge);
+  }
+  .count-row button[aria-pressed="true"] { background: var(--card); color: var(--card-ink); border-color: var(--go); }
+  .count-row button:disabled { opacity: 0.4; cursor: default; }
+  .count-row small { font-size: 16px; opacity: 0.85; }
+  #setup-cards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .player-card {
+    background: var(--card); color: var(--card-ink);
+    border-radius: 14px; border-top: 8px solid var(--pc);
+    box-shadow: 0 3px 0 var(--line);
+    padding: 10px 14px 14px; width: min(100%, 340px);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .player-card h3 { margin: 0; font-size: 20px; color: var(--pcd); }
+  .player-card label { font-weight: bold; font-size: 17px; display: flex; flex-direction: column; gap: 4px; }
+  .player-card input {
+    font: inherit; font-size: 22px; min-height: 52px; padding: 0 12px;
+    border: 3px solid var(--line); border-radius: 10px; color: var(--card-ink); background: #fff;
+    user-select: text;
+  }
+  .player-card input:focus { outline: none; border-color: var(--pc); }
+  .companions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .companions button {
+    min-height: 64px; font: inherit; font-size: 14px; color: var(--card-ink);
+    background: #fff; border: 3px solid var(--line); border-radius: 12px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .companions button span { font-size: 30px; line-height: 1; }
+  .companions button[aria-pressed="true"] { border-color: var(--pcd); box-shadow: 0 0 0 4px var(--pc); }
+  #setup-done {
+    min-height: 56px; padding: 0 24px; border: none; border-radius: 14px; cursor: pointer;
+    font: inherit; font-size: 22px; font-weight: bold;
+    background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark);
+  }
   @media (prefers-reduced-motion: reduce) {
     #treat { transition: none; }
     .confetti i { animation: none; top: var(--y); }
@@ -205,7 +254,19 @@
 </style>
 </head>
 <body>
-  <h1>Contraption Workshop</h1>
+  <header>
+    <h1>Contraption Workshop</h1>
+    <button id="players-btn" hidden>👥 Players</button>
+  </header>
+  <section id="setup" hidden aria-labelledby="setup-title">
+    <h2 id="setup-title">Who's playing?</h2>
+    <div class="count-row">
+      <div id="setup-count" role="group" aria-label="How many players"></div>
+      <small>Games for 1, 3 or 4 players are coming soon.</small>
+    </div>
+    <div id="setup-cards"></div>
+    <button id="setup-done">Let's build! ▶</button>
+  </section>
   <nav id="levels" aria-label="Levels"></nav>
   <div id="play">
     <div id="board" aria-label="Puzzle board"></div>
@@ -404,6 +465,33 @@ const PLAYERS = {
   p1: { label: "Player 1", color: "var(--p1)", dark: "var(--p1-dark)" },
   p2: { label: "Player 2", color: "var(--p2)", dark: "var(--p2-dark)" },
 };
+const COMPANIONS = {
+  guineapig: { emoji: "🐹", name: "Guinea pig" },
+  unicorn: { emoji: "🦄", name: "Unicorn" },
+  robot: { emoji: "🤖", name: "Robot" },
+  fox: { emoji: "🦊", name: "Fox" },
+  puppy: { emoji: "🐶", name: "Puppy" },
+  cat: { emoji: "🐱", name: "Cat" },
+};
+const SETUP_KEY = "contraption-workshop.players";
+// Saved shape: { count: 2, players: { p1: { name, companion }, p2: {...} } }. Only ever in localStorage.
+function loadSetup() {
+  try { return JSON.parse(localStorage.getItem(SETUP_KEY)); } catch { return null; }
+}
+function saveSetup(setup) {
+  try { localStorage.setItem(SETUP_KEY, JSON.stringify(setup)); } catch { /* private mode: just don't remember */ }
+}
+function applySetup(setup) {
+  for (const id of Object.keys(PLAYERS)) {
+    const p = setup && setup.players && setup.players[id];
+    const fallback = `Player ${id.slice(1)}`;
+    const name = (p && typeof p.name === "string" && p.name.trim()) || fallback;
+    const comp = p && COMPANIONS[p.companion];
+    PLAYERS[id].name = name;
+    PLAYERS[id].companion = p && COMPANIONS[p.companion] ? p.companion : null;
+    PLAYERS[id].label = comp ? `${comp.emoji} ${name}` : name;
+  }
+}
 
 function partSVG(part, fill, stroke) {
   const s = `fill="${fill}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
@@ -472,7 +560,8 @@ function buildTrays() {
     box.className = "tray";
     box.style.setProperty("--pc", pl.color);
     box.style.setProperty("--pcd", pl.dark);
-    box.innerHTML = `<h2>${pl.label}</h2><div class="tray-parts"></div>`;
+    box.innerHTML = `<h2></h2><div class="tray-parts"></div>`;
+    box.querySelector("h2").textContent = pl.label;   // names are typed in, so never as HTML
     for (const part of Object.keys(tray)) {
       const b = document.createElement("button");
       b.className = "tray-part";
@@ -637,11 +726,85 @@ function loadLevel(i) {
   reset();
 }
 
+// ---- Setup screen ----
+const setupEl = document.getElementById("setup");
+const playersBtn = document.getElementById("players-btn");
+let draft = null;   // the setup being edited
+
+function openSetup() {
+  const saved = loadSetup();
+  draft = { count: 2, players: {
+    p1: { name: "", companion: "guineapig" },
+    p2: { name: "", companion: "unicorn" },
+  } };
+  if (saved && saved.players) for (const id of Object.keys(draft.players)) Object.assign(draft.players[id], saved.players[id] || {});
+  const countEl = document.getElementById("setup-count");
+  countEl.innerHTML = "";
+  for (let n = 1; n <= 4; n++) {
+    const b = document.createElement("button");
+    b.textContent = n;
+    b.setAttribute("aria-label", n === 2 ? "2 players" : `${n} players (coming soon)`);
+    b.setAttribute("aria-pressed", n === draft.count);
+    b.disabled = n !== 2;   // the levels have two trays for now (chosen by the user)
+    countEl.appendChild(b);
+  }
+  const cards = document.getElementById("setup-cards");
+  cards.innerHTML = "";
+  for (const [id, pl] of Object.entries(PLAYERS)) {
+    const d = draft.players[id];
+    const card = document.createElement("div");
+    card.className = "player-card";
+    card.style.setProperty("--pc", pl.color);
+    card.style.setProperty("--pcd", pl.dark);
+    card.innerHTML = `<h3>Player ${id.slice(1)}</h3>
+      <label>Name <input type="text" maxlength="14" autocomplete="off" placeholder="Type a name"></label>
+      <div class="companions" role="group" aria-label="Pick a companion"></div>`;
+    const input = card.querySelector("input");
+    input.value = d.name || "";
+    input.addEventListener("input", () => { d.name = input.value; });
+    const comps = card.querySelector(".companions");
+    for (const [key, c] of Object.entries(COMPANIONS)) {
+      const b = document.createElement("button");
+      b.innerHTML = `<span aria-hidden="true">${c.emoji}</span>${c.name}`;
+      b.setAttribute("aria-pressed", d.companion === key);
+      b.addEventListener("click", () => {
+        d.companion = key;
+        comps.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      });
+      comps.appendChild(b);
+    }
+    cards.appendChild(card);
+  }
+  clearInterval(timer); timer = null;
+  setupEl.hidden = false;
+  document.getElementById("play").hidden = true;
+  document.getElementById("levels").hidden = true;
+  playersBtn.hidden = true;
+}
+
+function closeSetup() {
+  for (const d of Object.values(draft.players)) d.name = d.name.trim();
+  saveSetup(draft);
+  applySetup(draft);
+  setupEl.hidden = true;
+  document.getElementById("play").hidden = false;
+  document.getElementById("levels").hidden = false;
+  playersBtn.hidden = false;
+  loadLevel(LEVELS.indexOf(level));
+}
+
+document.getElementById("setup-done").addEventListener("click", closeSetup);
+playersBtn.addEventListener("click", openSetup);
+
+const savedSetup = loadSetup();
+applySetup(savedSetup);
 buildLevelButtons();
 buildBoard();
 buildTrays();
 drawParts();
 reset();
+if (savedSetup) playersBtn.hidden = false;
+else openSetup();   // first launch
 </script>
 </body>
 </html>
