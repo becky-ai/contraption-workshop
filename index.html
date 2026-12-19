@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contraption Workshop</title>
 <meta name="description" content="A papercraft puzzle game for the whole family: build a contraption together and get the treat to the bowl.">
-<!-- Add to Home Screen (stage 6): full-screen on iPad and phones, with a navy status bar. The touch icon is drawn by
+<!-- Add to Home Screen (stage 6): full-screen on iPad and phones, with a cork-coloured status bar. The touch icon is drawn by
      drawHomeIcon() below, so there are still no extra files. -->
-<meta name="theme-color" content="#1d2747">
+<meta name="theme-color" content="#c8a072">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,10 +16,10 @@
 <link rel="apple-touch-icon" id="touch-icon">
 <style>
   :root {
-    /* Colour scheme E, "Night sky" */
-    --paper: #1d2747;      /* navy table behind everything */
+    /* Colour scheme E, "Night sky"; stage V4 (chosen by the user): the table is a cork board. */
+    --paper: #c8a072;      /* cork board behind everything */
     --card: #f3ead6;       /* cream paper: trays, message and cards (stage 5) */
-    --ink: #e9eef9;        /* text on the navy table */
+    --ink: #2a1d16;        /* dark brown text on the cork */
     --card-ink: #1d2747;   /* text on the pale card */
     --line: #d9cdb3;
     /* Stage 5 papercraft (chosen by the user: C "Felt board"): teal felt board, cut-card walls. */
@@ -48,7 +48,8 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    background: var(--paper);
+    background-color: var(--paper);
+    background-image: var(--cork-texture);
     color: var(--ink);
     font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
     display: flex;
@@ -62,6 +63,36 @@
     user-select: none;
   }
   h1 { margin: 4px 0 0; font-size: clamp(22px, 5vw, 36px); letter-spacing: 0.5px; }
+  /* Stage V4 (chosen by the user): cut-paper title letters, player-colour bunting and craft scraps on a cork board. */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h1 .cut { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.12em 0.45em; }
+  h1 .word { display: flex; gap: 0.08em; }
+  h1 .word span {
+    display: inline-block; padding: 0.06em 0.2em 0.02em; line-height: 1.1; font-weight: 900; border-radius: 0.1em;
+    box-shadow: 1px 2px 2px rgba(42, 29, 22, 0.35); transform: rotate(var(--r));
+  }
+  h1 .c0 { background: var(--card); color: var(--card-ink); }
+  h1 .c1 { background: #b8336f; color: #fff; }
+  h1 .c2 { background: var(--go); color: var(--card-ink); }
+  h1 .c3 { background: #146a80; color: #fff; }
+  h1 .c4 { background: #22693a; color: #fff; }
+  /* Bunting hangs from the top edge; it's drawn as one repeating swag of four flags, so it fits any width. */
+  #bunting {
+    position: absolute; left: 0; right: 0; top: env(safe-area-inset-top); height: var(--bunting-h); pointer-events: none;
+    background: var(--bunting) repeat-x left top / calc(var(--bunting-h) * 4) var(--bunting-h);
+  }
+  :root { --bunting-h: 50px; }
+  /* Laptops: the cut-paper title is wider than plain text, so it shrinks to keep the header on one row, and the bunting
+     is shorter on short screens so the whole board still fits. */
+  @media (min-width: 900px) and (orientation: landscape) { h1 { font-size: clamp(20px, 2.6vw, 36px); } }
+  @media (max-height: 820px) and (orientation: landscape) { :root { --bunting-h: 38px; } }
+  body { padding-top: calc(var(--bunting-h) + max(4px, env(safe-area-inset-top))); position: relative; }
+  /* Scraps around the board: laptops and TVs only, never tappable, behind everything. */
+  #scraps { display: none; }
+  @media (min-width: 1100px) and (min-height: 640px) and (orientation: landscape) {
+    #scraps { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+    #scraps svg { position: absolute; overflow: visible; }
+  }
   /* The board is a piece of felt with a stitched edge and a slightly ragged outline; the shadow sits on the wrapper
      because clip-path would cut it off. */
   #board-wrap { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45)); }
@@ -285,7 +316,8 @@
   #message.show { color: var(--card-ink); background: var(--card); box-shadow: 0 2px 0 var(--line); }
   /* Phones: 8 cells x 48px only just fit, so drop the gaps (cells keep their dashed borders). */
   @media (max-width: 440px) {
-    body { padding: max(12px, env(safe-area-inset-top)) env(safe-area-inset-right) max(12px, env(safe-area-inset-bottom)) env(safe-area-inset-left); }
+    :root { --bunting-h: 34px; }
+    body { padding: calc(var(--bunting-h) + max(2px, env(safe-area-inset-top))) env(safe-area-inset-right) max(12px, env(safe-area-inset-bottom)) env(safe-area-inset-left); }
     #board { gap: 0; padding: 2px; border-radius: 8px; clip-path: none; }
     #board::before { display: none; }
   }
@@ -399,10 +431,10 @@
     min-height: 56px; min-width: 160px; border: none; border-radius: 14px; cursor: pointer;
     font: inherit; font-size: 22px; font-weight: bold; background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark);
   }
-  #levels .help { background: transparent; border-color: var(--reset); }
+  #levels .help { background: var(--card); color: var(--card-ink); border-color: var(--reset); }
   #relay-bar .help {
     min-width: 52px; min-height: 52px; font: inherit; font-size: 22px; font-weight: bold; border-radius: 12px; cursor: pointer;
-    background: transparent; color: var(--ink); border: 3px solid var(--reset);
+    background: var(--card); color: var(--card-ink); border: 3px solid var(--reset);
   }
   /* Where the treat stopped glows for a moment (chosen by the user). */
   .cell.stop-glow { outline: 5px solid var(--go); outline-offset: -3px; animation: stopglow 0.7s ease-in-out 3 alternate; }
@@ -429,7 +461,7 @@
   #relay-bar .relay-title { font-size: 20px; font-weight: bold; margin-right: 4px; }
   #relay-bar .chip {
     display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 2px 12px 2px 4px;
-    border-radius: 24px; border: 3px solid var(--pc); background: rgba(255, 255, 255, 0.06); font-size: 17px; font-weight: bold;
+    border-radius: 24px; border: 3px solid var(--pc); background: rgba(255, 250, 235, 0.75); font-size: 17px; font-weight: bold;
   }
   #relay-bar .chip .companion { width: 38px; height: 38px; }
   #relay-bar .chip.current { background: var(--card); color: var(--card-ink); border-color: var(--go); }
@@ -513,7 +545,7 @@
   #ws-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
   #ws-bar button {
     min-height: 48px; min-width: 48px; padding: 0 14px; font: inherit; font-size: 17px; font-weight: bold; border-radius: 12px; cursor: pointer;
-    background: transparent; color: var(--ink); border: 3px solid var(--reset);
+    background: var(--card); color: var(--card-ink); border: 3px solid var(--reset);
   }
   #ws-bar button[aria-pressed="true"] { background: var(--go); color: var(--card-ink); border-color: var(--go-dark); }
   #ws-bar .gap { width: 8px; }
@@ -632,8 +664,11 @@
     <filter id="cw-sticker" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feDropShadow in="w" dx="1" dy="2.5" stdDeviation="1.5" flood-opacity=".35" result="ws"/><feMerge><feMergeNode in="ws"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <filter id="cw-paper" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.2" dy="2" stdDeviation="1.1" flood-color="#2a1d16" flood-opacity=".35"/></filter>
   </defs></svg>
+  <!-- Stage V4: craft scraps on the cork (laptops and TVs only; not tappable). -->
+  <div id="scraps" aria-hidden="true"><svg style="left: 3vw; bottom: 5vh; width: 230px; transform: rotate(-9deg)" viewBox="0 0 230 22"><g filter="url(#cw-paper)"><rect x="0" y="3" width="24" height="16" rx="4" fill="#e8a0a8"/><rect x="22" y="3" width="12" height="16" fill="#b9b9b9"/><rect x="34" y="3" width="160" height="16" fill="#f2c230"/><rect x="34" y="8" width="160" height="6" fill="#e0ad1a"/><path d="M194 3 L226 11 L194 19 Z" fill="#f0d2a8"/><path d="M216 8.5 L226 11 L216 13.5 Z" fill="#3a2a20"/></g></svg><svg style="left: 2.5vw; top: 24vh; width: 38px" viewBox="0 0 40 40"><g filter="url(#cw-paper)"><circle cx="20" cy="20" r="18" fill="#d64d8a"/><circle cx="20" cy="20" r="13" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/><g fill="#000" fill-opacity=".35"><circle cx="15.5" cy="15.5" r="2.6"/><circle cx="24.5" cy="15.5" r="2.6"/><circle cx="15.5" cy="24.5" r="2.6"/><circle cx="24.5" cy="24.5" r="2.6"/></g></g></svg><svg style="left: 5.5vw; top: 31vh; width: 28px" viewBox="0 0 40 40"><g filter="url(#cw-paper)"><circle cx="20" cy="20" r="18" fill="#2499b5"/><circle cx="20" cy="20" r="13" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/><g fill="#000" fill-opacity=".35"><circle cx="15.5" cy="15.5" r="2.6"/><circle cx="24.5" cy="15.5" r="2.6"/><circle cx="15.5" cy="24.5" r="2.6"/><circle cx="24.5" cy="24.5" r="2.6"/></g></g></svg><svg style="left: 1.5vw; top: 50vh; width: 72px; transform: rotate(-12deg)" viewBox="0 0 66 44"><path d="M2 6 L30 0 L64 5 L60 40 L22 36 L4 42 Z" fill="#f2d04b" filter="url(#cw-paper)"/></svg><svg style="right: 2vw; top: 48vh; width: 64px; transform: rotate(14deg)" viewBox="0 0 66 48"><path d="M4 2 L60 6 L62 44 L30 40 L2 46 Z" fill="#5cb46a" filter="url(#cw-paper)"/></svg><svg style="right: 3vw; top: 70vh; width: 32px" viewBox="0 0 40 40"><g filter="url(#cw-paper)"><circle cx="20" cy="20" r="18" fill="#f0a92c"/><circle cx="20" cy="20" r="13" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/><g fill="#000" fill-opacity=".35"><circle cx="15.5" cy="15.5" r="2.6"/><circle cx="24.5" cy="15.5" r="2.6"/><circle cx="15.5" cy="24.5" r="2.6"/><circle cx="24.5" cy="24.5" r="2.6"/></g></g></svg><svg style="right: 4vw; top: 30vh; width: 80px; transform: rotate(28deg)" viewBox="0 0 80 24"><path d="M0 2 L80 0 L78 24 L2 22 Z" fill="#fff5c8" fill-opacity=".75"/></svg><svg style="right: 3vw; bottom: 22vh; width: 54px; transform: rotate(12deg)" viewBox="0 0 40 40"><path d="M20 2 L25 15 L39 15 L28 24 L32 38 L20 30 L8 38 L12 24 L1 15 L15 15 Z" fill="#f3ead6" filter="url(#cw-paper)"/></svg><svg style="right: 9vw; bottom: 4vh; width: 90px; transform: rotate(6deg)" viewBox="0 0 66 44"><path d="M2 6 L30 0 L64 5 L60 40 L22 36 L4 42 Z" fill="#f3ead6" filter="url(#cw-paper)"/></svg></div>
+  <div id="bunting" aria-hidden="true"></div>
   <header>
-    <h1>Contraption Workshop</h1>
+    <h1><span class="sr">Contraption Workshop</span><span class="cut" aria-hidden="true"><span class="word"><span class="c0" style="--r: -4deg">C</span><span class="c1" style="--r: 3deg">o</span><span class="c2" style="--r: -2deg">n</span><span class="c3" style="--r: 4deg">t</span><span class="c4" style="--r: -1deg">r</span><span class="c0" style="--r: 2deg">a</span><span class="c1" style="--r: -3deg">p</span><span class="c2" style="--r: 1deg">t</span><span class="c3" style="--r: -4deg">i</span><span class="c4" style="--r: 3deg">o</span><span class="c0" style="--r: -2deg">n</span></span><span class="word"><span class="c1" style="--r: 4deg">W</span><span class="c2" style="--r: -1deg">o</span><span class="c3" style="--r: 2deg">r</span><span class="c4" style="--r: -3deg">k</span><span class="c0" style="--r: 1deg">s</span><span class="c1" style="--r: -4deg">h</span><span class="c2" style="--r: 3deg">o</span><span class="c3" style="--r: -2deg">p</span></span></span></h1>
     <button id="players-btn" hidden>👥 Players</button>
     <button id="workshop-btn" hidden>🛠️ Free build</button>
     <button id="grownups-btn" aria-label="Grown-ups settings">⚙️</button>
@@ -1900,6 +1935,20 @@ function tornEdge(seed, n, amp) {
   const fuzz = `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='2'/>` +
     `<feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.12'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>`;
   root.setProperty("--felt-texture", `url("data:image/svg+xml,${encodeURIComponent(fuzz)}")`);
+  // Stage V4: cork grain (dark and light flecks from SVG noise) and the bunting (one swag of four flags in the player colours).
+  const cork = `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/>` +
+    `<feColorMatrix values='0 0 0 0 .33  0 0 0 0 .2  0 0 0 0 .09  2.4 0 0 0 -1.35'/></filter><filter id='l'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='11'/>` +
+    `<feColorMatrix values='0 0 0 0 1  0 0 0 0 .92  0 0 0 0 .78  0 2.2 0 0 -1.4'/></filter><rect width='100%' height='100%' filter='url(#d)'/><rect width='100%' height='100%' filter='url(#l)'/></svg>`;
+  root.setProperty("--cork-texture", `url("data:image/svg+xml,${encodeURIComponent(cork)}")`);
+  const sag = (x) => 4 + 48 * (x / 200) * (1 - x / 200);
+  const flags = ["#d64d8a", "#2499b5", "#3a9e57", "#f0a92c"].map((c, i) => {
+    const cx = 25 + 50 * i, y = sag(cx), tilt = (sag(cx + 1) - sag(cx - 1)) * 28;
+    return `<g transform='rotate(${tilt.toFixed(1)} ${cx} ${y.toFixed(1)})'><path d='M${cx - 17} ${y.toFixed(1)} H${cx + 17} L${cx} ${(y + 30).toFixed(1)} Z' fill='${c}'/>` +
+      `<path d='M${cx - 17} ${y.toFixed(1)} H${cx + 17} L${cx + 14.5} ${(y + 5).toFixed(1)} H${cx - 14.5} Z' fill='#000' fill-opacity='.18'/></g>`;
+  }).join("");
+  const bunting = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50'><filter id='s'><feDropShadow dx='.6' dy='1.4' stdDeviation='.8' flood-color='#2a1d16' flood-opacity='.35'/></filter>` +
+    `<g filter='url(#s)'><path d='M0 4 Q100 28 200 4' fill='none' stroke='#5a3a1f' stroke-width='1.4'/>${flags}</g></svg>`;
+  root.setProperty("--bunting", `url("data:image/svg+xml,${encodeURIComponent(bunting)}")`);
 }
 
 // The dropper (a paper funnel) and the bowl (a paper bowl in the ⭐ player's colour, with their companion in it).
