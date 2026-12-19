@@ -2154,12 +2154,13 @@ function rawPartSVG(part, fill, stroke) {
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><circle cx="34" cy="50" r="28" ${s}/>` +
       `<g class="blades"><circle cx="34" cy="50" r="24" fill="none"/><path d="M34 50 q-4 -18 10 -20 M34 50 q18 -2 16 14 M34 50 q-14 12 -24 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>` +
       `<path d="M70 30 h18 M70 70 h18 M70 50 h22 m-9 -9 l9 9 l-9 9" ${arrow}/></g></svg>`;
-  if (part === "beltR" || part === "beltL")   // a belt the treat rides on top of
-    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><rect x="6" y="46" width="88" height="34" rx="17" ${s}/>` +
-      `<rect class="tread" x="6" y="46" width="88" height="34" rx="17" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="0"/>` +
-      `<g class="wheel"><circle cx="24" cy="63" r="8" fill="#fff"/><path d="M19 63 h10" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/></g>` +
-      `<g class="wheel"><circle cx="76" cy="63" r="8" fill="#fff"/><path d="M71 63 h10" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/></g>` +
-      `<path d="M22 24 H78 m-11 -11 l11 11 l-11 11" ${arrow}/></g></svg>`;
+  if (part === "beltR" || part === "beltL")   // a belt along the top of its space (chosen by the user): the treat rolls along that top edge
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><rect x="4" y="4" width="92" height="40" rx="20" ${s}/>` +
+      `<path d="M16 4 H84" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="0.9"/>` +
+      `<rect class="tread" x="4" y="4" width="92" height="40" rx="20" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="0"/>` +
+      `<g class="wheel"><circle cx="22" cy="24" r="8" fill="#fff"/><path d="M17 24 h10" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/></g>` +
+      `<g class="wheel"><circle cx="78" cy="24" r="8" fill="#fff"/><path d="M73 24 h10" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/></g>` +
+      `<path d="M40 14 l8 10 l-8 10 M54 14 l8 10 l-8 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
   if (part === "key")   // a big gold key on a slant (chosen by the user), outlined in the player's colour, and drop-in arrow
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="keybody">${keyShape(stroke)}</g>` +
       `<path d="M80 6 v24 m-9 -9 l9 9 l9 -9" ${arrow}/></svg>`;
