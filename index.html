@@ -148,15 +148,31 @@
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    transition: transform 0.22s linear;
   }
   #treat span {
+    position: relative;
     width: 50%;
     height: 50%;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #ffd68a, var(--treat) 60%, #b97a1f);
     box-shadow: 0 2px 0 rgba(0,0,0,0.2);
   }
+  /* Sprinkles on the treat: this layer turns as it rolls, while the shine (on the span) stays put. */
+  #treat span i {
+    position: absolute; inset: 0; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 66%, #fff7e6 0 7%, transparent 8%),
+      radial-gradient(circle at 70% 42%, #e0567a 0 7%, transparent 8%),
+      radial-gradient(circle at 56% 78%, #4fa3d9 0 6%, transparent 7%),
+      radial-gradient(circle at 46% 24%, #7cc46a 0 6%, transparent 7%);
+  }
+  /* One pooled layer for the trail dots, bonk stars and the bowl burst (30 at most at once). */
+  #fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #fx i { position: absolute; left: 0; top: 0; opacity: 0; font-style: normal; line-height: 1; }
+  #fx i.dot { width: calc(var(--cellpx) * 0.11); height: calc(var(--cellpx) * 0.11); border-radius: 50%; background: #fff3d6; }
+  #fx i.star { font-size: calc(var(--cellpx) * 0.34); color: #ffe08a; text-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+  #fx i.paper { width: calc(var(--cellpx) * 0.36); height: calc(var(--cellpx) * 0.36); }
+  #fx i.paper svg { width: 100%; height: 100%; display: block; overflow: visible; }
   #play, #side { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   /* Laptops and TVs: trays and GO sit beside the board so everything fits on one screen. */
   @media (min-width: 900px) and (orientation: landscape) {
@@ -377,13 +393,11 @@
   @keyframes stopglow { from { outline-color: var(--go); } to { outline-color: transparent; } }
   @media (prefers-reduced-motion: reduce) {
     .cell.stop-glow, .cell.hint-cell, .wobble, .bob .companion, .cheer .companion { animation: none; }
-    #treat { transition: none; }
     .confetti i { animation: none; top: var(--y); }
     .banner { animation: none; }
   }
   /* "Calmer motion" switch in the grown-ups panel: same as the system setting. */
   .calm .cell.stop-glow, .calm .cell.hint-cell, .calm .wobble, .calm .bob .companion, .calm .cheer .companion { animation: none; }
-  .calm #treat { transition: none; }
   .calm .confetti i { animation: none; top: var(--y); }
   .calm .banner { animation: none; }
   /* Grown-ups panel (⚙️ button by the title). */
@@ -2006,9 +2020,15 @@ function buildBoard() {
       board.appendChild(c);
     });
   });
+  const fx = document.createElement("div");
+  fx.id = "fx";
+  fx.setAttribute("aria-hidden", "true");
+  fxPool = [];
+  for (let i = 0; i < FX_MAX; i++) fxPool.push(fx.appendChild(document.createElement("i")));
+  board.appendChild(fx);
   const treat = document.createElement("div");
   treat.id = "treat";
-  treat.innerHTML = "<span></span>";
+  treat.innerHTML = "<span><i></i></span>";
   board.appendChild(treat);
   const cel = document.createElement("div");
   cel.id = "celebrate";
@@ -2124,12 +2144,193 @@ function tapCell(x, y) {
 
 function cellEl(x, y) { return board.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`); }
 
-function placeTreat(x, y, instant) {
+// Puts the treat straight on a cell (resizes, resets, relay hand-offs, and every move with Calmer motion on).
+function placeTreat(x, y) {
   const treat = document.getElementById("treat");
   const c = cellEl(x, y);
-  if (instant) treat.style.transition = "none";
+  stopTreatMotion();
   treat.style.transform = `translate(${c.offsetLeft}px, ${c.offsetTop}px)`;
-  if (instant) { treat.offsetHeight; treat.style.transition = ""; }
+}
+
+// ---- Stage V1: a lively treat. Visual only: simulate() and its ticks don't change; this reads the ticks. ----
+const TICK_MS = 250;
+const FX_MAX = 30;   // particles in the pooled layer at once
+let fxPool = [], fxNext = 0;
+let roll = 0, rollDir = 1;   // the sprinkles' turn (degrees), and which way it last rolled
+let zoomAnim = null;
+
+// Calmer motion (grown-ups panel) or the system reduced-motion setting switch every new motion off.
+function motionOn() {
+  return !settings.calm && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+function stopTreatMotion() {
+  const treat = document.getElementById("treat");
+  if (!treat) return;
+  [treat, ...treat.querySelectorAll("span, i")].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  roll = 0; rollDir = 1;
+  treat.querySelector("i").style.transform = "";
+}
+
+// The middle of a cell, in board pixels.
+function cellMid(x, y) {
+  const c = cellEl(x, y);
+  return { x: c.offsetLeft + c.offsetWidth / 2, y: c.offsetTop + c.offsetHeight / 2, size: c.offsetWidth };
+}
+
+// What kind of move each tick is, from consecutive headings and the part the treat moves from.
+// partAt(x, y, i) gives the part at a cell for tick i (relay sections have their own parts).
+function moveKinds(ticks, partAt) {
+  const kinds = [null];
+  let hops = 0;
+  for (let i = 1; i < ticks.length; i++) {
+    const from = ticks[i - 1], t = ticks[i], h = t.heading;
+    if (t.section !== from.section) { kinds.push("jump"); hops = 0; continue; }   // into the next relay section
+    const here = partAt(from.x, from.y, i), below = partAt(from.x, from.y + 1, i);
+    let kind;
+    if (h === "down") kind = i === 1 || from.heading !== "down" ? "fall-start" : "fall";
+    else if (h === "up") {
+      if (here === "trampR" || here === "trampL") hops = TRAMP_HOP;
+      else if (here === "spring") hops = 0;
+      kind = ticks[i + 1] && ticks[i + 1].heading === "up" ? "rise" : "rise-top";
+    } else if (here === "chuteR" || here === "chuteL") kind = "chute";
+    else if (isFan(here)) kind = "wind";
+    else if (isBelt(below)) kind = "belt";
+    else if (hops > 0) { kind = "hop"; hops--; }
+    else kind = "wind";
+    if (kind !== "hop" && h !== "up") hops = 0;
+    kinds.push(kind);
+  }
+  // Two hops in a row make one arc over the top: the first ends high, the second starts there.
+  for (let i = 1; i < kinds.length - 1; i++) if (kinds[i] === "hop" && kinds[i + 1] === "hop") { kinds[i] = "hop-up"; kinds[i + 1] = "hop-down"; }
+  return kinds;
+}
+
+// One tick of the run: the treat moves from prev to t along a path that suits the move, rolls, and squashes
+// a little when it lands. next is the tick after (or null), kind comes from moveKinds().
+function animateTick(prev, t, next, kind) {
+  const treat = document.getElementById("treat");
+  const c = cellEl(t.x, t.y);
+  if (!motionOn() || kind === "jump") { placeTreat(t.x, t.y); return; }
+  const a = cellEl(prev.x, prev.y), size = c.offsetWidth;
+  const ax = a.offsetLeft, ay = a.offsetTop, dx = c.offsetLeft - ax, dy = c.offsetTop - ay;
+  const high = size * 0.35;   // how far the top of a trampoline arc rises above the cells
+  let path = s => [dx * s, dy * s], easing = "linear", endY = 0;
+  if (kind === "fall-start") easing = "cubic-bezier(0.5, 0, 0.9, 0.6)";   // falls speed up
+  else if (kind === "rise-top") easing = "cubic-bezier(0.2, 0.7, 0.4, 1)";   // slows at the top of a bounce
+  else if (kind === "chute") path = s => [dx * (1 - Math.cos(s * Math.PI / 2)), size * 1.2 * s * (1 - s) * (1 - s)];   // down, then out the side
+  else if (kind === "hop") path = s => [dx * s, -size * 0.2 * Math.sin(Math.PI * s)];   // a single hop
+  else if (kind === "hop-up") { path = s => [dx * s, -high * Math.sin(s * Math.PI / 2)]; endY = -high; }   // the arc over the top...
+  else if (kind === "hop-down") path = s => [dx * s, -high * Math.cos(s * Math.PI / 2)];   // ...and down the other side
+  else if (kind === "wind") { path = s => [dx * s, size * 0.05 * Math.sin(2 * Math.PI * s)]; easing = "cubic-bezier(0.15, 0.8, 0.35, 1)"; }   // whoosh
+  const frames = [];
+  for (let k = 0; k <= 8; k++) { const [ox, oy] = path(k / 8); frames.push({ transform: `translate(${ax + ox}px, ${ay + oy}px)` }); }
+  const dur = TICK_MS - 10;
+  treat.getAnimations().forEach(an => an.cancel());
+  treat.style.transform = `translate(${c.offsetLeft}px, ${c.offsetTop + endY}px)`;
+  treat.animate(frames, { duration: dur, easing });
+  // Roll: the sprinkles turn by the distance travelled (sideways fully; up and down a bit, the way it last rolled).
+  if (dx) rollDir = Math.sign(dx);
+  const turn = (Math.hypot(dx, dy) / (size * 0.25)) * (180 / Math.PI) * (dx ? 1 : 0.3) * rollDir;
+  const spin = treat.querySelector("i"), from = roll;
+  roll += turn;
+  spin.style.transform = `rotate(${roll}deg)`;
+  spin.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${roll}deg)` }], { duration: dur, easing });
+  // Land: a little squash when a fall ends on something (not in the bowl: that's the plop).
+  const landed = t.heading === "down" && (!next || next.heading !== "down") && !c.classList.contains("bowl");
+  if (landed) {
+    treat.querySelector("span").animate([{ transform: "none" }, { transform: "translateY(14%) scale(1.22, 0.8)" }, { transform: "none" }],
+      { duration: 200, delay: dur * 0.8, easing: "ease-out" });
+  }
+  // A faint dotted trail that fades over about a second.
+  const m = cellMid(prev.x, prev.y), [sx, sy] = path(0);
+  trailDot(m.x + sx, m.y + sy, 0);
+  const [hx, hy] = path(0.5);
+  trailDot(m.x + hx, m.y + hy, dur / 2);
+}
+
+// The next particle from the pool. A particle still moving is reused (so there are never more than FX_MAX).
+function fxParticle(cls, html) {
+  if (!fxPool.length) return null;
+  const el = fxPool[fxNext++ % fxPool.length];
+  el.getAnimations().forEach(a => a.cancel());
+  el.className = cls;
+  el.innerHTML = html || "";
+  return el;
+}
+
+function trailDot(x, y, delay) {
+  const el = fxParticle("dot");
+  if (!el) return;
+  const at = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  el.animate([{ transform: at + " scale(1)", opacity: 0.6 }, { transform: at + " scale(0.4)", opacity: 0 }],
+    { duration: 1000, delay, easing: "ease-in", fill: "backwards" });
+}
+
+// A bonk: a few ✦ stars where the treat hit the side of a part, and a little shake.
+function bonk(result) {
+  if (!motionOn() || result.reason !== "bump") return;
+  const a = cellMid(result.stoppedAt.x, result.stoppedAt.y), b = cellMid(result.bumped.x, result.bumped.y);
+  const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+  for (let k = 0; k < 5; k++) {
+    const el = fxParticle("star", "✦");
+    if (!el) break;
+    const ang = (k / 5) * Math.PI * 2 - Math.PI / 2, r = a.size * 0.42;
+    const at = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    el.animate([
+      { transform: at + " scale(0.4) rotate(0deg)", opacity: 1 },
+      { transform: `translate(${x + Math.cos(ang) * r}px, ${y + Math.sin(ang) * r}px) translate(-50%, -50%) scale(1) rotate(90deg)`, opacity: 1, offset: 0.6 },
+      { transform: `translate(${x + Math.cos(ang) * r * 1.2}px, ${y + Math.sin(ang) * r * 1.2}px) translate(-50%, -50%) scale(0.8) rotate(140deg)`, opacity: 0 },
+    ], { duration: 700, easing: "ease-out" });
+  }
+  const sx = Math.sign(b.x - a.x) || 1;
+  document.querySelector("#treat span").animate([
+    { transform: "none" }, { transform: `translateX(${-12 * sx}%)` }, { transform: `translateX(${8 * sx}%)` },
+    { transform: `translateX(${-5 * sx}%)` }, { transform: "none" }], { duration: 380, easing: "ease-out" });
+}
+
+// The treat plops into the bowl: it squashes, then settles low (settle: stays there, as on a win).
+function plop(settle) {
+  if (!motionOn()) return;
+  const end = settle ? "translateY(42%) scale(0.75)" : "none";
+  document.querySelector("#treat span").animate([
+    { transform: "none" }, { transform: "translateY(30%) scale(1.25, 0.75)", offset: 0.35 },
+    { transform: settle ? "translateY(46%) scale(0.7, 0.8)" : "translateY(-6%) scale(0.95, 1.05)", offset: 0.7 }, { transform: end }],
+    { duration: 420, easing: "ease-out" });
+}
+
+const BURST_SHAPES = {
+  star: `<svg viewBox="-12 -12 24 24"><path d="M0 -10 L2.9 -3.1 L9.5 -3.1 L4.2 1.4 L6.2 8.4 L0 4.3 L-6.2 8.4 L-4.2 1.4 L-9.5 -3.1 L-2.9 -3.1 Z" fill="F" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+  heart: `<svg viewBox="-12 -12 24 24"><path d="M0 9 C-9 3 -10 -3 -6.5 -6.5 C-4 -9 -1 -8 0 -5 C1 -8 4 -9 6.5 -6.5 C10 -3 9 3 0 9 Z" fill="F" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+};
+
+// The win: a paper burst of stars and hearts from the bowl, and a gentle zoom of the board towards it.
+function bowlBurst(bx, by) {
+  if (!motionOn()) return;
+  const m = cellMid(bx, by), colours = [PLAYERS.p1.color, PLAYERS.p2.color, "#ffd166", "#7cc46a", "#f08a5d"];
+  const n = 16;
+  for (let k = 0; k < n; k++) {
+    const el = fxParticle("paper", BURST_SHAPES[k % 2 ? "heart" : "star"].replace("F", colours[k % colours.length]));
+    if (!el) break;
+    const ang = -Math.PI / 2 + ((k / (n - 1)) - 0.5) * Math.PI * 1.3, r = m.size * (1.1 + (k % 3) * 0.35);
+    const ex = m.x + Math.cos(ang) * r, ey = m.y + Math.sin(ang) * r, spin = (k % 2 ? 1 : -1) * (120 + k * 15);
+    const at = (x, y) => `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    el.animate([
+      { transform: at(m.x, m.y) + " scale(0.3) rotate(0deg)", opacity: 1 },
+      { transform: at(ex, ey) + ` scale(1) rotate(${spin / 2}deg)`, opacity: 1, offset: 0.45 },
+      { transform: at(ex, ey + m.size * 0.5) + ` scale(0.9) rotate(${spin}deg)`, opacity: 0 },
+    ], { duration: 1500, delay: (k % 4) * 40, easing: "cubic-bezier(0.2, 0.8, 0.4, 1)", fill: "backwards" });
+  }
+  const c = cellEl(bx, by);
+  board.style.transformOrigin = `${c.offsetLeft + c.offsetWidth / 2}px ${c.offsetTop + c.offsetHeight / 2}px`;
+  if (zoomAnim) zoomAnim.cancel();
+  zoomAnim = board.animate([{ transform: "none" }, { transform: "scale(1.08)", offset: 0.25 }, { transform: "scale(1.08)", offset: 0.7 }, { transform: "none" }],
+    { duration: 2600, easing: "ease-in-out" });
+}
+
+function stopFx() {
+  fxPool.forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  if (zoomAnim) { zoomAnim.cancel(); zoomAnim = null; }
 }
 
 function say(text) {
@@ -2150,9 +2351,9 @@ function setDoors(open) {
   drawWind();
 }
 
-function moveTreat(x, y, instant) {
+function moveTreat(x, y) {
   treatAt = { x, y };
-  placeTreat(x, y, instant);
+  placeTreat(x, y);
 }
 
 // Everyone playing this level, e.g. "🐹 Ana and 🦄 Sam" (or "A, B and C").
@@ -2189,6 +2390,8 @@ function celebrate() {
   cel.hidden = false;
   bowlMood("cheer");
   document.getElementById("treat").classList.add("in-bowl");
+  plop(true);
+  if (treatAt) bowlBurst(treatAt.x, treatAt.y);
   // The buttons sit beside/below the board so the whole contraption stays visible.
   document.getElementById("next").textContent = workshop ? "Back to the workshop" : relay ? "New relay ▶" : last ? "Back to level 1" : "Next level ▶";
   document.getElementById("again").hidden = !!relay;
@@ -2219,9 +2422,10 @@ function reset() {
   board.querySelectorAll(".stop-glow").forEach(c => c.classList.remove("stop-glow"));
   bowlMood(null);
   document.getElementById("treat").classList.remove("in-bowl");
+  stopFx();
   setDoors(false);
   const s = findCell(level.grid, "D");
-  moveTreat(s.x, s.y, true);
+  moveTreat(s.x, s.y);
   goBtn.disabled = awaitingPick();
   say(awaitingPick() ? pickPrompt() : "");
   const building = !!relay && relay.phase === "build";
@@ -2303,6 +2507,7 @@ function missed(result) {
   const c = cellEl(result.stoppedAt.x, result.stoppedAt.y);
   if (c) c.classList.add("stop-glow");
   bowlMood("bob");
+  bonk(result);
 }
 
 // The companion in the bowl bobs when the treat stops, and cheers on a win.
@@ -2319,13 +2524,17 @@ function go() {
   reset();
   goBtn.disabled = true;
   const result = simulate(level, placed);
+  const parts = {};
+  for (const p of placed) parts[p.x + "," + p.y] = p.part;
+  const kinds = moveKinds(result.ticks, (x, y) => parts[x + "," + y]);
   blip("go");
   let i = 0;
   timer = setInterval(() => {
     i++;
     if (i < result.ticks.length) {
       const t = result.ticks[i];
-      moveTreat(t.x, t.y);
+      treatAt = { x: t.x, y: t.y };
+      animateTick(result.ticks[i - 1], t, result.ticks[i + 1] || null, kinds[i]);
       if (t.opened) { setDoors(true); blip("click"); }
       if (t.heading === "up" && result.ticks[i - 1].heading !== "up") blip("bounce");   // just left a spring
       return;
@@ -2336,7 +2545,7 @@ function go() {
     else if (wsEditing()) wsResult(result);
     else if (result.outcome === "win") { blip("win"); celebrate(); }
     else missed(result);
-  }, 250);
+  }, TICK_MS);
 }
 
 goBtn.addEventListener("click", go);
@@ -2344,7 +2553,7 @@ resetBtn.addEventListener("click", reset);
 // Skip is always there (chosen in the plan). The level isn't marked solved, so it stays open to come back to.
 document.getElementById("skip").addEventListener("click", () => relay ? skipSection() : loadLevel(levelIndex === LEVELS.length - 1 ? 0 : levelIndex + 1));
 document.getElementById("done").addEventListener("click", turnDone);
-window.addEventListener("resize", () => { if (treatAt) placeTreat(treatAt.x, treatAt.y, true); });
+window.addEventListener("resize", () => { if (treatAt) placeTreat(treatAt.x, treatAt.y); });
 // ---- How-parts-work tip: shown once on the first visit, and again from the ? button. ----
 const TIP_KEY = "contraption-workshop.tipSeen";
 const tipEl = document.getElementById("tip");
@@ -2661,7 +2870,7 @@ handoverEl.addEventListener("keydown", e => { if (e.key === "Escape" || e.key ==
 function passedTest(result) {
   relay.tested = true;
   document.getElementById("done").hidden = false;
-  if (result.outcome === "win") { blip("win"); bowlMood("cheer"); say("Into the bowl! Tap Done ▶ when you're happy with it."); }
+  if (result.outcome === "win") { blip("win"); bowlMood("cheer"); plop(false); say("Into the bowl! Tap Done ▶ when you're happy with it."); }
   else { blip("bounce"); say("Whoosh! It's through, ready for the next section. Tap Done ▶ when you're happy with it."); }
 }
 
@@ -2695,6 +2904,8 @@ function runRelay() {
   drawParts();
   reset();
   goBtn.disabled = true;
+  const parts = relay.built.map(list => Object.fromEntries((list || []).map(p => [p.x + "," + p.y, p.part])));
+  const kinds = moveKinds(result.ticks, (x, y, i) => (parts[result.ticks[i].section] || {})[x + "," + y]);
   blip("go");
   let i = 0;
   timer = setInterval(() => {
@@ -2706,10 +2917,11 @@ function runRelay() {
         drawParts();
         setDoors(false);
         board.classList.remove("slide-in"); board.getBoundingClientRect(); board.classList.add("slide-in");
-        moveTreat(t.x, t.y, true);
+        moveTreat(t.x, t.y);
         return;
       }
-      moveTreat(t.x, t.y);
+      treatAt = { x: t.x, y: t.y };
+      animateTick(result.ticks[i - 1], t, result.ticks[i + 1] || null, kinds[i]);
       if (t.opened) { setDoors(true); blip("click"); }
       if (t.heading === "up" && result.ticks[i - 1].heading !== "up") blip("bounce");
       return;
@@ -2718,7 +2930,7 @@ function runRelay() {
     goBtn.disabled = false;
     if (result.outcome === "win") { blip("win"); celebrate(); }
     else missed(result);   // can't happen: every section was tested before it was passed on
-  }, 250);
+  }, TICK_MS);
 }
 
 // Skip ▶ swaps this section for another that fits (sections after it may change too; nothing is built there yet).
@@ -2953,6 +3165,7 @@ function wsResult(result) {
   if (result.outcome === "win") {
     blip("win");
     bowlMood("cheer");
+    plop(false);
     say(workshop.mode === "make" ? "Into the bowl! Press Check ✓ when your puzzle is ready." : "Into the bowl! 🎉 Keep building, or move the bowl somewhere trickier.");
     return;
   }
@@ -2960,6 +3173,7 @@ function wsResult(result) {
   const c = cellEl(result.stoppedAt.x, result.stoppedAt.y);
   if (c) c.classList.add("stop-glow");
   bowlMood("bob");
+  bonk(result);
   const { x, y } = result.stoppedAt;
   if (workshop.mode === "make" && level.grid[y][x] === "." && !placed.some(p => p.x === x && p.y === y)) {
     const b = document.getElementById("bowl-here");
