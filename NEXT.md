@@ -1,6 +1,6 @@
 # NEXT
 
-**Where we stopped:** stages 1–6 are done, plus the relay stages R1–R3. Stage 6 added the level map, home-screen and TV support, and an accessibility pass. The game is live on GitHub Pages at https://becky-ai.github.io/contraption-workshop/. **Next up is stage 7** (free build sandbox, which needs a check-in first).
+**Where we stopped:** stages 1–7 are done, plus the relay stages R1–R3. Stage 7 added the workshop: free build, and making a puzzle for someone else, with share codes. The game is live on GitHub Pages at https://becky-ai.github.io/contraption-workshop/. **Next up is stage 8** (weekly family challenge, which needs a check-in first).
 
 ## Relay (R1, done; every choice below made by the user)
 **Why:** with separate trays on one shared puzzle, each player had to solve the whole puzzle before placing their first part.
@@ -85,6 +85,19 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 
 ## Proposed (user may tweak)
 Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
+- Stage 7 (the workshop):
+  - **Top bar:** "🛠️ Free build", which becomes "◀ Back to the relay" / "◀ Back to the levels" while you're in the workshop. Leaving puts you back where you were (a relay shows its handover card again; a level starts with no parts).
+  - **Workshop bar:** "🔨 Just build", "🧩 Make a puzzle", "Board 1 / 2 / 3", "🔑 Play a code" and the ? tip button. While solving it shows "🐹 Ana's puzzle · ⭐⭐ Medium" (or "A shared puzzle · …").
+  - **Intros:** "Free build! Put anything anywhere. Tap the dropper or a bowl to move it, then press GO." and "Make a puzzle! Build it so the treat reaches a bowl, then press Check ✓. Your parts get hidden, for the next player to put back."
+  - **Tray:** one tray called "Everything!" in the ⭐ player's colour, with ∞ on every part. The bowl tile is a plain bowl in that colour.
+  - **Moving things:** tap the dropper or a bowl (it gets a dashed amber outline), then tap an empty space. Tapping it again puts the dropper back, or takes the bowl away. Tapping a wall or door takes it back.
+  - **A fresh board** has the dropper top-left and the bowl bottom-right. "Clear board" asks "Sure? Tap again" (for 3 seconds).
+  - **After GO in the workshop:** no confetti or hints, just a cheer and "Into the bowl! 🎉 Keep building, or move the bowl somewhere trickier." (Just build) / "Into the bowl! Press Check ✓ when your puzzle is ready." (Make a puzzle). A miss says where it stopped. In Make a puzzle it adds " Put a bowl there?" and shows a **"Bowl here?"** button, which puts a bowl in that space (so you can build first and add the bowl after).
+  - **Check messages:** "Where's the bowl? Put one down, then check again.", "The treat doesn't reach a bowl yet. Press GO to see where it goes!", "The treat gets to the bowl with no parts at all! Add a wall or move the bowl, so there's something to solve."
+  - **Puzzle card:** "⭐⭐ Medium puzzle!" (⭐ Easy, ⭐⭐ Medium, ⭐⭐⭐ Tricky), "It needs 3 parts. Your 3 parts go in the tray for whoever solves it." (5+ says "5 or more parts"), "Made by" (defaults to the ⭐ player) and "Who solves it?" (defaults to the next player), the share code, "Copy link", "Keep building" and "Pass it to Sam ▶" ("Try it ▶" with 1 player, who solves their own).
+  - **Solving:** the handover card says "Pass to Sam!" / "Ana made you a medium puzzle. It needs 3 parts." and "Let's solve it ▶", then "Put the parts back so the treat reaches a bowl!". The usual hints work. "◀ Workshop" replaces Skip. The win line is "🦄 Sam solved 🐹 Ana's puzzle", and the buttons are "Play again" and "Back to the workshop".
+  - **Share codes:** e.g. `1024-48MD-4NKP`. A code is "1" (the version), 2 characters per filled space (walls, doors, dropper, bowls and the maker's parts) and a check letter, in groups of 4. A typical puzzle is 15–30 characters. Typing ignores case, spaces and dashes, and O/I/L count as 0/1. Links are `…/contraption-workshop/#puzzle-CODE`. A link opens straight into the puzzle (after setup on a first visit), and the link is then taken out of the address bar. Codes hold no names, so the solver sees "A puzzle to solve!" / "A medium puzzle from a share code."
+  - **"Play a code" card:** "🔑 Play a code", "Type the share code someone gave you", "Who solves it?", and "That code doesn't work. Check each letter and try again." A link that doesn't work says "That puzzle link doesn't work. Maybe some of it got cut off?".
 - Stage 6:
   - **Level map** replaces the row of 15 level buttons (1 player). The bar shows "🗺️ [3] Step down ✓" and the ? button. The map is a cream card, "🗺️ Level map", "n of 15 solved. Tap a level to play it.", with 15 round stops on a dotted trail that zig-zags (5 per row on wide screens, 3 on phones). Solved stops are green with a ✓, ★ levels show "★4", the current stop is amber with Player 1's companion beside it, and the first level with each new part has that part's sticker. "Back", Escape or a tap outside closes it.
   - **Home screen:** the name under the icon is "Contraptions". The icon is drawn in code (felt square, stitched edge, funnel, treat, pink bowl), the tab icon is the same idea, and the status bar is navy.
@@ -187,11 +200,31 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - **Felt filters:** Claude can't test on a real older iPad. In headless Chromium, the busiest screen (setup with 4 players, 24 felt companions) takes 49 ms of raster: 12 ms of that is the displacement step, and 41 ms is the felt filter as a whole. That's a one-off paint, not per frame: the bowl companion's bob and the treat move as composited transforms. **So the displacement step stays.** If the setup screen or the handover feels slow on the old iPad, delete the `<feDisplacementMap …/>` in the `cw-felt` filter (one line near the top of `<body>`).
 - Tested: headless check `[]`. Playwright with no console errors: 1 player on an iPhone 13, at 1280×800 and at 1920×1080 won level 1 by tapping, opened the map, closed it with Escape (focus returned), and picked level 8 from it. Also opened both Grown-ups tips and checked the touch icon. A 3-player relay (set up by tapping from a first launch) was built, run and won on an iPhone 13 and at 1280×800. Screenshots checked: play, map, Grown-ups tips, TV size, setup with the focus ring, and the icon.
 
-**Stage 7: Free build sandbox.** Suggested model: Opus 5.5. **Check-in needed (a new mode).**
-- From PLAN v2: a "free build" board with no goal, for creativity. Questions to ask upfront, with mock-ups: how to get there (a button on the map or in the header?), board size, which parts and how many (all, unlimited?), whether the treat can be dropped from anywhere, whether builds are saved (one slot or several), and whether it works in a relay game or only from a menu.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 7. Ask the big-change questions in one batch first (with a mock-up page), then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+**Stage 7: The workshop (free build + make a puzzle). DONE.** Next up is stage 8.
+- **Chosen by the user from a mock-up canvas** (Free build mock-ups, a private Claude design canvas): a **"Free build" button in the top bar** (any number of players, from levels or a relay). **Every part plus walls and doors, as many as you like.** **The dropper and bowls move anywhere, and extra bowls can be added** (any bowl wins). **Three saved boards.** The board stays 8×6.
+- **Added by the user during the stage: make a puzzle for someone.** These are all the user's choices:
+  - **Two modes in one screen**, "Just build" and "Make a puzzle", sharing the board, tray and the 3 saved boards.
+  - **Build in any order.** Put parts down, press GO, see where it goes, then put the bowl there. There's no need to plan an answer first. **Check ✓** passes when the maker's own parts get the treat to a bowl. Those parts are then hidden and become the solver's tray (spare parts the treat never touches stay in the tray as decoys).
+  - **Rating by parts needed:** the fewest parts any answer needs. 1–2 Easy, 3–4 Medium, 5+ Tricky, and one step harder if every fewest-parts answer needs 2+ tricky kinds (spring, trampoline, belt, fan, switch).
+  - **Handover plus share code:** pick who made it and who solves it, a "Pass to …!" card, and a share code and link for another device.
+- **Code:**
+  - Pure functions in the sim script: `emptyWorkshopGrid()`, `workshopLevel()`, `ratePuzzle()`, `encodePuzzle()` and `decodePuzzle()`, plus `checkWorkshop()`, which `checkLevels()` now calls. It covers 3 sample puzzles (easy, medium, tricky) with their ratings and code round trips, a typo'd code, a lower-case code with spaces, the empty board missing, and no bowl.
+  - `findSolutions(level, budget, maxParts)` has two new optional limits. `ratePuzzle` searches 1 part, then 2, and so on up to 5, within 20,000 simulations in total. So the fewest is found first and Check is quick: 0.2 s on a busy board with 13 parts, where the full search took minutes. If it runs out of time, the maker's own answer is used and the puzzle counts as Tricky.
+  - The UI is in a new "workshop" block in the main script. `workshop = { mode: "build" | "make" | "solve", slot, puzzle }` and `wsEditing()`. `buildBoard()` makes every cell a button while editing, and `tapCell()` hands those taps to `wsTap()`. `remaining()` is ∞ while editing. `startGame()` ends the workshop.
+  - Saved in `contraption-workshop.boards` = `{ slot, boards: [{ grid, parts }] ×3 }`, after every change.
+- **For reference, the existing levels would rate:** level 13 "Ride along" Tricky, the rest Medium (3–4 parts), and every grown-up final Tricky. No Easy level exists yet.
+- Tested: headless check `[]`. Playwright with no console errors, at 1280×800 and on an iPhone 13, all by tapping:
+  - 2 players. Free build: move the bowl and the dropper; walls (placed and taken back), doors, a switch opening a door, 3 bowls, and wins. A reload keeps Board 1, and Board 2 starts fresh.
+  - Make a puzzle: the miss, no-bowl and no-parts Check messages; parts first, then "Bowl here?"; Check rates it ⭐⭐ Medium. Passed to Sam, the tray holds the 3 hidden chutes and the layout can't be changed; a miss, then solved ("🦄 Sam solved 🐹 Ana's puzzle"), then back to the workshop with the board still there.
+  - "Play a code": a bad code shows the error; the real code typed in lower case with spaces opens the puzzle. Leaving the workshop brings the relay back.
+  - A `#puzzle-` link on a first visit with 1 player opens the puzzle after setup and the tip, the hash is cleared, and it's solved.
+  - Not tested: Copy link on a real phone (headless Chromium may refuse the clipboard; the card then shows the link to copy by hand).
 
-**Later (from PLAN, each needs a check-in):** a level editor with share codes, and weekly family challenge levels.
+**Stage 8: Weekly family challenge.** Suggested model: Opus 5.5. **Check-in needed (a new mode).**
+- From PLAN's later ideas. With the workshop's share codes, a weekly challenge could be a puzzle someone makes and sends to the family, or one built into the game for each week. Questions to ask upfront, with a mock-up: where challenges come from (built in for each week by date, or family-made codes pinned as "this week's"), where they show (a card on the map or in the workshop), whether to keep a record of solved weeks, and whether grown-ups and kids get different ones.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 8. Ask the big-change questions in one batch first (with a mock-up page), then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Later ideas (each needs a check-in):** an Easy level or two for the start of the map (the new rating says none of the 15 are Easy), and a list of puzzles you've made or been sent.
 
 **Any time: wording tweaks.** Suggested model: Haiku 5.5 (small, mechanical edits). Tell it which texts from "Proposed" to change.
 
@@ -212,5 +245,6 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - `?` (pick-the-bowl levels): a bowl spot. `withBowl(level, x, y)` makes the picked one the bowl and the rest empty before simulating.
 - A stopped result also says why: `reason` is "edge", "wall", "door" or "bump".
 - Safety cap of 200 ticks, which ends in "it's going round in circles!"
+- **The workshop (stage 7):** the same rules on a fixed 8×6 board with any number of bowls (`B`). Reaching any bowl wins. A made puzzle is rated by the fewest parts any answer needs: 1–2 easy, 3–4 medium, 5+ tricky, one step harder if every fewest-parts answer needs 2+ tricky kinds. Check fails if the maker's parts don't reach a bowl, or if the treat reaches one with no parts.
 - Levels are stored as data: `{ name, intro?, grid: [...strings], trays: { p1: {chuteR:2, chuteL:1}, p2: {spring:1} }, solution: [{x, y, part}] }` (1 player merges the trays). Relay sections: `{ name, grid, tray: {...}, solution }`. Parts can only go on empty `.` cells.
 - Design note: the treat moves one column per chute and must drop one row between chutes. To force the spring, put the bowl under a roof, two rows above the spring, with walls so a chute can't feed it from the side.

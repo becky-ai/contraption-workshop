@@ -43,11 +43,11 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 
 **v2 – polish and hosting**
 - Full papercraft look (done in stage 5): a felt board with stitched, ragged edges, torn-paper trays, sticker parts, felt companions, and a wobble when parts are placed
-- Optional sound and a level-select map (done in stages 2 and 6), and a "free build" sandbox (good for creativity, with no goal)
+- Optional sound and a level-select map (done in stages 2 and 6), and a "free build" sandbox (good for creativity, with no goal; done in stage 7 as the workshop)
 - GitHub Pages, and Add to Home Screen notes for the iPad and phones (done in stage 6; Pages is switched on in the repo settings)
 - Casting tips for the TV: big targets and readable text from across the room (done in stage 6)
 - Accessibility pass: large tap targets, readable fonts, no colour-only clues, reduced-motion option (done in stage 6)
 
 **Later ideas**
-- A level editor so the girls can design puzzles for each other and for you, with a share code so others can play them
+- A level editor so the girls can design puzzles for each other and for you, with a share code so others can play them (done in stage 7: "Make a puzzle" in the workshop, with Check, an Easy / Medium / Tricky rating, a handover, and share codes and links)
 - Weekly "family challenge" levels

@@ -472,6 +472,61 @@
     #relay-bar .chip .companion { width: 48px; height: 48px; }
     #celebrate-buttons button { min-height: 64px; font-size: 24px; }
   }
+
+  /* The workshop (stage 7): free build and make a puzzle. */
+  #workshop-btn {
+    min-height: 48px; padding: 0 14px; font: inherit; font-size: 18px; font-weight: bold;
+    border-radius: 12px; cursor: pointer; background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge);
+  }
+  #workshop-btn[aria-pressed="true"] { background: var(--card); color: var(--card-ink); border-color: var(--go); }
+  #workshop-btn[hidden], #ws-bar[hidden] { display: none; }
+  #ws-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  #ws-bar button {
+    min-height: 48px; min-width: 48px; padding: 0 14px; font: inherit; font-size: 17px; font-weight: bold; border-radius: 12px; cursor: pointer;
+    background: transparent; color: var(--ink); border: 3px solid var(--reset);
+  }
+  #ws-bar button[aria-pressed="true"] { background: var(--go); color: var(--card-ink); border-color: var(--go-dark); }
+  #ws-bar .gap { width: 8px; }
+  #ws-bar .puzzle-title { font-size: 20px; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+  #ws-bar .puzzle-title .companion { width: 40px; height: 40px; }
+  button.cell { font: inherit; color: inherit; cursor: pointer; }
+  .cell.carry { outline: 5px dashed var(--go); outline-offset: -3px; background: rgba(240, 169, 44, 0.25); }
+  .tray-part .tile { width: 92%; height: 92%; display: block; rotate: var(--tilt, 0deg); }
+  #check, #bowl-here { color: var(--card-ink); background: var(--go); box-shadow: 0 4px 0 var(--go-dark); }
+  #clear, #ws-back { background: var(--reset); box-shadow: 0 4px 0 var(--reset-dark); }
+  #controls #bowl-here { background: var(--card); box-shadow: 0 4px 0 var(--line); }
+  .overlay { position: fixed; inset: 0; z-index: 22; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.78); }
+  .overlay[hidden] { display: none; }
+  .overlay .card {
+    background: var(--card); color: var(--card-ink); border-radius: 18px; border-top: 8px solid var(--go); padding: 18px 22px 20px;
+    width: min(100%, 460px); max-height: calc(100dvh - 32px); overflow-y: auto;
+    display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: center; box-shadow: 0 6px 0 var(--line);
+  }
+  .overlay h2 { margin: 0; font-size: clamp(26px, 7vw, 34px); }
+  .overlay p { margin: 0; font-size: 19px; line-height: 1.35; }
+  .overlay .who { display: flex; justify-content: center; }
+  .overlay .who .companion { width: 90px; height: 90px; }
+  .overlay button { min-height: 52px; padding: 0 18px; font: inherit; font-size: 19px; font-weight: bold; border-radius: 12px; cursor: pointer; }
+  .overlay button.main { border: none; background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark); flex: 1; }
+  .overlay button.plain { background: transparent; color: var(--card-ink); border: 3px solid var(--reset); }
+  .overlay .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pick-row { display: flex; flex-direction: column; gap: 6px; font-weight: bold; font-size: 17px; }
+  .pick-row[hidden] { display: none; }
+  .pick-row > div { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .pick-row button { display: flex; align-items: center; gap: 4px; padding: 2px 12px 2px 4px; background: #fff; color: var(--card-ink); border: 3px solid var(--line); font-size: 17px; }
+  .pick-row button .companion { width: 38px; height: 38px; }
+  .pick-row button[aria-pressed="true"] { border-color: var(--pcd); box-shadow: 0 0 0 3px var(--pc); background: #fff7e6; }
+  .share { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border: 2px dashed var(--line); border-radius: 12px; font-size: 16px; }
+  .share output { font-size: 26px; font-weight: bold; letter-spacing: 0.06em; user-select: all; word-break: break-all; }
+  #code-card label { font-size: 18px; font-weight: bold; }
+  #cc-input {
+    font: inherit; font-size: 24px; min-height: 56px; padding: 0 12px; text-align: center; letter-spacing: 0.06em; text-transform: uppercase;
+    border: 3px solid var(--line); border-radius: 10px; color: var(--card-ink); background: #fff; user-select: text;
+  }
+  #cc-error, #pc-copied { min-height: 1.2em; font-size: 16px; font-weight: bold; }
+  @media (min-width: 1500px) and (min-height: 850px) and (orientation: landscape) {
+    #workshop-btn, #ws-bar button { min-height: 60px; font-size: 22px; }
+  }
   /* Words only screen readers hear. */
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   main { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
@@ -550,6 +605,7 @@
   <header>
     <h1>Contraption Workshop</h1>
     <button id="players-btn" hidden>👥 Players</button>
+    <button id="workshop-btn" hidden>🛠️ Free build</button>
     <button id="grownups-btn" aria-label="Grown-ups settings">⚙️</button>
   </header>
   <main>
@@ -564,6 +620,7 @@
   </section>
   <nav id="levels" aria-label="Levels"></nav>
   <div id="relay-bar" hidden role="group" aria-label="Relay sections"></div>
+  <div id="ws-bar" hidden role="group" aria-label="Workshop"></div>
   <div id="handover" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="handover-title" aria-describedby="handover-text">
       <div class="who"></div>
@@ -571,6 +628,38 @@
       <p id="handover-text"></p>
       <button id="handover-ok">Let's build ▶</button>
     </div>
+  </div>
+  <div id="puzzle-card" class="overlay" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="pc-title" aria-describedby="pc-text">
+      <div class="who"></div>
+      <h2 id="pc-title"></h2>
+      <p id="pc-text"></p>
+      <div class="pick-row" id="pc-maker-row"><span>Made by</span><div id="pc-maker"></div></div>
+      <div class="pick-row" id="pc-solver-row"><span>Who solves it?</span><div id="pc-solver"></div></div>
+      <div class="share">
+        <span>Share code <small>(to play it on another device)</small></span>
+        <output id="pc-code"></output>
+        <button id="pc-copy" class="plain">Copy link</button>
+        <small id="pc-copied" role="status"></small>
+      </div>
+      <div class="row">
+        <button id="pc-keep" class="plain">Keep building</button>
+        <button id="pc-pass" class="main">Pass it on ▶</button>
+      </div>
+    </div>
+  </div>
+  <div id="code-card" class="overlay" hidden>
+    <form class="card" role="dialog" aria-modal="true" aria-labelledby="cc-title">
+      <h2 id="cc-title">🔑 Play a code</h2>
+      <label for="cc-input">Type the share code someone gave you</label>
+      <input id="cc-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1028-4MKR">
+      <small id="cc-error" role="status"></small>
+      <div class="pick-row" id="cc-solver-row"><span>Who solves it?</span><div id="cc-solver"></div></div>
+      <div class="row">
+        <button type="button" id="cc-cancel" class="plain">Cancel</button>
+        <button type="submit" id="cc-ok" class="main">Play ▶</button>
+      </div>
+    </form>
   </div>
   <div id="tip" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="tip-title" aria-describedby="tip-text">
@@ -629,6 +718,10 @@
         <button id="reset">Reset</button>
         <button id="skip">Skip ▶</button>
         <button id="done" hidden>Done ▶</button>
+        <button id="check" hidden>Check ✓</button>
+        <button id="bowl-here" hidden>Bowl here?</button>
+        <button id="clear" hidden>Clear board</button>
+        <button id="ws-back" hidden>◀ Workshop</button>
       </div>
       <div id="trays"></div>
     </div>
@@ -1031,7 +1124,10 @@ function simulate(level, placed = []) {
 // time where they can change the treat's current path: on a cell it visits, a belt
 // under one, or a fan up to WIND cells along the row. A part that doesn't change
 // the path is skipped, so solutions have no spare parts. Returns a list of placements.
-function findSolutions(level) {
+let countSims = 0;   // simulations used by the last findSolutions() (for the workshop's time cap)
+function findSolutions(level, budget = Infinity, maxParts = Infinity) {
+  let sims = 0;
+  countSims = 0;   // the workshop's Check caps the search; levels search everything
   const left = {};
   for (const tray of Object.values(level.trays))
     for (const [part, n] of Object.entries(tray)) left[part] = (left[part] || 0) + n;
@@ -1043,6 +1139,7 @@ function findSolutions(level) {
     if (seen.has(key)) return;
     seen.add(key);
     if (r.outcome === "win" || r.outcome === "exit") { found.set(key, placed.map(p => ({ ...p }))); return; }
+    if (placed.length >= maxParts) return;
     const path = pathOf(r);
     const tried = new Set();
     let i = 0;   // parts are added in the order the treat reaches them
@@ -1050,6 +1147,8 @@ function findSolutions(level) {
       for (const part of Object.keys(left)) {
         if (left[part] <= 0 || !ok(part) || tried.has(part + x + "," + y)) continue;
         if (!canPlace(level, x, y) || placed.some(p => p.x === x && p.y === y)) continue;
+        if (++sims > budget) return;
+        countSims = sims;
         tried.add(part + x + "," + y);
         left[part]--;
         placed.push({ x, y, part });
@@ -1406,6 +1505,7 @@ function checkLevels() {
     }
   });
   checkSections(problems);
+  checkWorkshop(problems);
   return problems;
 }
 
@@ -1482,7 +1582,116 @@ function checkOne(level, i, problems) {
         problems.push(`${i}: can be solved without ${player}'s tray: ${sol.map(p => `${p.part}@${p.x},${p.y}`).join(" ")}`);
 }
 
-if (typeof module !== "undefined") module.exports = { LEVELS, SECTIONS, simulate, simulateRelay, buildRelay, mirror, sectionLevel, entryCol, exitCol, checkLevels, soloLevel, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES };
+
+// ---- The workshop (stage 7): free build, and making a puzzle for someone else. ----
+// A workshop board is a fixed 8×6 grid ('.', '#', 'G', 'D', 'B'; several bowls allowed, and any bowl wins)
+// plus the parts placed on it.
+const WS_COLS = 8, WS_ROWS = 6;
+const WS_PARTS = ["chuteR", "chuteL", "spring", "trampR", "trampL", "beltR", "beltL", "fanR", "fanL", "switch"];
+const PUZZLE_KINDS = ["#", "G", "D", "B", ...WS_PARTS];   // 14 kinds, 4 bits each in a share code
+function emptyWorkshopGrid() {
+  return Array.from({ length: WS_ROWS }, (_, y) =>
+    [...".".repeat(WS_COLS)].map((c, x) => x === 0 && y === 0 ? "D" : x === WS_COLS - 1 && y === WS_ROWS - 1 ? "B" : c).join(""));
+}
+function partCounts(placed) {
+  const n = {};
+  for (const p of placed) n[p.part] = (n[p.part] || 0) + 1;
+  return n;
+}
+function workshopLevel(grid, placed = []) { return { name: "Workshop", grid, trays: { p1: partCounts(placed) } }; }
+
+// Check a made puzzle (chosen by the user): the maker's parts must get the treat to a bowl. Then they become the
+// solver's tray, and the rating comes from the fewest parts any solution needs: 1–2 easy, 3–4 medium, 5+ tricky,
+// one step harder if every solution needs 2 or more tricky kinds of part.
+// Returns { ok: true, parts, rating, solution } or { ok: false, reason: 'dropper' | 'bowl' | 'miss' | 'free' }.
+const RATINGS = ["easy", "medium", "tricky"];
+function ratePuzzle(grid, placed, budget = 20000) {
+  const count = ch => grid.join("").split(ch).length - 1;
+  if (count("D") !== 1) return { ok: false, reason: "dropper" };
+  if (count("B") < 1) return { ok: false, reason: "bowl" };
+  const level = workshopLevel(grid, placed);
+  const mine = placed.filter(p => canPlace(level, p.x, p.y)).map(({ x, y, part }) => ({ x, y, part }));
+  if (simulate(level, mine).outcome !== "win") return { ok: false, reason: "miss" };
+  if (simulate(level, []).outcome === "win") return { ok: false, reason: "free" };
+  // Look for answers with 1 part, then 2, ... so the fewest is found first and the search stays quick.
+  let sols = [], need = 0, left = budget;
+  for (need = 1; need <= 5 && left > 0 && !sols.length; need++) {
+    const before = left;
+    sols = findSolutions(level, left, need);
+    left = before - countSims;
+  }
+  need--;
+  if (!sols.length) { sols = [mine]; need = Math.max(5, need); }   // 5+ parts, or out of time: the maker's own answer
+  const best = sols[0];
+  const kinds = sol => new Set(sol.map(p => TRICKY[p.part]).filter(Boolean)).size;
+  let r = need <= 2 ? 0 : need <= 4 ? 1 : 2;
+  if (r < 2 && sols.every(sol => kinds(sol) >= 2)) r++;
+  return { ok: true, parts: need, rating: RATINGS[r], solution: best };
+}
+
+// Share codes (chosen by the user): '1' (the version), then 2 characters per non-empty cell (position × 16 + kind)
+// in Crockford base 32 (no I, L, O or U), then a check character. Shown in groups of 4. No names are ever in a code.
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function encodePuzzle(grid, placed) {
+  const items = [];
+  grid.forEach((row, y) => [...row].forEach((ch, x) => { const k = PUZZLE_KINDS.indexOf(ch); if (k >= 0) items.push((y * WS_COLS + x) * 16 + k); }));
+  for (const p of placed) items.push((p.y * WS_COLS + p.x) * 16 + PUZZLE_KINDS.indexOf(p.part));
+  items.sort((a, b) => a - b);
+  let body = "1" + items.map(v => B32[v >> 5] + B32[v & 31]).join("");
+  const sum = [...body].reduce((s, c, i) => (s + B32.indexOf(c) * (i + 1)) % 32, 0);
+  body += B32[sum];
+  return body.match(/.{1,4}/g).join("-");
+}
+// The puzzle in a code, as { grid, placed }, or null if it isn't a code for a puzzle that works.
+function decodePuzzle(code) {
+  const s = String(code || "").toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  if (s.length < 4 || s.length % 2 !== 0 || s[0] !== "1" || [...s].some(c => !B32.includes(c))) return null;
+  const body = s.slice(0, -1);
+  const sum = [...body].reduce((t, c, i) => (t + B32.indexOf(c) * (i + 1)) % 32, 0);
+  if (B32[sum] !== s[s.length - 1]) return null;
+  const grid = Array.from({ length: WS_ROWS }, () => [...".".repeat(WS_COLS)]);
+  const placed = [], used = new Set();
+  for (let i = 1; i < body.length; i += 2) {
+    const v = B32.indexOf(body[i]) * 32 + B32.indexOf(body[i + 1]);
+    const pos = v >> 4, k = v & 15;
+    if (pos >= WS_COLS * WS_ROWS || k >= PUZZLE_KINDS.length || used.has(pos)) return null;
+    used.add(pos);
+    const x = pos % WS_COLS, y = Math.floor(pos / WS_COLS), kind = PUZZLE_KINDS[k];
+    if (k < 4) grid[y][x] = kind; else placed.push({ x, y, part: kind });
+  }
+  const puzzle = { grid: grid.map(r => r.join("")), placed };
+  return ratePuzzle(puzzle.grid, puzzle.placed).ok ? puzzle : null;
+}
+
+// Sample puzzles for the headless check: an easy, a medium and a tricky one, with the expected rating.
+const WORKSHOP_SAMPLES = [
+  { rating: "easy", grid: ["D.......", "........", "........", "........", "........", ".B......"],
+    placed: [{ x: 0, y: 2, part: "chuteR" }] },
+  { rating: "medium", grid: ["D.......", "........", "........", "........", "........", "...B...."],
+    placed: [{ x: 0, y: 1, part: "chuteR" }, { x: 1, y: 2, part: "chuteR" }, { x: 2, y: 3, part: "chuteR" }] },
+  { rating: "tricky", grid: ["###D..##", "###...##", "#####.##", "####..##", "#B.G.###", "########"],
+    placed: [{ x: 3, y: 1, part: "beltR" }, { x: 4, y: 1, part: "beltR" }, { x: 5, y: 1, part: "switch" }, { x: 5, y: 3, part: "chuteL" }, { x: 4, y: 4, part: "fanL" }] },
+];
+function checkWorkshop(problems) {
+  for (const s of WORKSHOP_SAMPLES) {
+    const r = ratePuzzle(s.grid, s.placed);
+    if (!r.ok) { problems.push(`workshop sample ${s.rating}: check fails (${r.reason})`); continue; }
+    if (r.rating !== s.rating) problems.push(`workshop sample ${s.rating}: rated ${r.rating} (${r.parts} parts)`);
+    const back = decodePuzzle(encodePuzzle(s.grid, s.placed));
+    if (!back || JSON.stringify(back.grid) !== JSON.stringify(s.grid) || encodePuzzle(back.grid, back.placed) !== encodePuzzle(s.grid, s.placed))
+      problems.push(`workshop sample ${s.rating}: the share code doesn't come back the same`);
+  }
+  const code = encodePuzzle(WORKSHOP_SAMPLES[0].grid, WORKSHOP_SAMPLES[0].placed);
+  const typo = code.slice(0, -1) + (code.endsWith("0") ? "1" : "0");
+  if (decodePuzzle(typo)) problems.push("workshop: a code with a typo still opened");
+  if (decodePuzzle("hello")) problems.push("workshop: 'hello' opened as a code");
+  if (decodePuzzle(code.toLowerCase().replace(/-/g, " ")) === null) problems.push("workshop: a lower-case code with spaces didn't open");
+  const ws = emptyWorkshopGrid();
+  if (ratePuzzle(ws, []).reason !== "miss") problems.push("workshop: the empty board should miss");
+  if (ratePuzzle(ws.map(r => r.replace("B", ".")), []).reason !== "bowl") problems.push("workshop: no bowl not reported");
+}
+
+if (typeof module !== "undefined") module.exports = { LEVELS, SECTIONS, simulate, simulateRelay, buildRelay, mirror, sectionLevel, entryCol, exitCol, checkLevels, soloLevel, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES, ratePuzzle, encodePuzzle, decodePuzzle, emptyWorkshopGrid, workshopLevel, WORKSHOP_SAMPLES };
 </script>
 
 <script>
@@ -1761,6 +1970,7 @@ function saveProgress() {
 function isSolved(i) { return progress.solved.includes(LEVELS[i].name); }
 
 function remaining(owner, part) {
+  if (wsEditing()) return Infinity;   // free build: as many as you like
   return level.trays[owner][part] - placed.filter(p => p.owner === owner && p.part === part).length;
 }
 
@@ -1770,8 +1980,8 @@ function buildBoard() {
   board.innerHTML = "";
   level.grid.forEach((row, y) => {
     [...row].forEach((ch, x) => {
-      const isEmpty = ch === ".", isSpot = ch === "?";
-      const c = document.createElement(isEmpty || isSpot ? "button" : "div");
+      const isEmpty = ch === ".", isSpot = ch === "?", editable = wsEditing() && !isEmpty;
+      const c = document.createElement(isEmpty || isSpot || editable ? "button" : "div");
       c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : ch === "G" ? " door" : isSpot ? " spot" : " empty");
       if (ch === "G") { c.innerHTML = `<span aria-hidden="true">🔒</span>`; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Closed door. A switch opens it."); }
       if (ch === "D" && relay && relay.showing > 0) {
@@ -1781,7 +1991,13 @@ function buildBoard() {
       if (ch === "E") { c.className = "cell exit"; c.innerHTML = HOLE_OUT_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "The hole down to the next section"); }
       if (ch === "B") { c.innerHTML = bowlHTML(); c.setAttribute("role", "img"); c.setAttribute("aria-label", bowlLabel()); }
       c.dataset.x = x; c.dataset.y = y;
-      if (isEmpty) c.addEventListener("click", () => tapCell(x, y));
+      if (isEmpty || editable) c.addEventListener("click", () => tapCell(x, y));
+      if (editable) {   // the workshop: walls, doors, the dropper and bowls can be moved or taken back
+        const what = { "#": "Wall", G: "Door", D: "The dropper", B: "A bowl" }[ch];
+        if (what) c.setAttribute("aria-label", `${what}. Tap to ${ch === "D" || ch === "B" ? "move it" : "take it back"}.`);
+        c.removeAttribute("role");
+        if (carry && carry.x === x && carry.y === y) c.classList.add("carry");
+      }
       if (isSpot) {
         c.textContent = "?";
         c.setAttribute("aria-label", "Bowl spot. Tap to put the bowl here.");
@@ -1836,7 +2052,8 @@ function buildTrays() {
     box.innerHTML = `<h2></h2><div class="tray-parts"></div>`;
     // "⭐ [unicorn] Sam": the companion is a drawing; names are typed in, so they're only ever set as text.
     const h2 = box.querySelector("h2");
-    trayPlayers(owner).forEach((id, i) => {
+    if (wsEditing()) h2.textContent = "Everything!";
+    else trayPlayers(owner).forEach((id, i) => {
       if (i) h2.append(" & ");
       if (playerCount > 1 && PLAYERS[id].first) h2.append("⭐ ");
       const comp = COMPANIONS[PLAYERS[id].companion];
@@ -1850,10 +2067,11 @@ function buildTrays() {
       b.dataset.owner = owner; b.dataset.part = part;
       b.addEventListener("click", () => {
         if (awaitingPick()) { say(pickPrompt()); return; }
+        if (carry) { carry = null; buildBoard(); drawParts(); reset(); }
         selected = selected && selected.owner === owner && selected.part === part ? null : { owner, part };
         refreshTrays();
         if (selected) wobble(b);
-        if (selected) say(`Now tap a space for the ${PART_NAMES[part]}.`);
+        if (selected) say(`Now tap a space for the ${thingName(part)}.`);
         else say("");
       });
       box.querySelector(".tray-parts").appendChild(b);
@@ -1871,16 +2089,18 @@ function refreshTrays() {
     const n = remaining(owner, part);
     if (selected && selected.owner === owner && selected.part === part && n <= 0) selected = null;
     const isSel = !!selected && selected.owner === owner && selected.part === part;
-    b.innerHTML = partSVG(part, PLAYERS[owner].color, PLAYERS[owner].dark) + `<span class="count">${n}</span>`;
+    b.innerHTML = (TILE_CHARS[part] ? tileSVG(part) : partSVG(part, PLAYERS[owner].color, PLAYERS[owner].dark)) +
+      `<span class="count">${n === Infinity ? "∞" : n}</span>`;
     b.disabled = n <= 0;
     b.classList.toggle("selected", isSel);
     b.setAttribute("aria-pressed", isSel);
-    b.setAttribute("aria-label", `${PART_NAMES[part]}, ${n} left` + (waiting ? ". Waiting for the bowl to be picked." : ""));
+    b.setAttribute("aria-label", `${thingName(part)}, ${n === Infinity ? "as many as you like" : n + " left"}` + (waiting ? ". Waiting for the bowl to be picked." : ""));
   });
 }
 
 function tapCell(x, y) {
   if (timer) return;
+  if (wsEditing()) return wsTap(x, y);
   if (relay && relay.phase !== "build") return;
   if (awaitingPick()) { say(pickPrompt()); return; }
   const i = placed.findIndex(p => p.x === x && p.y === y);
@@ -1942,7 +2162,9 @@ function teamNames() {
 }
 
 function celebrate() {
-  if (relay) {
+  if (workshop) {
+    // a solved puzzle: nothing to mark
+  } else if (relay) {
     relay.phase = "won";
     relayProgress.done++;
     saveRelayProgress();
@@ -1963,12 +2185,12 @@ function celebrate() {
   cel.innerHTML = `<div class="confetti">${confetti}</div>
     <div class="banner" role="status">🎉 You did it! 🎉<small></small></div>`;
   // "🐹 Ana and 🦄 Sam got the treat to the bowl" (chosen by the user). Names are typed in, so set as text.
-  cel.querySelector("small").textContent = `${teamNames()} got the treat to the bowl`;
+  cel.querySelector("small").textContent = workshop ? wsWinLine() : `${teamNames()} got the treat to the bowl`;
   cel.hidden = false;
   bowlMood("cheer");
   document.getElementById("treat").classList.add("in-bowl");
   // The buttons sit beside/below the board so the whole contraption stays visible.
-  document.getElementById("next").textContent = relay ? "New relay ▶" : last ? "Back to level 1" : "Next level ▶";
+  document.getElementById("next").textContent = workshop ? "Back to the workshop" : relay ? "New relay ▶" : last ? "Back to level 1" : "Next level ▶";
   document.getElementById("again").hidden = !!relay;
   document.getElementById("celebrate-buttons").hidden = false;
   document.getElementById("controls").hidden = true;
@@ -1984,6 +2206,7 @@ document.getElementById("again").addEventListener("click", () => {
   reset();
 });
 document.getElementById("next").addEventListener("click", () => {
+  if (workshop) return backToWorkshop();
   if (relay) return newRelay();
   loadLevel(levelIndex === LEVELS.length - 1 ? 0 : levelIndex + 1);
 });
@@ -2005,6 +2228,13 @@ function reset() {
   goBtn.textContent = !relay ? "GO ▶" : building ? "Test ▶" : "Run the whole relay ▶";
   resetBtn.hidden = document.getElementById("skip").hidden = !!relay && !building;
   document.getElementById("done").hidden = !building || !relay.tested;
+  const mode = workshop && workshop.mode;
+  if (workshop) goBtn.textContent = "GO ▶";
+  document.getElementById("skip").hidden = !!workshop || (!!relay && !building);
+  document.getElementById("check").hidden = mode !== "make";
+  document.getElementById("clear").hidden = mode !== "build" && mode !== "make";
+  document.getElementById("ws-back").hidden = mode !== "solve";
+  document.getElementById("bowl-here").hidden = true;
 }
 
 // ---- When the treat doesn't reach the bowl: the ⭐ player's companion says where it stopped,
@@ -2077,10 +2307,10 @@ function missed(result) {
 
 // The companion in the bowl bobs when the treat stops, and cheers on a win.
 function bowlMood(mood) {
-  const b = board.querySelector(".cell.bowl");
-  if (!b) return;
-  b.classList.remove("bob", "cheer");
-  if (mood) { b.getBoundingClientRect(); b.classList.add(mood); }
+  board.querySelectorAll(".cell.bowl").forEach(b => {   // the workshop can have several bowls
+    b.classList.remove("bob", "cheer");
+    if (mood) { b.getBoundingClientRect(); b.classList.add(mood); }
+  });
 }
 
 function go() {
@@ -2103,6 +2333,7 @@ function go() {
     clearInterval(timer); timer = null;
     goBtn.disabled = false;
     if (relay && (result.outcome === "win" || result.outcome === "exit")) passedTest(result);
+    else if (wsEditing()) wsResult(result);
     else if (result.outcome === "win") { blip("win"); celebrate(); }
     else missed(result);
   }, 250);
@@ -2418,6 +2649,7 @@ function showHandover() {
 }
 function closeHandover() {
   handoverEl.hidden = true;
+  if (workshop) { say(wsSolveIntro()); goBtn.focus(); return; }
   const sec = relay.sections[relay.turn];
   say(sec.intro || "");   // a kid final that brings in a part still says how it works
   goBtn.focus();
@@ -2505,6 +2737,7 @@ function skipSection() {
 
 // 1 player: the levels. 2–4 players: a relay. resume: carry on a saved relay (when the page opens).
 function startGame(resume) {
+  endWorkshop();
   const isRelay = playerCount >= 2;
   document.getElementById("levels").hidden = isRelay;
   document.getElementById("relay-bar").hidden = !isRelay;
@@ -2517,6 +2750,405 @@ function startGame(resume) {
   traysEl.hidden = false;
   loadLevel(levelIndex);
 }
+
+// ---- The workshop (stage 7, chosen by the user): "Just build" (free build: every part, walls, doors, extra bowls,
+// as many as you like, the dropper and bowls move) and "Make a puzzle" (build it, Check it, then the parts are
+// hidden and become the next player's tray). Three boards are kept on this device. Share codes and links play a
+// puzzle on another device. ----
+const WS_KEY = "contraption-workshop.boards";
+// Saved shape: { slot: 0, boards: [{ grid: [...8×6 strings], parts: [{x, y, part}] } ×3] }
+const TILE_CHARS = { wall: "#", door: "G", bowl: "B" };
+const TILE_NAMES = { wall: "wall", door: "door", bowl: "bowl" };
+const thingName = k => PART_NAMES[k] || TILE_NAMES[k] || k;
+const workshopBtn = document.getElementById("workshop-btn");
+const wsBar = document.getElementById("ws-bar");
+// workshop: { mode: "build" | "make" | "solve", slot, puzzle? }. puzzle: { grid, placed, parts, rating, solution, code, maker, solver }
+let workshop = null;
+let carry = null;   // the dropper or a bowl, picked up to move: { kind, x, y }
+let pendingCode = null;   // a puzzle link waiting for the game to be ready
+function wsEditing() { return !!workshop && workshop.mode !== "solve"; }
+const starId = () => Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1";
+
+function tileSVG(kind) {
+  if (kind === "wall") return `<svg class="tile" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="5" fill="#8a5a35" stroke="#6b4426" stroke-width="2.5"/><path d="M5 9 H35" stroke="#a8724a" stroke-width="5"/></svg>`;
+  if (kind === "door") return `<svg class="tile" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="3" width="30" height="34" rx="3" fill="#9a6a3c" stroke="#5e3d1e" stroke-width="2.5"/><path d="M15 3 V37 M25 3 V37" stroke="#5e3d1e" stroke-width="2"/><rect x="14" y="17" width="12" height="9" rx="2" fill="#f0a92c" stroke="#5e3d1e" stroke-width="2"/></svg>`;
+  const pl = PLAYERS[starId()];
+  return `<svg class="tile" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20 H37 Q36 37 20 37 Q4 37 3 20 Z" fill="${pl.color}"/><path d="M3 20 H37" stroke="${pl.dark}" stroke-width="2.5"/></svg>`;
+}
+
+function validBoard(b) {
+  if (!b || !Array.isArray(b.grid) || b.grid.length !== WS_ROWS) return null;
+  if (b.grid.some(r => typeof r !== "string" || r.length !== WS_COLS || /[^.#GDB]/.test(r))) return null;
+  if (b.grid.join("").split("D").length !== 2) return null;
+  const parts = (Array.isArray(b.parts) ? b.parts : []).filter((p, i, all) => p && WS_PARTS.includes(p.part) &&
+    Number.isInteger(p.x) && Number.isInteger(p.y) && b.grid[p.y] && b.grid[p.y][p.x] === "." &&
+    all.findIndex(q => q.x === p.x && q.y === p.y) === i);
+  return { grid: b.grid.slice(), parts: parts.map(({ x, y, part }) => ({ x, y, part })) };
+}
+function loadBoards() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(WS_KEY)); } catch { /* nothing saved */ }
+  const boards = [0, 1, 2].map(i => (saved && Array.isArray(saved.boards) && validBoard(saved.boards[i])) || { grid: emptyWorkshopGrid(), parts: [] });
+  return { slot: saved && [0, 1, 2].includes(saved.slot) ? saved.slot : 0, boards };
+}
+let wsBoards = loadBoards();
+function saveBoards() {
+  if (wsEditing()) wsBoards.boards[workshop.slot] = { grid: level.grid.slice(), parts: placed.map(({ x, y, part }) => ({ x, y, part })) };
+  try { localStorage.setItem(WS_KEY, JSON.stringify(wsBoards)); } catch { /* private mode: just don't keep it */ }
+}
+
+// The level for a workshop board: one tray with everything (the ⭐ player's colour).
+function editLevel(grid) {
+  const all = {};
+  for (const k of [...WS_PARTS, ...Object.keys(TILE_CHARS)]) all[k] = 1;
+  return { name: "Workshop", grid, trays: { [starId()]: all } };
+}
+
+function openWorkshop() {
+  if (relay) saveRelayNow();   // the relay carries on afterwards
+  clearInterval(timer); timer = null;
+  relay = null;
+  closeMap(false);
+  workshop = { mode: "build", slot: wsBoards.slot };
+  document.getElementById("levels").hidden = true;
+  document.getElementById("relay-bar").hidden = true;
+  workshopBtn.textContent = playerCount > 1 ? "◀ Back to the relay" : "◀ Back to the levels";
+  workshopBtn.setAttribute("aria-pressed", "true");
+  loadSlot(workshop.slot);
+}
+// Leave the workshop (startGame then brings back the levels or the relay).
+function endWorkshop() {
+  if (!workshop) return;
+  workshop = null; carry = null;
+  wsBar.hidden = true;
+  workshopBtn.textContent = "🛠️ Free build";
+  workshopBtn.setAttribute("aria-pressed", "false");
+  for (const id of ["check", "clear", "ws-back", "bowl-here"]) document.getElementById(id).hidden = true;
+}
+workshopBtn.addEventListener("click", () => workshop ? startGame(true) : openWorkshop());
+
+function wsIntro() {
+  return workshop.mode === "make"
+    ? "Make a puzzle! Build it so the treat reaches a bowl, then press Check ✓. Your parts get hidden, for the next player to put back."
+    : "Free build! Put anything anywhere. Tap the dropper or a bowl to move it, then press GO.";
+}
+function loadSlot(slot) {
+  const mode = workshop.mode === "solve" ? "make" : workshop.mode;
+  workshop = { mode, slot };
+  wsBoards.slot = slot;
+  const b = wsBoards.boards[slot];
+  level = editLevel(b.grid.slice());
+  placed = b.parts.map(p => ({ ...p, owner: starId() }));
+  misses = 0; selected = null; carry = null;
+  traysEl.hidden = false;
+  saveBoards();
+  buildWsBar();
+  buildBoard();
+  buildTrays();
+  drawParts();
+  reset();
+  say(wsIntro());
+}
+function backToWorkshop() { loadSlot(workshop.slot); }
+
+// The bar: Just build / Make a puzzle, Board 1–3, Play a code, ?. While solving: whose puzzle it is.
+function buildWsBar() {
+  wsBar.hidden = false;
+  wsBar.innerHTML = "";
+  const add = (text, label, pressed, fn) => {
+    const b = document.createElement("button");
+    b.textContent = text;
+    if (label) b.setAttribute("aria-label", label);
+    if (pressed !== null) b.setAttribute("aria-pressed", pressed);
+    b.addEventListener("click", fn);
+    wsBar.appendChild(b);
+    return b;
+  };
+  if (workshop.mode === "solve") {
+    const pz = workshop.puzzle, t = document.createElement("span");
+    t.className = "puzzle-title";
+    const maker = pz.maker && PLAYERS[pz.maker];
+    if (maker && COMPANIONS[maker.companion]) t.insertAdjacentHTML("beforeend", companionSVG(maker.companion));
+    t.append(`${maker ? maker.name + "'s" : "A shared"} puzzle · ${RATING_WORDS[pz.rating]}`);
+    wsBar.appendChild(t);
+  } else {
+    add("🔨 Just build", null, workshop.mode === "build", () => setMode("build"));
+    add("🧩 Make a puzzle", null, workshop.mode === "make", () => setMode("make"));
+    wsBar.insertAdjacentHTML("beforeend", `<span class="gap"></span>`);
+    for (const i of [0, 1, 2]) add(`Board ${i + 1}`, `Board ${i + 1}` + (i === workshop.slot ? ", showing now" : ""), i === workshop.slot, () => { if (!timer && i !== workshop.slot) loadSlot(i); });
+    add("🔑 Play a code", null, null, showCodeCard);
+  }
+  add("?", "How parts work", null, showTip);
+}
+function setMode(mode) {
+  if (timer || workshop.mode === mode) return;
+  workshop.mode = mode;
+  buildWsBar();
+  reset();
+  say(wsIntro());
+}
+
+// Rebuild after the grid (walls, doors, dropper, bowls) changes.
+function commitGrid(grid) {
+  level = editLevel(grid.map(r => r.join("")));
+  placed = placed.filter(p => level.grid[p.y][p.x] === ".");
+  saveBoards();
+  buildBoard();
+  drawParts();
+  refreshTrays();
+  reset();
+}
+
+function wsTap(x, y) {
+  const g = level.grid.map(r => [...r]), ch = g[y][x];
+  const i = placed.findIndex(p => p.x === x && p.y === y);
+  const bowls = level.grid.join("").split("B").length - 1;
+  if (carry) {   // moving the dropper or a bowl
+    const c = carry;
+    if (c.x === x && c.y === y) {
+      carry = null;
+      if (c.kind === "B") { g[y][x] = "."; commitGrid(g); say(bowls > 1 ? "Bowl taken away." : "Bowl taken away. Pick the bowl from the tray to put one back."); wobble(traysEl.querySelector('.tray-part[data-part="bowl"]')); }
+      else { buildBoard(); drawParts(); reset(); say("Put back."); }
+      return;
+    }
+    if (ch !== "." || i !== -1) { say("Pick an empty space for it."); return; }
+    g[c.y][c.x] = "."; g[y][x] = c.kind;
+    carry = null;
+    commitGrid(g);
+    blip("place");
+    wobble(cellEl(x, y));
+    return;
+  }
+  if (i !== -1) {   // take a part back
+    const back = placed.splice(i, 1)[0];
+    saveBoards(); reset(); drawParts(); refreshTrays();
+    wobble(traysEl.querySelector(`.tray-part[data-part="${back.part}"]`));
+    return;
+  }
+  if (ch === "D" || ch === "B") {
+    carry = { kind: ch, x, y };
+    selected = null;
+    refreshTrays();
+    buildBoard(); drawParts(); reset();
+    say(ch === "D" ? "Now tap a space to move the dropper there. (Tap it again to put it back.)"
+                   : "Now tap a space to move the bowl there. (Tap it again to take it away.)");
+    return;
+  }
+  if (ch === "#" || ch === "G") {
+    g[y][x] = ".";
+    commitGrid(g);
+    wobble(traysEl.querySelector(`.tray-part[data-part="${ch === "#" ? "wall" : "door"}"]`));
+    return;
+  }
+  if (!selected) { say("Pick something from the tray first, then tap here."); return; }
+  if (TILE_CHARS[selected.part]) { g[y][x] = TILE_CHARS[selected.part]; commitGrid(g); }
+  else { placed.push({ x, y, part: selected.part, owner: selected.owner }); saveBoards(); reset(); drawParts(); refreshTrays(); }
+  blip("place");
+  wobble(cellEl(x, y));
+}
+
+// After GO in free build: a little cheer at a bowl, or where it stopped (no hints: there's no answer to hint at).
+// In Make a puzzle a miss offers "Bowl here?", so you can build first and put the bowl where the treat ends up.
+function wsResult(result) {
+  if (result.outcome === "win") {
+    blip("win");
+    bowlMood("cheer");
+    say(workshop.mode === "make" ? "Into the bowl! Press Check ✓ when your puzzle is ready." : "Into the bowl! 🎉 Keep building, or move the bowl somewhere trickier.");
+    return;
+  }
+  say(stoppedMessage(result).replace(/ Could .*$/, "") + (workshop.mode === "make" ? " Put a bowl there?" : ""));
+  const c = cellEl(result.stoppedAt.x, result.stoppedAt.y);
+  if (c) c.classList.add("stop-glow");
+  bowlMood("bob");
+  const { x, y } = result.stoppedAt;
+  if (workshop.mode === "make" && level.grid[y][x] === "." && !placed.some(p => p.x === x && p.y === y)) {
+    const b = document.getElementById("bowl-here");
+    b.hidden = false;
+    b.onclick = () => {
+      const g = level.grid.map(r => [...r]);
+      g[y][x] = "B";
+      commitGrid(g);
+      blip("place");
+      wobble(cellEl(x, y));
+      say("There's the bowl! Press GO to try it, then Check ✓.");
+    };
+  }
+}
+
+// Clear board asks once more first (proposed wording).
+const clearBtn = document.getElementById("clear");
+let clearTimer = null;
+clearBtn.addEventListener("click", () => {
+  if (timer) return;
+  if (!clearTimer) {
+    clearBtn.textContent = "Sure? Tap again";
+    clearTimer = setTimeout(() => { clearTimer = null; clearBtn.textContent = "Clear board"; }, 3000);
+    return;
+  }
+  clearTimeout(clearTimer); clearTimer = null;
+  clearBtn.textContent = "Clear board";
+  placed = [];
+  carry = null;
+  commitGrid(emptyWorkshopGrid().map(r => [...r]));
+  say("A fresh board! " + wsIntro());
+});
+
+// ---- Check ✓ and passing a puzzle on ----
+const RATING_WORDS = { easy: "⭐ Easy", medium: "⭐⭐ Medium", tricky: "⭐⭐⭐ Tricky" };
+const puzzleCard = document.getElementById("puzzle-card");
+let draftPuzzle = null;
+document.getElementById("check").addEventListener("click", () => {
+  if (timer) return;
+  const r = ratePuzzle(level.grid, placed);
+  const comp = COMPANIONS[PLAYERS[starId()].companion], who = comp ? comp.emoji + " " : "";
+  if (!r.ok) {
+    say(who + {
+      dropper: "Where's the dropper? Put it back on the board.",
+      bowl: "Where's the bowl? Put one down, then check again.",
+      miss: "The treat doesn't reach a bowl yet. Press GO to see where it goes!",
+      free: "The treat gets to the bowl with no parts at all! Add a wall or move the bowl, so there's something to solve.",
+    }[r.reason]);
+    return;
+  }
+  const parts = placed.map(({ x, y, part }) => ({ x, y, part }));
+  const ids = Object.keys(PLAYERS).slice(0, playerCount);
+  const maker = starId();
+  draftPuzzle = { grid: level.grid.slice(), placed: parts, parts: r.parts, rating: r.rating, solution: r.solution,
+    code: encodePuzzle(level.grid, parts), maker, solver: ids[(ids.indexOf(maker) + 1) % ids.length] };
+  blip("win");
+  showPuzzleCard();
+});
+
+function pickRow(el, ids, chosen, onPick) {
+  el.innerHTML = "";
+  for (const id of ids) {
+    const pl = PLAYERS[id], b = document.createElement("button");
+    b.type = "button";
+    b.style.setProperty("--pc", pl.color); b.style.setProperty("--pcd", pl.dark);
+    if (COMPANIONS[pl.companion]) b.insertAdjacentHTML("beforeend", companionSVG(pl.companion));
+    b.append(pl.name);
+    b.setAttribute("aria-pressed", id === chosen);
+    b.addEventListener("click", () => onPick(id));
+    el.appendChild(b);
+  }
+}
+const puzzleLink = code => location.origin + location.pathname + "#puzzle-" + code;
+function showPuzzleCard() {
+  const pz = draftPuzzle, ids = Object.keys(PLAYERS).slice(0, playerCount);
+  const maker = PLAYERS[pz.maker];
+  puzzleCard.querySelector(".who").innerHTML = COMPANIONS[maker.companion] ? companionSVG(maker.companion) : "";
+  document.getElementById("pc-title").textContent = `${RATING_WORDS[pz.rating]} puzzle!`;
+  document.getElementById("pc-text").textContent = `It needs ${pz.parts === 1 ? "1 part" : pz.parts + (pz.parts >= 5 ? " or more parts" : " parts")}. ` +
+    `Your ${pz.placed.length === 1 ? "part goes" : pz.placed.length + " parts go"} in the tray for whoever solves it.`;
+  const multi = playerCount > 1;
+  document.getElementById("pc-maker-row").hidden = !multi;
+  document.getElementById("pc-solver-row").hidden = !multi;
+  pickRow(document.getElementById("pc-maker"), ids, pz.maker, id => { pz.maker = id; if (pz.solver === id) pz.solver = ids.find(k => k !== id); showPuzzleCard(); });
+  pickRow(document.getElementById("pc-solver"), ids, pz.solver, id => { pz.solver = id; showPuzzleCard(); });
+  document.getElementById("pc-code").textContent = pz.code;
+  document.getElementById("pc-pass").textContent = multi ? `Pass it to ${PLAYERS[pz.solver].name} ▶` : "Try it ▶";
+  if (puzzleCard.hidden) document.getElementById("pc-copied").textContent = "";
+  const wasHidden = puzzleCard.hidden;
+  puzzleCard.hidden = false;
+  if (wasHidden) document.getElementById("pc-pass").focus();
+}
+function closePuzzleCard() { puzzleCard.hidden = true; goBtn.focus(); }
+document.getElementById("pc-keep").addEventListener("click", closePuzzleCard);
+document.getElementById("pc-pass").addEventListener("click", () => { puzzleCard.hidden = true; startSolve(draftPuzzle); });
+document.getElementById("pc-copy").addEventListener("click", async () => {
+  const out = document.getElementById("pc-copied"), link = puzzleLink(draftPuzzle.code);
+  try { await navigator.clipboard.writeText(link); out.textContent = "Link copied ✓"; }
+  catch { out.textContent = "Couldn't copy. The link is: " + link; }
+});
+
+// Solving: the layout without the parts, and the maker's parts in the solver's tray. Hints come from the
+// shortest answer Check found.
+function startSolve(pz) {
+  clearInterval(timer); timer = null;
+  workshop = { mode: "solve", slot: workshop ? workshop.slot : wsBoards.slot, puzzle: pz };
+  level = { name: "Puzzle", grid: pz.grid.slice(), trays: { [pz.solver]: partCounts(pz.placed) }, solution: pz.solution };
+  placed = []; selected = null; carry = null; misses = 0;
+  traysEl.hidden = false;
+  buildWsBar();
+  buildBoard();
+  buildTrays();
+  drawParts();
+  reset();
+  const solver = PLAYERS[pz.solver], maker = pz.maker && PLAYERS[pz.maker];
+  handoverEl.querySelector(".who").innerHTML = COMPANIONS[solver.companion] ? companionSVG(solver.companion) : "";
+  const own = maker && pz.maker === pz.solver;
+  document.getElementById("handover-title").textContent = own || (maker && playerCount === 1) ? "Your puzzle!" : maker ? `Pass to ${solver.name}!` : "A puzzle to solve!";
+  const need = `It needs ${pz.parts === 1 ? "1 part" : pz.parts + " parts"}.`;
+  document.getElementById("handover-text").textContent =
+    (own || (maker && playerCount === 1) ? `Can you solve your own ${pz.rating} puzzle? ` : maker ? `${maker.name} made you a ${pz.rating} puzzle. ` : `A ${pz.rating} puzzle from a share code. `) + need;
+  document.getElementById("handover-ok").textContent = "Let's solve it ▶";
+  handoverEl.hidden = false;
+  document.getElementById("handover-ok").focus();
+}
+function wsSolveIntro() {
+  document.getElementById("handover-ok").textContent = "Let's build ▶";
+  return "Put the parts back so the treat reaches a bowl!";
+}
+// "🦄 Sam solved 🐹 Ana's puzzle" (proposed wording). Names are typed in, so this is only ever set as text.
+function wsWinLine() {
+  const pz = workshop.puzzle, solver = PLAYERS[pz.solver], maker = pz.maker && PLAYERS[pz.maker];
+  return maker && pz.maker !== pz.solver ? `${solver.label} solved ${maker.label}'s puzzle` : `${solver.label} solved the puzzle`;
+}
+document.getElementById("ws-back").addEventListener("click", () => { if (!timer) backToWorkshop(); });
+
+// ---- Play a code, and puzzle links (…/#puzzle-CODE) ----
+const codeCard = document.getElementById("code-card");
+let codeSolver = null;
+function showCodeCard() {
+  if (timer) return;
+  const ids = Object.keys(PLAYERS).slice(0, playerCount);
+  codeSolver = codeSolver && ids.includes(codeSolver) ? codeSolver : starId();
+  document.getElementById("cc-solver-row").hidden = playerCount === 1;
+  const draw = () => pickRow(document.getElementById("cc-solver"), ids, codeSolver, id => { codeSolver = id; draw(); });
+  draw();
+  document.getElementById("cc-error").textContent = "";
+  codeCard.hidden = false;
+  document.getElementById("cc-input").focus();
+}
+function closeCodeCard() { codeCard.hidden = true; goBtn.focus(); }
+document.getElementById("cc-cancel").addEventListener("click", closeCodeCard);
+codeCard.querySelector("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const code = document.getElementById("cc-input").value;
+  const pz = decodePuzzle(code);
+  if (!pz) { document.getElementById("cc-error").textContent = "That code doesn't work. Check each letter and try again."; return; }
+  codeCard.hidden = true;
+  document.getElementById("cc-input").value = "";
+  playShared(pz, codeSolver || starId());
+});
+function playShared(pz, solver) {
+  const r = ratePuzzle(pz.grid, pz.placed);
+  startSolve({ ...pz, parts: r.parts, rating: r.rating, solution: r.solution, code: encodePuzzle(pz.grid, pz.placed), maker: null, solver });
+}
+// A puzzle link opens the puzzle once the game is ready (after setup on a first visit).
+const hashMatch = /^#puzzle-([0-9A-Za-z-]+)$/.exec(location.hash);
+if (hashMatch) {
+  pendingCode = hashMatch[1];
+  try { history.replaceState(null, "", location.pathname + location.search); } catch { /* keep the hash */ }
+}
+function openSharedPuzzle() {
+  const pz = decodePuzzle(pendingCode);
+  pendingCode = null;
+  if (!workshop) openWorkshop();
+  if (pz) playShared(pz, starId());
+  else say("That puzzle link doesn't work. Maybe some of it got cut off?");
+}
+
+// Escape closes the workshop's cards, and Tab stays inside them.
+for (const el of [puzzleCard, codeCard]) el.addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.preventDefault(); el === puzzleCard ? closePuzzleCard() : closeCodeCard(); }
+  if (e.key === "Tab") {
+    const f = [...el.querySelectorAll("button:not(:disabled), input")].filter(b => b.offsetParent);
+    const i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
+});
 
 // ---- Setup screen ----
 const setupEl = document.getElementById("setup");
@@ -2541,6 +3173,8 @@ function openSetup() {
   document.getElementById("relay-bar").hidden = true;
   handoverEl.hidden = true;
   playersBtn.hidden = true;
+  workshopBtn.hidden = true;
+  document.getElementById("ws-bar").hidden = true;
 }
 
 // The caption under each card's Kid / Grown-up choice (proposed wording).
@@ -2630,8 +3264,10 @@ function closeSetup() {
   setupEl.hidden = true;
   document.getElementById("play").hidden = false;
   playersBtn.hidden = false;
+  workshopBtn.hidden = false;
   startGame();
   if (!tipSeen()) tipFirst();   // first visit; the handover follows the tip
+  if (pendingCode) openSharedPuzzle();   // opened from a puzzle link on a first visit
 }
 
 document.getElementById("setup-done").addEventListener("click", closeSetup);
@@ -2742,8 +3378,10 @@ const startAt = LEVELS.findIndex(lv => lv.name === progress.current);
 levelIndex = startAt === -1 ? 0 : startAt;
 if (savedSetup) {
   playersBtn.hidden = false;
+  workshopBtn.hidden = false;
   startGame(true);
   if (!tipSeen()) tipFirst();
+  if (pendingCode) openSharedPuzzle();
 } else {
   loadLevel(levelIndex);
   openSetup();   // first launch; the tip follows "Let's build!"
