@@ -1,6 +1,6 @@
 # NEXT
 
-**Where we stopped:** stages 1–7 are done, plus the relay stages R1–R3. Stage 7 added the workshop: free build, and making a puzzle for someone else, with share codes. The game is live on GitHub Pages at https://becky-ai.github.io/contraption-workshop/. **Next up is stage 8** (weekly family challenge, which needs a check-in first).
+**Where we stopped:** stages 1–7 are done, plus the relay stages R1–R3. Stage 7 added the workshop: free build, and making a puzzle for someone else, with share codes. The game is live on GitHub Pages at https://becky-ai.github.io/contraption-workshop/. **Next up is stage V1** (lively treat and a bigger celebration; the user chose the visual stages V1–V4 below and can take them before or after stage 8, the weekly family challenge).
 
 ## Relay (R1, done; every choice below made by the user)
 **Why:** with separate trays on one shared puzzle, each player had to solve the whole puzzle before placing their first part.
@@ -223,6 +223,30 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 **Stage 8: Weekly family challenge.** Suggested model: Opus 5.5. **Check-in needed (a new mode).**
 - From PLAN's later ideas. With the workshop's share codes, a weekly challenge could be a puzzle someone makes and sends to the family, or one built into the game for each week. Questions to ask upfront, with a mock-up: where challenges come from (built in for each week by date, or family-made codes pinned as "this week's"), where they show (a card on the map or in the workshop), whether to keep a record of solved weeks, and whether grown-ups and kids get different ones.
 - Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 8. Ask the big-change questions in one batch first (with a mock-up page), then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Visual stages V1–V4: a livelier look (chosen by the user).** The board and stickers look good, but the run felt mechanical: the treat steps one cell every 250 ms in straight lines, parts don't react, companions only bob, and the page is plain navy. The user picked all four upgrades and a "bigger, still gentle" celebration. **Visual only:** `simulate()` and its ticks don't change, so the headless check is unaffected; the animation reads the ticks.
+- **Rules for every V stage:** one file, drawn in code (CSS, SVG, Web Animations API), no images or libraries. Animate only `transform` and `opacity`; particles go in one pooled layer over the board (30 at most at once), so it stays smooth on an old iPad and when casting. Calmer motion and the system reduced-motion setting switch every new motion off (the treat then jumps cell to cell as now). Still 250 ms per tick, so runs and relay hand-offs keep their length. Log small choices under "Proposed". Test: headless check `[]`, Playwright on an iPhone 13, 1280×800 and 1920×1080 with no console errors, screenshots or frame strips checked, and one run with Calmer motion on.
+
+**Stage V1: Lively treat + bigger celebration.** Suggested model: Opus 5.5. No check-in (the user already chose).
+- Swap the per-tick CSS transition for `animateTick(prev, t, next)` using `el.animate()`, by move type from consecutive headings: falls speed up; chutes follow a quarter curve from top to side; springs and trampolines arc; belts slide evenly; fans whoosh sideways. The treat rolls (rotation by distance and heading) and squashes a little when it lands.
+- A faint dotted trail that fades over about a second. A bonk shows a few ✦ stars and a little shake (`missed()`).
+- Celebration (`celebrate()`): keep the banner and confetti; add a paper burst of stars and hearts from the bowl, a gentle 1.08× zoom of the board towards the bowl, and a plop as the treat lands. Keep `placeTreat()` for resizes and instant moves.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage V1. Then test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Stage V2: Parts react.** Suggested model: Opus 5.5. **Check-in needed (how parts look in motion).**
+- Questions to ask upfront, with a mock-up page: how much parts move (subtle or bouncy), whether fans spin all the time or only near the treat, and how doors open (swing or slide).
+- Then give `rawPartSVG()` parts inner groups to animate, and add one `reactPart(x, y, kind)` called from the tick loops in `go()` and `runRelay()`: springs squash and stretch, trampolines dip, switches click down, doors open (`setDoors()`), chutes flash as the treat passes, belt treads scroll, fan blades spin and the wind arrows ripple (`drawWind()`).
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage V2. Ask the big-change questions in one batch first (with a mock-up page), then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Stage V3: Lively companions.** Suggested model: Opus 5.5. **Check-in needed (characters).**
+- Questions to ask upfront, with a mock-up page: how often they blink, whether tray-heading companions react too or only the bowl one, and the win dance (hop, spin or wiggle).
+- Then give `COMPANION_ART` / `companionSVG()` eye and body groups: an idle blink, eyes that follow the treat during a run, leaning forward when it's within 2 cells, a gobble and wiggle on a win, and a shrug on a miss (in place of the plain bob in `bowlMood()`).
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage V3. Ask the big-change questions in one batch first (with a mock-up page), then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Stage V4: Craft-table scene.** Suggested model: Opus 5.5. **Check-in needed (art).**
+- Questions to ask upfront, with a mock-up page showing 2–3 tables (warm wood, cork board, cutting mat): which table, bunting colours, and whether the title becomes cut-paper letters.
+- Then replace the navy background with the chosen surface (an SVG-noise texture like the felt), add scraps around the board on laptops and TVs only (pencil, buttons, paper bits, tape; not tappable, hidden on phones), bunting along the top and the new title. Re-check contrast with axe-core and keep every target at least 48px.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage V4. Ask the big-change questions in one batch first (with a mock-up page), then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
 
 **Later ideas (each needs a check-in):** an Easy level or two for the start of the map (the new rating says none of the 15 are Easy), and a list of puzzles you've made or been sent.
 
