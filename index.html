@@ -1175,7 +1175,8 @@ function windCells(level, parts, open = false) {
 // A treat carrying the key goes through every door (and so does the wind). A tick that moves into a door
 // marks it door: true (the UI unlocks that door as the treat gets there).
 // Returns { ticks: [{x, y, heading, key?, door?}], outcome: 'win' | 'stopped' | 'loop', stoppedAt,
-//   reason?: 'edge' | 'wall' | 'door' | 'bump' (when stopped), bumped? }
+//   reason?: 'edge' | 'wall' | 'door' | 'bump' (when stopped),
+//   towards?: the heading it was trying to move in when it stopped, bumped? }
 function simulate(level, placed = []) {
   const grid = level.grid;
   const rows = grid.length, cols = grid[0].length;
@@ -1204,12 +1205,12 @@ function simulate(level, placed = []) {
     if (heading === "up") lift--;
     const [dx, dy] = DIRS[heading];
     const nx = pos.x + dx, ny = pos.y + dy;
-    if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) return { ticks, outcome: "stopped", stoppedAt: pos, reason: "edge" };
-    if (grid[ny][nx] === "#") return { ticks, outcome: "stopped", stoppedAt: pos, reason: "wall" };
-    if (grid[ny][nx] === "G" && !open) return { ticks, outcome: "stopped", stoppedAt: pos, reason: "door" };
+    if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) return { ticks, outcome: "stopped", stoppedAt: pos, towards: heading, reason: "edge" };
+    if (grid[ny][nx] === "#") return { ticks, outcome: "stopped", stoppedAt: pos, towards: heading, reason: "wall" };
+    if (grid[ny][nx] === "G" && !open) return { ticks, outcome: "stopped", stoppedAt: pos, towards: heading, reason: "door" };
     const nextPart = parts[nx + "," + ny];
     if (nextPart && (heading !== "down" || isBelt(nextPart))) {
-      return { ticks, outcome: "stopped", stoppedAt: pos, reason: "bump", bumped: { x: nx, y: ny, part: nextPart } };
+      return { ticks, outcome: "stopped", stoppedAt: pos, towards: heading, reason: "bump", bumped: { x: nx, y: ny, part: nextPart } };
     }
     pos = { x: nx, y: ny };
     const tick = { x: nx, y: ny, heading };
@@ -2658,7 +2659,10 @@ function playRun(ticks, kinds, onTick, onEnd) {
     r.later = r.later.filter(l => e < l.at);
     due.forEach(l => l.fn());
     if (run !== r) return;
-    if (e >= ticks.length * TICK_MS) { stopRun(); onEnd(); return; }
+    if (e >= ticks.length * TICK_MS) {
+      if (r.done && motionOn()) glide(r, ticks.length * TICK_MS - 0.001);   // exactly on the last cell, so a hit starts from there
+      stopRun(); onEnd(); return;
+    }
     if (r.done && motionOn()) glide(r, e);
     r.raf = requestAnimationFrame(frame);
   };
@@ -2742,26 +2746,48 @@ function trailDot(x, y, delay) {
     { duration: 1000, delay, easing: "ease-in", fill: "backwards" });
 }
 
-// A bonk: a few ✦ stars where the treat hit the side of a part, and a little shake.
+// A hit (asked for by the user): when the treat stops at a wall, a locked door, the edge of the board or the side of
+// a part, it carries on until it really touches it, squashes against it with a few ✦ stars, and rebounds.
+const HIT_MS = 600, HIT_AT = 0.22;   // how long the whole hit takes, and when (as a fraction) it touches
 function bonk(result) {
-  if (!motionOn() || result.reason !== "bump") return;
-  const a = cellMid(result.stoppedAt.x, result.stoppedAt.y), b = cellMid(result.bumped.x, result.bumped.y);
-  const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+  if (!motionOn() || !result.towards) return;
+  const [ux, uy] = DIRS[result.towards], at = result.stoppedAt;
+  const treat = document.getElementById("treat"), span = treat.querySelector("span");
+  const m = cellMid(at.x, at.y), r = span.offsetWidth / 2, next = cellEl(at.x + ux, at.y + uy);
+  // How far the treat can go before it touches: up to the next cell's near side (a wall, door or part),
+  // or the edge of the board.
+  let limit;
+  if (ux > 0) limit = next ? next.offsetLeft : board.clientWidth;
+  else if (ux < 0) limit = next ? next.offsetLeft + next.offsetWidth : 0;
+  else if (uy > 0) limit = next ? next.offsetTop : board.clientHeight;
+  else limit = next ? next.offsetTop + next.offsetHeight : 0;
+  const reach = Math.max(0, Math.min(m.size * 0.6, ux ? (limit - m.x) * ux - r : (limit - m.y) * uy - r));
+  const base = treat.style.transform, off = k => `${base} translate(${ux * k}px, ${uy * k}px)`;
+  treat.getAnimations().forEach(a => a.cancel());
+  treat.animate([
+    { transform: off(0), easing: "cubic-bezier(0.3, 0.6, 0.9, 1)" },
+    { transform: off(reach), offset: HIT_AT, easing: "cubic-bezier(0.2, 0.8, 0.4, 1)" },   // touch...
+    { transform: off(-m.size * 0.12), offset: 0.55, easing: "ease-in-out" },                // ...rebound...
+    { transform: off(m.size * 0.03), offset: 0.8, easing: "ease-in-out" },
+    { transform: off(0) }], { duration: HIT_MS });                                         // ...and settle
+  // Squash flat against what it hit (from the side it touches), then spring back.
+  const squash = ux ? `translateX(${ux * 12}%) scale(0.72, 1.15)` : `translateY(${uy * 12}%) scale(1.18, 0.74)`;
+  span.animate([{ transform: "none" }, { transform: "none", offset: HIT_AT - 0.04 }, { transform: squash, offset: HIT_AT + 0.03 },
+    { transform: "none", offset: 0.4 }, { transform: "none" }], { duration: HIT_MS });
+  // Stars where it touched.
+  const x = m.x + ux * (reach + r), y = m.y + uy * (reach + r);
   for (let k = 0; k < 5; k++) {
     const el = fxParticle("star", "✦");
     if (!el) break;
-    const ang = (k / 5) * Math.PI * 2 - Math.PI / 2, r = a.size * 0.42;
-    const at = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    const ang = (k / 5) * Math.PI * 2 - Math.PI / 2, d = m.size * 0.42;
+    const pos = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     el.animate([
-      { transform: at + " scale(0.4) rotate(0deg)", opacity: 1 },
-      { transform: `translate(${x + Math.cos(ang) * r}px, ${y + Math.sin(ang) * r}px) translate(-50%, -50%) scale(1) rotate(90deg)`, opacity: 1, offset: 0.6 },
-      { transform: `translate(${x + Math.cos(ang) * r * 1.2}px, ${y + Math.sin(ang) * r * 1.2}px) translate(-50%, -50%) scale(0.8) rotate(140deg)`, opacity: 0 },
-    ], { duration: 700, easing: "ease-out" });
+      { transform: pos + " scale(0.4) rotate(0deg)", opacity: 1 },
+      { transform: `translate(${x + Math.cos(ang) * d}px, ${y + Math.sin(ang) * d}px) translate(-50%, -50%) scale(1) rotate(90deg)`, opacity: 1, offset: 0.6 },
+      { transform: `translate(${x + Math.cos(ang) * d * 1.2}px, ${y + Math.sin(ang) * d * 1.2}px) translate(-50%, -50%) scale(0.8) rotate(140deg)`, opacity: 0 },
+    ], { duration: 700, delay: HIT_MS * HIT_AT, easing: "ease-out", fill: "backwards" });
   }
-  const sx = Math.sign(b.x - a.x) || 1;
-  document.querySelector("#treat span").animate([
-    { transform: "none" }, { transform: `translateX(${-12 * sx}%)` }, { transform: `translateX(${8 * sx}%)` },
-    { transform: `translateX(${-5 * sx}%)` }, { transform: "none" }], { duration: 380, easing: "ease-out" });
+  blip("bonk");
 }
 
 // The treat plops into the bowl: it squashes, then settles low (settle: stays there, as on a win).
@@ -4101,7 +4127,7 @@ function blip(kind) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === "suspended") audio.resume();
-    const notes = { place: [[520, 0.07]], go: [[392, 0.09], [523, 0.12]], bounce: [[300, 0.06], [600, 0.1]], click: [[880, 0.04], [660, 0.05]], key: [[988, 0.05], [1319, 0.08]],
+    const notes = { place: [[520, 0.07]], go: [[392, 0.09], [523, 0.12]], bounce: [[300, 0.06], [600, 0.1]], click: [[880, 0.04], [660, 0.05]], key: [[988, 0.05], [1319, 0.08]], bonk: [[220, 0.06]],
                     win: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.25]] }[kind];
     let t = audio.currentTime;
     for (const [freq, len] of notes) {
