@@ -149,10 +149,12 @@
   .cell.has-part svg, .tray-part svg, .cell .ghost svg { rotate: var(--tilt, 0deg); }
   .wobble { animation: wobble 0.5s ease-out; }
   @keyframes wobble { 0% { transform: rotate(0); } 25% { transform: rotate(9deg) scale(1.06); } 50% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } 100% { transform: rotate(0); } }
-  /* The companion in the bowl bobs when the treat stops (a gentle "hmm") and cheers on a win. */
-  .bob .companion { animation: bob 0.45s ease-in-out 2 alternate; }
-  .cheer .companion { animation: bob 0.4s ease-in-out 6 alternate; }
-  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-14%); } }
+  /* Stage V3: companions blink, the bowl one watches the treat, leans in when it's close, shrugs on a miss
+     and gobbles and dances on a win (all from script, with el.animate()). These set the pivots. */
+  .companion .bod, .companion .eyes, .companion .lid { transform-box: fill-box; transform-origin: 50% 50%; }
+  .companion .bod { transform-origin: 50% 100%; }
+  .companion .eyes { transition: transform 0.2s ease-out; }
+  .cell.bowl .companion { transition: transform 0.3s ease-out; transform-origin: 50% 90%; }
   #treat {
     position: absolute;
     left: 0; top: 0;
@@ -406,12 +408,12 @@
   .cell.stop-glow { outline: 5px solid var(--go); outline-offset: -3px; animation: stopglow 0.7s ease-in-out 3 alternate; }
   @keyframes stopglow { from { outline-color: var(--go); } to { outline-color: transparent; } }
   @media (prefers-reduced-motion: reduce) {
-    .cell.stop-glow, .cell.hint-cell, .wobble, .bob .companion, .cheer .companion { animation: none; }
+    .cell.stop-glow, .cell.hint-cell, .wobble { animation: none; }
     .confetti i { animation: none; top: var(--y); }
     .banner { animation: none; }
   }
   /* "Calmer motion" switch in the grown-ups panel: same as the system setting. */
-  .calm .cell.stop-glow, .calm .cell.hint-cell, .calm .wobble, .calm .bob .companion, .calm .cheer .companion { animation: none; }
+  .calm .cell.stop-glow, .calm .cell.hint-cell, .calm .wobble { animation: none; }
   .calm .confetti i { animation: none; top: var(--y); }
   .calm .banner { animation: none; }
   /* Grown-ups panel (⚙️ button by the title). */
@@ -1777,6 +1779,7 @@ function trayLabel(trayId, star) {
 
 // Companion drawings (stage 5: felt and stitches, chosen by the user). Original art on a 120x120 grid.
 // Each layer is [svg, felt]: felt layers get the fuzzy felt texture and a white running stitch; small details don't.
+// Layers marked "eye" (always next to each other) go in <g class="eyes"><g class="lid">, so the eyes can look and blink (stage V3).
 const COMPANION_ART = {
   guineapig: [
     ["<ellipse cx=\"27\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(-25 27 44)\" fill=\"#e7a99f\"/>", true],
@@ -1785,8 +1788,8 @@ const COMPANION_ART = {
     ["<path d=\"M44 34 Q60 28 76 34 Q72 70 82 104 Q60 112 38 104 Q48 70 44 34 Z\" fill=\"#f7ecda\"/>", true],
     ["<ellipse cx=\"44\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
     ["<ellipse cx=\"76\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
-    ["<circle cx=\"40\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"80\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/>", false],
-    ["<circle cx=\"41.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"81.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false],
+    ["<circle cx=\"40\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"80\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/>", false, "eye"],
+    ["<circle cx=\"41.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"81.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
     ["<ellipse cx=\"60\" cy=\"80\" rx=\"6\" ry=\"4\" fill=\"#d9807a\"/>", false],
     ["<path d=\"M60 84 q-4 6 -10 4 M60 84 q4 6 10 4\" fill=\"none\" stroke=\"#7a4a2e\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
     ["<circle cx=\"32\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"88\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
@@ -1803,9 +1806,9 @@ const COMPANION_ART = {
     ["<path d=\"M44 26 Q58 20 74 30 Q62 32 56 44 Q50 34 44 26 Z\" fill=\"#7fc8f0\"/>", true],
     ["<ellipse cx=\"60\" cy=\"92\" rx=\"21\" ry=\"14\" fill=\"#f6d6e8\"/>", true],
     ["<ellipse cx=\"53\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/><ellipse cx=\"67\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/>", false],
-    ["<circle cx=\"46\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/><circle cx=\"74\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/>", false],
-    ["<circle cx=\"47.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"75.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false],
-    ["<path d=\"M41 58 l-4 -3 M43 56 l-2 -4\" stroke=\"#2b2140\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"46\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/><circle cx=\"74\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/>", false, "eye"],
+    ["<circle cx=\"47.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"75.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+    ["<path d=\"M41 58 l-4 -3 M43 56 l-2 -4\" stroke=\"#2b2140\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false, "eye"],
     ["<path d=\"M18 22 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z\" fill=\"#f2c14e\"/>", false],
     ["<circle cx=\"38\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/><circle cx=\"82\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/>", false],
   ],
@@ -1816,8 +1819,8 @@ const COMPANION_ART = {
     ["<rect x=\"96\" y=\"56\" width=\"12\" height=\"24\" rx=\"4\" fill=\"#5f7f96\"/>", true],
     ["<rect x=\"20\" y=\"32\" width=\"80\" height=\"70\" rx=\"16\" fill=\"#8fb6cc\"/>", true],
     ["<rect x=\"30\" y=\"44\" width=\"60\" height=\"42\" rx=\"10\" fill=\"#24354f\"/>", true],
-    ["<circle cx=\"46\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/><circle cx=\"74\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/>", false],
-    ["<circle cx=\"48\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"76\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/>", false],
+    ["<circle cx=\"46\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/><circle cx=\"74\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/>", false, "eye"],
+    ["<circle cx=\"48\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"76\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/>", false, "eye"],
     ["<path d=\"M48 75 Q60 83 72 75\" fill=\"none\" stroke=\"#7fe3ff\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>", false],
     ["<rect x=\"38\" y=\"104\" width=\"44\" height=\"12\" rx=\"5\" fill=\"#5f7f96\"/>", true],
     ["<circle cx=\"30\" cy=\"94\" r=\"3\" fill=\"#f28dc0\"/><circle cx=\"90\" cy=\"94\" r=\"3\" fill=\"#f0a92c\"/>", false],
@@ -1830,8 +1833,8 @@ const COMPANION_ART = {
     ["<path d=\"M60 108 C40 102 14 80 16 56 C18 40 34 32 60 32 C86 32 102 40 104 56 C106 80 80 102 60 108 Z\" fill=\"#e8792f\"/>", true],
     ["<path d=\"M60 108 C46 104 24 86 20 66 C34 72 48 74 60 86 C72 74 86 72 100 66 C96 86 74 104 60 108 Z\" fill=\"#fbf3e6\"/>", true],
     ["<ellipse cx=\"60\" cy=\"96\" rx=\"6.5\" ry=\"5\" fill=\"#3b2a22\"/>", false],
-    ["<path d=\"M40 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false],
-    ["<path d=\"M68 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M40 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<path d=\"M68 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
     ["<circle cx=\"34\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"86\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
   ],
   puppy: [
@@ -1843,8 +1846,8 @@ const COMPANION_ART = {
     ["<path d=\"M54 98 Q60 112 66 98 Z\" fill=\"#f08a9c\"/>", true],
     ["<ellipse cx=\"60\" cy=\"82\" rx=\"8\" ry=\"5.5\" fill=\"#2a1d16\"/>", false],
     ["<path d=\"M60 87 v5 M60 92 q-6 4 -10 0 M60 92 q6 4 10 0\" fill=\"none\" stroke=\"#2a1d16\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
-    ["<circle cx=\"45\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"75\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/>", false],
-    ["<circle cx=\"46.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"76.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/>", false],
+    ["<circle cx=\"45\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"75\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/>", false, "eye"],
+    ["<circle cx=\"46.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"76.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
   ],
   cat: [
     ["<path d=\"M22 56 L24 14 L54 36 Z\" fill=\"#9aa3b5\"/>", true],
@@ -1853,8 +1856,8 @@ const COMPANION_ART = {
     ["<ellipse cx=\"60\" cy=\"70\" rx=\"44\" ry=\"38\" fill=\"#9aa3b5\"/>", true],
     ["<path d=\"M52 34 l2 12 M60 32 v14 M68 34 l-2 12\" stroke=\"#6f788c\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false],
     ["<ellipse cx=\"60\" cy=\"90\" rx=\"20\" ry=\"13\" fill=\"#eef0f5\"/>", true],
-    ["<ellipse cx=\"43\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/><ellipse cx=\"77\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/>", false],
-    ["<ellipse cx=\"43\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/><ellipse cx=\"77\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/>", false],
+    ["<ellipse cx=\"43\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/><ellipse cx=\"77\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/>", false, "eye"],
+    ["<ellipse cx=\"43\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/><ellipse cx=\"77\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/>", false, "eye"],
     ["<path d=\"M55 82 h10 l-5 6 z\" fill=\"#e88aa0\"/>", false],
     ["<path d=\"M60 88 q-5 6 -10 3 M60 88 q5 6 10 3\" fill=\"none\" stroke=\"#555d6e\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", false],
     ["<path d=\"M36 86 h-22 M36 92 l-20 5 M84 86 h22 M84 92 l20 5\" stroke=\"#555d6e\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false],
@@ -1864,14 +1867,18 @@ const COMPANION_ART = {
 function companionSVG(key, label) {
   const layers = COMPANION_ART[key];
   if (!layers) return "";
-  let body = "";
-  for (const [el, felt] of layers) {
+  let body = "", inEyes = false;
+  for (const [el, felt, eye] of layers) {
+    if (eye && !inEyes) body += `<g class="eyes"><g class="lid">`;
+    else if (!eye && inEyes) body += `</g></g>`;
+    inEyes = !!eye;
     if (!felt) { body += el; continue; }
     body += `<g filter="url(#cw-felt)">${el}</g>` +   // the felt piece, then its running stitch just inside the edge
       `<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 3" transform="translate(60 60) scale(.93) translate(-60 -60)">${el.replace('fill="', 'data-f="')}</g>`;
   }
   const a = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
-  return `<svg class="companion" viewBox="-6 -6 132 132" ${a}>${body}</svg>`;
+  if (inEyes) body += `</g></g>`;
+  return `<svg class="companion" viewBox="-6 -6 132 132" ${a}><g class="bod">${body}</g></svg>`;
 }
 
 // Torn-paper outline for clip-path: a polygon whose edges wander inward a little. Seeded, so it never changes.
@@ -2572,13 +2579,78 @@ function missed(result) {
   bonk(result);
 }
 
-// The companion in the bowl bobs when the treat stops, and cheers on a win.
+// ---- Stage V3: lively companions (chosen by the user: blink every 4–7 s; tray and relay-bar companions blink too;
+// the bowl one watches the treat, leans in within 2 cells, shrugs on a miss, and gobbles then hops and wiggles on a win). ----
+// Visual only. Calmer motion and reduced motion leave every companion still.
+function bowlComps() { return [...board.querySelectorAll(".cell.bowl .companion")]; }   // the workshop can have several bowls
+
+// The bowl companion shrugs when the treat stops ("bob"), and gobbles and dances on a win ("cheer"). null settles it.
 function bowlMood(mood) {
-  board.querySelectorAll(".cell.bowl").forEach(b => {   // the workshop can have several bowls
-    b.classList.remove("bob", "cheer");
-    if (mood) { b.getBoundingClientRect(); b.classList.add(mood); }
+  const comps = bowlComps();
+  comps.forEach(c => {
+    c.querySelectorAll(".bod, .eyes, .lid").forEach(el => el.getAnimations().forEach(a => a.cancel()));
+    c.style.transform = "";
+    if (!mood) c.querySelector(".eyes").style.transform = "";
   });
+  if (!mood || !motionOn()) return;
+  if (mood === "bob") return comps.forEach(shrug);
+  // A win: the bowl the treat reached (any bowl in the workshop wins).
+  const hit = treatAt && comps.find(c => { const b = c.closest(".cell"); return +b.dataset.x === treatAt.x && +b.dataset.y === treatAt.y; });
+  (hit ? [hit] : comps).forEach(c => { c.querySelector(".eyes").style.transform = ""; gobble(c); winDance(c, 650); });
 }
+
+// A gulp: two squashes with the eyes shut happily.
+function gobble(c) {
+  c.querySelector(".bod").animate([{ transform: "none" }, { transform: "scale(1.08, 0.9)", offset: 0.25 }, { transform: "scale(0.97, 1.04)", offset: 0.5 },
+    { transform: "scale(1.05, 0.93)", offset: 0.75 }, { transform: "none" }], { duration: 600 });
+  c.querySelector(".lid").animate([{ transform: "none" }, { transform: "scaleY(0.15)", offset: 0.2 }, { transform: "scaleY(0.15)", offset: 0.8 }, { transform: "none" }], { duration: 600 });
+}
+// One hop with a squash on landing, then a happy sway.
+function winDance(c, delay) {
+  c.querySelector(".bod").animate([{ transform: "none" }, { transform: "scale(1.1, 0.88)", offset: 0.08 }, { transform: "translateY(-18%)", offset: 0.22 },
+    { transform: "scale(1.08, 0.9)", offset: 0.36 }, { transform: "rotate(-9deg)", offset: 0.55 }, { transform: "rotate(9deg)", offset: 0.78 }, { transform: "none" }],
+    { duration: 1500, delay, easing: "ease-in-out" });
+}
+// A gentle tilt one way and the other, eyes up: "hmm, where did it go?"
+function shrug(c) {
+  c.querySelector(".bod").animate([{ transform: "none" }, { transform: "rotate(-7deg) translateY(-4%)", offset: 0.3 },
+    { transform: "rotate(5deg) translateY(-2%)", offset: 0.65 }, { transform: "none" }], { duration: 900, easing: "ease-in-out" });
+  c.querySelector(".eyes").animate([{ transform: "none" }, { transform: "translate(3px, -3px)", offset: 0.3 },
+    { transform: "translate(-3px, -3px)", offset: 0.7 }, { transform: "none" }], { duration: 900 });
+}
+
+// Each tick of a run: the bowl companion's eyes point at the treat, and it leans towards it within 2 cells.
+function watchTreat(t) {
+  if (!motionOn()) return;
+  for (const c of bowlComps()) {
+    const b = c.closest(".cell"), dx = t.x - +b.dataset.x, dy = t.y - +b.dataset.y, d = Math.hypot(dx, dy);
+    c.querySelector(".eyes").style.transform = d ? `translate(${(dx / d * 4).toFixed(1)}px, ${(dy / d * 3).toFixed(1)}px)` : "translate(0, 3px)";
+    const near = d > 0 && Math.max(Math.abs(dx), Math.abs(dy)) <= 2, side = dx < 0 ? -1 : dx > 0 ? 1 : 0;
+    c.style.transform = near ? `translateY(${dy < 0 ? -4 : 2}%) translateX(${side * 5}%) rotate(${side * 9}deg)` : "";
+  }
+}
+
+// Blinking: one timer looks at every companion on screen that blinks (bowls, tray headings, the relay bar),
+// each on its own 4–7 s clock so they don't blink together; now and then a double blink.
+const BLINKERS = ".cell.bowl .companion, .tray h2 .companion, #relay-bar .chip .companion";
+const nextBlink = new WeakMap();
+function blink(lid) {
+  const k = [{ transform: "none" }, { transform: "scaleY(0.1)" }, { transform: "none" }];
+  lid.animate(k, { duration: 150 });
+  if (Math.random() < 0.2) lid.animate(k, { duration: 150, delay: 260 });
+}
+setInterval(() => {
+  if (document.hidden || !motionOn()) return;
+  const now = performance.now();
+  document.querySelectorAll(BLINKERS).forEach(c => {
+    const lid = c.querySelector(".lid"), due = nextBlink.get(c);
+    if (!lid) return;
+    if (due === undefined) { nextBlink.set(c, now + Math.random() * 5500); return; }   // a new companion starts at a random point
+    if (now < due) return;
+    nextBlink.set(c, now + 4000 + Math.random() * 3000);
+    if (c.getClientRects().length && !lid.getAnimations().length) blink(lid);   // on screen, and not mid-gobble
+  });
+}, 200);
 
 function go() {
   if (awaitingPick()) return;
@@ -2600,6 +2672,7 @@ function go() {
       treatAt = { x: t.x, y: t.y };
       animateTick(result.ticks[i - 1], t, result.ticks[i + 1] || null, kinds[i]);
       reactTick(result.ticks[i - 1], t, kinds[i], partAt);
+      watchTreat(t);
       if (t.opened) { setDoors(true); blip("click"); }
       if (t.heading === "up" && result.ticks[i - 1].heading !== "up") blip("bounce");   // just left a spring
       return;
@@ -2990,6 +3063,7 @@ function runRelay() {
       treatAt = { x: t.x, y: t.y };
       animateTick(result.ticks[i - 1], t, result.ticks[i + 1] || null, kinds[i]);
       reactTick(result.ticks[i - 1], t, kinds[i], (x, y) => (parts[t.section] || {})[x + "," + y]);
+      watchTreat(t);
       if (t.opened) { setDoors(true); blip("click"); }
       if (t.heading === "up" && result.ticks[i - 1].heading !== "up") blip("bounce");
       return;
