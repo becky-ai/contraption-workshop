@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contraption Workshop</title>
+<meta name="description" content="A papercraft puzzle game for the whole family: build a contraption together and get the treat to the bowl.">
+<!-- Add to Home Screen (stage 6): full-screen on iPad and phones, with a navy status bar. The touch icon is drawn by
+     drawHomeIcon() below, so there are still no extra files. -->
+<meta name="theme-color" content="#1d2747">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Contraptions">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a7d8a'/%3E%3Cpath d='M8 40 H56 Q55 60 32 60 Q9 60 8 40 Z' fill='%23d64d8a'/%3E%3Ccircle cx='32' cy='22' r='13' fill='%23e8a33d'/%3E%3Ccircle cx='27' cy='17' r='4' fill='%23ffd68a'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="touch-icon">
 <style>
   :root {
     /* Colour scheme E, "Night sky" */
@@ -46,6 +56,8 @@
     align-items: center;
     gap: 14px;
     padding: 16px;
+    /* Opened from the home screen, the page runs under the status bar and round corners (viewport-fit=cover). */
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     -webkit-tap-highlight-color: transparent;
     user-select: none;
   }
@@ -241,7 +253,7 @@
   #message.show { color: var(--card-ink); background: var(--card); box-shadow: 0 2px 0 var(--line); }
   /* Phones: 8 cells x 48px only just fit, so drop the gaps (cells keep their dashed borders). */
   @media (max-width: 440px) {
-    body { padding: 12px 0; }
+    body { padding: max(12px, env(safe-area-inset-top)) env(safe-area-inset-right) max(12px, env(safe-area-inset-bottom)) env(safe-area-inset-left); }
     #board { gap: 0; padding: 2px; border-radius: 8px; clip-path: none; }
     #board::before { display: none; }
   }
@@ -442,6 +454,90 @@
     min-height: 56px; border: none; border-radius: 14px; cursor: pointer; font: inherit; font-size: 22px; font-weight: bold;
     background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark);
   }
+  /* Big screens and TVs (stage 6): bigger cells, parts, buttons and text, so it reads from across the room. */
+  @media (min-width: 1500px) and (min-height: 850px) and (orientation: landscape) {
+    :root { --cell: min(11.5vh, 130px); }
+    h1 { font-size: 44px; }
+    #side { width: 420px; }
+    #message { font-size: 30px; }
+    #controls button { min-height: 72px; min-width: 150px; font-size: 28px; }
+    #skip { min-width: 120px; }
+    .tray h2 { font-size: 24px; }
+    .tray h2 .companion { width: 46px; height: 46px; }
+    .tray-part { width: 88px; height: 88px; }
+    .tray-part .count { min-width: 32px; height: 32px; line-height: 32px; font-size: 18px; }
+    #levels button, #players-btn, #grownups-btn, #relay-bar .help { min-height: 60px; font-size: 24px; }
+    #relay-bar .chip { min-height: 60px; font-size: 22px; }
+    #relay-bar .relay-title { font-size: 26px; }
+    #relay-bar .chip .companion { width: 48px; height: 48px; }
+    #celebrate-buttons button { min-height: 64px; font-size: 24px; }
+  }
+  /* Words only screen readers hear. */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  main { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+  main[hidden] { display: none; }
+  /* Stage 6 accessibility pass: a clear keyboard focus ring on everything you can press (also readable on a TV). */
+  :focus-visible { outline: 4px solid var(--go); outline-offset: 3px; }
+  .player-card input:focus-visible { outline: 4px solid var(--go); outline-offset: 2px; }
+  /* Grown-ups panel: tips that open and close, and room to scroll on a small phone. */
+  #grownups .card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
+  #grownups details { border: 2px solid var(--line); border-radius: 12px; padding: 0 12px; font-size: 17px; }
+  #grownups summary {
+    min-height: 52px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: bold; font-size: 18px; list-style: none;
+  }
+  #grownups summary::-webkit-details-marker { display: none; }
+  #grownups summary::after { content: "▸"; margin-left: auto; font-size: 20px; }
+  #grownups details[open] summary::after { content: "▾"; }
+  #grownups details ul { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.35; }
+  #grownups details p { margin: 0 0 12px; line-height: 1.35; }
+  /* 1 player: the level bar (map button, where you are, and the ? tip button) and the level map. */
+  #levels { align-items: center; }
+  #levels .map-btn {
+    display: flex; align-items: center; gap: 10px; padding: 0 16px 0 10px; font-size: 20px; max-width: min(100%, 520px);
+    background: var(--card); color: var(--card-ink); border-color: var(--line); box-shadow: 0 3px 0 var(--line);
+  }
+  #levels .map-btn .num {
+    flex: none; min-width: 38px; height: 38px; padding: 0 6px; border-radius: 19px; background: var(--wall); color: var(--card);
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
+  }
+  #levels .map-btn .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #levels .map-btn .solved { position: static; flex: none; }
+  #map { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.75); }
+  #map[hidden] { display: none; }
+  #map .card {
+    background: var(--card); color: var(--card-ink); border-radius: 18px; border-top: 8px solid var(--go);
+    padding: 16px 16px 18px; width: min(100%, 760px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  #map h2 { margin: 0; font-size: clamp(24px, 6vw, 30px); }
+  #map .count { margin: 0; font-size: 17px; }
+  #map-stops { position: relative; display: grid; grid-template-columns: repeat(var(--map-cols), 1fr); gap: 14px 6px; width: 100%; padding: 8px 0; }
+  #map-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .stop {
+    position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    min-height: 112px; padding: 4px 2px; background: none; border: none; font: inherit; color: var(--card-ink); cursor: pointer; border-radius: 14px;
+  }
+  .stop .dot {
+    position: relative; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--wall); color: var(--card); border: 4px solid #fff; box-shadow: 0 3px 0 var(--line), 0 0 0 2px var(--wall-edge);
+    font-size: 24px; font-weight: bold;
+  }
+  .stop.solved .dot { background: #237a4b; }
+  .stop[aria-current="true"] .dot { background: var(--go); color: var(--card-ink); box-shadow: 0 3px 0 var(--go-dark), 0 0 0 5px var(--go-dark); }
+  .stop .tick {
+    position: absolute; right: -8px; top: -8px; width: 26px; height: 26px; border-radius: 13px; background: #237a4b; color: #fff;
+    border: 2px solid #fff; font-size: 15px; line-height: 22px; text-align: center;
+  }
+  .stop .new { position: absolute; left: -14px; bottom: -8px; width: 34px; height: 34px; }
+  .stop .new svg { width: 100%; height: 100%; }
+  .stop .here { position: absolute; right: -20px; bottom: -14px; width: 38px; height: 38px; }
+  .stop .here .companion { width: 100%; height: 100%; }
+  .stop .star { font-size: 0.7em; margin-right: 1px; }
+  .stop .label { background: var(--card); padding: 0 4px; border-radius: 6px; font-size: 15px; font-weight: bold; line-height: 1.15; text-align: center; max-width: 13ch; }
+  #map-close {
+    min-height: 56px; min-width: 160px; border: none; border-radius: 14px; cursor: pointer;
+    font: inherit; font-size: 22px; font-weight: bold; background: var(--reset); color: #fff; box-shadow: 0 4px 0 var(--reset-dark);
+  }
 </style>
 </head>
 <body>
@@ -456,6 +552,7 @@
     <button id="players-btn" hidden>👥 Players</button>
     <button id="grownups-btn" aria-label="Grown-ups settings">⚙️</button>
   </header>
+  <main>
   <section id="setup" hidden aria-labelledby="setup-title">
     <h2 id="setup-title">Who's playing?</h2>
     <div class="count-row">
@@ -466,7 +563,7 @@
     <button id="setup-done">Let's build! ▶</button>
   </section>
   <nav id="levels" aria-label="Levels"></nav>
-  <div id="relay-bar" hidden aria-label="Relay sections"></div>
+  <div id="relay-bar" hidden role="group" aria-label="Relay sections"></div>
   <div id="handover" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="handover-title" aria-describedby="handover-text">
       <div class="who"></div>
@@ -489,11 +586,38 @@
       <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
       <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
       <div class="opt"><span>Solved levels<small id="solved-count"></small></span><button id="opt-clear" class="plain">Clear</button></div>
+      <details>
+        <summary>📱 Put it on the home screen</summary>
+        <ul>
+          <li><b>iPad or iPhone:</b> open the game in Safari, tap Share (the square with the arrow), then <b>Add to Home Screen</b>.</li>
+          <li><b>Android:</b> open it in Chrome, tap ⋮, then <b>Add to Home screen</b> (or <b>Install app</b>).</li>
+          <li>It opens full-screen, like an app. On iPad and iPhone the home-screen copy keeps its own players and progress, so set up the players once more the first time.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>📺 Play on the TV</summary>
+        <ul>
+          <li><b>Laptop and HDMI cable:</b> the smoothest way. Plug in, then make the browser full-screen (F11, or Ctrl+Cmd+F on a Mac).</li>
+          <li><b>Laptop with Chrome:</b> ⋮ menu, then <b>Cast…</b> (in newer Chrome it's under <b>Cast, save and share</b>), and pick the TV.</li>
+          <li><b>iPad or iPhone:</b> Control Centre, <b>Screen Mirroring</b>, pick the Apple TV or AirPlay TV. Turn the iPad sideways for a bigger board.</li>
+          <li><b>Android:</b> Quick Settings, <b>Cast</b> or <b>Screen cast</b> (some phones call it Smart View).</li>
+          <li>Casting can run a moment behind. Whoever is tapping can watch the device, and everyone else watches the TV.</li>
+          <li>If the picture stutters, turn on <b>Calmer motion</b> above.</li>
+        </ul>
+      </details>
       <button id="grownups-ok">Done</button>
     </div>
   </div>
+  <div id="map" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="map-title">
+      <h2 id="map-title">🗺️ Level map</h2>
+      <p class="count" id="map-count"></p>
+      <div id="map-stops"></div>
+      <button id="map-close">Back</button>
+    </div>
+  </div>
   <div id="play">
-    <div id="board-wrap"><div id="board" aria-label="Puzzle board"></div></div>
+    <div id="board-wrap"><div id="board" role="group" aria-label="Puzzle board"></div></div>
     <div id="side">
       <div id="message" role="status" aria-live="polite"></div>
       <div id="celebrate-buttons" hidden>
@@ -509,6 +633,7 @@
       <div id="trays"></div>
     </div>
   </div>
+  </main>
 
 <script id="sim">
 // ---- Pure simulation (no DOM). Kept separate so it can be tested headlessly. ----
@@ -2019,18 +2144,21 @@ function tipFirst() {
 document.getElementById("tip-ok").addEventListener("click", closeTip);
 tipEl.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); if (e.key === "Escape") closeTip(); } });
 
+// 1 player (stage 6): a bar with a map button that says where you are, and the ? tip button. The map shows every
+// level as a stop on a dotted paper trail.
 function buildLevelButtons() {
   const nav = document.getElementById("levels");
   nav.innerHTML = "";
-  LEVELS.forEach((lv, i) => {
-    const b = document.createElement("button");
-    b.textContent = lv.pick ? `★ ${i + 1}` : i + 1;
-    if (isSolved(i)) b.insertAdjacentHTML("beforeend", `<span class="solved" aria-hidden="true">✓</span>`);
-    b.setAttribute("aria-label", `Level ${i + 1}: ${lv.name}` + (lv.pick ? " (pick the bowl)" : "") + (isSolved(i) ? ", solved" : ""));
-    b.setAttribute("aria-current", i === levelIndex);
-    b.addEventListener("click", () => loadLevel(i));
-    nav.appendChild(b);
-  });
+  const lv = LEVELS[levelIndex];
+  const map = document.createElement("button");
+  map.className = "map-btn";
+  // Screen readers hear "Level map: level 3, Step down, solved" (the visible words, plus the hidden .sr ones).
+  map.innerHTML = `<span aria-hidden="true">🗺️</span><span class="sr">Level map: level </span><span class="num"></span><span class="sr">, </span><span class="name"></span>` +
+    (isSolved(levelIndex) ? `<span class="solved" aria-hidden="true">✓</span><span class="sr">, solved</span>` : "");
+  map.querySelector(".num").textContent = lv.pick ? `★ ${levelIndex + 1}` : levelIndex + 1;
+  map.querySelector(".name").textContent = lv.name;
+  map.addEventListener("click", showMap);
+  nav.appendChild(map);
   const help = document.createElement("button");
   help.className = "help";
   help.textContent = "?";
@@ -2038,6 +2166,78 @@ function buildLevelButtons() {
   help.addEventListener("click", showTip);
   nav.appendChild(help);
 }
+
+// The first level with a part that no earlier level has gets that part's sticker on the map ("new part here").
+function newPartAt(i) {
+  const before = new Set(LEVELS.slice(0, i).flatMap(lv => Object.keys(soloTray(lv))));
+  return Object.keys(soloTray(LEVELS[i])).find(part => !before.has(part)) || null;
+}
+
+const mapEl = document.getElementById("map");
+let mapReturn = null;
+function showMap() {
+  const stops = document.getElementById("map-stops");
+  const solvedN = LEVELS.filter((_, i) => isSolved(i)).length;
+  document.getElementById("map-count").textContent = `${solvedN} of ${LEVELS.length} solved. Tap a level to play it.`;
+  stops.innerHTML = `<svg id="map-path" aria-hidden="true"></svg>`;
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement("button");
+    b.className = "stop" + (isSolved(i) ? " solved" : "");
+    b.setAttribute("aria-current", i === levelIndex);
+    const part = i > 0 && newPartAt(i);
+    const me = PLAYERS.p1.companion;
+    const extra = (lv.pick ? ", pick the bowl" : "") + (part ? `, new part: ${PART_NAMES[part]}` : "") +
+      (isSolved(i) ? ", solved" : "") + (i === levelIndex ? ", you're here" : "");
+    b.innerHTML = `<span class="dot"><span class="sr">Level </span>${lv.pick ? `<span class="star" aria-hidden="true">★</span>` : ""}${i + 1}` +
+      (isSolved(i) ? `<span class="tick" aria-hidden="true">✓</span>` : "") +
+      (part ? `<span class="new">${partSVG(part, PLAYERS.p1.color, PLAYERS.p1.dark)}</span>` : "") +
+      (i === levelIndex && me ? `<span class="here">${companionSVG(me)}</span>` : "") +
+      `</span><span class="label"></span><span class="sr">${extra}</span>`;
+    b.querySelector(".label").textContent = lv.name;
+    b.addEventListener("click", () => { closeMap(false); loadLevel(i); document.querySelector("#levels .map-btn").focus(); });
+    stops.appendChild(b);
+  });
+  mapReturn = document.activeElement;
+  mapEl.hidden = false;
+  layoutMap();
+  const here = stops.querySelector('.stop[aria-current="true"]');
+  (here || document.getElementById("map-close")).focus();
+}
+// Lay the stops out in a zig-zag (left to right, then right to left) and draw the dotted trail through them.
+function layoutMap() {
+  if (mapEl.hidden) return;
+  const stops = document.getElementById("map-stops");
+  const cols = stops.clientWidth < 500 ? 3 : 5;
+  stops.style.setProperty("--map-cols", cols);
+  [...stops.querySelectorAll(".stop")].forEach((b, i) => {
+    const row = Math.floor(i / cols), col = i % cols;
+    b.style.gridRow = row + 1;
+    b.style.gridColumn = (row % 2 ? cols - col : col + 1);
+  });
+  const box = stops.getBoundingClientRect();
+  const pts = [...stops.querySelectorAll(".stop .dot")].map(d => {
+    const r = d.getBoundingClientRect();
+    return `${(r.left + r.width / 2 - box.left).toFixed(1)},${(r.top + r.height / 2 - box.top).toFixed(1)}`;
+  });
+  stops.querySelector("#map-path").innerHTML =
+    `<polyline points="${pts.join(" ")}" fill="none" stroke="#b9a988" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function closeMap(refocus = true) {
+  mapEl.hidden = true;
+  if (refocus && mapReturn && document.body.contains(mapReturn)) mapReturn.focus();
+}
+document.getElementById("map-close").addEventListener("click", () => closeMap());
+mapEl.addEventListener("click", e => { if (e.target === mapEl) closeMap(); });   // tap outside the card
+mapEl.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeMap();
+  if (e.key === "Tab") {   // keep focus inside the map
+    const f = [...mapEl.querySelectorAll("button")];
+    const i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
+});
+window.addEventListener("resize", layoutMap);
 
 function loadLevel(i) {
   clearInterval(timer); timer = null;
@@ -2492,7 +2692,7 @@ document.getElementById("grownups-ok").addEventListener("click", closeGrownups);
 gu.addEventListener("keydown", e => {
   if (e.key === "Escape") closeGrownups();
   if (e.key === "Tab") {   // keep focus inside the panel
-    const f = [...gu.querySelectorAll("button:not(:disabled)")];
+    const f = [...gu.querySelectorAll("button:not(:disabled), summary")];
     const i = f.indexOf(document.activeElement);
     e.preventDefault();
     f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
@@ -2511,6 +2711,30 @@ document.getElementById("opt-clear").addEventListener("click", () => {
 });
 applySettings();
 playersBtn.addEventListener("click", openSetup);
+
+// The home-screen icon (stage 6): drawn on a canvas when the page opens, so there are no image files. A teal felt
+// square with a stitched edge, the paper funnel, the treat and the bowl.
+function drawHomeIcon() {
+  try {
+    const c = document.createElement("canvas");
+    c.width = c.height = 180;
+    const g = c.getContext("2d");
+    g.fillStyle = "#3a7d8a"; g.fillRect(0, 0, 180, 180);
+    g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = 4; g.setLineDash([10, 8]);
+    g.strokeRect(16, 16, 148, 148); g.setLineDash([]);
+    g.fillStyle = "#f0a92c";   // the funnel
+    g.beginPath(); g.moveTo(52, 30); g.lineTo(128, 30); g.lineTo(106, 62); g.lineTo(74, 62); g.closePath(); g.fill();
+    g.fillStyle = "#c9861a"; g.fillRect(52, 30, 76, 10);
+    const ball = g.createRadialGradient(82, 84, 3, 90, 92, 22);   // the treat
+    ball.addColorStop(0, "#ffd68a"); ball.addColorStop(0.6, "#e8a33d"); ball.addColorStop(1, "#b97a1f");
+    g.fillStyle = ball; g.beginPath(); g.arc(90, 94, 20, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#d64d8a";   // the bowl
+    g.beginPath(); g.moveTo(36, 118); g.lineTo(144, 118); g.quadraticCurveTo(141, 160, 90, 160); g.quadraticCurveTo(39, 160, 36, 118); g.fill();
+    g.strokeStyle = "#9e2d60"; g.lineWidth = 6; g.beginPath(); g.moveTo(36, 118); g.lineTo(144, 118); g.stroke();
+    document.getElementById("touch-icon").href = c.toDataURL("image/png");
+  } catch { /* no canvas: the home screen uses a screenshot of the page instead */ }
+}
+drawHomeIcon();
 
 const savedSetup = loadSetup();
 applySetup(savedSetup);

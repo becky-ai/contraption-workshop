@@ -1,6 +1,6 @@
 # NEXT
 
-**Where we stopped:** stages 1–5 are done, **the relay (R1)** replaced the shared board with separate trays for 2–4 players (see "Relay" below), **stage R2** added 7 grown-up sections and **stage R3** added 5 kid sections and saves a relay in progress. **Next up is stage 6** (hosting and polish).
+**Where we stopped:** stages 1–6 are done, plus the relay stages R1–R3. Stage 6 added the level map, home-screen and TV support, and an accessibility pass. **One job for the user:** turn on GitHub Pages (see "Stage 6" below; Claude can't do it from a cloud session). **Next up is stage 7** (free build sandbox, which needs a check-in first).
 
 ## Relay (R1, done; every choice below made by the user)
 **Why:** with separate trays on one shared puzzle, each player had to solve the whole puzzle before placing their first part.
@@ -85,6 +85,12 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
 
 ## Proposed (user may tweak)
 Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
+- Stage 6:
+  - **Level map** replaces the row of 15 level buttons (1 player). The bar shows "🗺️ [3] Step down ✓" and the ? button. The map is a cream card, "🗺️ Level map", "n of 15 solved. Tap a level to play it.", with 15 round stops on a dotted trail that zig-zags (5 per row on wide screens, 3 on phones). Solved stops are green with a ✓, ★ levels show "★4", the current stop is amber with Player 1's companion beside it, and the first level with each new part has that part's sticker. "Back", Escape or a tap outside closes it.
+  - **Home screen:** the name under the icon is "Contraptions". The icon is drawn in code (felt square, stitched edge, funnel, treat, pink bowl), the tab icon is the same idea, and the status bar is navy.
+  - **Grown-ups panel tips** (they open and close): "📱 Put it on the home screen" and "📺 Play on the TV", with the wording in `index.html`.
+  - **Big screens (1500×850 and up, e.g. a laptop on the TV):** bigger cells (up to 130px), parts (88px), buttons and text.
+  - An amber focus ring for keyboard users.
 - Stage R3: the 5 new kid section layouts and names; a reload carrying on a saved relay (with the handover card for whoever's turn it is, or straight back to "Run the whole relay ▶"), while saving the setup or switching to 1 player starts fresh.
 - Stage R2: the 7 new grown-up section layouts and names (listed under "Stage R2" below), and letting tray parts wrap onto a second row.
 - Relay (R1):
@@ -171,11 +177,21 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - **A relay in progress is saved** in `contraption-workshop.relayNow` = `{ order, roles, sections: [{ name, mirrored }], built, turn }`, after every part placed or taken back, Done ▶, Skip ▶ and a new relay. `built[turn]` is the current builder's parts so far. On reload (`startGame(true)`), `loadRelayNow()` carries on if the play order and kid/grown-up choices still match and the sections still exist and line up (parts that no longer fit are dropped). The builder's handover card shows again with their parts in place (they test again before Done ▶). If everyone had built, it goes straight back to "Run the whole relay ▶" (only if the saved parts still get through). A won relay, saving the setup, or 1 player clears it.
 - Tested: headless check `[]`. Playwright (laptop 1280×800, every new section and its mirror; iPhone 13, every new section): each forced relay started with the new section, was built by tapping trays and cells, reloaded half-way through turn 2 (same sections, turn and parts came back), finished, reloaded again before the big run (came back at "Run the whole relay ▶"), and won; then the saved relay was gone and a reload started a fresh relay. No console errors.
 
-**Stage 6: Hosting and polish.** Suggested model: Sonnet 5.5. No check-in needed.
-- Also check the felt filters run smoothly on an older iPad (if not, drop the `cw-felt` displacement step).
-- GitHub Pages, and Add to Home Screen notes for iPad and phones.
-- TV casting tips, an accessibility pass, and a level-select map.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 6. Ask any big-change questions in one batch first, then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+**Stage 6: Hosting and polish. DONE.** Next up is stage 7.
+- **GitHub Pages: the user needs to turn it on** (the cloud session's proxy blocks that API call). On github.com go to the repo, then **Settings → Pages → Build and deployment**. Pick "Deploy from a branch", then **main** and **/ (root)**, and Save. After a minute or two the game is at **https://becky-ai.github.io/contraption-workshop/**. The repo is already public and holds no personal details, so this shares nothing new.
+- **Add to Home Screen:** meta tags make it open full-screen with a navy status bar (`apple-mobile-web-app-capable`, `black-translucent`, `theme-color`), padding keeps it clear of the notch and round corners (`env(safe-area-inset-*)`), there's an SVG tab icon, and `drawHomeIcon()` draws the 180px touch icon on a canvas at load. There's still only one file. There's no web manifest or offline service worker, because both need extra files: Add to Home Screen works without them.
+- **Grown-ups panel:** two tips that open and close, home screen (iPad/iPhone, Android, and that the iOS home-screen copy keeps its own players and progress) and TV (HDMI, Chrome Cast…, AirPlay Screen Mirroring, Android Cast, casting lag, and Calmer motion if it stutters). The panel scrolls on small phones, and Tab cycles through the tips too.
+- **TV / big screens:** a media query for 1500×850 and up makes everything bigger (cells up to 130px). Checked at 1920×1080.
+- **Level map** (1 player): `buildLevelButtons()` now builds the bar. `showMap()`, `layoutMap()` (zig-zag grid plus an SVG dotted polyline, redrawn on resize) and `closeMap()` run the map. `newPartAt(i)` finds the first level with each part. Focus stays inside the map and goes back to the bar after you pick a level.
+- **Accessibility pass:** an amber `:focus-visible` ring everywhere, a `<main>` landmark, `role="group"` on the board and relay bar, and the map button and stops announce the visible words plus hidden `.sr` text (e.g. "Level map: level 3, Step down, solved"). axe-core reports no problems on the play screen, the map and the Grown-ups panel at phone, laptop and TV sizes. Every visible button is at least 48×48.
+- **Felt filters:** Claude can't test on a real older iPad. In headless Chromium, the busiest screen (setup with 4 players, 24 felt companions) takes 49 ms of raster: 12 ms of that is the displacement step, and 41 ms is the felt filter as a whole. That's a one-off paint, not per frame: the bowl companion's bob and the treat move as composited transforms. **So the displacement step stays.** If the setup screen or the handover feels slow on the old iPad, delete the `<feDisplacementMap …/>` in the `cw-felt` filter (one line near the top of `<body>`).
+- Tested: headless check `[]`. Playwright with no console errors: 1 player on an iPhone 13, at 1280×800 and at 1920×1080 won level 1 by tapping, opened the map, closed it with Escape (focus returned), and picked level 8 from it. Also opened both Grown-ups tips and checked the touch icon. A 3-player relay (set up by tapping from a first launch) was built, run and won on an iPhone 13 and at 1280×800. Screenshots checked: play, map, Grown-ups tips, TV size, setup with the focus ring, and the icon.
+
+**Stage 7: Free build sandbox.** Suggested model: Opus 5.5. **Check-in needed (a new mode).**
+- From PLAN v2: a "free build" board with no goal, for creativity. Questions to ask upfront, with mock-ups: how to get there (a button on the map or in the header?), board size, which parts and how many (all, unlimited?), whether the treat can be dropped from anywhere, whether builds are saved (one slot or several), and whether it works in a relay game or only from a menu.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage 7. Ask the big-change questions in one batch first (with a mock-up page), then build, test with the headless check and a Playwright run, update NEXT.md, commit and push to main."
+
+**Later (from PLAN, each needs a check-in):** a level editor with share codes, and weekly family challenge levels.
 
 **Any time: wording tweaks.** Suggested model: Haiku 5.5 (small, mechanical edits). Tell it which texts from "Proposed" to change.
 
