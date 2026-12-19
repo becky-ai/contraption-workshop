@@ -1153,6 +1153,207 @@ const LEVELS = [
   },
 ];
 
+// Grown-up levels (1 player who picked Grown-up; asked for by the user): harder, like the grown-up relay sections.
+// Every way to solve one needs 5 or more parts, 2+ tricky part types work together, and the tray has decoys.
+const GROWN_LEVELS = [
+  {
+    name: "Ramp and hop",
+    intro: "Grown-up levels! Every one needs 5 or more parts, and not every part in the tray is needed.",
+    grid: [
+      "D######.",
+      "...###..",
+      ".....###",
+      "#.....B.",
+      "####.###",
+      "###..###",
+    ],
+    trays: { p1: { chuteR: 4, chuteL: 1, spring: 1, trampR: 1, beltR: 1 } },
+    solution: [{ x: 0, y: 1, part: "chuteR" }, { x: 1, y: 2, part: "beltR" }, { x: 2, y: 2, part: "chuteR" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 5, part: "trampR" }],
+  },
+  {
+    name: "Back and forth",
+    grid: [
+      "#####..D",
+      "##....#.",
+      ".B....#.",
+      "###.#.##",
+      "#######.",
+      "#######.",
+    ],
+    trays: { p1: { chuteL: 3, trampR: 1, trampL: 1, beltR: 1, beltL: 2 } },
+    solution: [{ x: 7, y: 2, part: "trampL" }, { x: 5, y: 1, part: "chuteL" }, { x: 4, y: 2, part: "beltL" }, { x: 3, y: 2, part: "beltL" }, { x: 2, y: 2, part: "chuteL" }],
+  },
+  {
+    name: "Corner pocket",
+    grid: [
+      "#######D",
+      "######..",
+      "##...#.#",
+      "##.#...#",
+      "#..#...#",
+      "#B###.##",
+    ],
+    trays: { p1: { chuteL: 4, trampR: 1, trampL: 1, beltL: 2 } },
+    solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 3, part: "chuteL" }, { x: 5, y: 4, part: "beltL" }, { x: 4, y: 4, part: "trampL" }, { x: 2, y: 4, part: "chuteL" }],
+  },
+  {
+    name: "Key first",
+    grid: [
+      "#######D",
+      "#######.",
+      "####....",
+      "###..#..",
+      ".##G##.#",
+      ".##.B###",
+    ],
+    trays: { p1: { chuteR: 1, chuteL: 2, trampL: 3, key: 1 } },
+    solution: [{ x: 7, y: 1, part: "key" }, { x: 7, y: 2, part: "chuteL" }, { x: 6, y: 4, part: "trampL" }, { x: 4, y: 3, part: "chuteL" }, { x: 3, y: 5, part: "chuteR" }],
+  },
+  {
+    name: "Blown off course",
+    grid: [
+      ".D...###",
+      "#..#.###",
+      ".###.###",
+      "###...#.",
+      "##.....#",
+      "###.##.B",
+    ],
+    trays: { p1: { chuteR: 2, chuteL: 1, trampR: 1, trampL: 1, fanR: 1, fanL: 1 } },
+    solution: [{ x: 0, y: 0, part: "fanR" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampR" }, { x: 5, y: 4, part: "chuteR" }, { x: 6, y: 5, part: "chuteR" }],
+  },
+  {
+    name: "Belts and bounces",
+    grid: [
+      "D###.###",
+      "..######",
+      "...##B##",
+      "##....#.",
+      "##..#..#",
+      "##..####",
+    ],
+    trays: { p1: { chuteR: 1, trampR: 1, trampL: 1, fanR: 1, fanL: 1, beltR: 2 } },
+    solution: [{ x: 0, y: 2, part: "beltR" }, { x: 1, y: 2, part: "chuteR" }, { x: 2, y: 4, part: "beltR" }, { x: 3, y: 5, part: "trampR" }, { x: 5, y: 4, part: "trampL" }],
+  },
+  {
+    name: "Long way down",
+    grid: [
+      "##D##.##",
+      ".#.####.",
+      ".#..#.##",
+      "#.....##",
+      "###...G#",
+      "#.####B#",
+    ],
+    trays: { p1: { chuteR: 5, trampR: 1, beltR: 1, key: 1 } },
+    solution: [{ x: 2, y: 1, part: "key" }, { x: 2, y: 2, part: "chuteR" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 4, part: "beltR" }, { x: 5, y: 4, part: "chuteR" }],
+  },
+  {
+    name: "Up for the key",
+    grid: [
+      "####D###",
+      "###...##",
+      "###...##",
+      "###.#.G.",
+      "#####..B",
+      "###.##..",
+    ],
+    trays: { p1: { chuteR: 2, chuteL: 3, trampR: 1, trampL: 2, fanL: 1, key: 1 } },
+    solution: [{ x: 4, y: 2, part: "chuteL" }, { x: 3, y: 3, part: "trampR" }, { x: 5, y: 2, part: "key" }, { x: 5, y: 3, part: "chuteR" }, { x: 6, y: 4, part: "chuteR" }],
+  },
+  {
+    name: "Hop in the breeze",
+    grid: [
+      "#######D",
+      "#.......",
+      "#.##....",
+      "B..#.#.#",
+      "#####..#",
+      "#.###...",
+    ],
+    trays: { p1: { chuteL: 1, spring: 1, trampL: 2, fanL: 3, beltR: 1, beltL: 1 } },
+    solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 4, part: "trampL" }, { x: 4, y: 3, part: "trampL" }, { x: 5, y: 1, part: "fanL" }, { x: 1, y: 3, part: "fanL" }],
+  },
+  {
+    name: "Locked cellar",
+    grid: [
+      "#####D##",
+      "##.##..#",
+      "BG....##",
+      ".#...###",
+      "##.#####",
+      "########",
+    ],
+    trays: { p1: { chuteR: 1, chuteL: 1, spring: 1, trampR: 1, trampL: 1, fanR: 1, beltL: 2, key: 1 } },
+    solution: [{ x: 5, y: 1, part: "key" }, { x: 5, y: 2, part: "chuteL" }, { x: 4, y: 3, part: "beltL" }, { x: 3, y: 3, part: "beltL" }, { x: 2, y: 4, part: "trampL" }],
+  },
+  {
+    name: "Gale and gate",
+    grid: [
+      "#D....##",
+      "#..#..##",
+      "#...#.##",
+      "#.##.GB#",
+      "#.#...##",
+      "####.###",
+    ],
+    trays: { p1: { chuteR: 4, chuteL: 2, spring: 1, trampR: 2, fanR: 1, key: 1 } },
+    solution: [{ x: 1, y: 1, part: "chuteR" }, { x: 2, y: 2, part: "trampR" }, { x: 4, y: 1, part: "chuteR" }, { x: 5, y: 2, part: "key" }, { x: 4, y: 3, part: "fanR" }],
+  },
+  {
+    name: "Windy key",
+    grid: [
+      ".#####D#",
+      ".##.....",
+      "##..##.#",
+      ".#.##..#",
+      "#G..#.##",
+      "B.#.#..#",
+    ],
+    trays: { p1: { chuteR: 1, chuteL: 6, fanL: 2, key: 1 } },
+    solution: [{ x: 7, y: 1, part: "fanL" }, { x: 3, y: 2, part: "chuteL" }, { x: 2, y: 3, part: "key" }, { x: 2, y: 4, part: "chuteL" }, { x: 1, y: 5, part: "chuteL" }],
+  },
+  {
+    name: "Switchback",
+    grid: [
+      "#####.D.",
+      "..##....",
+      "......#.",
+      "#..#.##.",
+      "...B.##.",
+      "#####.##",
+    ],
+    trays: { p1: { chuteR: 2, trampR: 1, trampL: 2, fanR: 1, beltR: 2, beltL: 1 } },
+    solution: [{ x: 6, y: 1, part: "beltR" }, { x: 7, y: 2, part: "trampL" }, { x: 5, y: 2, part: "beltL" }, { x: 4, y: 4, part: "trampL" }, { x: 2, y: 4, part: "fanR" }],
+  },
+  {
+    name: "Only one way",
+    grid: [
+      "D#######",
+      ".####.##",
+      "..#.####",
+      ".......#",
+      "##....B#",
+      ".#..####",
+    ],
+    trays: { p1: { chuteR: 1, chuteL: 1, trampR: 4, trampL: 1, beltR: 2 } },
+    solution: [{ x: 0, y: 3, part: "beltR" }, { x: 1, y: 3, part: "chuteR" }, { x: 2, y: 5, part: "trampR" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampR" }, { x: 5, y: 4, part: "beltR" }],
+  },
+  {
+    name: "Grand finale",
+    grid: [
+      "D...####",
+      "..#....#",
+      "#.##.#.#",
+      "####...#",
+      "####.G##",
+      "#####.B#",
+    ],
+    trays: { p1: { chuteR: 3, chuteL: 2, trampR: 3, beltR: 1, key: 1 } },
+    solution: [{ x: 0, y: 1, part: "beltR" }, { x: 1, y: 2, part: "trampR" }, { x: 3, y: 1, part: "chuteR" }, { x: 4, y: 2, part: "key" }, { x: 4, y: 3, part: "chuteR" }, { x: 5, y: 5, part: "chuteR" }],
+  },
+];
+
 const PART_NAMES = {
   chuteR: "chute →", chuteL: "chute ←", spring: "spring",
   trampR: "trampoline →", trampL: "trampoline ←", fanR: "fan →", fanL: "fan ←",
@@ -1654,9 +1855,31 @@ function checkLevels() {
       checkOne(withBowl(lv, x, y), `${name} spot ${x},${y}`, problems);
     }
   });
+  checkGrownLevels(problems);
   checkSections(problems);
   checkWorkshop(problems);
   return problems;
+}
+
+// Grown-up levels (1 player): the known solution works, and they follow the grown-up section rules (every way needs
+// 5+ parts, 2+ tricky part types together, a decoy in the tray). Names are unique across every level and section.
+function checkGrownLevels(problems) {
+  const names = new Set(LEVELS.map(lv => lv.name));
+  GROWN_LEVELS.forEach((lv, i) => {
+    const name = `grown-up level ${i + 1} '${lv.name}'`;
+    if (names.has(lv.name)) problems.push(`${name}: the name is used twice`);
+    names.add(lv.name);
+    if (lv.grid.length !== 6 || lv.grid.some(row => row.length !== 8)) problems.push(`${name}: should be 8×6`);
+    checkOne(lv, name, problems);
+    const shortest = Math.min(...findSolutions(lv).map(s => s.length));
+    if (shortest < 5) problems.push(`${name}: can be done with only ${shortest} parts (grown-ups need 5+)`);
+    const types = new Set(lv.solution.map(p => TRICKY[p.part]).filter(Boolean));
+    if (types.size < 2) problems.push(`${name}: needs 2+ tricky part types together`);
+    const total = Object.values(lv.trays.p1).reduce((a, b) => a + b, 0);
+    if (total <= lv.solution.length) problems.push(`${name}: needs a decoy part in the tray`);
+  });
+  for (const role of ["kid", "grown"]) for (const kind of ["middle", "final"]) for (const sec of SECTIONS[role][kind])
+    if (GROWN_LEVELS.some(lv => lv.name === sec.name)) problems.push(`grown-up level '${sec.name}': a relay section has the same name`);
 }
 
 function checkSections(problems) {
@@ -1841,7 +2064,7 @@ function checkWorkshop(problems) {
   if (ratePuzzle(ws.map(r => r.replace("B", ".")), []).reason !== "bowl") problems.push("workshop: no bowl not reported");
 }
 
-if (typeof module !== "undefined") module.exports = { LEVELS, SECTIONS, simulate, simulateRelay, buildRelay, mirror, sectionLevel, entryCol, exitCol, checkLevels, soloLevel, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES, ratePuzzle, encodePuzzle, decodePuzzle, emptyWorkshopGrid, workshopLevel, WORKSHOP_SAMPLES };
+if (typeof module !== "undefined") module.exports = { LEVELS, GROWN_LEVELS, SECTIONS, simulate, simulateRelay, buildRelay, mirror, sectionLevel, entryCol, exitCol, checkLevels, soloLevel, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES, ratePuzzle, encodePuzzle, decodePuzzle, emptyWorkshopGrid, workshopLevel, WORKSHOP_SAMPLES };
 </script>
 
 <script>
@@ -2311,6 +2534,13 @@ function rawPartSVG(part, fill, stroke) {
 }
 
 let levelIndex = 0;
+// 1 player: a kid plays LEVELS and a grown-up plays GROWN_LEVELS (asked for by the user). Each set keeps its own place.
+let soloLevels = LEVELS;
+const currentKey = () => soloLevels === GROWN_LEVELS ? "currentGrown" : "current";
+function useSoloLevels() {
+  soloLevels = PLAYERS.p1.grown ? GROWN_LEVELS : LEVELS;
+  levelIndex = Math.max(0, soloLevels.findIndex(lv => lv.name === progress[currentKey()]));
+}
 let level = LEVELS[0];   // on a pick-the-bowl level: the level with "?" spots until a bowl is picked, then withBowl()
 const board = document.getElementById("board");
 const traysEl = document.getElementById("trays");
@@ -2333,7 +2563,7 @@ function pickPrompt() {
 
 function pickBowl(x, y) {
   if (timer || !awaitingPick()) return;
-  level = withBowl(soloLevel(LEVELS[levelIndex]), x, y);   // locked until Play again (chosen by the user)
+  level = withBowl(soloLevel(soloLevels[levelIndex]), x, y);   // locked until Play again (chosen by the user)
   buildBoard();
   drawParts();
   refreshTrays();
@@ -2342,18 +2572,18 @@ function pickBowl(x, y) {
 
 // ---- Progress: the current level and which levels are solved, by level name, in localStorage. ----
 const PROGRESS_KEY = "contraption-workshop.progress";
-// Saved shape: { current: "Step down", solved: ["Step down", ...] }
+// Saved shape: { current: "Step down", currentGrown: (a grown-up level's name), solved: ["Step down", ...] } (both sets)
 function loadProgress() {
   try {
     const p = JSON.parse(localStorage.getItem(PROGRESS_KEY));
-    return { current: p && p.current, solved: p && Array.isArray(p.solved) ? p.solved : [] };
-  } catch { return { current: null, solved: [] }; }
+    return { current: p && p.current, currentGrown: p && p.currentGrown, solved: p && Array.isArray(p.solved) ? p.solved : [] };
+  } catch { return { current: null, currentGrown: null, solved: [] }; }
 }
 let progress = loadProgress();
 function saveProgress() {
   try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch { /* private mode: just don't remember */ }
 }
-function isSolved(i) { return progress.solved.includes(LEVELS[i].name); }
+function isSolved(i) { return progress.solved.includes(soloLevels[i].name); }
 
 function remaining(owner, part) {
   if (wsEditing()) return Infinity;   // free build: as many as you like
@@ -3252,7 +3482,7 @@ function celebrate() {
     saveRelayProgress();
     saveRelayNow();   // a finished relay isn't resumed
   } else if (!isSolved(levelIndex)) {
-    progress.solved.push(LEVELS[levelIndex].name);
+    progress.solved.push(soloLevels[levelIndex].name);
     saveProgress();
     buildLevelButtons();
   }
@@ -3263,7 +3493,7 @@ function celebrate() {
     confetti += `<i class="${i % 3 ? "" : "round"}" style="left:${(i * 37) % 100}%; --y:${(i * 53) % 90}%; ` +
       `background:${colors[i % 5]}; animation-delay:${((i * 0.17) % 2.6).toFixed(2)}s"></i>`;
   }
-  const last = levelIndex === LEVELS.length - 1;
+  const last = levelIndex === soloLevels.length - 1;
   cel.innerHTML = `<div class="confetti">${confetti}</div>
     <div class="banner" role="status">🎉 You did it! 🎉<small></small></div>`;
   // "🐹 Ana and 🦄 Sam got the treat to the bowl" (chosen by the user). Names are typed in, so set as text.
@@ -3292,7 +3522,7 @@ document.getElementById("again").addEventListener("click", () => {
 document.getElementById("next").addEventListener("click", () => {
   if (workshop) return backToWorkshop();
   if (relay) return newRelay();
-  loadLevel(levelIndex === LEVELS.length - 1 ? 0 : levelIndex + 1);
+  loadLevel(levelIndex === soloLevels.length - 1 ? 0 : levelIndex + 1);
 });
 
 function reset() {
@@ -3492,7 +3722,7 @@ function go() {
 goBtn.addEventListener("click", go);
 resetBtn.addEventListener("click", reset);
 // Skip is always there (chosen in the plan). The level isn't marked solved, so it stays open to come back to.
-document.getElementById("skip").addEventListener("click", () => relay ? skipSection() : loadLevel(levelIndex === LEVELS.length - 1 ? 0 : levelIndex + 1));
+document.getElementById("skip").addEventListener("click", () => relay ? skipSection() : loadLevel(levelIndex === soloLevels.length - 1 ? 0 : levelIndex + 1));
 document.getElementById("done").addEventListener("click", turnDone);
 window.addEventListener("resize", () => { if (treatAt) placeTreat(treatAt.x, treatAt.y); });
 // ---- How-parts-work tip: shown once on the first visit, and again from the ? button. ----
@@ -3530,7 +3760,7 @@ tipEl.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Ta
 function buildLevelButtons() {
   const nav = document.getElementById("levels");
   nav.innerHTML = "";
-  const lv = LEVELS[levelIndex];
+  const lv = soloLevels[levelIndex];
   const map = document.createElement("button");
   map.className = "map-btn";
   // Screen readers hear "Level map: level 3, Step down, solved" (the visible words, plus the hidden .sr ones).
@@ -3550,18 +3780,20 @@ function buildLevelButtons() {
 
 // The first level with a part that no earlier level has gets that part's sticker on the map ("new part here").
 function newPartAt(i) {
-  const before = new Set(LEVELS.slice(0, i).flatMap(lv => Object.keys(soloTray(lv))));
-  return Object.keys(soloTray(LEVELS[i])).find(part => !before.has(part)) || null;
+  if (soloLevels !== LEVELS) return null;   // grown-up levels use every part from the start
+  const before = new Set(soloLevels.slice(0, i).flatMap(lv => Object.keys(soloTray(lv))));
+  return Object.keys(soloTray(soloLevels[i])).find(part => !before.has(part)) || null;
 }
 
 const mapEl = document.getElementById("map");
 let mapReturn = null;
 function showMap() {
   const stops = document.getElementById("map-stops");
-  const solvedN = LEVELS.filter((_, i) => isSolved(i)).length;
-  document.getElementById("map-count").textContent = `${solvedN} of ${LEVELS.length} solved. Tap a level to play it.`;
+  const solvedN = soloLevels.filter((_, i) => isSolved(i)).length;
+  document.getElementById("map-title").textContent = soloLevels === GROWN_LEVELS ? "🗺️ Grown-up levels" : "🗺️ Level map";
+  document.getElementById("map-count").textContent = `${solvedN} of ${soloLevels.length} solved. Tap a level to play it.`;
   stops.innerHTML = `<svg id="map-path" aria-hidden="true"></svg>`;
-  LEVELS.forEach((lv, i) => {
+  soloLevels.forEach((lv, i) => {
     const b = document.createElement("button");
     b.className = "stop" + (isSolved(i) ? " solved" : "");
     b.setAttribute("aria-current", i === levelIndex);
@@ -3623,9 +3855,9 @@ window.addEventListener("resize", layoutMap);
 function loadLevel(i) {
   stopRun();
   levelIndex = i;
-  level = soloLevel(LEVELS[i]);   // 1 player: every part in one tray
+  level = soloLevel(soloLevels[i]);   // 1 player: every part in one tray
   misses = 0;
-  progress.current = level.name;   // reopen here next time (chosen by the user)
+  progress[currentKey()] = level.name;   // reopen here next time (chosen by the user)
   saveProgress();
   placed = [];
   selected = null;
@@ -3929,6 +4161,7 @@ function startGame(resume) {
   relay = null;
   saveRelayNow();   // 1 player: no relay to carry on
   traysEl.hidden = false;
+  useSoloLevels();
   loadLevel(levelIndex);
 }
 
@@ -4367,7 +4600,7 @@ function openSetup() {
 
 // The caption under each card's Kid / Grown-up choice (proposed wording).
 function getsText(d, count) {
-  if (count === 1) return "Gets all the parts";
+  if (count === 1) return d.grown ? "Grown-up levels: harder!" : "Kid levels";
   return d.grown ? "Grown-up sections: harder!" : "Kid sections";
 }
 
@@ -4407,7 +4640,6 @@ function buildSetup() {
       <div class="themes" role="group" aria-label="Pick a board theme"></div>`;
     card.querySelector(".gets").textContent = getsText(d, draft.count);
     const roleRow = card.querySelector(".role-row");
-    roleRow.hidden = draft.count === 1;
     const showRole = () => {
       roleRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.role === "grown") === !!d.grown));
       card.querySelector(".gets").textContent = getsText(d, draft.count);
@@ -4577,8 +4809,7 @@ drawHomeIcon();
 
 const savedSetup = loadSetup();
 applySetup(savedSetup);
-const startAt = LEVELS.findIndex(lv => lv.name === progress.current);
-levelIndex = startAt === -1 ? 0 : startAt;
+useSoloLevels();
 if (savedSetup) {
   playersBtn.hidden = false;
   workshopBtn.hidden = false;
