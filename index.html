@@ -2206,15 +2206,14 @@ function partSVG(part, fill, stroke) {
 const CARD = "#c49a5a", CARD_DARK = "#9a733c", TAB = "#fff6df";
 const MIRROR = ` transform="matrix(-1 0 0 1 100 0)"`;
 const CHUTE_BODY = "M20 4 A30 8 0 0 0 80 4 V12 Q80 18 86 18 H100 V82 H52 Q20 82 20 50 Z";
-// The chute's pipe in front of the treat: felt body, stitch, the front of the cardboard rim and the arrow tab.
+// The chute's pipe in front of the treat: felt body, stitch and the front of the cardboard rim. No arrow tab: the
+// side opening shows which way it goes (asked for by the user).
 function chuteBody(fill, stroke, shadow) {
   const felt = `<path d="${CHUTE_BODY}" fill="${fill}" filter="url(#mw-felt)"/>`;
   return `<g class="body">${shadow ? `<g filter="url(#mw-shadow)">${felt}</g>` : felt}` +
     `<path d="M26 12 V50 Q26 76 52 76 H95 M74 12 Q74 24 86 24 H95" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" stroke-dasharray="4 3"/>` +
     `<path d="M20 4 A30 8 0 0 0 80 4" fill="none" stroke="${CARD}" stroke-width="5"/>` +
     `<path d="M22 6 l4 3 M32 10 l2 3 M44 11 l1 4 M56 11 l-1 4 M68 10 l-2 3 M78 6 l-4 3" stroke="${CARD_DARK}" stroke-width="1.2"/>` +
-    `<g transform="translate(25 50) rotate(-8) scale(1.2)"><rect width="26" height="18" rx="3" fill="${TAB}" stroke="${stroke}" stroke-opacity=".25"/>` +
-    `<path d="M7 4 v5 q0 4 4 4 h8 m-3.5 -3.5 l3.5 3.5 l-3.5 3.5" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>` +
     `<path class="flash" d="${CHUTE_BODY}" fill="#fff" opacity="0"/></g>`;
 }
 // The front layer drawn over the treat on the board (the same pipe again, without its shadow).
@@ -2272,7 +2271,7 @@ function machineSVG(part, fill, stroke) {
       `<g fill="none" stroke="${CARD}" stroke-width="1.6"><circle cx="32" cy="44" r="12.5"/><path d="M13 44 H51 M32 25 V63 M19 31 L45 57 M45 31 L19 57" stroke-opacity=".8"/></g>` +
       `<circle cx="32" cy="44" r="19" fill="none" stroke="${CARD}" stroke-width="3.5"/></g>` +
       `<g class="gust" fill="none" stroke="${TAB}" stroke-width="3" stroke-linecap="round" opacity=".75"><path d="M79 26 q8 -3 17 0"/><path d="M81 41 h18"/><path d="M79 56 q8 3 17 0"/></g>` +
-      tab(70, 77, 26, 18, right, 4, 1) + `</g></svg>`;
+      `</g></svg>`;   // no arrow tab: the gusts show which way it blows (asked for by the user)
   }
   if (part === "beltR" || part === "beltL") {
     // A felt tread looped round two card wheels along the top of its space (the treat rides its top edge), on a card stand.
