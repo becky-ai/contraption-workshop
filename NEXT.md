@@ -1,6 +1,6 @@
 # NEXT
 
-**Where we stopped:** stages 1–6 are done, plus the relay stages R1–R3. Stage 6 added the level map, home-screen and TV support, and an accessibility pass. **One job for the user:** turn on GitHub Pages (see "Stage 6" below; Claude can't do it from a cloud session). **Next up is stage 7** (free build sandbox, which needs a check-in first).
+**Where we stopped:** stages 1–6 are done, plus the relay stages R1–R3. Stage 6 added the level map, home-screen and TV support, and an accessibility pass. The game is live on GitHub Pages at https://becky-ai.github.io/contraption-workshop/. **Next up is stage 7** (free build sandbox, which needs a check-in first).
 
 ## Relay (R1, done; every choice below made by the user)
 **Why:** with separate trays on one shared puzzle, each player had to solve the whole puzzle before placing their first part.
@@ -178,7 +178,7 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - Tested: headless check `[]`. Playwright (laptop 1280×800, every new section and its mirror; iPhone 13, every new section): each forced relay started with the new section, was built by tapping trays and cells, reloaded half-way through turn 2 (same sections, turn and parts came back), finished, reloaded again before the big run (came back at "Run the whole relay ▶"), and won; then the saved relay was gone and a reload started a fresh relay. No console errors.
 
 **Stage 6: Hosting and polish. DONE.** Next up is stage 7.
-- **GitHub Pages: the user needs to turn it on** (the cloud session's proxy blocks that API call). On github.com go to the repo, then **Settings → Pages → Build and deployment**. Pick "Deploy from a branch", then **main** and **/ (root)**, and Save. After a minute or two the game is at **https://becky-ai.github.io/contraption-workshop/**. The repo is already public and holds no personal details, so this shares nothing new.
+- **GitHub Pages is on** (the user turned it on: Settings → Pages, "Deploy from a branch", **main**, **/ (root)**). The game is at **https://becky-ai.github.io/contraption-workshop/** and updates a minute or two after each push to main. The repo is already public and holds no personal details, so this shares nothing new.
 - **Add to Home Screen:** meta tags make it open full-screen with a navy status bar (`apple-mobile-web-app-capable`, `black-translucent`, `theme-color`), padding keeps it clear of the notch and round corners (`env(safe-area-inset-*)`), there's an SVG tab icon, and `drawHomeIcon()` draws the 180px touch icon on a canvas at load. There's still only one file. There's no web manifest or offline service worker, because both need extra files: Add to Home Screen works without them.
 - **Grown-ups panel:** two tips that open and close, home screen (iPad/iPhone, Android, and that the iOS home-screen copy keeps its own players and progress) and TV (HDMI, Chrome Cast…, AirPlay Screen Mirroring, Android Cast, casting lag, and Calmer motion if it stutters). The panel scrolls on small phones, and Tab cycles through the tips too.
 - **TV / big screens:** a media query for 1500×850 and up makes everything bigger (cells up to 130px). Checked at 1920×1080.
