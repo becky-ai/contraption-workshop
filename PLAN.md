@@ -48,10 +48,11 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 - Casting tips for the TV: big targets and readable text from across the room (done in stage 6)
 - Accessibility pass: large tap targets, readable fonts, no colour-only clues, reduced-motion option (done in stage 6)
 
-**v3 – lively look (chosen by the user; stages V1–V4 in NEXT.md)**
+**v3 – lively look (chosen by the user; stages V1–V4 in NEXT.md, all done)**
 - A lively treat (rolls, curves through chutes, arcs off springs, a faint trail) and a bigger but gentle celebration
 - Parts that react as the treat passes, companions that blink, watch the treat and cheer, and a craft-table scene around the board
 - Visual only: the simulation and its checks don't change, and Calmer motion switches it all off
+- Board themes (chosen by the user): each player picks a felt theme on setup (Workshop, Rainbow, Mystical, Space, Robotic, Ocean, Jungle, Sweets); relay sections show their builder's theme, with themed walls
 
 **Later ideas**
 - A level editor so the girls can design puzzles for each other and for you, with a share code so others can play them (done in stage 7: "Make a puzzle" in the workshop, with Check, an Easy / Medium / Tricky rating, a handover, and share codes and links)
