@@ -284,6 +284,14 @@
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
+  /* Drag and drop: tray parts and placed parts don't scroll the page when pressed, so they can be dragged. */
+  .tray-part, .cell.has-part, .cell.movable { touch-action: none; -webkit-touch-callout: none; }
+  #drag-ghost { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; display: flex; align-items: center; justify-content: center;
+    filter: drop-shadow(0 8px 6px rgba(0,0,0,0.3)); transition: opacity 0.15s; }
+  #drag-ghost svg { width: 92%; height: 92%; display: block; rotate: var(--tilt, 0deg); }
+  #drag-ghost.going-back { opacity: 0.55; }
+  .cell.lifted > *, .tray-part.lifted svg, .cell.wall.lifted, .cell.door.lifted { opacity: 0.3; }
+  .cell.drop-ok { outline: 4px dashed var(--go); outline-offset: -6px; background-color: rgba(255, 209, 102, 0.3); }
   .tray-part.selected { border-color: var(--pcd); box-shadow: 0 0 0 4px var(--pc); transform: translateY(-2px); }
   .tray-part:disabled { opacity: 0.35; }
   .tray-part .count {
@@ -2229,9 +2237,10 @@ function buildBoard() {
       if (isEmpty || editable) c.addEventListener("click", () => tapCell(x, y));
       if (editable) {   // the workshop: walls, doors, the dropper and bowls can be moved or taken back
         const what = { "#": "Wall", G: "Door", D: "The dropper", B: "A bowl" }[ch];
-        if (what) c.setAttribute("aria-label", `${what}. Tap to ${ch === "D" || ch === "B" ? "move it" : "take it back"}.`);
+        if (what) c.setAttribute("aria-label", `${what}. Tap to ${ch === "D" || ch === "B" ? "move it" : "take it back"}, or drag it.`);
         c.removeAttribute("role");
         if (carry && carry.x === x && carry.y === y) c.classList.add("carry");
+        if ("#GDB".includes(ch)) c.classList.add("movable");
       }
       if (isSpot) {
         c.textContent = "?";
@@ -2264,7 +2273,7 @@ function drawParts() {
     c.innerHTML = p ? partSVG(p.part, PLAYERS[p.owner].color, PLAYERS[p.owner].dark) : "";
     c.style.setProperty("--tilt", tiltAt(+c.dataset.x, +c.dataset.y));
     c.setAttribute("aria-label", p
-      ? `${PART_NAMES[p.part]} from ${trayLabel(p.owner)}. Tap to take it back.`
+      ? `${PART_NAMES[p.part]} from ${trayLabel(p.owner)}. Tap to take it back, or drag it to move it.`
       : `Empty space ${+c.dataset.x + 1}, ${+c.dataset.y + 1}`);
   });
   drawWind();
@@ -2312,7 +2321,7 @@ function buildTrays() {
         selected = selected && selected.owner === owner && selected.part === part ? null : { owner, part };
         refreshTrays();
         if (selected) wobble(b);
-        if (selected) say(`Now tap a space for the ${thingName(part)}.`);
+        if (selected) say(`Now tap a space for the ${thingName(part)}, or drag it there.`);
         else say("");
       });
       box.querySelector(".tray-parts").appendChild(b);
@@ -2352,7 +2361,7 @@ function tapCell(x, y) {
     placed.push({ x, y, part: selected.part, owner: selected.owner });
     blip("place");
   } else {
-    say("Pick a part from a tray first, then tap here.");
+    say("Pick a part from a tray and tap here, or drag one here.");
     return;
   }
   if (relay) { relay.tested = false; saveRelayNow(); }   // changed: test it again before passing it on
@@ -2362,6 +2371,153 @@ function tapCell(x, y) {
   if (back) wobble(traysEl.querySelector(`.tray-part[data-owner="${back.owner}"][data-part="${back.part}"]`));
   else wobble(cellEl(x, y));
 }
+
+// ---- Drag and drop (asked for by the user). Drag a part from a tray onto an empty space, drag a placed part to
+// another space, or drag it off the board to put it back in the tray. In the workshop, walls, doors, the dropper and
+// bowls drag the same way (off the board takes a wall, door or bowl away; the dropper goes back). Tapping still works
+// as before: a press only becomes a drag once it has moved DRAG_START pixels.
+const DRAG_START = 8;
+let drag = null;            // { src, id, startX, startY, started, touch, ghost, over, off }
+let swallowClick = false;   // the click that some browsers send after a drag ends
+
+function canDrag() {
+  return !timer && !awaitingPick() && (!relay || relay.phase === "build") && document.getElementById("celebrate").hidden;
+}
+function partAtCell(x, y) { return placed.find(p => p.x === x && p.y === y); }
+
+// What a press could pick up: a tray part, a placed part, or (in the workshop) a wall, door, dropper or bowl.
+function dragSource(target) {
+  const t = target.closest && target.closest(".tray-part, .cell");
+  if (!t) return null;
+  if (t.classList.contains("tray-part")) return t.disabled ? null : { from: "tray", owner: t.dataset.owner, part: t.dataset.part, el: t };
+  if (!board.contains(t) || t.dataset.x === undefined) return null;
+  const x = +t.dataset.x, y = +t.dataset.y;
+  if (partAtCell(x, y)) return { from: "board", x, y, el: t };
+  if (wsEditing() && "#GDB".includes(level.grid[y][x])) return { from: "tile", kind: level.grid[y][x], x, y, el: t };
+  return null;
+}
+
+function ghostHTML(src) {
+  if (src.from === "tray") return TILE_CHARS[src.part] ? tileSVG(src.part) : partSVG(src.part, PLAYERS[src.owner].color, PLAYERS[src.owner].dark);
+  if (src.from === "board") { const p = partAtCell(src.x, src.y); return partSVG(p.part, PLAYERS[p.owner].color, PLAYERS[p.owner].dark); }
+  return src.kind === "D" ? DROPPER_SVG : tileSVG({ "#": "wall", G: "door", B: "bowl" }[src.kind]);
+}
+
+// Can the thing being dragged go on this cell? Only an empty space (or back where it came from).
+function dropOk(src, x, y) {
+  if (src.from !== "tray" && src.x === x && src.y === y) return true;
+  return level.grid[y][x] === "." && !partAtCell(x, y);
+}
+
+function startDrag() {
+  const src = drag.src, size = board.querySelector(".cell").offsetWidth;
+  drag.started = true;
+  if (carry) { carry = null; board.querySelectorAll(".cell.carry").forEach(c => c.classList.remove("carry")); }
+  const g = document.createElement("div");
+  g.id = "drag-ghost";
+  g.setAttribute("aria-hidden", "true");
+  g.style.width = g.style.height = size + "px";
+  g.style.setProperty("--tilt", src.el.style.getPropertyValue("--tilt") || "0deg");
+  g.innerHTML = ghostHTML(src);
+  document.body.appendChild(g);
+  drag.ghost = g;
+  drag.lift = drag.touch ? size * 0.55 : 0;   // on a touch screen the part floats just above the finger, so it stays in sight
+  src.el.classList.add("lifted");
+}
+
+function moveGhost(px, py) {
+  const g = drag.ghost, w = g.offsetWidth, x = px, y = py - drag.lift;
+  g.style.transform = `translate(${x - w / 2}px, ${y - w / 2}px) scale(1.1)`;
+  const hit = document.elementFromPoint(x, y), cell = hit && hit.closest(".cell");
+  const r = board.getBoundingClientRect();
+  drag.off = x < r.left || x > r.right || y < r.top || y > r.bottom;
+  let over = null;
+  if (cell && board.contains(cell) && cell.dataset.x !== undefined) {
+    const cx = +cell.dataset.x, cy = +cell.dataset.y;
+    if (dropOk(drag.src, cx, cy)) over = { x: cx, y: cy };
+  }
+  if (!drag.over || !over || drag.over.x !== over.x || drag.over.y !== over.y) {
+    board.querySelectorAll(".cell.drop-ok").forEach(c => c.classList.remove("drop-ok"));
+    if (over) cellEl(over.x, over.y).classList.add("drop-ok");
+  }
+  drag.over = over;
+  g.classList.toggle("going-back", drag.off && drag.src.from !== "tray" && drag.src.kind !== "D");
+}
+
+function endDrag(commit) {
+  const d = drag;
+  drag = null;
+  if (!d || !d.started) return;   // just a tap: its click does the rest
+  swallowClick = true;
+  setTimeout(() => { swallowClick = false; }, 0);   // that click comes straight after pointerup, before any timer
+  d.ghost.remove();
+  d.src.el.classList.remove("lifted");
+  board.querySelectorAll(".cell.drop-ok").forEach(c => c.classList.remove("drop-ok"));
+  if (commit && canDrag()) dropDragged(d.src, d.over, d.off);
+}
+
+// After parts change: a relay section has to be tested again, and a workshop board is saved.
+function partsChanged() {
+  if (wsEditing()) saveBoards();
+  else if (relay) { relay.tested = false; saveRelayNow(); }
+  reset();
+  drawParts();
+  refreshTrays();
+}
+
+function dropDragged(src, over, off) {
+  const g = level.grid.map(r => [...r]);
+  const trayBtn = (owner, part) => traysEl.querySelector(`.tray-part[data-part="${part}"]` + (wsEditing() ? "" : `[data-owner="${owner}"]`));
+  if (src.from === "tray") {
+    if (!over) { if (!off) say("Drop it on an empty space."); return; }
+    if (TILE_CHARS[src.part]) { g[over.y][over.x] = TILE_CHARS[src.part]; commitGrid(g); }
+    else { placed.push({ x: over.x, y: over.y, part: src.part, owner: src.owner }); partsChanged(); }
+  } else if (src.from === "board") {
+    const p = partAtCell(src.x, src.y);
+    if (over) {
+      if (over.x === src.x && over.y === src.y) return;
+      p.x = over.x; p.y = over.y;
+      partsChanged();
+    } else if (off) {   // off the board: back in the tray
+      placed.splice(placed.indexOf(p), 1);
+      partsChanged();
+      wobble(trayBtn(p.owner, p.part));
+      return;
+    } else return;   // on a space that's taken: it goes back where it was
+  } else {
+    if (over) {
+      if (over.x === src.x && over.y === src.y) return;
+      g[src.y][src.x] = "."; g[over.y][over.x] = src.kind;
+      commitGrid(g);
+    } else if (off && src.kind !== "D") {   // walls, doors and bowls can be taken away; the dropper always stays
+      g[src.y][src.x] = ".";
+      commitGrid(g);
+      wobble(trayBtn(null, { "#": "wall", G: "door", B: "bowl" }[src.kind]));
+      return;
+    } else return;
+  }
+  blip("place");
+  wobble(cellEl(over.x, over.y));
+}
+
+document.addEventListener("pointerdown", e => {
+  if (drag || (e.pointerType === "mouse" && e.button !== 0) || !canDrag()) return;
+  const src = dragSource(e.target);
+  if (src) drag = { src, id: e.pointerId, startX: e.clientX, startY: e.clientY, started: false, touch: e.pointerType !== "mouse" };
+});
+window.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.started) {
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < DRAG_START) return;
+    if (!canDrag()) { drag = null; return; }
+    startDrag();
+  }
+  e.preventDefault();
+  moveGhost(e.clientX, e.clientY);
+}, { passive: false });
+window.addEventListener("pointerup", e => { if (drag && e.pointerId === drag.id) endDrag(true); });
+window.addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.id) endDrag(false); });
+document.addEventListener("click", e => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
 function cellEl(x, y) { return board.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`); }
 
