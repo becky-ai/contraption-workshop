@@ -138,6 +138,7 @@
     background-image: var(--wall-deco, none); background-size: 100% 100%;
   }
   .cell.dropper, .cell.bowl { border: none; background: transparent; position: relative; }
+  .cell.dropper { cursor: pointer; }
   .cell.dropper svg, .cell.bowl svg { width: 100%; height: 100%; display: block; }
   /* The ⭐ player's companion waits in the bowl (chosen by the user), peeking over the paper bowl. */
   .cell.bowl .companion { position: absolute; left: 8%; top: -2%; width: 84%; height: 84%; }
@@ -2226,20 +2227,26 @@ function buildBoard() {
   level.grid.forEach((row, y) => {
     [...row].forEach((ch, x) => {
       const isEmpty = ch === ".", isSpot = ch === "?", editable = wsEditing() && !isEmpty;
-      const c = document.createElement(isEmpty || isSpot || editable ? "button" : "div");
+      const isDropper = ch === "D";   // tapping the dropper drops the treat, like GO (asked for by the user)
+      const c = document.createElement(isEmpty || isSpot || editable || isDropper ? "button" : "div");
       c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : ch === "G" ? " door" : isSpot ? " spot" : " empty");
       if (ch === "G") { c.innerHTML = `<span class="leaf" aria-hidden="true"></span><span class="lock" aria-hidden="true">🔒</span>`; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Locked door. The treat needs the key."); }
       if (ch === "D" && relay && relay.showing > 0) {
         c.classList.add("from-above");
-        c.innerHTML = HOLE_IN_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Where the treat drops in from the section before");
-      } else if (ch === "D") { c.innerHTML = DROPPER_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "The dropper, where the treat starts"); }
+        c.innerHTML = HOLE_IN_SVG; c.setAttribute("aria-label", "Where the treat drops in from the section before. Tap to drop the treat.");
+      } else if (ch === "D") { c.innerHTML = DROPPER_SVG; c.setAttribute("aria-label", "The dropper. Tap to drop the treat."); }
       if (ch === "E") { c.className = "cell exit"; c.innerHTML = HOLE_OUT_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "The hole down to the next section"); }
       if (ch === "B") { c.innerHTML = bowlHTML(); c.setAttribute("role", "img"); c.setAttribute("aria-label", bowlLabel()); }
       c.dataset.x = x; c.dataset.y = y;
-      if (isEmpty || editable) c.addEventListener("click", () => tapCell(x, y));
+      if (isDropper) c.addEventListener("click", e => {
+        // In the workshop the dropper moves by dragging; from the keyboard (no pointer: detail 0) Enter still picks it up to move.
+        if (wsEditing() && (e.detail === 0 || carry)) return tapCell(x, y);
+        if (!goBtn.disabled && !goBtn.hidden) go();
+      });
+      else if (isEmpty || editable) c.addEventListener("click", () => tapCell(x, y));
       if (editable) {   // the workshop: walls, doors, the dropper and bowls can be moved or taken back
         const what = { "#": "Wall", G: "Door", D: "The dropper", B: "A bowl" }[ch];
-        if (what) c.setAttribute("aria-label", `${what}. Tap to ${ch === "D" || ch === "B" ? "move it" : "take it back"}, or drag it.`);
+        if (what) c.setAttribute("aria-label", ch === "D" ? "The dropper. Tap to drop the treat, or drag it to move it." : `${what}. Tap to ${ch === "B" ? "move it" : "take it back"}, or drag it.`);
         c.removeAttribute("role");
         if (carry && carry.x === x && carry.y === y) c.classList.add("carry");
         if ("#GDB".includes(ch)) c.classList.add("movable");
@@ -3653,7 +3660,7 @@ workshopBtn.addEventListener("click", () => workshop ? startGame(true) : openWor
 function wsIntro() {
   return workshop.mode === "make"
     ? "Make a puzzle! Build it so the treat reaches a bowl, then press Check ✓. Your parts get hidden, for the next player to put back."
-    : "Free build! Put anything anywhere. Tap the dropper or a bowl to move it, then press GO.";
+    : "Free build! Put anything anywhere. Drag the dropper or a bowl to move it, then tap the dropper or press GO.";
 }
 function loadSlot(slot) {
   const mode = workshop.mode === "solve" ? "make" : workshop.mode;
