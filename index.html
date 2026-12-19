@@ -103,7 +103,7 @@
     gap: 3px;
     padding: 12px;
     background-color: var(--felt);
-    background-image: var(--felt-texture);
+    background-image: var(--felt-texture), var(--theme-texture, none);
     border-radius: 14px;
     clip-path: var(--torn-board);
     position: relative;
@@ -130,6 +130,7 @@
     border: 2px solid var(--card-wall-edge);
     box-shadow: inset 0 5px 0 var(--card-wall-top), 0 3px 0 rgba(0, 0, 0, 0.25);
     border-radius: 6px;
+    background-image: var(--wall-deco, none); background-size: 100% 100%;
   }
   .cell.dropper, .cell.bowl { border: none; background: transparent; position: relative; }
   .cell.dropper svg, .cell.bowl svg { width: 100%; height: 100%; display: block; }
@@ -407,6 +408,20 @@
   }
   .companions button .companion { width: 44px; height: 44px; }
   .companions button[aria-pressed="true"] { border-color: var(--pcd); box-shadow: 0 0 0 4px var(--pc); }
+  /* Board themes (chosen by the user): each player picks the felt their board or relay section is made of. */
+  .themes-label { font-weight: bold; font-size: 17px; margin: 0 0 -4px; }
+  .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .themes button {
+    min-height: 72px; font: inherit; font-size: 13px; color: var(--card-ink); padding: 4px 2px;
+    background: #fff; border: 3px solid var(--line); border-radius: 12px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  }
+  .themes .swatch {
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background-color: var(--sw); background-image: var(--swt); border: 2px dashed rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 0 2px var(--sw);
+  }
+  .themes button[aria-pressed="true"] { border-color: var(--pcd); box-shadow: 0 0 0 4px var(--pc); }
   #setup-done {
     min-height: 56px; padding: 0 24px; border: none; border-radius: 14px; cursor: pointer;
     font: inherit; font-size: 22px; font-weight: bold;
@@ -1776,8 +1791,72 @@ const COMPANIONS = {
   puppy: { emoji: "🐶", name: "Puppy" },
   cat: { emoji: "🐱", name: "Cat" },
 };
+// Board themes (chosen by the user: 8 themes, still pictures, picked on each setup card). Only the felt board changes;
+// parts, the treat, dropper, bowl and trays look the same in every theme. Walls are themed only in relay sections
+// (chosen by the user, so single-player boards don't get busy). Patterns are faint, so stickers and wind arrows stay clear.
+const THEMES = {
+  workshop: { name: "Workshop", icon: "🛠️", felt: "#3a7d8a", pattern: "" },
+  rainbow: { name: "Rainbow", icon: "🌈", felt: "#565c9e",
+    pattern: `<g fill='none' stroke-width='4' opacity='.3'><path d='M10 62 a30 30 0 0 1 60 0' stroke='#ff8a8a'/><path d='M16 62 a24 24 0 0 1 48 0' stroke='#ffd27a'/><path d='M22 62 a18 18 0 0 1 36 0' stroke='#8fe08f'/><path d='M28 62 a12 12 0 0 1 24 0' stroke='#8fd0ff'/></g>` +
+      `<g fill='#fff' opacity='.28'><circle cx='92' cy='100' r='3'/><circle cx='102' cy='26' r='2'/><circle cx='30' cy='104' r='2'/></g>`,
+    wall: { bg: "#c6a0d8", top: "#ddc0ea", edge: "#8a64a0",
+      deco: `<rect x='0' y='16' width='100' height='8' fill='#ff8a8a'/><rect x='0' y='24' width='100' height='8' fill='#ffd27a'/><rect x='0' y='32' width='100' height='8' fill='#8fe08f'/><rect x='0' y='40' width='100' height='8' fill='#8fd0ff'/>` } },
+  mystical: { name: "Mystical", icon: "🔮", felt: "#5b3b7c",
+    pattern: `<g fill='#e9dcff' opacity='.3'><path d='M30 18 a12 12 0 1 0 10 18 a10 10 0 1 1 -10 -18 Z'/><path d='M90 70 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z'/><path d='M24 92 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z'/><circle cx='100' cy='20' r='2'/><circle cx='60' cy='56' r='1.6'/></g>`,
+    wall: { bg: "#7d55b0", top: "#a07cd0", edge: "#4f3275",
+      deco: `<g fill='#fff' opacity='.28'><path d='M10 100 L32 24 L48 100 Z'/><path d='M52 100 L70 40 L90 100 Z'/></g>` } },
+  space: { name: "Space", icon: "🚀", felt: "#262a5c",
+    pattern: `<g fill='#fff' opacity='.45'><circle cx='14' cy='20' r='1.6'/><circle cx='70' cy='12' r='1.1'/><circle cx='104' cy='48' r='1.6'/><circle cx='40' cy='64' r='1.1'/><circle cx='86' cy='96' r='1.3'/><circle cx='20' cy='104' r='1.1'/></g>` +
+      `<g fill='#ffe9a8' opacity='.35'><path d='M58 84 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 Z'/><path d='M100 14 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5 Z'/></g>`,
+    wall: { bg: "#8d8f9c", top: "#aeb0bb", edge: "#5d5f6c",
+      deco: `<g fill='#000' opacity='.2'><circle cx='30' cy='40' r='12'/><circle cx='70' cy='70' r='9'/><circle cx='72' cy='30' r='5'/><circle cx='28' cy='80' r='5'/></g>` } },
+  robotic: { name: "Robotic", icon: "🤖", felt: "#4b6074",
+    pattern: `<g fill='#fff' opacity='.2'>${[0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => `<circle cx='${15 + i * 30}' cy='${15 + j * 30}' r='1.6'/>`).join("")).join("")}</g>` +
+      `<g fill='none' stroke='#fff' stroke-width='3' opacity='.18'><circle cx='75' cy='45' r='9'/><path d='M75 31 v5 M75 54 v5 M61 45 h5 M84 45 h5'/></g>`,
+    wall: { bg: "#9aa4ae", top: "#bcc4cc", edge: "#5f6a75",
+      deco: `<g fill='#4a535c' opacity='.55'><circle cx='16' cy='26' r='6'/><circle cx='84' cy='26' r='6'/><circle cx='16' cy='84' r='6'/><circle cx='84' cy='84' r='6'/></g>` } },
+  ocean: { name: "Ocean", icon: "🌊", felt: "#2b6596",
+    pattern: `<g fill='none' stroke='#fff' stroke-width='2' opacity='.3'><circle cx='24' cy='30' r='7'/><circle cx='34' cy='16' r='4'/><circle cx='90' cy='80' r='6'/><circle cx='98' cy='66' r='3'/></g>` +
+      `<path d='M0 104 q15 -8 30 0 t30 0 t30 0 t30 0' fill='none' stroke='#bfe8ff' stroke-width='3' opacity='.25'/>`,
+    wall: { bg: "#e07a6a", top: "#f09a8a", edge: "#a14c3f",
+      deco: `<g fill='#fff' opacity='.3'><circle cx='26' cy='40' r='5'/><circle cx='54' cy='62' r='5'/><circle cx='76' cy='36' r='5'/><circle cx='36' cy='82' r='4'/><circle cx='78' cy='80' r='4'/></g>` } },
+  jungle: { name: "Jungle", icon: "🌿", felt: "#3c7340",
+    pattern: `<g fill='#c8f0a0' opacity='.25'><path d='M20 40 q14 -24 30 -6 q-14 20 -30 6 Z'/><path d='M80 96 q14 -24 30 -6 q-14 20 -30 6 Z'/><path d='M92 22 q-6 16 6 22 q8 -14 -6 -22 Z'/></g>` +
+      `<g fill='#ffd27a' opacity='.3'><circle cx='40' cy='90' r='3'/><circle cx='70' cy='50' r='2.5'/></g>`,
+    wall: { bg: "#7a5a36", top: "#98764c", edge: "#4f3a20",
+      deco: `<path d='M0 30 q25 -14 50 0 t50 0' fill='none' stroke='#5cb46a' stroke-width='8'/><g fill='#5cb46a'><path d='M30 26 q8 -14 18 -4 q-8 10 -18 4 Z'/><path d='M74 30 q8 14 -4 18 q-6 -10 4 -18 Z'/></g>` } },
+  sweets: { name: "Sweets", icon: "🍭", felt: "#a8467a",
+    pattern: `<g stroke-width='4' stroke-linecap='round' opacity='.4'><path d='M14 20 l6 4' stroke='#fff3a8'/><path d='M60 14 l-4 6' stroke='#a8e6ff'/><path d='M98 34 l6 2' stroke='#fff'/><path d='M34 62 l2 7' stroke='#a8ffc0'/><path d='M80 70 l6 -3' stroke='#fff3a8'/><path d='M18 98 l7 -1' stroke='#a8e6ff'/><path d='M62 104 l4 5' stroke='#fff'/><path d='M104 96 l-3 6' stroke='#a8ffc0'/></g>`,
+    wall: { bg: "#d8a868", top: "#eac48a", edge: "#9c7038",
+      deco: `<g fill='#9c7038' opacity='.6'><circle cx='26' cy='40' r='4'/><circle cx='50' cy='40' r='4'/><circle cx='74' cy='40' r='4'/><circle cx='26' cy='72' r='4'/><circle cx='50' cy='72' r='4'/><circle cx='74' cy='72' r='4'/></g>` } },
+};
+const svgURL = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+const themeOf = (key) => THEMES[key] ? key : "workshop";
+function themeTexture(key) {
+  const t = THEMES[themeOf(key)];
+  return t.pattern ? svgURL(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'>${t.pattern}</svg>`) : "none";
+}
+// Which theme the board shows: a relay section is its builder's (themed walls too); 1 player is Player 1's; the
+// workshop is the ⭐ player's, or the solver's while solving (walls stay card there, since they can be moved).
+function boardTheme() {
+  if (workshop) return { key: PLAYERS[workshop.mode === "solve" && workshop.puzzle ? workshop.puzzle.solver : starId()].theme, walls: false };
+  if (relay) return { key: PLAYERS[relay.order[relay.showing]].theme, walls: true };
+  return { key: PLAYERS.p1.theme, walls: false };
+}
+function applyTheme() {
+  const { key, walls } = boardTheme(), t = THEMES[themeOf(key)], st = board.style;
+  board.dataset.theme = themeOf(key);
+  st.setProperty("--felt", t.felt);
+  st.setProperty("--theme-texture", themeTexture(key));
+  const w = walls && t.wall;
+  for (const [v, k] of [["--card-wall", "bg"], ["--card-wall-top", "top"], ["--card-wall-edge", "edge"]]) {
+    if (w) st.setProperty(v, w[k]); else st.removeProperty(v);
+  }
+  if (w) st.setProperty("--wall-deco", svgURL(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>${w.deco}</svg>`));
+  else st.removeProperty("--wall-deco");
+}
 const SETUP_KEY = "contraption-workshop.players";
-// Saved shape: { count: 2, first: "p1", players: { p1: { name, companion }, p2: {...}, p3, p4 } }. Only ever in localStorage.
+// Saved shape: { count: 2, first: "p1", players: { p1: { name, companion, grown, theme }, p2: {...}, p3, p4 } }. Only ever in localStorage.
 function loadSetup() {
   try { return JSON.parse(localStorage.getItem(SETUP_KEY)); } catch { return null; }
 }
@@ -1803,6 +1882,7 @@ function applySetup(setup) {
     PLAYERS[id].label = comp ? `${comp.emoji} ${name}` : name;
     // Kid or grown-up (relay sections). Players 1–2 start as kids and 3–4 as grown-ups; older saves have no choice yet.
     PLAYERS[id].grown = p && typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4";
+    PLAYERS[id].theme = themeOf(p && p.theme);   // older saves have no theme: the Workshop felt
   }
 }
 
@@ -2066,6 +2146,7 @@ function remaining(owner, part) {
 }
 
 function buildBoard() {
+  applyTheme();
   board.style.setProperty("--cols", level.grid[0].length);
   board.style.setProperty("--rows", level.grid.length);
   board.innerHTML = "";
@@ -3620,7 +3701,9 @@ function buildSetup() {
       <p class="gets"></p>
       <button class="first-btn" aria-label="Player ${id.slice(1)} goes first"></button>
       <label>Name <input type="text" maxlength="14" autocomplete="off" placeholder="Type a name"></label>
-      <div class="companions" role="group" aria-label="Pick a companion"></div>`;
+      <div class="companions" role="group" aria-label="Pick a companion"></div>
+      <p class="themes-label" aria-hidden="true">Board theme</p>
+      <div class="themes" role="group" aria-label="Pick a board theme"></div>`;
     card.querySelector(".gets").textContent = getsText(d, draft.count);
     const roleRow = card.querySelector(".role-row");
     roleRow.hidden = draft.count === 1;
@@ -3644,6 +3727,19 @@ function buildSetup() {
         comps.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
       });
       comps.appendChild(b);
+    }
+    const themes = card.querySelector(".themes");
+    for (const [key, t] of Object.entries(THEMES)) {
+      const b = document.createElement("button");
+      b.innerHTML = `<span class="swatch" aria-hidden="true">${t.icon}</span>${t.name}`;
+      b.querySelector(".swatch").style.setProperty("--sw", t.felt);
+      b.querySelector(".swatch").style.setProperty("--swt", themeTexture(key));
+      b.setAttribute("aria-pressed", themeOf(d.theme) === key);
+      b.addEventListener("click", () => {
+        d.theme = key;
+        themes.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      });
+      themes.appendChild(b);
     }
     card.dataset.player = id;
     cards.appendChild(card);
