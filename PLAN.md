@@ -54,7 +54,7 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 - Visual only: the simulation and its checks don't change, and Calmer motion switches it all off
 - Board themes (chosen by the user): each player picks a felt theme on setup (Workshop, Rainbow, Mystical, Space, Robotic, Ocean, Jungle, Sweets); relay sections show their builder's theme, with themed walls
 
-**v4 – real machines (chosen by the user; stages M1–M3 in NEXT.md)**
+**v4 – real machines (chosen by the user; stages M1–M3 in NEXT.md, all done)**
 - Parts redrawn as small papercraft machines with depth that physically handle the treat: it goes into the chute and out of its side, the spring squashes under it and fires it, and so on
 - Direction shown by each machine's shape plus a small arrow tab; short wind-up holds on springs, trampolines and the key
 - Visual only: the simulation and its checks don't change, and Calmer motion switches it all off

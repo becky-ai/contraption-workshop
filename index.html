@@ -131,16 +131,24 @@
   .cell { border-color: rgba(255, 255, 255, 0.4); }
   .cell.empty { cursor: pointer; background: rgba(255, 255, 255, 0.04); font: inherit; }
   /* Walls are pieces of brown card with a lighter top edge. */
+  /* Stage M3: a thick card edge along the bottom and a soft shadow like the machine parts', and faint corrugation. */
   .cell.wall {
     background: var(--card-wall);
     border: 2px solid var(--card-wall-edge);
-    box-shadow: inset 0 5px 0 var(--card-wall-top), 0 3px 0 rgba(0, 0, 0, 0.25);
+    box-shadow: inset 0 5px 0 var(--card-wall-top), inset 0 -6px 0 var(--card-wall-edge), 2px 4px 4px rgba(16, 38, 44, 0.45);
     border-radius: 6px;
-    background-image: var(--wall-deco, none); background-size: 100% 100%;
+    background-image: var(--wall-deco, none), repeating-linear-gradient(90deg, transparent 0 9%, rgba(0, 0, 0, 0.09) 9% 11%);
+    background-size: 100% 100%;
   }
   .cell.dropper, .cell.bowl { border: none; background: transparent; position: relative; }
   .cell.dropper { cursor: pointer; }
   .cell.dropper svg, .cell.bowl svg { width: 100%; height: 100%; display: block; }
+  .cell.dropper svg.machine, .cell.dropper svg.front { width: 92%; height: 92%; overflow: visible; }
+  .cell.dropper .flap { transform-box: fill-box; transform-origin: 0% 50%; transition: transform 0.18s ease-in; }
+  .cell.dropper .flap.r { transform-origin: 100% 50%; }
+  .cell.dropper.open .flap { transform: rotate(90deg); }   /* stage M3: the two flaps swing down to let the treat go */
+  .cell.dropper.open .flap.r { transform: rotate(-90deg); }
+  .calm .cell.dropper .flap { transition: none; }
   /* The ⭐ player's companion waits in the bowl (chosen by the user), peeking over the paper bowl. */
   .cell.bowl .companion { position: absolute; left: 8%; top: -2%; width: 84%; height: 84%; }
   /* On a win the treat settles low in the bowl, so the companion's face stays visible. */
@@ -156,18 +164,27 @@
   .cell.has-part { border-style: solid; border-color: transparent; cursor: pointer; }
   /* Doors: closed ones are like walls (planks and a lock); the treat carrying a key unlocks them. */
   .cell.door { position: relative; border: 2px solid transparent; font-size: calc(var(--cellpx) * 0.42); perspective: calc(var(--cellpx) * 3); }
+  /* Stage M3: a card door (corrugated, with a darker edge and a soft shadow) on two card hinges that stay put. */
   .cell.door .leaf {
     position: absolute; inset: -2px; border-radius: inherit; transform-origin: 0 50%;
-    background: repeating-linear-gradient(90deg, #9a6a3c 0 10px, #845a31 10px 13px); border: 2px solid #5e3d1e;
+    background: repeating-linear-gradient(90deg, transparent 0 17%, rgba(154, 115, 60, 0.7) 17% 19%), #c49a5a; border: 3px solid #7a5a2e;
+    box-shadow: inset 0 -5px 0 #9a733c, 2px 4px 4px rgba(16, 38, 44, 0.45);
+  }
+  .cell.door .hinge {
+    position: absolute; left: -7%; top: 12%; bottom: 12%; width: 16%; pointer-events: none;
+    background: linear-gradient(#7a5a2e 0 0) 0 0 / 100% 26% no-repeat, linear-gradient(#7a5a2e 0 0) 0 100% / 100% 26% no-repeat;
+    border-radius: 3px; filter: drop-shadow(1px 2px 1px rgba(16, 38, 44, 0.4));
   }
   .cell.door .lock { position: relative; }
-  .cell.door.open { background: transparent; border: 3px dashed #9a6a3c; opacity: 0.8; }
-  .cell.door.open .leaf { transform: rotateY(-100deg); opacity: 0; }
+  .cell.door.open { background: rgba(20, 30, 50, 0.22); border: 3px solid #9a733c; }
+  .cell.door.open .leaf { transform: rotateY(-80deg); opacity: 0.95; }
   /* Stage V2 (chosen by the user: swing open): the door swings on its left hinge as the treat with the key reaches it. */
-  .cell.door.swing .leaf { transition: transform 0.35s ease-out 0.05s, opacity 0.2s linear 0.3s; }
+  .cell.door.swing .leaf { transition: transform 0.35s ease-out 0.05s; }
   /* Stage V2: parts react (chosen by the user: subtle). Inner groups turn about their own middle (or bottom). */
-  .cell svg .coil, .cell svg .top, .cell svg .mat, .cell svg .keybody, .cell svg .blades, .cell svg .wheel { transform-box: fill-box; transform-origin: 50% 50%; }
-  .cell svg .coil { transform-origin: 50% 100%; }
+  .cell svg .coil, .cell svg .top, .cell svg .keybody, .cell svg .blades, .cell svg .wheel, .cell svg .gust { transform-box: fill-box; transform-origin: 50% 50%; }
+  .cell svg .coil, .cell svg .legs { transform-box: fill-box; transform-origin: 50% 100%; }
+  .cell svg .mat-l { transform-box: fill-box; transform-origin: 0% 50%; }   /* stage M3: the mat's halves turn about the posts */
+  .cell svg .mat-r { transform-box: fill-box; transform-origin: 100% 50%; }
   /* The key: once the treat picks it up, its spot stays faint until Reset, and the treat carries a little key. */
   .cell.taken svg .keybody { opacity: 0.3; }
   #treat .carried { position: absolute; right: 2%; top: 0; width: 46%; height: 46%; display: none; }
@@ -176,9 +193,21 @@
   /* Fans spin and their wind ripples only during a run (chosen by the user). */
   #board.running .cell.has-part .blades { animation: cw-spin 0.7s linear infinite; }
   #board.running .cell[data-wind]::after { animation: cw-ripple 0.8s ease-in-out infinite; }
+  /* Stage M3: paper streaks blow out of a fan and through its wind cells during a run (the faint arrows stay). */
+  #board.running .cell.has-part .gust { animation: mw-gust 0.6s linear infinite; }
+  .cell[data-wind]::before {
+    content: ""; position: absolute; inset: 20% 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(#fff6df 0 0) 8% 10% / 42% 3px no-repeat, linear-gradient(#fff6df 0 0) 70% 48% / 46% 3px no-repeat,
+      linear-gradient(#fff6df 0 0) 22% 88% / 36% 3px no-repeat;
+  }
+  #board.running .cell[data-wind="right"]::before { animation: mw-streak 0.6s linear infinite; }
+  #board.running .cell[data-wind="left"]::before { animation: mw-streak 0.6s linear infinite reverse; }
+  @keyframes mw-gust { 0% { transform: translateX(-12%); opacity: 0.2; } 50% { opacity: 1; } 100% { transform: translateX(14%); opacity: 0.2; } }
+  @keyframes mw-streak { 0% { transform: translateX(-35%); opacity: 0; } 40%, 60% { opacity: 0.75; } 100% { transform: translateX(35%); opacity: 0; } }
   @keyframes cw-spin { to { transform: rotate(360deg); } }
   @keyframes cw-ripple { 0% { transform: translateX(-8%); opacity: 0.35; } 50% { opacity: 0.8; } 100% { transform: translateX(8%); opacity: 0.35; } }
-  .calm #board.running .cell.has-part .blades, .calm #board.running .cell[data-wind]::after, .calm .cell.door.swing .leaf { animation: none; transition: none; }
+  .calm #board.running .cell.has-part .blades, .calm #board.running .cell[data-wind]::after, .calm .cell.door.swing .leaf,
+  .calm #board.running .cell.has-part .gust, .calm #board.running .cell[data-wind]::before { animation: none; transition: none; }
   /* Wind from a fan: faint arrows in the cells it reaches. */
   .cell[data-wind] { position: relative; }
   .cell[data-wind]::after {
@@ -490,6 +519,7 @@
     .cell.stop-glow, .cell.hint-cell, .wobble { animation: none; }
     .confetti i { animation: none; top: var(--y); }
     .banner { animation: none; }
+    .cell.dropper .flap { transition: none; }
   }
   /* "Calmer motion" switch in the grown-ups panel: same as the system setting. */
   .calm .cell.stop-glow, .calm .cell.hint-cell, .calm .wobble { animation: none; }
@@ -2106,7 +2136,20 @@ function buntingURL(colors, cord) {
 }
 
 // The dropper (a paper funnel) and the bowl (a paper bowl in the ⭐ player's colour, with their companion in it).
-const DROPPER_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#cw-paper)"><path d="M6 5 H34 L26 23 V31 H14 V23 Z" fill="#f0a92c"/><path d="M6 5 H34 V10 H6 Z" fill="#c9861a"/></g></svg>`;
+// Stage M3: the dropper is a felt funnel with a card rim; its spout and the card flap under it are a front layer
+// (DROPPER_FRONT) over the treat, so the treat sits in the funnel, and the flap swings open as it drops (.open).
+const DROPPER_FELT = "#f0a92c";
+const DROPPER_SVG = `<svg class="machine" viewBox="4 4 92 92" aria-hidden="true"><g filter="url(#mw-shadow)">` +
+  `<path d="M9 16 H91 L76 64 H24 Z" fill="${DROPPER_FELT}" filter="url(#mw-felt)"/>` +
+  `<rect x="4" y="7" width="92" height="13" rx="4" fill="#c49a5a"/><path d="M10 10 v7 M20 10 v7 M30 10 v7 M40 10 v7 M50 10 v7 M60 10 v7 M70 10 v7 M80 10 v7 M90 10 v7" stroke="#9a733c" stroke-width="1.2"/></g>` +
+  `<path d="M16 25 H84 L72 59 H28 Z" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" stroke-dasharray="4 3"/>` +
+  `<path d="M50 30 v14 m-6 -6 l6 6 l6 -6" fill="none" stroke="#8a5a12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg>`;
+const DROPPER_FRONT = `<svg class="front" viewBox="4 4 92 92" aria-hidden="true"><g filter="url(#mw-shadow)">` +
+  `<path d="M24 62 H76 V84 H24 Z" fill="${DROPPER_FELT}" filter="url(#mw-felt)"/>` +
+  `<g class="flap"><rect x="21" y="82" width="29.5" height="8" rx="2.5" fill="#c49a5a"/><path d="M27 84 v4 M35 84 v4 M43 84 v4" stroke="#9a733c" stroke-width="1.2"/></g>` +
+  `<g class="flap r"><rect x="50.5" y="82" width="29.5" height="8" rx="2.5" fill="#c49a5a"/><path d="M57 84 v4 M65 84 v4 M73 84 v4" stroke="#9a733c" stroke-width="1.2"/></g></g>` +
+  `<path d="M24 64.5 H76" stroke="#c97f12" stroke-width="2"/><path d="M28 68 V80 M72 68 V80" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" stroke-dasharray="4 3"/>` +
+  `<circle cx="23" cy="86" r="2.6" fill="#9a733c"/><circle cx="77" cy="86" r="2.6" fill="#9a733c"/></svg>`;
 // Relay holes: where the treat leaves a section (bottom row) and where it drops into the next one (top row).
 const HOLE_OUT_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="29" rx="16" ry="8" fill="#14203d" stroke="#fff1c9" stroke-width="2" stroke-dasharray="3 3"/><path d="M20 5 v18 m-7 -7 l7 7 l7 -7" fill="none" stroke="#fff1c9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const HOLE_IN_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="10" rx="16" ry="7" fill="#14203d" stroke="#fff1c9" stroke-width="2" stroke-dasharray="3 3"/><path d="M20 14 v18 m-7 -7 l7 7 l7 -7" fill="none" stroke="#fff1c9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -2134,8 +2177,9 @@ function wobble(el) {
 }
 
 // Parts are stickers: the drawing gets a white die-cut edge (the cw-sticker filter) and a little more room for it.
-// Machine parts (stage M2: the chutes and the spring, in felt and card) aren't stickers: rawPartSVG() draws them whole.
-const MACHINES = ["chuteR", "chuteL", "spring"];
+// Machine parts (stage M2: the chutes and the spring; stage M3: every other part, in felt and card) aren't stickers:
+// rawPartSVG() draws them whole.
+const MACHINES = ["chuteR", "chuteL", "spring", "trampR", "trampL", "fanR", "fanL", "beltR", "beltL", "key"];
 function partSVG(part, fill, stroke) {
   if (MACHINES.includes(part)) return rawPartSVG(part, fill, stroke);
   return rawPartSVG(part, fill, stroke)
@@ -2185,44 +2229,73 @@ function machineSVG(part, fill, stroke) {
       `<g transform="translate(77 47) rotate(6) scale(1.15)"><rect width="18" height="24" rx="3" fill="${TAB}" stroke="${stroke}" stroke-opacity=".25"/>` +
       `<path d="M9 19 V6 m-4 4 l4 -4 l4 4" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
   }
+  // ---- Stage M3: the other parts in the same felt and card. ----
+  const flip = part.endsWith("L") ? MIRROR : "";
+  const stitch = `fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" stroke-dasharray="4 3"`;
+  const ribs = (x0, x1, y, h, gap = 8) => { let d = ""; for (let x = x0; x <= x1; x += gap) d += `M${x} ${y} v${h} `; return `<path d="${d}" stroke="${CARD_DARK}" stroke-width="1.2"/>`; };
+  const tab = (x, y, w, h, arrow, rot = 0, k = 1.15) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect width="${w}" height="${h}" rx="3" fill="${TAB}" stroke="${stroke}" stroke-opacity=".25"/>` +
+    `<path d="${arrow}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const right = "M5 9 H20 m-4 -4 l4 4 l-4 4";
+  if (part === "trampR" || part === "trampL") {
+    // Card posts and splayed legs, and a felt mat in two halves (.mat-l, .mat-r) that dip into a V under the treat.
+    const half = x => `<rect x="${x}" y="${MAT_Y}" width="45" height="10" rx="4" fill="${fill}" filter="url(#mw-felt)"/>` +
+      `<path d="M${x + 4} ${MAT_Y + 5} h37" ${stitch}/>`;
+    return open + `<g${flip}><g filter="url(#mw-shadow)"><g class="legs"><path d="M12 ${MAT_Y + 20} L5 95 M88 ${MAT_Y + 20} L95 95" stroke="${CARD}" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M12 ${MAT_Y + 24} L7.5 91 M88 ${MAT_Y + 24} L92.5 91" stroke="${CARD_DARK}" stroke-width="1.2"/></g>` +
+      `<rect x="8" y="${MAT_Y + 9}" width="84" height="12" rx="3" fill="${CARD_DARK}"/>${ribs(14, 86, MAT_Y + 11, 8, 6)}` +
+      `<g class="mat-l">${half(7)}</g><g class="mat-r">${half(48)}</g>` +
+      `<rect x="2" y="${MAT_Y - 6}" width="13" height="28" rx="3" fill="${CARD}"/><rect x="85" y="${MAT_Y - 6}" width="13" height="28" rx="3" fill="${CARD}"/>` +
+      `${ribs(5, 12, MAT_Y - 3, 22, 3.5)}${ribs(88, 95, MAT_Y - 3, 22, 3.5)}</g>` +
+      tab(6, 10, 22, 22, "M6 17 V7 H16 m-3.5 -3.5 l3.5 3.5 l-3.5 3.5", -6) + `</g></svg>`;
+  }
+  if (part === "fanR" || part === "fanL") {
+    // A felt drum on a card stand, card blades turning behind a grille, and paper streaks blowing out of the side.
+    const blade = a => `<path d="M32 44 C24 36 26 24 32 20 C38 24 40 36 32 44 Z" fill="${TAB}" stroke="${CARD_DARK}" stroke-width="1" transform="rotate(${a} 32 44)"/>`;
+    return open + `<g${flip}><g filter="url(#mw-shadow)"><rect x="34" y="72" width="11" height="18" fill="${CARD}"/>` +
+      `<rect x="16" y="87" width="47" height="9" rx="3" fill="${CARD}"/>${ribs(20, 59, 89, 4)}` +
+      `<circle cx="39" cy="41" r="36" fill="${fill}" filter="url(#mw-felt)"/></g><g transform="translate(39 41) scale(1.33) translate(-32 -44)">` +
+      `<circle cx="32" cy="44" r="23.5" ${stitch}/><circle cx="32" cy="44" r="19" fill="#000" fill-opacity=".38"/>` +
+      `<g class="blades"><circle cx="32" cy="44" r="19" fill="none"/>${blade(0)}${blade(120)}${blade(240)}<circle cx="32" cy="44" r="4" fill="${CARD}"/></g>` +
+      `<g fill="none" stroke="${CARD}" stroke-width="1.6"><circle cx="32" cy="44" r="12.5"/><path d="M13 44 H51 M32 25 V63 M19 31 L45 57 M45 31 L19 57" stroke-opacity=".8"/></g>` +
+      `<circle cx="32" cy="44" r="19" fill="none" stroke="${CARD}" stroke-width="3.5"/></g>` +
+      `<g class="gust" fill="none" stroke="${TAB}" stroke-width="3" stroke-linecap="round" opacity=".75"><path d="M79 26 q8 -3 17 0"/><path d="M81 41 h18"/><path d="M79 56 q8 3 17 0"/></g>` +
+      tab(70, 77, 26, 18, right, 4, 1) + `</g></svg>`;
+  }
+  if (part === "beltR" || part === "beltL") {
+    // A felt tread looped round two card wheels along the top of its space (the treat rides its top edge), on a card stand.
+    const wheel = x => `<g class="wheel"><circle cx="${x}" cy="24" r="10" fill="${CARD}" stroke="${CARD_DARK}" stroke-width="2"/>` +
+      `<path d="M${x - 7} 24 h14 M${x} 17 v14" stroke="${CARD_DARK}" stroke-width="2" stroke-linecap="round"/></g>`;
+    return open + `<g${flip}><g filter="url(#mw-shadow)"><path d="M43 38 L37 90 H63 L57 38 Z" fill="${CARD}"/>` +
+      `<rect x="27" y="87" width="46" height="9" rx="3" fill="${CARD}"/>${ribs(31, 69, 89, 5)}` +
+      `<rect x="4" y="4" width="92" height="40" rx="20" fill="${fill}" filter="url(#mw-felt)"/></g>` +
+      `<rect x="14" y="13" width="72" height="22" rx="11" fill="#000" fill-opacity=".3"/>` +
+      `<rect class="tread" x="8" y="8" width="84" height="32" rx="16" ${stitch} stroke-dashoffset="0"/>` +
+      wheel(24) + wheel(76) + tab(37, 15, 26, 18, right, 0, 1) + `</g></svg>`;
+  }
+  if (part === "key") {
+    // The gold key lying across a little card stand (two uprights on a base); the treat lands on it and scoops it up.
+    return open + `<g filter="url(#mw-shadow)"><rect x="29" y="68" width="7" height="22" rx="2" fill="${CARD}"/><rect x="64" y="68" width="7" height="22" rx="2" fill="${CARD}"/>` +
+      `<rect x="22" y="89" width="56" height="8" rx="3" fill="${CARD}"/>${ribs(26, 74, 91, 4)}` +
+      `<g class="keybody"><g transform="translate(12 32.5) scale(.76)">${keyShape(stroke, 0)}</g></g></g>` +
+      tab(74, 8, 18, 22, "M9 5 V17 m-4 -4 l4 4 l4 -4", 6, 1) + `</svg>`;
+  }
   return "";
 }
 
 // The key (a part since it replaced the switch): gold paper on a slant, bow top left, teeth bottom right.
 // Drawn twice, outline under fill, so the bow and the shaft read as one cut-out.
-function keyShape(stroke) {
+function keyShape(stroke, angle = 45) {
   const shapes = `<circle cx="26" cy="50" r="18"/><rect x="40" y="44" width="50" height="12" rx="3"/>` +
     `<rect x="66" y="52" width="9" height="16" rx="2"/><rect x="80" y="52" width="10" height="20" rx="2"/>`;
-  return `<g transform="rotate(45 50 50)"><g fill="${stroke}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round">${shapes}</g>` +
+  return `<g transform="rotate(${angle} 50 50)"><g fill="${stroke}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round">${shapes}</g>` +
     `<g fill="#f2b632">${shapes}</g><path d="M45 47.5 H86" stroke="#ffe39a" stroke-width="3" stroke-linecap="round"/>` +
     `<circle cx="24" cy="50" r="7" fill="#fff8e6" stroke="${stroke}" stroke-width="4"/></g>`;
 }
 
 function rawPartSVG(part, fill, stroke) {
-  const s = `fill="${fill}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
-  // Stage V2: inner groups that reactPart() animates (.flash, .mat, .blades, .tread, .wheel, .keybody, .coil, .top, and
-  // since M2 the chute's .body).
-  if (MACHINES.includes(part)) return machineSVG(part, fill, stroke);
-  const flip = part.endsWith("L") ? ` transform="matrix(-1 0 0 1 100 0)"` : "";   // ← parts are mirrored → parts
-  const arrow = `fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"`;
-  if (part === "trampR" || part === "trampL")   // up 2, then over 2
-    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><path d="M20 70 L12 92 M80 70 L88 92" ${arrow}/><g class="mat"><rect x="6" y="58" width="88" height="13" rx="6" ${s}/></g>` +
-      `<path d="M24 50 V18 H76 m-12 -12 l12 12 l-12 12" ${arrow}/></g></svg>`;
-  if (part === "fanR" || part === "fanL")   // a round fan blowing to one side
-    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><circle cx="34" cy="50" r="28" ${s}/>` +
-      `<g class="blades"><circle cx="34" cy="50" r="24" fill="none"/><path d="M34 50 q-4 -18 10 -20 M34 50 q18 -2 16 14 M34 50 q-14 12 -24 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>` +
-      `<path d="M70 30 h18 M70 70 h18 M70 50 h22 m-9 -9 l9 9 l-9 9" ${arrow}/></g></svg>`;
-  if (part === "beltR" || part === "beltL")   // a belt along the top of its space (chosen by the user): the treat rolls along that top edge
-    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g${flip}><rect x="4" y="4" width="92" height="40" rx="20" ${s}/>` +
-      `<path d="M16 4 H84" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="0.9"/>` +
-      `<rect class="tread" x="4" y="4" width="92" height="40" rx="20" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="0"/>` +
-      `<g class="wheel"><circle cx="22" cy="24" r="8" fill="#fff"/><path d="M17 24 h10" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/></g>` +
-      `<g class="wheel"><circle cx="78" cy="24" r="8" fill="#fff"/><path d="M73 24 h10" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/></g>` +
-      `<path d="M40 14 l8 10 l-8 10 M54 14 l8 10 l-8 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
-  if (part === "key")   // a big gold key on a slant (chosen by the user), outlined in the player's colour, and drop-in arrow
-    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="keybody">${keyShape(stroke)}</g>` +
-      `<path d="M80 6 v24 m-9 -9 l9 9 l9 -9" ${arrow}/></svg>`;
-  return "";
+  // Inner groups that reactPart() animates: .flash, .body (chutes), .coil, .top (spring), .mat-l, .mat-r, .legs
+  // (trampolines), .blades, .gust (fans), .tread, .wheel (belts) and .keybody.
+  return machineSVG(part, fill, stroke);
 }
 
 let levelIndex = 0;
@@ -2286,11 +2359,11 @@ function buildBoard() {
       const isDropper = ch === "D";   // tapping the dropper drops the treat, like GO (asked for by the user)
       const c = document.createElement(isEmpty || isSpot || editable || isDropper ? "button" : "div");
       c.className = "cell" + (ch === "#" ? " wall" : ch === "D" ? " dropper" : ch === "B" ? " bowl" : ch === "G" ? " door" : isSpot ? " spot" : " empty");
-      if (ch === "G") { c.innerHTML = `<span class="leaf" aria-hidden="true"></span><span class="lock" aria-hidden="true">🔒</span>`; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Locked door. The treat needs the key."); }
+      if (ch === "G") { c.innerHTML = `<span class="leaf" aria-hidden="true"></span><span class="hinge" aria-hidden="true"></span><span class="lock" aria-hidden="true">🔒</span>`; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Locked door. The treat needs the key."); }
       if (ch === "D" && relay && relay.showing > 0) {
         c.classList.add("from-above");
         c.innerHTML = HOLE_IN_SVG; c.setAttribute("aria-label", "Where the treat drops in from the section before. Tap to drop the treat.");
-      } else if (ch === "D") { c.innerHTML = DROPPER_SVG; c.setAttribute("aria-label", "The dropper. Tap to drop the treat."); }
+      } else if (ch === "D") { c.innerHTML = DROPPER_SVG + DROPPER_FRONT; c.setAttribute("aria-label", "The dropper. Tap to drop the treat."); }
       if (ch === "E") { c.className = "cell exit"; c.innerHTML = HOLE_OUT_SVG; c.setAttribute("role", "img"); c.setAttribute("aria-label", "The hole down to the next section"); }
       if (ch === "B") { c.innerHTML = bowlHTML(); c.setAttribute("role", "img"); c.setAttribute("aria-label", bowlLabel()); }
       c.dataset.x = x; c.dataset.y = y;
@@ -2606,6 +2679,9 @@ const TICK_MS = 250;
 // Stage M2: a short wind-up hold after the treat lands on a spring, a trampoline or the key (motion on only).
 const HOLD_MS = 160;
 const PLATE_TOP = 28, PLATE_DIP = 24;   // the spring's top plate (cell units) and how far it squashes under the treat
+// Stage M3 (cell units): the trampoline's mat and how far it dips under the treat, where the treat rests on the key,
+// and the top of a belt's tread (the treat rides on it, in the space above).
+const MAT_Y = 64, MAT_DIP = 13, KEY_TOP = 66, BELT_TOP = 4;
 let treatPos = { x: 0, y: 0 };   // the treat's top-left in board pixels, as last drawn
 const FX_MAX = 30;   // particles in the pooled layer at once
 let fxPool = [], fxNext = 0;
@@ -2697,20 +2773,47 @@ function springDip(t, h) {
   if (t < h) return PLATE_DIP + 2 * Math.abs(Math.sin(2 * Math.PI * (t - ride) / (h - ride)));
   return PLATE_DIP;
 }
+// The trampoline's mat (stage M3): it gives softly under the treat and bounces once before it throws it.
+function trampDip(t, h) {
+  if (t <= 0 || !h) return 0;
+  const ride = h * 0.6;
+  if (t < ride) return MAT_DIP * Math.sin((t / ride) * Math.PI / 2);
+  if (t < h) return MAT_DIP - 3 * Math.sin(Math.PI * (t - ride) / (h - ride));
+  return MAT_DIP;
+}
+const dipOf = (part, t, h) => part === "spring" ? springDip(t, h) : isTramp(part) ? trampDip(t, h) : 0;
 const isTramp = part => part === "trampR" || part === "trampL";
+// Is the treat in tick k riding a belt (stage M3)? Then it sits down on the belt's tread, in the bottom of its space.
+// That's when the part under it is a belt, or it has just been carried off the end of one (it drops from there).
+const onBelt = (r, k) => isBelt(r.below[k]) || r.kinds[k] === "belt";
+function beltDrop(r, k, a) {
+  const t = r.ticks[k], c = cellEl(t.x, t.y + 1);
+  if (!c) return 0;
+  const g = cellBox(c);
+  return g.oy + BELT_TOP * g.u - a.size * 0.25 - (a.top + a.size / 2);
+}
 
 // Where a move starts and ends, as offsets from the cell (machines move those points): landing on a spring's top
 // plate (and taking off from it squashed), and falling into a chute's mouth when it carries on through the chute.
+// Since stage M3 also: landing on the trampoline's mat (and leaving it dipped), landing on the key (and dropping on from
+// there), and sitting down on a belt's tread.
 function endAdj(r, m, b) {
-  const k = m.first + m.n - 1, part = r.part[k], R = b.size * 0.25;
+  const k = m.first + m.n - 1, part = r.part[k], R = b.size * 0.25, mid = b.top + b.size / 2;
   if (m.kind === "jump") return 0;
-  if (part === "spring") return b.oy + PLATE_TOP * b.u - R - (b.top + b.size / 2);
-  if ((part === "chuteR" || part === "chuteL") && r.kinds[k + 1] === "chute") return b.oy + 4 * b.u - (b.top + b.size / 2);
+  if (part === "spring") return b.oy + PLATE_TOP * b.u - R - mid;
+  if (isTramp(part)) return b.oy + MAT_Y * b.u - R - mid;
+  if (part === "key" && r.ticks[k].key && r.hold[k]) return b.oy + KEY_TOP * b.u - R - mid;
+  if ((part === "chuteR" || part === "chuteL") && r.kinds[k + 1] === "chute") return b.oy + 4 * b.u - mid;
+  if (onBelt(r, k)) return beltDrop(r, k, b);
   return 0;
 }
 function startAdj(r, m, a) {
-  if (m.group !== "rise" || r.part[m.first - 1] !== "spring") return 0;
-  return a.oy + (PLATE_TOP + PLATE_DIP) * a.u - a.size * 0.25 - (a.top + a.size / 2);
+  const k = m.first - 1, part = r.part[k], R = a.size * 0.25, mid = a.top + a.size / 2;
+  if (m.group === "rise" && part === "spring") return a.oy + (PLATE_TOP + PLATE_DIP) * a.u - R - mid;
+  if (m.group === "rise" && isTramp(part)) return a.oy + (MAT_Y + MAT_DIP) * a.u - R - mid;
+  if (part === "key" && r.ticks[k].key && r.hold[k]) return a.oy + KEY_TOP * a.u - R - mid;
+  if (k > 0 && onBelt(r, k)) return beltDrop(r, k, a);
+  return 0;
 }
 
 // Through a chute (cell units from its middle): down from the mouth, round the bend and out of the side opening,
@@ -2737,13 +2840,16 @@ function glideAt(r, e) {
   const s = m.group ? GLIDE[m.group](u) : u, high = size * 0.35;   // high: how far a trampoline arc rises above the cells
   const last = m.first + m.n - 1, hold = r.hold[last] && e > r.at[last] + TICK_MS ? e - r.at[last] - TICK_MS : null;
   let o;
-  if (m.kind === "chute") { const c = chutePath(a, b, s); return { x: c[0] - size / 2, y: c[1] - size / 2, s, m, size, hold }; }
-  else if (m.kind === "hop") o = [dx * s, -size * 0.2 * Math.sin(Math.PI * s)];   // a single hop
-  else if (m.kind === "hop-up") o = [dx * s, -high * Math.sin(s * Math.PI / 2)];   // the arc over the top...
-  else if (m.kind === "hop-down") o = [dx * s, -high * Math.cos(s * Math.PI / 2)];   // ...and down the other side
-  else if (m.group === "wind") o = [dx * s, size * 0.04 * Math.sin(2 * Math.PI * s * m.n)];   // whoosh, with a little flutter per cell
+  if (m.kind === "chute") {   // (out onto a belt: it sits down on the tread as it comes out)
+    const c = chutePath(a, b, s);
+    return { x: c[0] - size / 2, y: c[1] - size / 2 + ea * Math.min(1, Math.max(0, (s - 0.6) / 0.4)), s, m, size, hold };
+  }
+  else if (m.kind === "hop") o = [dx * s, dy * s - size * 0.2 * Math.sin(Math.PI * s)];   // a single hop
+  else if (m.kind === "hop-up") o = [dx * s, dy * s - high * Math.sin(s * Math.PI / 2)];   // the arc over the top...
+  else if (m.kind === "hop-down") o = [dx * s, dy * s - high * Math.cos(s * Math.PI / 2)];   // ...and down the other side
+  else if (m.group === "wind") o = [dx * s, dy * s + size * 0.04 * Math.sin(2 * Math.PI * s * m.n)];   // whoosh, with a little flutter per cell
   else o = [dx * s, dy * s];
-  if (hold !== null && r.part[last] === "spring") o[1] += springDip(hold, HOLD_MS) * b.u;   // riding the plate down
+  if (hold !== null) o[1] += dipOf(r.part[last], hold, HOLD_MS) * b.u;   // riding the spring's plate or the mat down
   return { x: ax + o[0], y: ay + o[1], s, m, size, hold };
 }
 
@@ -2754,13 +2860,13 @@ function drawShadow(r, p) {
   const sh = document.getElementById("tshadow");
   if (!sh) return;
   const m = p.m, size = p.size, R = size * 0.25, bottom = p.y + size / 2 + R;
-  const on = (c, part) => { const g = cellBox(c); return part === "spring" ? g.oy + PLATE_TOP * g.u : g.top + g.size / 2 + R; };
+  const on = (c, part) => { const g = cellBox(c); return part === "spring" ? g.oy + PLATE_TOP * g.u : isTramp(part) ? g.oy + MAT_Y * g.u : g.top + g.size / 2 + R; };
   const toPart = r.part[m.first + m.n - 1], fromPart = r.part[m.first - 1];
   let base = null;
   if (m.group === "rise" && (fromPart === "spring" || isTramp(fromPart))) base = on(cellEl(m.from.x, m.from.y), fromPart);
   else if (m.group === "fall" && (toPart === "spring" || isTramp(toPart))) base = on(cellEl(m.to.x, m.to.y), toPart);
   else if (m.kind && m.kind.startsWith("hop")) { const g = cellBox(cellEl(m.to.x, m.to.y)); base = g.top + g.size / 2 + R; }
-  if (p.hold !== null && toPart === "spring") base = bottom;   // sitting on the plate as it squashes
+  if (p.hold !== null && (toPart === "spring" || isTramp(toPart))) base = bottom;   // sitting on the plate or mat as it gives
   const k = base === null ? 0 : Math.min(1, Math.max(0, 1 - (base - bottom) / (1.5 * size)));
   if (!k) { sh.style.opacity = 0; return; }
   sh.style.opacity = (0.45 * k).toFixed(3);
@@ -2787,18 +2893,19 @@ function glide(r, e) {
 
 let run = null;   // the run playing now: { ticks, kinds, moves, at, part, hold, t0, raf, done, later: [{ at, fn }], cur, gotKey, waiting: doors to unlock once it has the key }
 // Plays a run: onTick(i) at the start of each tick (1 … last), then onEnd() one tick after the last, all from one
-// requestAnimationFrame clock so the moves and what happens on them stay in step. partOf(i) is the part in tick i's cell.
+// requestAnimationFrame clock so the moves and what happens on them stay in step. partOf(i, dy) is the part in tick i's
+// cell (dy rows below it, if given).
 // Since stage M2, tick i starts at at[i]: one tick after the one before, plus a hold after landing on a spring, a
 // trampoline or the key (motion on only; relay hand-offs use the same table, so they stay in step).
 function playRun(ticks, kinds, onTick, onEnd, partOf) {
   stopRun();
-  const part = ticks.map((t, i) => (i ? partOf(i) : null)), motion = motionOn();
+  const part = ticks.map((t, i) => (i ? partOf(i) : null)), below = ticks.map((t, i) => partOf(i, 1)), motion = motionOn();
   const hold = ticks.map((t, k) => motion && k > 0 && k < ticks.length - 1 && ticks[k + 1].section === t.section &&
     (part[k] === "spring" || isTramp(part[k]) || !!t.key));
   const at = [0];
   for (let k = 1; k < ticks.length; k++) at.push(k === 1 ? TICK_MS : at[k - 1] + TICK_MS + (hold[k - 1] ? HOLD_MS : 0));
   const end = at[ticks.length - 1] + TICK_MS;
-  const r = run = timer = { ticks, kinds, part, hold, at, moves: buildMoves(ticks, kinds, hold), t0: performance.now(), raf: 0, done: 0, later: [], cur: null, gotKey: false, waiting: [] };
+  const r = run = timer = { ticks, kinds, part, below, hold, at, moves: buildMoves(ticks, kinds, hold), t0: performance.now(), raf: 0, done: 0, later: [], cur: null, gotKey: false, waiting: [] };
   const frame = now => {
     if (run !== r) return;
     const e = now - r.t0;
@@ -2821,6 +2928,13 @@ function playRun(ticks, kinds, onTick, onEnd, partOf) {
     r.raf = requestAnimationFrame(frame);
   };
   r.raf = requestAnimationFrame(frame);
+  runLater(TICK_MS * 0.55, () => openFlap(ticks[0], true));   // the dropper lets the treat go (stage M3)...
+  runLater(TICK_MS * 2.2, () => openFlap(ticks[0], false));   // ...and closes again once it has gone
+}
+// The dropper's two flaps swing open or shut (Reset shuts them too).
+function openFlap(t, open) {
+  const c = cellEl(t.x, t.y);
+  if (c && c.classList.contains("dropper")) c.classList.toggle("open", open);
 }
 // Something to do ms from now in the run (dropped if the run stops first).
 function runLater(ms, fn) { if (run) run.later.push({ at: performance.now() - run.t0 + ms, fn }); }
@@ -2838,7 +2952,19 @@ function animateTick(r, i) {
   const c = cellEl(t.x, t.y);
   const landed = t.heading === "down" && (!next || next.heading !== "down") && !c.classList.contains("bowl");
   const span = document.querySelector("#treat span");
-  if (landed && r.part[i] === "spring" && r.hold[i]) {
+  if (landed && isTramp(r.part[i]) && r.hold[i]) {
+    // On a trampoline (stage M3): a softer squash as the mat gives, a bounce, then a stretch as it's thrown.
+    const h = HOLD_MS, d = h + 220;
+    span.animate([{ transform: "none" }, { transform: "translateY(9%) scale(1.2, 0.84)", offset: 40 / d }, { transform: "translateY(4%) scale(1.08, 0.93)", offset: h * 0.8 / d },
+      { transform: "translateY(7%) scale(1.14, 0.88)", offset: h / d }, { transform: "translateY(-12%) scale(0.84, 1.24)", offset: (h + 50) / d }, { transform: "none" }],
+      { duration: d, delay: r.t0 + r.at[i] + TICK_MS - performance.now(), easing: "ease-out" });
+  } else if (t.key && r.hold[i] && r.part[i] === "key") {
+    // On the key (stage M3): a little squash as it lands on it, and a stretch as it drops on, carrying it.
+    const h = HOLD_MS, d = h + 160;
+    span.animate([{ transform: "none" }, { transform: "translateY(10%) scale(1.2, 0.82)", offset: 40 / d }, { transform: "translateY(4%) scale(1.06, 0.95)", offset: h / d },
+      { transform: "translateY(4%) scale(0.9, 1.12)", offset: (h + 60) / d }, { transform: "none" }],
+      { duration: d, delay: r.t0 + r.at[i] + TICK_MS - performance.now(), easing: "ease-out" });
+  } else if (landed && r.part[i] === "spring" && r.hold[i]) {
     // On a spring (stage M2): squash as it lands, stay squashed while the plate goes down, then stretch as it's fired.
     const h = HOLD_MS, d = h + 220;
     span.animate([{ transform: "none" }, { transform: "translateY(11%) scale(1.28, 0.78)", offset: 30 / d }, { transform: "translateY(7%) scale(1.15, 0.86)", offset: h / d },
@@ -2860,7 +2986,7 @@ function runTick(i, partAt) {
   animateTick(r, i);
   reactTick(prev, t, r.kinds[i], partAt, r.t0 + r.at[i] + TICK_MS - performance.now(), r.hold[i] ? HOLD_MS : 0);
   watchTreat(t);
-  if (t.key) runLater(TICK_MS * 0.7, () => {
+  if (t.key) runLater(r.hold[i] && motionOn() && r.part[i] === "key" ? TICK_MS + HOLD_MS * 0.45 : TICK_MS * 0.7, () => {
     r.gotKey = true;
     pickUpKey(t.x, t.y);
     r.waiting.forEach(d => runLater(80, () => unlockDoor(d.x, d.y)));   // a door just ahead unlocks right after
@@ -3019,11 +3145,25 @@ function reactPart(x, y, kind, delay = 0, hold = 0) {
     const d = pts[pts.length - 1][0], opts = { duration: d, delay };
     q(".top").animate(pts.map(([t, v, easing]) => ({ transform: `translateY(${v}px)`, offset: t / d, easing })), opts);
     q(".coil").animate(pts.map(([t, v, easing]) => ({ transform: `scaleY(${((42 - v) / 42).toFixed(3)})`, offset: t / d, easing })), opts);
-  } else if (kind === "trampR" || kind === "trampL") {   // the mat dips
-    q(".mat").animate([{ transform: "none" }, { transform: "translateY(4px) scaleX(0.97)", offset: 0.4 }, { transform: "none" }], o);
-  } else if (kind === "key") {   // hops up off its spot as the treat picks it up (the spot stays faint until Reset)
-    q(".keybody").animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-18px) scale(1.15)", opacity: 1, offset: 0.4 },
-      { transform: "translateY(-30px) scale(0.6)", opacity: 0 }], { duration: 360, delay, easing: "ease-out", fill: "backwards" });
+  } else if (kind === "trampR" || kind === "trampL") {
+    // Stage M3: the mat's two halves dip into a V under the treat (trampDip(), as the treat does) and the legs flex,
+    // then it snaps up past flat as it throws the treat, and settles. Without a hold it just gives a little.
+    const pts = [];
+    if (hold) {
+      for (let k = 0; k <= 10; k++) pts.push([hold * k / 10, trampDip(hold * k / 10, hold), "linear"]);
+      pts.push([hold + 50, -5, "ease-out"], [hold + 110, 2, "ease-in-out"], [hold + 170, 0, "linear"]);
+    } else pts.push([0, 0, "ease-out"], [80, 5, "ease-in-out"], [200, 0, "linear"]);
+    const d = pts[pts.length - 1][0], opts = { duration: d, delay }, deg = v => (Math.atan2(v, 40) * 180 / Math.PI).toFixed(2);
+    q(".mat-l").animate(pts.map(([t, v, easing]) => ({ transform: `rotate(${deg(v)}deg)`, offset: t / d, easing })), opts);
+    q(".mat-r").animate(pts.map(([t, v, easing]) => ({ transform: `rotate(${deg(-v)}deg)`, offset: t / d, easing })), opts);
+    q(".legs").animate(pts.map(([t, v, easing]) => ({ transform: `scale(${(1 + Math.max(0, v) * 0.012).toFixed(3)}, ${(1 - v * 0.009).toFixed(3)})`, offset: t / d, easing })), opts);
+  } else if (kind === "key") {
+    // Hops up off its stand as the treat picks it up (the spot stays faint until Reset). Stage M3: with a hold, it gives
+    // a little under the treat first, then jumps up onto it.
+    const d = hold ? hold + 260 : 360, up = hold ? hold * 0.45 / d : 0;
+    q(".keybody").animate([{ transform: "none", opacity: 1 }, ...(hold ? [{ transform: "translateY(2px)", opacity: 1, offset: up }] : []),
+      { transform: "translateY(-18px) scale(1.15)", opacity: 1, offset: up + (1 - up) * 0.4 },
+      { transform: "translateY(-30px) scale(0.6)", opacity: 0 }], { duration: d, delay, easing: "ease-out", fill: "backwards" });
   } else if (kind === "chuteR" || kind === "chuteL") {   // the pipe bulges as the treat goes through it (both layers), with a faint flash
     const ride = { duration: TICK_MS, delay, easing: "ease-in-out" };
     c.querySelectorAll(".body").forEach(b => b.animate([{ transform: "none" }, { transform: "scale(1.04, 1.02)", offset: 0.3 },
@@ -3031,7 +3171,7 @@ function reactPart(x, y, kind, delay = 0, hold = 0) {
     c.querySelectorAll(".flash").forEach(f => f.animate([{ opacity: 0 }, { opacity: 0.18, offset: 0.4 }, { opacity: 0 }], { duration: 300, delay, easing: "ease-out" }));
   } else if (isBelt(kind)) {   // one tick of riding: the treads scroll one dash and the wheels half turn (seamless tick to tick)
     const ride = { duration: TICK_MS, delay, easing: "linear" };
-    q(".tread").animate([{ strokeDashoffset: 0, opacity: 0.7 }, { strokeDashoffset: -12, opacity: 0.7 }], ride);
+    q(".tread").animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -14 }], ride);
     qa(".wheel").forEach(w => w.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(180deg)" }], ride));
   }
 }
@@ -3153,6 +3293,7 @@ function reset() {
   document.getElementById("treat").classList.remove("in-bowl");
   stopFx();
   board.querySelectorAll(".front.peek").forEach(f => f.classList.remove("peek"));
+  board.querySelectorAll(".cell.dropper.open").forEach(c => c.classList.remove("open"));
   setDoors(false);
   dropKey();
   const s = findCell(level.grid, "D");
@@ -3333,7 +3474,7 @@ function go() {
     else if (wsEditing()) wsResult(result);
     else if (result.outcome === "win") { blip("win"); celebrate(); }
     else missed(result);
-  }, i => partAt(result.ticks[i].x, result.ticks[i].y));
+  }, (i, dy = 0) => partAt(result.ticks[i].x, result.ticks[i].y + dy));
 }
 
 goBtn.addEventListener("click", go);
@@ -3713,7 +3854,7 @@ function runRelay() {
     goBtn.disabled = false;
     if (result.outcome === "win") { blip("win"); celebrate(); }
     else missed(result);   // can't happen: every section was tested before it was passed on
-  }, i => (parts[result.ticks[i].section] || {})[result.ticks[i].x + "," + result.ticks[i].y]);
+  }, (i, dy = 0) => (parts[result.ticks[i].section] || {})[result.ticks[i].x + "," + (result.ticks[i].y + dy)]);
 }
 
 // Skip ▶ swaps this section for another that fits (sections after it may change too; nothing is built there yet).
@@ -3765,8 +3906,9 @@ function wsEditing() { return !!workshop && workshop.mode !== "solve"; }
 const starId = () => Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1";
 
 function tileSVG(kind) {
-  if (kind === "wall") return `<svg class="tile" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="5" fill="#8a5a35" stroke="#6b4426" stroke-width="2.5"/><path d="M5 9 H35" stroke="#a8724a" stroke-width="5"/></svg>`;
-  if (kind === "door") return `<svg class="tile" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="3" width="30" height="34" rx="3" fill="#9a6a3c" stroke="#5e3d1e" stroke-width="2.5"/><path d="M15 3 V37 M25 3 V37" stroke="#5e3d1e" stroke-width="2"/><rect x="14" y="17" width="12" height="9" rx="2" fill="#f0a92c" stroke="#5e3d1e" stroke-width="2"/></svg>`;
+  if (kind === "wall") return `<svg class="tile" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="5" fill="#8a5a35" stroke="#6b4426" stroke-width="2.5"/><path d="M5 9 H35" stroke="#a8724a" stroke-width="5"/><path d="M5 33.5 H35" stroke="#6b4426" stroke-width="3"/></svg>`;
+  if (kind === "door") return `<svg class="tile" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="3" width="30" height="34" rx="3" fill="#c49a5a" stroke="#7a5a2e" stroke-width="2.5"/><path d="M13 5 V35 M19 5 V35 M25 5 V35 M31 5 V35" stroke="#9a733c" stroke-width="1.2"/>` +
+    `<rect x="3" y="7" width="6" height="8" rx="2" fill="#7a5a2e"/><rect x="3" y="25" width="6" height="8" rx="2" fill="#7a5a2e"/><circle cx="28" cy="20" r="3.5" fill="#5e3d1e"/></svg>`;
   const pl = PLAYERS[starId()];
   return `<svg class="tile" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20 H37 Q36 37 20 37 Q4 37 3 20 Z" fill="${pl.color}"/><path d="M3 20 H37" stroke="${pl.dark}" stroke-width="2.5"/></svg>`;
 }
