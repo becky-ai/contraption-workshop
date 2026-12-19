@@ -84,6 +84,7 @@ node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={export
   - From the 3rd miss on a level, it adds e.g. " Maybe a pink chute → could help?", naming the first part of the level's stored solution that isn't on the board yet. The count resets when a level is loaded.
 
 ## Proposed (user may tweak)
+- **Name:** the game is now "Munchamajig" (tab title, header, home-screen name, docs). Storage keys still start with `contraption-workshop.` on purpose, so saved names and progress survive. The repo and GitHub Pages link (`.../contraption-workshop/`) are unchanged until the user renames the repo; renaming it changes the link and, since localStorage is per address, resets saved names and progress.
 Wording and small choices Claude made without a check-in. Change any of them in a "wording tweaks" session.
 - Stage V1 (lively treat):
   - **The treat** has 4 sprinkles (cream, pink, blue, green) that turn as it rolls, while its shine stays put. Rolling: one full turn for about 1.6 cells sideways, and a little in falls and rises, the same way it last rolled.
@@ -106,7 +107,7 @@ Wording and small choices Claude made without a check-in. Change any of them in 
   - **"Play a code" card:** "🔑 Play a code", "Type the share code someone gave you", "Who solves it?", and "That code doesn't work. Check each letter and try again." A link that doesn't work says "That puzzle link doesn't work. Maybe some of it got cut off?".
 - Stage 6:
   - **Level map** replaces the row of 15 level buttons (1 player). The bar shows "🗺️ [3] Step down ✓" and the ? button. The map is a cream card, "🗺️ Level map", "n of 15 solved. Tap a level to play it.", with 15 round stops on a dotted trail that zig-zags (5 per row on wide screens, 3 on phones). Solved stops are green with a ✓, ★ levels show "★4", the current stop is amber with Player 1's companion beside it, and the first level with each new part has that part's sticker. "Back", Escape or a tap outside closes it.
-  - **Home screen:** the name under the icon is "Contraptions". The icon is drawn in code (felt square, stitched edge, funnel, treat, pink bowl), the tab icon is the same idea, and the status bar is navy.
+  - **Home screen:** the name under the icon is "Munchamajig" (renamed from "Contraptions"). The icon is drawn in code (felt square, stitched edge, funnel, treat, pink bowl), the tab icon is the same idea, and the status bar is navy.
   - **Grown-ups panel tips** (they open and close): "📱 Put it on the home screen" and "📺 Play on the TV", with the wording in `index.html`.
   - **Big screens (1500×850 and up, e.g. a laptop on the TV):** bigger cells (up to 130px), parts (88px), buttons and text.
   - An amber focus ring for keyboard users.

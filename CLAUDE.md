@@ -1,4 +1,4 @@
-# Contraption Workshop
+# Munchamajig
 
 A collaborative family puzzle game. Read PLAN.md for the design and NEXT.md for where we are.
 

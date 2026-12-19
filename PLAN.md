@@ -1,4 +1,4 @@
-# Contraption Workshop – plan
+# Munchamajig – plan
 
 A papercraft puzzle game for the whole family. Each level has a dropper that releases a treat, and a bowl where the players' companions are waiting. The team builds a contraption out of chutes, springs, fans and trampolines, then presses **GO** and watches the treat roll, bounce and fly. The game is collaborative, so there's no score between players and no way to lose.
 
