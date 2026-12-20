@@ -3565,13 +3565,21 @@ function stoppedMessage(result) {
   const comp = COMPANIONS[first.companion];
   const who = comp ? comp.emoji + " " : "";
   if (result.outcome === "loop") return `${who}Boing boing! It's going round in circles! Could a part help it out?`;
-  if (result.reason === "bump" && result.bumped.part.startsWith("belt"))
-    return `${who}Bonk! It bumped into the ${PART_NAMES[result.bumped.part]}. Belts carry the treat along on top!`;
-  if (result.reason === "bump") return `${who}Bonk! It bumped into the side of the ${PART_NAMES[result.bumped.part]}. Try dropping it in from the top!`;
-  if (result.reason === "door") return `${who}Ooh, so close! It stopped at the locked door. Could a key open it?`;
-  const on = placed.find(q => q.x === result.stoppedAt.x && q.y === result.stoppedAt.y);
-  const where = on ? `on the ${PART_NAMES[on.part]}` : result.reason === "edge" ? "at the edge of the board" : "by the wall";
-  return `${who}Ooh, so close! It stopped ${where}. Could ${on ? "another" : "a"} part help it keep going?`;
+  // Say what it hit, and from which side: landing on top of it, into its side, or (going up) into its underside.
+  const dir = result.towards, side = dir === "down" ? "top" : dir === "up" ? "bottom" : "side";
+  if (result.reason === "bump") {
+    const name = PART_NAMES[result.bumped.part];
+    if (side === "bottom") return `${who}Bonk! It bumped into the bottom of the ${name}. Could it go up somewhere else?`;
+    if (result.bumped.part.startsWith("belt")) return `${who}Bonk! It bumped into the side of the ${name}. Belts carry the treat along on top!`;
+    return `${who}Bonk! It bumped into the side of the ${name}. Try dropping it in from the top!`;
+  }
+  const what = result.reason === "door" ? "the locked door" : "the wall";
+  const hit = result.reason === "edge"
+    ? { top: "It reached the bottom of the board", bottom: "It bumped into the top of the board", side: "It bumped into the edge of the board" }[side]
+    : { top: `It landed on top of ${what}`, bottom: `It bumped into the bottom of ${what}`, side: `It bumped into the side of ${what}` }[side];
+  const start = side === "top" ? "Ooh, so close!" : "Bonk!";   // landing on something, or bumping into it
+  if (result.reason === "door") return `${who}${start} ${hit}. Could a key open it?`;
+  return `${who}${start} ${hit}. Could a part help it keep going?`;
 }
 
 // A part from the level's known solution that isn't on the board yet, e.g. "Maybe a pink chute ← could help?"
