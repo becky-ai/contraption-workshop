@@ -36,6 +36,7 @@
   .item svg { width:96px; height:96px; background:var(--felt); border-radius:10px; }
   .item button { width:100%; padding:6px 8px; font-size:14px; }
   .item .name { font-size:14px; font-weight:bold; text-align:center; word-break:break-word; }
+  .item .for { font-size:13px; margin-top:-4px; opacity:.8; }
   input[type=text] { font:inherit; min-height:48px; border-radius:12px; border:3px solid var(--line); padding:6px 12px; width:100%; }
   #msg { min-height:1.4em; font-weight:bold; }
   .small { font-size:13px; }
@@ -93,7 +94,7 @@
 <section class="panel" id="pantry">
   <h2>The Family Pantry</h2>
   <p class="small" id="empty">Nothing here yet. Design a treat or a bowl and save it!</p>
-  <h3 id="nh">Needs decorating</h3><div id="nlist"></div>
+  <h3 id="nh">Orders to decorate</h3><div id="nlist"></div>
   <h3 id="th">Treats</h3><div id="list"></div>
   <h3 id="bh">Bowls</h3><div id="blist"></div>
 </section>
@@ -336,6 +337,9 @@ function savePantry(p) {
   try { localStorage.setItem(PANTRY_KEY, JSON.stringify(p)); return true; } catch { return false; }
 }
 const listOf = (p, m) => m === "bowl" ? p.bowls : p.treats;
+// A bake from the Bakery remembers which companion ordered it (for), so Munchamajig can deliver it.
+const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "robot", fox: "fox", puppy: "puppy", cat: "cat" };
+const forWho = t => t && COMPANION_NAMES[t.for] || "";
 function newId() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 $("save").addEventListener("click", () => {
   const p = loadPantry(), list = listOf(p, mode), word = mode === "bowl" ? "bowl" : "treat";
@@ -344,9 +348,10 @@ $("save").addEventListener("click", () => {
   const i = list.findIndex(t => t.id === design.id);
   if (i < 0 && list.length >= PANTRY_CAP) { say("The pantry is full! Delete a " + word + " first."); return; }
   const copy = JSON.parse(JSON.stringify(design));
+  const order = design.blank && forWho(design);   // an order just decorated
   delete copy.blank; delete design.blank;   // a plain bake from the Bakery counts as decorated once it's saved
   if (i >= 0) list[i] = copy; else list.push(copy);
-  say(savePantry(p) ? "Saved to the Family Pantry!" : "Couldn't save on this device (private mode?).");
+  say(!savePantry(p) ? "Couldn't save on this device (private mode?)." : order ? `Saved! Now roll it to the ${order} in Munchamajig.` : "Saved to the Family Pantry!");
   renderPantry();
 });
 function renderPantry() {
@@ -361,10 +366,11 @@ function renderPantry() {
       const d = document.createElement("div"); d.className = "item";
       const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 100 100"); drawTreat(s, m === "bowl" ? Object.assign({}, t, { kind: "bowl" }) : t); d.appendChild(s);
       const n = document.createElement("div"); n.className = "name"; n.textContent = t.name; d.appendChild(n);
+      if (t.blank && forWho(t)) { const f = document.createElement("div"); f.className = "for"; f.textContent = "for the " + forWho(t); d.appendChild(f); }
       const load = (copy) => {
         if (mode !== m) { mode = m; }
         sel = null; design = JSON.parse(JSON.stringify(t)); if (m === "bowl") design.kind = "bowl";
-        if (copy) { design.id = ""; design.name = (t.name + " +").slice(0, 20); delete design.blank; }
+        if (copy) { design.id = ""; design.name = (t.name + " +").slice(0, 20); delete design.blank; delete design.for; }
         setModeUi(); $("name").value = design.name; scrollTo(0, 0);
         say(copy ? "Your own copy of " + t.name + ". Add your touch, then save!" : "Editing " + t.name + ".");
       };
@@ -385,7 +391,7 @@ setMode("treat"); renderPantry();
 // studio.html?decorate (from the Bakery): open the first plain bake that's waiting.
 if (new URLSearchParams(location.search).has("decorate")) {
   const first = $("nlist").querySelector(".item button");
-  if (first) { first.click(); say("Fresh from the Bakery: decorate it, then save!"); }
+  if (first) { first.click(); const who = forWho(design); say(who ? `Fresh from the Bakery: the ${who}'s order! Decorate it, then save.` : "Fresh from the Bakery: decorate it, then save!"); }
 }
 </script>
 </body>

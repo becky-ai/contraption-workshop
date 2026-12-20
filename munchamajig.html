@@ -3614,6 +3614,13 @@ function teamNames() {
   return labels.length < 2 ? labels.join("") : labels.slice(0, -1).join(", ") + " and " + labels[labels.length - 1];
 }
 
+// A decorated bake from the Bakery remembers which companion ordered it (for): rolling it in delivers that order
+// ("Ana and Sam delivered the fox's order: Star buns!"). Else "".
+function orderWinLine() {
+  const t = starTreat(), c = t && COMPANIONS[t.for];
+  return c ? `${teamNames()} delivered the ${c.name.toLowerCase()}'s order: ${t.name}!` : "";
+}
+
 function celebrate() {
   if (workshop) {
     // a solved puzzle: nothing to mark
@@ -3638,7 +3645,7 @@ function celebrate() {
   cel.innerHTML = `<div class="confetti">${confetti}</div>
     <div class="banner" role="status">🎉 You did it! 🎉<small></small></div>`;
   // "🐹 Ana and 🦄 Sam got the treat to the bowl" (chosen by the user). Names are typed in, so set as text.
-  cel.querySelector("small").textContent = workshop ? wsWinLine() : `${teamNames()} got the treat to the bowl`;
+  cel.querySelector("small").textContent = workshop ? wsWinLine() : orderWinLine() || `${teamNames()} got the treat to the bowl`;
   cel.hidden = false;
   bowlMood("cheer");
   document.getElementById("treat").classList.add("in-bowl");
