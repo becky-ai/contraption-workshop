@@ -51,6 +51,7 @@
   }
   .game.bakery { --wall-c: #b03f70; --stripe: #e87aa6; }
   .game.studio { --wall-c: #5f5396; --stripe: #f0a92c; }
+  .game.cafe { --wall-c: #8a4f3a; --stripe: #5fb3a6; }
   .game.deliveries { --wall-c: #2c6672; --stripe: #f0a92c; }
   .game:focus-visible { outline: 4px solid var(--go); outline-offset: 3px; }
   .game .sign {
@@ -71,10 +72,9 @@
   .game .window svg { display: block; width: 84px; height: 84px; }
   .game .step { background: var(--card); color: var(--card-ink); font-weight: bold; font-size: 16px; padding: 2px 12px; border-radius: 999px; }
   .game .desc { font-size: 17px; }
-  .game.soon { --wall-c: #a8987a; --stripe: #cbbd9f; color: #3d3022; cursor: default; }
-  .game.soon .window { background: #e4d8bf; }
-  .game.soon .window svg { opacity: .75; }
-  .game.soon .go { background: #f7efdd; border: 3px solid #6b4426; transform: rotate(-3deg); }
+  /* Orders served in The Riddle Café, waiting to be delivered: a little paper ticket on the Deliveries shop. */
+  .game .orders { background: #fffbe9; color: var(--card-ink); border: 2px dashed #8a5a35; border-radius: 8px; padding: 2px 10px; font-weight: bold; font-size: 16px; transform: rotate(-2deg); }
+  .game .orders[hidden] { display: none; }
   .note { margin: 0; text-align: center; font-size: 16px; opacity: .85; }
   .go { margin-top: auto; background: var(--go); color: var(--card-ink); font-weight: bold; padding: 10px 24px; border-radius: 12px; min-height: 48px; display: inline-flex; align-items: center; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
   /* Series name and tagline (chosen by the user): Munchamajig, "A street of papercraft games". */
@@ -138,16 +138,16 @@
     <span class="step">2 · Decorate</span><span class="desc">Decorate the plain bakes, or design your own treats and bowls.</span><span class="go">Design ▶</span>
   </a>
   <span class="flow" aria-hidden="true">→</span>
-  <div class="game cafe soon" aria-label="The Riddle Café, step 3, Serve: coming soon">
+  <a class="game cafe" href="cafe.html">
     <b class="sign">The Riddle Café</b><span class="awning" aria-hidden="true"></span>
     <span class="window"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#8a5a35"/><ellipse cx="32" cy="50" rx="22" ry="5" fill="#f3ead6"/><path d="M18 24 H42 V38 Q42 48 30 48 Q18 48 18 38 Z" fill="#f3ead6"/><path d="M42 28 Q52 28 52 35 Q52 42 42 41" fill="none" stroke="#f3ead6" stroke-width="4"/><path d="M25 10 Q22 15 25 19 M32 8 Q29 14 32 19" fill="none" stroke="#f3ead6" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg></span>
-    <span class="step">3 · Serve</span><span class="desc">The companions come in with picky orders. Work out which treat each one wants.</span><span class="go">Coming soon</span>
-  </div>
+    <span class="step">3 · Serve</span><span class="desc">The companions come in with picky orders. Work out which treat each one wants.</span><span class="go">Serve ▶</span>
+  </a>
   <span class="flow" aria-hidden="true">→</span>
   <a class="game deliveries" href="munchamajig.html">
     <b class="sign">Munchamajig Deliveries</b><span class="awning" aria-hidden="true"></span>
     <span class="window"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2c6672"/><path d="M18 8 H46 L38 22 H26 Z" fill="#f0a92c"/><circle cx="32" cy="34" r="8" fill="#e8a33d"/><circle cx="29" cy="31" r="2.5" fill="#ffd68a"/><path d="M10 44 H54 Q53 60 32 60 Q11 60 10 44 Z" fill="#d64d8a"/></svg></span>
-    <span class="step">4 · Deliver</span><span class="desc">Build a contraption together and roll each order into its companion’s bowl.</span><span class="go">Play ▶</span>
+    <span class="step">4 · Deliver</span><span class="orders" id="orders" hidden></span><span class="desc">Build a contraption together and roll each order into its companion’s bowl.</span><span class="go">Play ▶</span>
   </a>
 </main>
 <p class="note">Every game works on its own too, so start wherever you like.</p>
@@ -368,6 +368,11 @@ $("pl-ok").onclick = () => {
 };
 $("players-btn").onclick = openPlayers;
 who();
+// Orders served in The Riddle Café and waiting for Munchamajig Deliveries.
+(() => {
+  const c = read("contraption-workshop.cafe"), n = c && Array.isArray(c.tickets) ? c.tickets.length : 0;
+  if (n) { $("orders").textContent = `${n} ${n === 1 ? "order" : "orders"} to deliver`; $("orders").hidden = false; }
+})();
 
 function showGrownups() {
   for (const [k, id, label] of [["sound", "opt-sound", "Sound"], ["calm", "opt-calm", "Calmer motion"]]) {

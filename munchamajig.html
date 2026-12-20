@@ -2523,8 +2523,33 @@ function designSVG(d, bowl) {
 // Whose treat and bowl are on the board: the ⭐ player's (Player 1 with one player).
 // In a relay the treat is the first player's and the bowl (with its companion) is the last player's.
 function treatId() { return relay ? relay.order[0] : Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1"; }
-function bowlId() { return relay ? relay.order[relay.order.length - 1] : Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1"; }
-function starTreat() { return pantryItem("treat", PLAYERS[treatId()].treat); }
+function bowlId() { const tk = deliveryTicket(); return tk ? tk.who : relay ? relay.order[relay.order.length - 1] : Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1"; }
+function starTreat() { const tk = deliveryTicket(); return tk ? tk.treat : pantryItem("treat", PLAYERS[treatId()].treat); }
+// ---- Order tickets from The Riddle Café (stage S7, chosen by the user) ----
+// Each order served in the café (cafe.html) leaves a ticket: { id, who, companion, name, treat (a design) }. While one waits,
+// the next level or relay shows that treat, and that companion in their player's bowl; the win says "Delivered to the fox!"
+// and the ticket is used up. Visual only: levels and the simulation don't change. The workshop never uses tickets.
+// A ticket waits until a player has that companion again.
+const CAFE_KEY = "contraption-workshop.cafe";
+function cafeTickets() {
+  try { const c = JSON.parse(localStorage.getItem(CAFE_KEY)); return c && Array.isArray(c.tickets) ? c : null; } catch { return null; }
+}
+function deliveryTicket() {
+  if (workshop) return null;
+  const c = cafeTickets(), ids = Object.keys(PLAYERS).slice(0, playerCount);
+  for (const t of c ? c.tickets : []) {
+    if (!t || !t.treat || typeof t.treat !== "object" || !COMPANIONS[t.companion]) continue;
+    const who = ids.find(id => PLAYERS[id].companion === t.companion);
+    if (who) return { id: t.id, who, companion: t.companion, name: String(t.name || "the treat").slice(0, 24), treat: t.treat };
+  }
+  return null;
+}
+function useTicket(id) {
+  const c = cafeTickets();
+  if (!c) return;
+  c.tickets = c.tickets.filter(t => !t || t.id !== id);
+  try { localStorage.setItem(CAFE_KEY, JSON.stringify(c)); } catch { /* private mode */ }
+}
 function starBowl() { return pantryItem("bowl", PLAYERS[bowlId()].bowl); }
 // The treat's inside: the classic sprinkled ball, or the design (on the <i>, so it turns as it rolls, as the sprinkles do).
 function treatInner() {
@@ -3638,7 +3663,10 @@ function celebrate() {
   cel.innerHTML = `<div class="confetti">${confetti}</div>
     <div class="banner" role="status">🎉 You did it! 🎉<small></small></div>`;
   // "🐹 Ana and 🦄 Sam got the treat to the bowl" (chosen by the user). Names are typed in, so set as text.
-  cel.querySelector("small").textContent = workshop ? wsWinLine() : `${teamNames()} got the treat to the bowl`;
+  const tk = deliveryTicket();   // an order from The Riddle Café: delivered, so the ticket is used up (at the end, below)
+  cel.querySelector("small").textContent = workshop ? wsWinLine()
+    : tk ? `Delivered to the ${COMPANIONS[tk.companion].name.toLowerCase()}! ${teamNames()} got ${tk.name} to the bowl`
+    : `${teamNames()} got the treat to the bowl`;
   cel.hidden = false;
   bowlMood("cheer");
   document.getElementById("treat").classList.add("in-bowl");
@@ -3650,6 +3678,7 @@ function celebrate() {
   document.getElementById("celebrate-buttons").hidden = false;
   document.getElementById("controls").hidden = true;
   document.getElementById("next").focus();
+  if (tk) useTicket(tk.id);
 }
 
 document.getElementById("again").addEventListener("click", () => {
@@ -4016,6 +4045,12 @@ function loadLevel(i) {
   drawParts();
   reset();
   if (level.intro) say(level.intro);   // a level that brings in a new part says how it works
+  else orderLine();
+}
+// An order from The Riddle Café is waiting: say whose it is.
+function orderLine() {
+  const tk = deliveryTicket();
+  if (tk) say(`An order from The Riddle Café: ${tk.name}, for the ${COMPANIONS[tk.companion].name.toLowerCase()}. Roll it into the bowl!`);
 }
 
 // ---- Relay (2–4 players, chosen by the user): each player builds their own section in turn, tests it as often
