@@ -97,11 +97,20 @@
   .pop-card ol { text-align: left; margin: 0; padding-left: 24px; align-self: stretch; }
   .pop-card ol li { padding: 4px 0; }
   .pop-card small { opacity: .8; }
-  .oven { position: relative; width: 220px; height: 170px; }
-  .oven svg { width: 100%; height: 100%; }
   .baked { width: 130px; height: 130px; }
-  .baked.rise { animation: rise .6s ease-out; }
-  @keyframes rise { from { transform: translateY(40px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* Stage S6: the cream kitchen oven. The door drops open on its bottom hinge, the treat rises out and steam puffs up.
+     The resting styles are the end of the animation, so Calmer motion just shows the open oven with the treat on top. */
+  .oven { position: relative; width: 220px; height: 268px; flex: none; }
+  .oven .stove { position: absolute; left: 0; bottom: 0; width: 220px; height: 160px; overflow: visible; }
+  .oven .door { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(-.2); animation: door-open .45s ease-in .15s backwards; }
+  .oven .baked { position: absolute; left: 50px; top: 0; width: 120px; height: 120px; animation: rise .7s cubic-bezier(.2, 1.3, .5, 1) .5s backwards; }
+  .oven .steam { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; opacity: 0; top: 4px; animation: steam 1.6s ease-out 1s; }
+  .oven .steam:nth-of-type(1) { left: 76px; animation-delay: .9s; }
+  .oven .steam:nth-of-type(2) { left: 104px; width: 18px; height: 18px; animation-delay: 1.15s; }
+  .oven .steam:nth-of-type(3) { left: 134px; animation-delay: 1.35s; }
+  @keyframes door-open { from { transform: none; } }
+  @keyframes rise { from { transform: translateY(140px) scale(.45); opacity: 0; } 30% { opacity: 1; } }
+  @keyframes steam { 0% { transform: none; opacity: 0; } 25% { opacity: .8; } 100% { transform: translateY(-36px) scale(1.8); opacity: 0; } }
   .tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; background: var(--wood); border-radius: 16px; padding: 12px; }
   .tray figure { margin: 0; display: flex; flex-direction: column; align-items: center; color: var(--card); font-size: 15px; width: 120px; }
   .tray .pair { display: flex; align-items: flex-end; }
@@ -123,6 +132,8 @@
   .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   .companion .bod { transform-origin: 60px 110px; }
+  /* Stage S6: customers blink and glance at the bowl (from script, with el.animate()). These set the pivots. */
+  .companion .eyes, .companion .lid { transform-box: fill-box; transform-origin: 50% 50%; }
 </style>
 </head>
 <body>
@@ -675,6 +686,30 @@ function startTurn() { startBowl(); round.misses = 0; render(); say(""); }
 const turn = () => round.turns[round.at];
 
 // What comes out of the oven: a plain treat in the card's shape, ready to decorate in the Design Studio.
+// The oven on the "baked!" pop-up: original felt-and-card drawing, cream with two knobs, a window and a tea towel on the door.
+const feltG = (el) => `<g filter="url(#cw-felt)">${el}</g>`;
+const OVEN_SVG = `<svg class="stove" viewBox="0 0 220 160" aria-hidden="true">
+  <ellipse cx="110" cy="154" rx="96" ry="6" fill="#2a1d16" opacity=".18"/>
+  <rect x="28" y="144" width="18" height="10" rx="3" fill="#6b4426"/><rect x="174" y="144" width="18" height="10" rx="3" fill="#6b4426"/>
+  ${feltG(`<rect x="10" y="6" width="200" height="142" rx="16" fill="#f2dba4"/>`)}
+  <rect x="10" y="6" width="200" height="142" rx="16" fill="none" stroke="#b98d4e" stroke-width="3"/>
+  <rect x="16" y="12" width="188" height="130" rx="12" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="3 3"/>
+  ${feltG(`<rect x="10" y="6" width="200" height="34" rx="16" fill="#e5c07a"/>`)}<rect x="10" y="30" width="200" height="10" fill="#e5c07a"/>
+  <circle cx="40" cy="23" r="9" fill="#8a5a35"/><rect x="38.8" y="15" width="2.4" height="8" rx="1.2" fill="#f3ead6"/>
+  <circle cx="68" cy="23" r="9" fill="#8a5a35"/><rect x="66.8" y="15" width="2.4" height="8" rx="1.2" fill="#f3ead6" transform="rotate(50 68 23)"/>
+  <rect x="140" y="15" width="48" height="16" rx="5" fill="#3a2a22"/><circle cx="152" cy="23" r="3" fill="#f0a92c"/><circle cx="164" cy="23" r="3" fill="#f0a92c" opacity=".5"/><circle cx="176" cy="23" r="3" fill="#f0a92c" opacity=".5"/>
+  <rect x="30" y="50" width="160" height="88" rx="8" fill="#4a2a1e"/>
+  <ellipse cx="110" cy="104" rx="62" ry="26" fill="#f0a92c" opacity=".55"/><ellipse cx="110" cy="108" rx="34" ry="14" fill="#ffd27a" opacity=".7"/>
+  <path d="M36 118 H184" stroke="#8a6a55" stroke-width="3" stroke-linecap="round"/>
+  <g class="door">
+    ${feltG(`<rect x="24" y="48" width="172" height="94" rx="10" fill="#f7e5b8"/>`)}
+    <rect x="24" y="48" width="172" height="94" rx="10" fill="none" stroke="#b98d4e" stroke-width="3"/>
+    <rect x="46" y="70" width="128" height="56" rx="9" fill="#6b3a22"/><ellipse cx="110" cy="104" rx="48" ry="14" fill="#f0a92c" opacity=".6"/>
+    <path d="M56 76 l14 0 -20 20z" fill="#fff" opacity=".25"/>
+    <rect x="58" y="55" width="104" height="8" rx="4" fill="#8a5a35"/>
+    ${feltG(`<path d="M124 58 h22 l3 40 h-28z" fill="#c62b3c"/>`)}<path d="M122.4 70 h25.2 M121.8 86 h26.4" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>`;
 function treatSVG(order) { return `<svg class="baked" viewBox="0 0 100 100" aria-hidden="true">${designSVG(blankTreat(order), false)}</svg>`; }
 // Blanks go into the Family Pantry. At most BLANKS_WAITING undecorated ones wait (the oldest is replaced); decorated
 // treats are never touched; a full pantry (the studio's cap) replaces the oldest blank, or saves nothing if there isn't one. Returns true when it was saved.
@@ -762,8 +797,38 @@ function change(k, d) {
   round.bowl[k] = Math.max(0, Math.min(40, (round.bowl[k] || 0) + d));
   blip(d > 0 ? "add" : "take");
   renderBowl(d > 0 ? k : null);
+  if (d > 0) glance();
 }
 function say(text) { $("msg").textContent = text; }
+
+// Customers blink now and then (each on its own 4–7 s clock, now and then a double blink), as in Munchamajig,
+// and the one being served glances down at the bowl when something goes in. Calmer motion switches both off.
+const BLINKERS = ".customers .companion, .tray .companion";
+const nextBlink = new WeakMap();
+function blink(lid) {
+  const k = [{ transform: "none" }, { transform: "scaleY(0.1)" }, { transform: "none" }];
+  lid.animate(k, { duration: 150 });
+  if (Math.random() < 0.2) lid.animate(k, { duration: 150, delay: 260 });
+}
+setInterval(() => {
+  if (document.hidden || calm()) return;
+  const now = performance.now();
+  document.querySelectorAll(BLINKERS).forEach(c => {
+    const lid = c.querySelector(".lid"), due = nextBlink.get(c);
+    if (!lid) return;
+    if (due === undefined) { nextBlink.set(c, now + Math.random() * 5500); return; }   // a new customer starts at a random point
+    if (now < due) return;
+    nextBlink.set(c, now + 4000 + Math.random() * 3000);
+    if (c.getClientRects().length && !lid.getAnimations().length) blink(lid);
+  });
+}, 200);
+function glance() {
+  const eyes = calm() ? null : document.querySelector(".cust.now .eyes");
+  if (!eyes) return;
+  eyes.getAnimations().forEach(a => a.cancel());
+  eyes.animate([{ transform: "none" }, { transform: "translate(0, 3.5px)", offset: .2 }, { transform: "translate(0, 3.5px)", offset: .75 }, { transform: "none" }],
+    { duration: 1100, easing: "ease-in-out" });
+}
 
 function bake() {
   const t = turn(), res = checkBowl(t.order, round.bowl);
@@ -788,7 +853,7 @@ function baked() {
   blip("ding");
   const last = round.at === round.turns.length - 1;
   $("done-title").textContent = `${t.order.name}, baked!`;
-  $("oven").innerHTML = treatSVG(t.order).replace('class="baked"', `class="baked${calm() ? "" : " rise"}"`);
+  $("oven").innerHTML = OVEN_SVG + treatSVG(t.order) + "<i class=steam></i>".repeat(3);
   $("done-text").textContent = `The ${COMPANION_NAMES[t.customer]} says: "Thank you, ${t.player.name}!" ` +
     (saved ? "It's plain, ready to decorate in the Design Studio." : "The pantry is full, so this one wasn't saved. Delete one in the Design Studio to make room.");
   $("done-studio").hidden = players.length > 1;
