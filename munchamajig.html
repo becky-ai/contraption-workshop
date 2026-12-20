@@ -756,6 +756,8 @@
     min-height: 56px; min-width: 160px; border: none; border-radius: 14px; cursor: pointer;
     font: inherit; font-size: 22px; font-weight: bold; background: var(--reset); color: #fff; box-shadow: 0 4px 0 var(--reset-dark);
   }
+  .ico { width: 24px; height: 24px; display: block; }
+  @media (min-width: 900px) { .ico { width: 30px; height: 30px; } }
 </style>
 </head>
 <body>
@@ -773,11 +775,11 @@
   <div id="theme-scraps" aria-hidden="true"></div>
   <div id="bunting" aria-hidden="true"></div>
   <header>
-    <a id="home-btn" href="index.html" aria-label="Home: all the games">🏠</a>
+    <a id="home-btn" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 L12 3 L21.5 12 H18.5 V20 H5.5 V12 Z" fill="#f3ead6"/><rect x="10" y="13" width="4" height="7" fill="#2c6672"/></svg></a>
     <h1><span class="sr">Munchamajig</span><span class="badge" aria-hidden="true"><span class="munch">Munch</span><span class="amajig">amajig</span></span></h1>
-    <button id="players-btn" hidden>👥 Players</button>
-    <button id="workshop-btn" hidden>🛠️ Free build</button>
-    <button id="grownups-btn" aria-label="Grown-ups settings">⚙️</button>
+    <button id="players-btn" hidden>Players</button>
+    <button id="workshop-btn" hidden>Free build</button>
+    <button id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#2c6672"/></svg></button>
   </header>
   <main>
   <section id="setup" hidden aria-labelledby="setup-title">
@@ -821,7 +823,7 @@
   </div>
   <div id="code-card" class="overlay" hidden>
     <form class="card" role="dialog" aria-modal="true" aria-labelledby="cc-title">
-      <h2 id="cc-title">🔑 Play a code</h2>
+      <h2 id="cc-title">Play a code</h2>
       <label for="cc-input">Type the share code someone gave you</label>
       <input id="cc-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1028-4MKR">
       <small id="cc-error" role="status"></small>
@@ -842,12 +844,12 @@
   </div>
   <div id="grownups" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="grownups-title">
-      <h2 id="grownups-title">⚙️ Grown-ups</h2>
+      <h2 id="grownups-title">Grown-ups</h2>
       <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
       <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
       <div class="opt"><span>Solved levels<small id="solved-count"></small></span><button id="opt-clear" class="plain">Clear</button></div>
       <details>
-        <summary>📱 Put it on the home screen</summary>
+        <summary>Put it on the home screen</summary>
         <ul>
           <li><b>iPad or iPhone:</b> open the game in Safari, tap Share (the square with the arrow), then <b>Add to Home Screen</b>.</li>
           <li><b>Android:</b> open it in Chrome, tap ⋮, then <b>Add to Home screen</b> (or <b>Install app</b>).</li>
@@ -855,7 +857,7 @@
         </ul>
       </details>
       <details>
-        <summary>📺 Play on the TV</summary>
+        <summary>Play on the TV</summary>
         <ul>
           <li><b>Laptop and HDMI cable:</b> the smoothest way. Plug in, then make the browser full-screen (F11, or Ctrl+Cmd+F on a Mac).</li>
           <li><b>Laptop with Chrome:</b> ⋮ menu, then <b>Cast…</b> (in newer Chrome it's under <b>Cast, save and share</b>), and pick the TV.</li>
@@ -870,7 +872,7 @@
   </div>
   <div id="map" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="map-title">
-      <h2 id="map-title">🗺️ Level map</h2>
+      <h2 id="map-title">Level map</h2>
       <p class="count" id="map-count"></p>
       <div id="map-stops"></div>
       <button id="map-close">Back</button>
@@ -3908,7 +3910,7 @@ function buildLevelButtons() {
   const map = document.createElement("button");
   map.className = "map-btn";
   // Screen readers hear "Level map: level 3, Step down, solved" (the visible words, plus the hidden .sr ones).
-  map.innerHTML = `<span aria-hidden="true">🗺️</span><span class="sr">Level map: level </span><span class="num"></span><span class="sr">, </span><span class="name"></span>` +
+  map.innerHTML = `<span class="sr">Level map: level </span><span class="num"></span><span class="sr">, </span><span class="name"></span>` +
     (isSolved(levelIndex) ? `<span class="solved" aria-hidden="true">✓</span><span class="sr">, solved</span>` : "");
   map.querySelector(".num").textContent = lv.pick ? `★ ${levelIndex + 1}` : levelIndex + 1;
   map.querySelector(".name").textContent = lv.name;
@@ -3934,7 +3936,7 @@ let mapReturn = null;
 function showMap() {
   const stops = document.getElementById("map-stops");
   const solvedN = soloLevels.filter((_, i) => isSolved(i)).length;
-  document.getElementById("map-title").textContent = soloLevels === GROWN_LEVELS ? "🗺️ Grown-up levels" : "🗺️ Level map";
+  document.getElementById("map-title").textContent = soloLevels === GROWN_LEVELS ? "Grown-up levels" : "Level map";
   document.getElementById("map-count").textContent = `${solvedN} of ${soloLevels.length} solved. Tap a level to play it.`;
   stops.innerHTML = `<svg id="map-path" aria-hidden="true"></svg>`;
   soloLevels.forEach((lv, i) => {
@@ -4384,7 +4386,7 @@ function endWorkshop() {
   if (!workshop) return;
   workshop = null; carry = null;
   wsBar.hidden = true;
-  workshopBtn.textContent = "🛠️ Free build";
+  workshopBtn.textContent = "Free build";
   workshopBtn.setAttribute("aria-pressed", "false");
   for (const id of ["check", "clear", "ws-back", "bowl-here"]) document.getElementById(id).hidden = true;
 }
@@ -4435,11 +4437,11 @@ function buildWsBar() {
     t.append(`${maker ? maker.name + "'s" : "A shared"} puzzle · ${RATING_WORDS[pz.rating]}`);
     wsBar.appendChild(t);
   } else {
-    add("🔨 Just build", null, workshop.mode === "build", () => setMode("build"));
-    add("🧩 Make a puzzle", null, workshop.mode === "make", () => setMode("make"));
+    add("Just build", null, workshop.mode === "build", () => setMode("build"));
+    add("Make a puzzle", null, workshop.mode === "make", () => setMode("make"));
     wsBar.insertAdjacentHTML("beforeend", `<span class="gap"></span>`);
     for (const i of [0, 1, 2]) add(`Board ${i + 1}`, `Board ${i + 1}` + (i === workshop.slot ? ", showing now" : ""), i === workshop.slot, () => { if (!timer && i !== workshop.slot) loadSlot(i); });
-    add("🔑 Play a code", null, null, showCodeCard);
+    add("Play a code", null, null, showCodeCard);
   }
   add("?", "How parts work", null, showTip);
 }
@@ -4810,7 +4812,7 @@ function buildSetup() {
     const themes = card.querySelector(".themes");
     for (const [key, t] of Object.entries(THEMES)) {
       const b = document.createElement("button");
-      b.innerHTML = `<span class="swatch" aria-hidden="true">${t.icon}</span>${t.name}`;
+      b.innerHTML = `<span class="swatch" aria-hidden="true"></span>${t.name}`;
       b.querySelector(".swatch").style.setProperty("--sw", t.felt);
       b.querySelector(".swatch").style.setProperty("--swt", themeTexture(key));
       b.setAttribute("aria-pressed", themeOf(d.theme) === key);
@@ -4831,7 +4833,7 @@ function buildSetup() {
 // With nothing saved yet, just a link to the studio (the draft is saved first, so nothing typed is lost).
 function buildPantryPicks(box, d, pl) {
   const p = loadPantry();
-  const note = `<p class="pantry-note">${p.treats.length + p.bowls.length ? "Make more" : "Make your own treat and bowl"} in the <a href="studio.html">🎨 Design Studio</a></p>`;
+  const note = `<p class="pantry-note">${p.treats.length + p.bowls.length ? "Make more" : "Make your own treat and bowl"} in the <a href="studio.html">Design Studio</a></p>`;
   if (!p.treats.length && !p.bowls.length) { box.innerHTML = note; box.querySelector("a").addEventListener("click", keepDraft); return; }
   box.innerHTML = `<p class="themes-label" aria-hidden="true">Treat</p><div class="pantry-row" role="group" aria-label="Pick a treat"></div>` +
     `<p class="themes-label" aria-hidden="true">Bowl</p><div class="pantry-row" role="group" aria-label="Pick a bowl"></div>` + note;

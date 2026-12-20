@@ -50,17 +50,20 @@
   .prow { display: flex; flex-direction: column; gap: 6px; border-top: 2px dashed var(--line, #d9cdb3); padding-top: 10px; }
   .prow input { min-height: 48px; font: inherit; padding: 0 10px; border-radius: 10px; border: 2px solid var(--wall-edge); width: 100%; }
   .picks { display: flex; gap: 6px; flex-wrap: wrap; }
-  .picks button { min-width: 48px; padding: 0; font-size: 24px; }
+  .picks button { min-width: 48px; padding: 0 10px; font-size: 16px; }
   details ul { margin: 6px 0 0; padding-left: 20px; font-size: 16px; }
   summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: bold; }
   .calm * { transition: none !important; animation: none !important; }
+
+  .ico { width: 24px; height: 24px; display: block; }
+  @media (min-width: 900px) { .ico { width: 30px; height: 30px; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Family games</h1>
-  <button class="top" id="players-btn">👥 Players</button>
-  <button class="top" id="grownups-btn" aria-label="Grown-ups settings">⚙️</button>
+  <button class="top" id="players-btn">Players</button>
+  <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#2c6672"/></svg></button>
 </header>
 <p class="who" id="who"></p>
 <main class="shelf">
@@ -76,7 +79,7 @@
 
 <div class="overlay" id="players" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="pl-title">
-    <h2 id="pl-title">👥 Players</h2>
+    <h2 id="pl-title">Players</h2>
     <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
     <div id="pl-rows"></div>
     <small>Colours, Kid or Grown-up and the board theme are picked in Munchamajig.</small>
@@ -85,11 +88,11 @@
 </div>
 <div class="overlay" id="grownups" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="gu-title">
-    <h2 id="gu-title">⚙️ Grown-ups</h2>
+    <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
     <details>
-      <summary>📱 Put it on the home screen</summary>
+      <summary>Put it on the home screen</summary>
       <ul>
         <li><b>iPad or iPhone:</b> open this page in Safari, tap Share (the square with the arrow), then <b>Add to Home Screen</b>.</li>
         <li><b>Android:</b> open it in Chrome, tap ⋮, then <b>Add to Home screen</b> (or <b>Install app</b>).</li>
@@ -97,13 +100,13 @@
       </ul>
     </details>
     <details>
-      <summary>📺 Play on the TV</summary>
+      <summary>Play on the TV</summary>
       <ul>
         <li><b>Laptop and HDMI cable:</b> the smoothest way. Make the browser full-screen (F11, or Ctrl+Cmd+F on a Mac).</li>
         <li><b>Wireless:</b> Chromecast (cast the tab), AirPlay Screen Mirroring, or Android Cast. Wireless can lag a little; try Calmer motion if it stutters.</li>
       </ul>
     </details>
-    <small>Solved levels can be cleared inside Munchamajig (⚙️ there).</small>
+    <small>Solved levels can be cleared inside Munchamajig (the cog there).</small>
     <button class="main" id="gu-ok">Done</button>
   </div>
 </div>
@@ -126,7 +129,7 @@ let setup = read(SETUP_KEY);
 function who() {
   const n = setup && [1,2,3,4].includes(setup.count) ? setup.count : 0;
   const names = n ? [1,2,3,4].slice(0, n).map(i => { const p = setup.players && setup.players[`p${i}`]; return p && p.name && p.name.trim() || `Player ${i}`; }) : [];
-  $("who").textContent = n ? "Playing today: " + names.join(", ") : "Tap 👥 Players to say who's playing, or just pick a game!";
+  $("who").textContent = n ? "Playing today: " + names.join(", ") : "Tap Players to say who's playing, or just pick a game!";
 }
 who();
 
@@ -153,7 +156,7 @@ function renderPlayers() {
     inp.setAttribute("aria-label", `Player ${i}'s name`); inp.oninput = () => { p.name = inp.value; };
     const picks = document.createElement("div"); picks.className = "picks"; picks.setAttribute("role", "group"); picks.setAttribute("aria-label", `Player ${i}'s companion`);
     for (const [key, [emoji, label]] of Object.entries(COMPANIONS)) {
-      const b = document.createElement("button"); b.textContent = emoji; b.setAttribute("aria-label", label);
+      const b = document.createElement("button"); b.textContent = label; b.setAttribute("aria-label", label);
       b.className = p.companion === key ? "on" : ""; b.setAttribute("aria-pressed", p.companion === key);
       b.onclick = () => { p.companion = key; renderPlayers(); }; picks.appendChild(b);
     }
