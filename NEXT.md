@@ -218,7 +218,7 @@ Start a fresh session for each stage. They are small and independent, so they ca
 **Stage S0: Hub and split.** Suggested model: Sonnet 5.5.
 Start prompt: "Do stage S0 in NEXT.md: `git mv index.html munchamajig.html` without changing the game, make a new small `index.html` hub (felt games shelf with a big card per game, 👥 Players and ⚙️ Grown-ups using the existing saved setup and settings keys) and add a 🏠 button in the game back to the hub. Relative links only. Check saves still load, the headless `checkLevels()` still gives `[]`, and update the Add to Home Screen notes, CLAUDE.md and PLAN.md."
 
-**Stage S1: Studio check-in and treat designer.** Suggested model: Sonnet 5.5.
+**Stage S1: Studio check-in and treat designer. DONE.** Built `studio.html` (treat designer + Family Pantry list, key `contraption-workshop.pantry` = `{treats:[{id,name,shape,base,pattern,patColor,stickers:[{k,x,y}]}]}`, cap 40, delete asks "Sure?"). Note: S0 is still open; the 🏠 Home link points to `index.html` (the game until S0 makes it the hub). S2 next. Suggested model: Sonnet 5.5.
 Start prompt: "Do stage S1 in NEXT.md. First ask me one batch of questions with a mock-up: treat shapes, patterns, palette and stickers (all original papercraft). Then build `studio.html` with the treat designer, saving to the Family Pantry."
 
 **Stage S2: Bowl designer and Family Pantry.** Suggested model: Sonnet 5.5.
@@ -230,7 +230,7 @@ Start prompt: "Do stage S3 in NEXT.md: a '✂️ More tools' drawer in `studio.h
 **Stage S4: Pantry in Munchamajig.** Suggested model: Opus 5.5 (or Sonnet 5.5 if budget is tight). It's the only stage that edits the big file, so do it when the weekly allowance is fresh.
 Start prompt: "Do stage S4 in NEXT.md: each player picks a pantry treat and bowl on the setup screen (saved in their setup), and the treat and bowl draw from the design data. Visual only: the simulation and its checks must not change, and Calmer motion switches new animation off."
 
-**Proposed (user may tweak) for the series:** `index.html` as the hub and the game at `munchamajig.html`; no shared JS file (each file is self-contained, only the storage keys are shared); the Family Pantry name; the "More tools" drawer for older players; designs stored as JSON, not images.
+**Proposed (user may tweak) for the series:** S1 choices (user picked): shapes round/star/heart/flower; patterns plain/stripes/spots/zigzag; 12 felt colours; 12 original stickers (max 12 per treat). My small choices: sticker size, 3-second "Sure?" delete confirm, Open = edit in place (copy-then-edit comes in S2), wording. `index.html` as the hub and the game at `munchamajig.html`; no shared JS file (each file is self-contained, only the storage keys are shared); the Family Pantry name; the "More tools" drawer for older players; designs stored as JSON, not images.
 
 ## Stages
 Start a fresh session for each stage and paste its start prompt. The model is a suggestion.
