@@ -31,13 +31,15 @@
   .sw[aria-pressed="true"] { box-shadow:0 0 0 4px #1d2747; }
   .opt svg { width:44px; height:44px; }
   #pantry { width:100%; max-width:980px; }
-  #list { display:flex; flex-wrap:wrap; gap:12px; }
-  .item { background:#fff; border-radius:12px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px; width:140px; }
+  #list, #blist { display:flex; flex-wrap:wrap; gap:12px; }
+  .item { background:#fff; border-radius:12px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px; width:150px; }
   .item svg { width:96px; height:96px; background:var(--felt); border-radius:10px; }
+  .item button { width:100%; padding:6px 8px; font-size:14px; }
   .item .name { font-size:14px; font-weight:bold; text-align:center; word-break:break-word; }
   input[type=text] { font:inherit; min-height:48px; border-radius:12px; border:3px solid var(--line); padding:6px 12px; width:100%; }
   #msg { min-height:1.4em; font-weight:bold; }
   .small { font-size:13px; }
+  h3 { margin:12px 0 6px; font-size:16px; }
 </style>
 </head>
 <body>
@@ -45,17 +47,19 @@
   <a class="back" href="index.html" aria-label="Back to the games">🏠 Home</a>
   <h1>🎨 Design Studio</h1>
 </header>
+<div class="row" id="modes" role="group" aria-label="What to design"></div>
 <main>
   <section class="panel stage">
-    <svg id="canvas" viewBox="0 0 100 100" role="img" aria-label="Your treat"></svg>
+    <svg id="canvas" viewBox="0 0 100 100" role="img" aria-label="Your design"></svg>
     <div id="msg" role="status" aria-live="polite"></div>
-    <input type="text" id="name" maxlength="20" placeholder="Name your treat" aria-label="Name your treat">
+    <input type="text" id="name" maxlength="20" placeholder="Name your treat" aria-label="Name">
     <div class="row">
       <button class="go" id="save">💾 Save to the Family Pantry</button>
       <button id="fresh">New treat</button>
     </div>
   </section>
   <section class="panel tools">
+    <div id="rimbox" hidden><h2>Rim</h2><div class="row" id="rims"></div><h2 style="margin-top:10px">Rim colour</h2><div class="row" id="rimcols"></div></div>
     <div><h2>Shape</h2><div class="row" id="shapes"></div></div>
     <div><h2>Colour</h2><div class="row" id="bases"></div></div>
     <div><h2>Pattern</h2><div class="row" id="pats"></div></div>
@@ -70,15 +74,16 @@
 </main>
 <section class="panel" id="pantry">
   <h2>🥣 The Family Pantry</h2>
-  <p class="small" id="empty">Nothing here yet. Design a treat and save it!</p>
-  <div id="list"></div>
+  <p class="small" id="empty">Nothing here yet. Design a treat or a bowl and save it!</p>
+  <h3 id="th">Treats</h3><div id="list"></div>
+  <h3 id="bh">Bowls</h3><div id="blist"></div>
 </section>
 <script>
 "use strict";
 // Original papercraft shapes, patterns and stickers: all drawn here as SVG, no images, no network.
 // Designs are small JSON, saved in the Family Pantry (localStorage) so the other games can read them later.
 const PANTRY_KEY = "contraption-workshop.pantry";
-const PANTRY_CAP = 40;
+const PANTRY_CAP = 40; // per kind: 40 treats and 40 bowls
 const NS = "http://www.w3.org/2000/svg";
 
 const SHAPES = {
@@ -88,6 +93,14 @@ const SHAPES = {
   flower: { label: "Flower", d: "M50 8 C62 8 66 20 62 30 C74 24 90 30 90 44 C90 56 78 60 70 58 C80 66 80 82 66 86 C56 88 52 80 50 74 C48 80 44 88 34 86 C20 82 20 66 30 58 C22 60 10 56 10 44 C10 30 26 24 38 30 C34 20 38 8 50 8 Z" }
 };
 // Twelve felt colours, all muted so they sit well on the teal felt and the cork.
+// Bowls are drawn from the side. body = the bowl's outline; top = the y of its rim and the x range of the opening.
+const BOWLS = {
+  deep: { label: "Deep", d: "M12 34 L88 34 C88 70 74 90 50 90 C26 90 12 70 12 34Z", y: 34, x1: 12, x2: 88 },
+  wide: { label: "Wide", d: "M5 42 L95 42 C93 68 76 84 50 84 C24 84 7 68 5 42Z", y: 42, x1: 5, x2: 95 },
+  tall: { label: "Tall", d: "M20 20 L80 20 C79 58 74 84 66 90 L34 90 C26 84 21 58 20 20Z", y: 20, x1: 20, x2: 80 },
+  stand: { label: "On a stand", d: "M10 28 L90 28 C90 52 72 62 54 62 L54 78 L72 88 L72 92 L28 92 L28 88 L46 78 L46 62 C28 62 10 52 10 28Z", y: 28, x1: 10, x2: 90 }
+};
+const RIMS = { plain: "Plain", frill: "Frilly", dashes: "Dashes", dots: "Dots" };
 const COLOURS = [
   ["Red", "#c9483f"], ["Orange", "#e0803a"], ["Yellow", "#f0c24a"], ["Lime", "#9bc255"],
   ["Green", "#3a9e57"], ["Teal", "#2b8a8a"], ["Blue", "#3d6fb5"], ["Purple", "#7b5aa6"],
@@ -110,8 +123,9 @@ const STICKERS = {
   crown: ["Crown", "M-8 6 L-9-5 L-4 0 L0-7 L4 0 L9-5 L8 6Z"]
 };
 
-let design;
+let design, mode = "treat"; // mode is "treat" or "bowl"; design is the one being edited
 function freshDesign() {
+  if (mode === "bowl") return { id: "", name: "", kind: "bowl", shape: "deep", base: COLOURS[6][1], pattern: "plain", patColor: COLOURS[10][1], rim: "plain", rimColor: COLOURS[2][1], stickers: [] };
   return { id: "", name: "", shape: "round", base: COLOURS[2][1], pattern: "plain", patColor: COLOURS[0][1], stickers: [] };
 }
 let pickedSticker = null;
@@ -130,7 +144,8 @@ function drawTreat(svg, d) {
   const cid = "clip" + (++uid);
   const defs = el("defs", {}, svg);
   const cp = el("clipPath", { id: cid }, defs);
-  const shape = SHAPES[d.shape] || SHAPES.round;
+  const isBowl = d.kind === "bowl";
+  const shape = isBowl ? (BOWLS[d.shape] || BOWLS.deep) : (SHAPES[d.shape] || SHAPES.round);
   el("path", { d: shape.d }, cp);
   el("path", { d: shape.d, fill: "rgba(0,0,0,.25)", transform: "translate(0 3)" }, svg);
   const g = el("g", { "clip-path": "url(#" + cid + ")" }, svg);
@@ -147,13 +162,26 @@ function drawTreat(svg, d) {
       el("path", { d: p, fill: "none", stroke: pc, "stroke-width": 5, "stroke-linejoin": "round" }, g);
     }
   }
-  el("path", { d: shape.d, fill: "none", stroke: "#fff", "stroke-opacity": ".8", "stroke-width": 2, "stroke-dasharray": "4 3", transform: "translate(0 0)" }, svg);
+  el("path", { d: shape.d, fill: "none", stroke: "#fff", "stroke-opacity": ".8", "stroke-width": 2, "stroke-dasharray": "4 3" }, svg);
+  if (isBowl) drawRim(svg, d, shape);
   d.stickers.forEach((s, i) => {
     const st = STICKERS[s.k];
     if (!st) return;
     const gg = el("g", { transform: "translate(" + s.x + " " + s.y + ") scale(1.3)", "data-i": i }, svg);
     el("path", { d: st[1], fill: s.k === "swirl" ? "none" : "#fff", stroke: "#1d2747", "stroke-width": 1.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, gg);
   });
+}
+
+// The rim sits across the top of a bowl: a felt band, with frills, dashes or dots.
+function drawRim(svg, d, b) {
+  const rc = d.rimColor || "#f0c24a", r = d.rim || "plain", y = b.y, x1 = b.x1 - 3, x2 = b.x2 + 3;
+  if (r === "frill") {
+    for (let x = x1 + 4; x <= x2 - 3; x += 9) el("circle", { cx: x, cy: y, r: 6, fill: rc, stroke: "#1d2747", "stroke-opacity": ".35", "stroke-width": 1 }, svg);
+  }
+  el("rect", { x: x1, y: y - 5, width: x2 - x1, height: 10, rx: 5, fill: rc, stroke: "#1d2747", "stroke-opacity": ".35", "stroke-width": 1 }, svg);
+  const mark = "#1d2747";
+  if (r === "dashes") for (let x = x1 + 8; x < x2 - 6; x += 12) el("rect", { x, y: y - 1.5, width: 6, height: 3, rx: 1.5, fill: mark, "fill-opacity": ".55" }, svg);
+  if (r === "dots") for (let x = x1 + 9; x < x2 - 5; x += 10) el("circle", { cx: x, cy: y, r: 2.2, fill: mark, "fill-opacity": ".55" }, svg);
 }
 
 function toggleRow(container, items, isOn, onPick) {
@@ -177,16 +205,25 @@ function miniSvg(btn, draw) {
   btn.appendChild(s); draw(s);
 }
 function renderTools() {
-  toggleRow($("shapes"), Object.keys(SHAPES).map(k => ({
-    value: k, label: SHAPES[k].label,
-    draw: b => miniSvg(b, s => drawTreat(s, { shape: k, base: design.base, pattern: "plain", patColor: "", stickers: [] }))
+  const bowl = mode === "bowl", SH = bowl ? BOWLS : SHAPES, extra = bowl ? { kind: "bowl", rim: design.rim, rimColor: design.rimColor } : {};
+  $("rimbox").hidden = !bowl;
+  toggleRow($("shapes"), Object.keys(SH).map(k => ({
+    value: k, label: SH[k].label,
+    draw: b => miniSvg(b, s => drawTreat(s, Object.assign({ shape: k, base: design.base, pattern: "plain", patColor: "", stickers: [] }, extra)))
   })), v => design.shape === v, v => { design.shape = v; refresh(); });
+  if (bowl) {
+    toggleRow($("rims"), Object.keys(RIMS).map(k => ({
+      value: k, label: RIMS[k],
+      draw: b => miniSvg(b, s => drawTreat(s, { kind: "bowl", shape: design.shape, base: design.base, pattern: "plain", patColor: "", rim: k, rimColor: design.rimColor, stickers: [] }))
+    })), v => design.rim === v, v => { design.rim = v; refresh(); });
+    toggleRow($("rimcols"), COLOURS.map(([n, c]) => ({ value: c, label: n, cls: "sw", style: c })), v => design.rimColor === v, v => { design.rimColor = v; refresh(); });
+  }
   const cols = COLOURS.map(([n, c]) => ({ value: c, label: n, cls: "sw", style: c }));
   toggleRow($("bases"), cols, v => design.base === v, v => { design.base = v; refresh(); });
   toggleRow($("patcols"), cols, v => design.patColor === v, v => { design.patColor = v; if (design.pattern === "plain") design.pattern = "stripes"; refresh(); });
   toggleRow($("pats"), Object.keys(PATTERNS).map(k => ({
     value: k, label: PATTERNS[k],
-    draw: b => miniSvg(b, s => drawTreat(s, { shape: "round", base: design.base, pattern: k, patColor: design.patColor, stickers: [] }))
+    draw: b => miniSvg(b, s => drawTreat(s, Object.assign({ shape: bowl ? "wide" : "round", base: design.base, pattern: k, patColor: design.patColor, stickers: [] }, bowl ? { kind: "bowl", rim: "plain", rimColor: design.base } : {})))
   })), v => design.pattern === v, v => { design.pattern = v; refresh(); });
   toggleRow($("stickers"), Object.keys(STICKERS).map(k => ({
     value: k, label: STICKERS[k][0],
@@ -194,7 +231,17 @@ function renderTools() {
   })), v => pickedSticker === v, v => { pickedSticker = pickedSticker === v ? null : v; renderTools(); say(pickedSticker ? "Now tap the treat to place it." : ""); });
 }
 function say(t) { $("msg").textContent = t; }
-function refresh() { drawTreat($("canvas"), design); renderTools(); }
+function show(d) { drawTreat($("canvas"), d); }
+function refresh() { show(design); renderTools(); }
+function setMode(m) { mode = m; design = freshDesign(); $("name").value = ""; say(""); setModeUi(); }
+function setModeUi() {
+  const m = mode;
+  $("name").placeholder = m === "bowl" ? "Name your bowl" : "Name your treat";
+  $("fresh").textContent = m === "bowl" ? "New bowl" : "New treat";
+  $("canvas").setAttribute("aria-label", m === "bowl" ? "Your bowl" : "Your treat");
+  toggleRow($("modes"), [{ value: "treat", label: "Treats", text: "🍪 Treats" }, { value: "bowl", label: "Bowls", text: "🥣 Bowls" }].map(o => Object.assign(o, { cls: "opt wide" })), v => mode === v, v => { if (v !== mode) setMode(v); });
+  refresh();
+}
 
 // Place and drag stickers.
 (function () {
@@ -229,44 +276,59 @@ $("clearst").addEventListener("click", () => { design.stickers = []; refresh(); 
 $("fresh").addEventListener("click", () => { design = freshDesign(); $("name").value = ""; say(""); refresh(); });
 
 // ---- Family Pantry ----
+// { treats: [...], bowls: [...] }; older saves with only treats still load.
 function loadPantry() {
-  try { const p = JSON.parse(localStorage.getItem(PANTRY_KEY)); if (p && Array.isArray(p.treats)) return p; } catch { /* none saved */ }
-  return { treats: [] };
+  try { const p = JSON.parse(localStorage.getItem(PANTRY_KEY)); if (p && Array.isArray(p.treats)) { if (!Array.isArray(p.bowls)) p.bowls = []; return p; } } catch { /* none saved */ }
+  return { treats: [], bowls: [] };
 }
 function savePantry(p) {
   try { localStorage.setItem(PANTRY_KEY, JSON.stringify(p)); return true; } catch { return false; }
 }
+const listOf = (p, m) => m === "bowl" ? p.bowls : p.treats;
+function newId() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 $("save").addEventListener("click", () => {
-  const p = loadPantry();
-  design.name = $("name").value.trim() || "My treat";
-  if (!design.id) design.id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  const i = p.treats.findIndex(t => t.id === design.id);
-  if (i < 0 && p.treats.length >= PANTRY_CAP) { say("The pantry is full! Delete a treat first."); return; }
+  const p = loadPantry(), list = listOf(p, mode), word = mode === "bowl" ? "bowl" : "treat";
+  design.name = $("name").value.trim() || "My " + word;
+  if (!design.id) design.id = newId();
+  const i = list.findIndex(t => t.id === design.id);
+  if (i < 0 && list.length >= PANTRY_CAP) { say("The pantry is full! Delete a " + word + " first."); return; }
   const copy = JSON.parse(JSON.stringify(design));
-  if (i >= 0) p.treats[i] = copy; else p.treats.push(copy);
+  if (i >= 0) list[i] = copy; else list.push(copy);
   say(savePantry(p) ? "Saved to the Family Pantry! ✓" : "Couldn't save on this device (private mode?).");
   renderPantry();
 });
 function renderPantry() {
-  const p = loadPantry(), list = $("list");
-  list.textContent = "";
-  $("empty").hidden = p.treats.length > 0;
-  p.treats.forEach(t => {
-    const d = document.createElement("div"); d.className = "item";
-    const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 100 100"); drawTreat(s, t); d.appendChild(s);
-    const n = document.createElement("div"); n.className = "name"; n.textContent = t.name; d.appendChild(n);
-    const ed = document.createElement("button"); ed.textContent = "✏️ Open";
-    ed.addEventListener("click", () => { design = JSON.parse(JSON.stringify(t)); $("name").value = t.name; say("Editing " + t.name + "."); refresh(); scrollTo(0, 0); });
-    const del = document.createElement("button"); del.textContent = "🗑 Delete";
-    del.addEventListener("click", () => {
-      if (del.dataset.sure) { const q = loadPantry(); q.treats = q.treats.filter(x => x.id !== t.id); savePantry(q); renderPantry(); }
-      else { del.dataset.sure = "1"; del.textContent = "Sure?"; setTimeout(() => { del.dataset.sure = ""; del.textContent = "🗑 Delete"; }, 3000); }
+  const p = loadPantry();
+  $("empty").hidden = p.treats.length + p.bowls.length > 0;
+  [["treat", $("list"), $("th")], ["bowl", $("blist"), $("bh")]].forEach(([m, box, head]) => {
+    const items = listOf(p, m);
+    box.textContent = "";
+    head.hidden = box.hidden = items.length === 0;
+    items.forEach(t => {
+      const d = document.createElement("div"); d.className = "item";
+      const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 100 100"); drawTreat(s, m === "bowl" ? Object.assign({}, t, { kind: "bowl" }) : t); d.appendChild(s);
+      const n = document.createElement("div"); n.className = "name"; n.textContent = t.name; d.appendChild(n);
+      const load = (copy) => {
+        if (mode !== m) { mode = m; }
+        design = JSON.parse(JSON.stringify(t)); if (m === "bowl") design.kind = "bowl";
+        if (copy) { design.id = ""; design.name = (t.name + " +").slice(0, 20); }
+        setModeUi(); $("name").value = design.name; scrollTo(0, 0);
+        say(copy ? "Your own copy of " + t.name + ". Add your touch, then save!" : "Editing " + t.name + ".");
+      };
+      const ed = document.createElement("button"); ed.textContent = "✏️ Open";
+      ed.addEventListener("click", () => load(false));
+      const cp = document.createElement("button"); cp.textContent = "✨ Add your touch";
+      cp.addEventListener("click", () => load(true));
+      const del = document.createElement("button"); del.textContent = "🗑 Delete";
+      del.addEventListener("click", () => {
+        if (del.dataset.sure) { const q = loadPantry(); const l = listOf(q, m); l.splice(0, l.length, ...l.filter(x => x.id !== t.id)); savePantry(q); renderPantry(); }
+        else { del.dataset.sure = "1"; del.textContent = "Sure?"; setTimeout(() => { del.dataset.sure = ""; del.textContent = "🗑 Delete"; }, 3000); }
+      });
+      d.appendChild(ed); d.appendChild(cp); d.appendChild(del); box.appendChild(d);
     });
-    d.appendChild(ed); d.appendChild(del); list.appendChild(d);
   });
 }
-design = freshDesign();
-refresh(); renderPantry();
+setMode("treat"); renderPantry();
 </script>
 </body>
 </html>
