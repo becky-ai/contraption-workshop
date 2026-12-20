@@ -37,7 +37,7 @@
   .game.soon { background: #b9a888; color: #4a3b2a; border-color: rgba(0,0,0,.25); outline-color: #b9a888; box-shadow: none; cursor: default; }
   .go { margin-top: auto; background: var(--go); color: var(--card-ink); font-weight: bold; padding: 10px 24px; border-radius: 12px; min-height: 48px; display: inline-flex; align-items: center; }
   .who { color: var(--ink); text-align: center; min-height: 1.4em; }
-  .overlay { position: fixed; inset: 0; background: rgba(20,24,50,.7); display: flex; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
+  .overlay { position: fixed; inset: 0; padding-top: max(12px, env(safe-area-inset-top)) !important; background: rgba(20,24,50,.7); display: flex; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
   .overlay[hidden] { display: none; }
   .card { background: var(--card); color: var(--card-ink); border-radius: 16px; padding: 20px; width: min(100%, 520px); max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
   .card h2 { margin: 0; }

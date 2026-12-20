@@ -90,7 +90,7 @@
      is shorter on short screens so the whole board still fits. */
   @media (min-width: 900px) and (orientation: landscape) { h1 { font-size: clamp(20px, 2.6vw, 36px); } }
   @media (max-height: 820px) and (orientation: landscape) { :root { --bunting-h: 38px; } }
-  body { padding-top: calc(var(--bunting-h) + max(4px, env(safe-area-inset-top))); position: relative; }
+  body { padding-top: calc(var(--bunting-h) + max(4px, env(safe-area-inset-top)) + 10px); position: relative; }
   /* Scraps around the board: laptops and TVs only, never tappable, behind everything. */
   #scraps, #theme-scraps { display: none; }
   @media (min-width: 1100px) and (min-height: 640px) and (orientation: landscape) {
@@ -383,7 +383,7 @@
   /* Phones: 8 cells x 48px only just fit, so drop the gaps (cells keep their dashed borders). */
   @media (max-width: 440px) {
     :root { --bunting-h: 34px; }
-    body { padding: calc(var(--bunting-h) + max(2px, env(safe-area-inset-top))) env(safe-area-inset-right) max(12px, env(safe-area-inset-bottom)) env(safe-area-inset-left); }
+    body { padding: calc(var(--bunting-h) + max(2px, env(safe-area-inset-top)) + 10px) env(safe-area-inset-right) max(12px, env(safe-area-inset-bottom)) env(safe-area-inset-left); }
     #board, .board-ghost { gap: 0; padding: 2px; border-radius: 8px; clip-path: none; }
     #board::before, .board-ghost::before { display: none; }
   }
@@ -512,7 +512,7 @@
     background: var(--go); color: var(--card-ink); box-shadow: 0 4px 0 var(--go-dark);
   }
   /* First-time tip: how parts work (chosen by the user: a tip card, shown once, with a ? to see it again). */
-  #tip { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.7); }
+  #tip { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px 16px; background: rgba(15, 20, 40, 0.7); }
   #tip[hidden] { display: none; }
   #tip .card {
     background: var(--card); color: var(--card-ink); border-radius: 18px; border-top: 8px solid var(--go);
@@ -568,7 +568,7 @@
   #relay-bar .chip .companion { width: 38px; height: 38px; }
   #relay-bar .chip.current { background: var(--card); color: var(--card-ink); border-color: var(--go); }
   #relay-bar .arrow { opacity: 0.7; font-size: 18px; }
-  #handover { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.78); }
+  #handover { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px 16px; background: rgba(15, 20, 40, 0.78); }
   #handover[hidden] { display: none; }
   #handover .card {
     background: var(--card); color: var(--card-ink); border-radius: 18px; padding: 22px 26px; max-width: 420px;
@@ -593,7 +593,7 @@
     border-radius: 12px; cursor: pointer;
     background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge);
   }
-  #grownups { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.7); }
+  #grownups { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px 16px; background: rgba(15, 20, 40, 0.7); }
   #grownups[hidden] { display: none; }
   #grownups .card {
     background: var(--card); color: var(--card-ink); border-radius: 18px; border-top: 8px solid var(--reset);
@@ -658,7 +658,7 @@
   #check, #bowl-here { color: var(--card-ink); background: var(--go); box-shadow: 0 4px 0 var(--go-dark); }
   #clear, #ws-back { background: var(--reset); box-shadow: 0 4px 0 var(--reset-dark); }
   #controls #bowl-here { background: var(--card); box-shadow: 0 4px 0 var(--line); }
-  .overlay { position: fixed; inset: 0; z-index: 22; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.78); }
+  .overlay { position: fixed; inset: 0; z-index: 22; display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px 16px; background: rgba(15, 20, 40, 0.78); }
   .overlay[hidden] { display: none; }
   .overlay .card {
     background: var(--card); color: var(--card-ink); border-radius: 18px; border-top: 8px solid var(--go); padding: 18px 22px 20px;
@@ -720,7 +720,7 @@
   }
   #levels .map-btn .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #levels .map-btn .solved { position: static; flex: none; }
-  #map { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 20, 40, 0.75); }
+  #map { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px 16px; background: rgba(15, 20, 40, 0.75); }
   #map[hidden] { display: none; }
   #map .card {
     background: var(--card); color: var(--card-ink); border-radius: 18px; border-top: 8px solid var(--go);
