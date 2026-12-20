@@ -10,6 +10,8 @@ Munchamajig is one game in a family series of **co-operative, no-score, no-fail*
 | Munchamajig (contraptions) | `munchamajig.html` | Logic and planning | Built (hub in `index.html`: stage S0 done) |
 | Design Studio | `studio.html` | Creativity | Built in stages S0–S4 (NEXT.md); pantry treats and bowls show in Munchamajig |
 | Pattern weaver, Band in a box, Seek & find | - | Pattern logic, music and rhythm, careful looking | Ideas only (not chosen yet) |
+| Companion Café | - | Deduction (logic clues) | Idea (added by the user): companions arrive with picky orders ("round, not pink, with a star"); the team serves Family Pantry treats. Kids get one clue per order, grown-ups get chained clues |
+| Companion Bakery | - | Number sense (gentle maths) | Idea (added by the user): share treats fairly between bowls, follow recipes ("3 cherries, double the sugar"), balance a see-saw so two companions stay level. Kids count and share, grown-ups get balance and ratio puzzles. No timer. Next step: stage S5 in NEXT.md |
 
 **Design Studio** (for everyone, not only the youngest): free design of **treats** (what rolls down the chutes) and **bowls** (where the companions wait). Pick a shape, colours, a pattern and stickers; no goals, requests or levels. A "More tools" drawer adds mirror symmetry, two-colour patterns, sticker size and rotation and layers for older players. Designs are small JSON (drawn with SVG or canvas) and go into a shared **Family Pantry**, where anyone can copy a design and "add their touch". In Munchamajig each player can then pick a pantry treat and bowl (visual only: the simulation and its checks don't change).
 
