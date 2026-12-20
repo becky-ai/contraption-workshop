@@ -25,7 +25,13 @@
   h1 { margin: 0; font-size: clamp(22px, 5vw, 40px); }
   button, .card-link { font: inherit; cursor: pointer; }
   .top { min-height: 48px; padding: 0 14px; font-size: 18px; font-weight: bold; border-radius: 12px; background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge); }
-  .shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 320px)); gap: 20px; justify-content: center; width: min(100%, 1000px); }
+  /* The games in the order the treats travel: bake → decorate → roll (asked for by the user). Arrows between cards
+     point right on wide screens and down when the cards stack. */
+  .shelf { display: grid; grid-template-columns: minmax(220px, 320px) auto minmax(220px, 320px) auto minmax(220px, 320px); gap: 10px; padding: 6px; align-items: stretch; justify-content: center; width: min(100%, 1100px); }
+  .flow { align-self: center; justify-self: center; font-size: 38px; font-weight: bold; color: var(--wall); line-height: 1; }
+  @media (max-width: 819px) { .shelf { grid-template-columns: minmax(0, 360px); } .flow { transform: rotate(90deg); } }
+  .game .step { opacity: 1; background: var(--card); color: var(--card-ink); font-weight: bold; font-size: 16px; padding: 2px 12px; border-radius: 999px; }
+  .note { margin: 0; text-align: center; font-size: 16px; opacity: .85; }
   .game {
     display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 18px; min-height: 240px;
     background: var(--felt); color: #fff; border-radius: 18px; text-decoration: none; border: 3px dashed rgba(255,255,255,.55); outline: 6px solid var(--felt);
@@ -68,20 +74,23 @@
   <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#2c6672"/></svg></button>
 </header>
 <p class="who" id="who"></p>
-<main class="shelf">
-  <a class="game" href="munchamajig.html?players">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2c6672"/><path d="M18 8 H46 L38 22 H26 Z" fill="#f0a92c"/><circle cx="32" cy="34" r="8" fill="#e8a33d"/><circle cx="29" cy="31" r="2.5" fill="#ffd68a"/><path d="M10 44 H54 Q53 60 32 60 Q11 60 10 44 Z" fill="#d64d8a"/></svg>
-    <b>Munchamajig</b><span>Build a contraption together and get the treat to the bowl.</span><span class="go">Play ▶</span>
-  </a>
-  <a class="game" href="studio.html">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#a8977a"/><path d="M14 46 L40 12 L50 20 L24 54 L12 56 Z" fill="#f3ead6"/><circle cx="46" cy="46" r="8" fill="#d64d8a"/></svg>
-    <b>Design Studio</b><span>Design your own treats and bowls and keep them in the Family Pantry.</span><span class="go">Design ▶</span>
-  </a>
+<main class="shelf" aria-label="The games, in the order the treats travel">
   <a class="game" href="bakery.html">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#d64d8a"/><path d="M10 30 H54 Q52 56 32 56 Q12 56 10 30 Z" fill="#f3ead6"/><rect x="8" y="27" width="48" height="6" rx="3" fill="#e1d3b4"/><circle cx="24" cy="22" r="6" fill="#c62b3c"/><circle cx="38" cy="20" r="6" fill="#3d5fb5"/><path d="M42 12 L50 8 L56 12 L50 18 Z" fill="#fffaf0"/></svg>
-    <b>Companion Bakery</b><span>Follow recipe cards together and bake for the companions.</span><span class="go">Bake ▶</span>
+    <span class="step">1 · Bake</span><b>Companion Bakery</b><span>Follow recipe cards together and bake plain treats for the companions.</span><span class="go">Bake ▶</span>
+  </a>
+  <span class="flow" aria-hidden="true">→</span>
+  <a class="game" href="studio.html">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#a8977a"/><path d="M14 46 L40 12 L50 20 L24 54 L12 56 Z" fill="#f3ead6"/><circle cx="46" cy="46" r="8" fill="#d64d8a"/></svg>
+    <span class="step">2 · Decorate</span><b>Design Studio</b><span>Decorate your bakes, or design new treats and bowls, for the Family Pantry.</span><span class="go">Design ▶</span>
+  </a>
+  <span class="flow" aria-hidden="true">→</span>
+  <a class="game" href="munchamajig.html?players">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2c6672"/><path d="M18 8 H46 L38 22 H26 Z" fill="#f0a92c"/><circle cx="32" cy="34" r="8" fill="#e8a33d"/><circle cx="29" cy="31" r="2.5" fill="#ffd68a"/><path d="M10 44 H54 Q53 60 32 60 Q11 60 10 44 Z" fill="#d64d8a"/></svg>
+    <span class="step">3 · Roll</span><b>Munchamajig</b><span>Build a contraption together and roll your treats into the companions’ bowls.</span><span class="go">Play ▶</span>
   </a>
 </main>
+<p class="note">Every game works on its own too, so start wherever you like.</p>
 
 <div class="overlay" id="players" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="pl-title">
