@@ -2,6 +2,17 @@
 
 A papercraft puzzle game for the whole family. Each level has a dropper that releases a treat, and a bowl where the players' companions are waiting. The team builds a contraption out of chutes, springs, fans and trampolines, then presses **GO** and watches the treat roll, bounce and fly. The game is collaborative, so there's no score between players and no way to lose.
 
+## The series (chosen by the user)
+Munchamajig is one game in a family series of **co-operative, no-score, no-fail** games that each use a different skill. `index.html` becomes a small **hub** (a felt games shelf, 👥 Players and ⚙️ Grown-ups); each game is its own self-contained HTML file with no build step. Players, companions, themes and settings are shared through the same prefixed `localStorage` keys, so names are entered once. Links between files are relative (`munchamajig.html`) so it works on GitHub Pages under `/munchamajig/`.
+
+| Game | File | Skill | State |
+|---|---|---|---|
+| Munchamajig (contraptions) | `munchamajig.html` | Logic and planning | Built |
+| Design Studio | `studio.html` | Creativity | Planned: stages S0–S4 in NEXT.md |
+| Pattern weaver, Band in a box, Seek & find | - | Pattern logic, music and rhythm, careful looking | Ideas only (not chosen yet) |
+
+**Design Studio** (for everyone, not only the youngest): free design of **treats** (what rolls down the chutes) and **bowls** (where the companions wait). Pick a shape, colours, a pattern and stickers; no goals, requests or levels. A "More tools" drawer adds mirror symmetry, two-colour patterns, sticker size and rotation and layers for older players. Designs are small JSON (drawn with SVG or canvas) and go into a shared **Family Pantry**, where anyone can copy a design and "add their touch". In Munchamajig each player can then pick a pantry treat and bowl (visual only: the simulation and its checks don't change).
+
 ## Players (entered at first launch, never in the code)
 | Player | Age | Gets (relay, 2–4 players) | Flavour |
 |---|---|---|---|

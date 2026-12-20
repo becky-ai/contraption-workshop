@@ -1,5 +1,7 @@
 # NEXT
 
+**The series (planned, not urgent):** Munchamajig is becoming one game in a series (see "The series" in PLAN.md). Next up for the series is **stage S0**; stage 8 above is still open too. See "Series stages" below for S0–S4.
+
 **Where we stopped:** stages 1–7 are done, plus the relay stages R1–R3 and all four visual stages V1–V4. V1 made the treat lively and the win bigger, V2 made the parts react, V3 brought the companions to life, and V4 put everything on a cork board with player-colour bunting, a cut-paper title and craft scraps around the board on laptops and TVs. The game is live on GitHub Pages at https://becky-ai.github.io/munchamajig/. Stage 8, the weekly family challenge, is still to do (it needs a check-in first). Since V4, each player can also pick a **board theme** (see "Board themes" under Stages). Since then, **the switch became a key**, **runs glide smoothly** (see "Key and smoother motion" just below) **parts can be dragged** ("Drag and drop") **the treat visibly hits what stops it** ("Hits") **the belt has a new look** ("Belt look"), **tapping the dropper drops the treat** ("Tap the dropper") and **the title is a felt badge on every theme, with the bunting on the Workshop look only** ("Felt title"). **The big relay run now rolls up from one section to the next** ("Rolling relay"). **Chutes and fans no longer have an arrow tab** ("Fewer arrows"). **"Real machines" (stages M1–M3, under Stages) is done:** M1, the mock-up (the user picked **C, felt and card**); M2, the chutes and the spring; and **M3, every other part, the dropper, doors and walls** (see "What M3 did"). **A single player can now pick Kid or Grown-up**, with 15 new grown-up levels ("Grown-up levels for 1 player"). **Next up is stage 8**, the weekly family challenge (it needs a check-in first).
 
 ## Grown-up levels for 1 player (done; asked for by the user)
@@ -202,6 +204,26 @@ Wording and small choices Claude made without a check-in. Change any of them in 
 - The tip picture captions: "✓ From the top: whoosh!" and "✗ Into the side: bonk!".
 - Stage 2 wording: panel title "⚙️ Grown-ups", the hints under Sound / Calmer motion, the On/Off and "Clear" / "Cleared ✓" button labels, and the blip tunes and pitches.
 - Stage 1: the hint thresholds' message endings (" Look for the glowing space!", " Look at the ghost part!"), the label "Skip ▶", its grey-blue colour like Reset, and Skip going to the next level (wrapping) rather than a level picker.
+
+## Series stages
+Start a fresh session for each stage. They are small and independent, so they can be spread over weeks. Mark each DONE here when finished. To save tokens, **don't read the whole of `munchamajig.html`** (about 4,800 lines): search for what you need.
+
+**Stage S0: Hub and split.** Suggested model: Sonnet 5.5.
+Start prompt: "Do stage S0 in NEXT.md: `git mv index.html munchamajig.html` without changing the game, make a new small `index.html` hub (felt games shelf with a big card per game, 👥 Players and ⚙️ Grown-ups using the existing saved setup and settings keys) and add a 🏠 button in the game back to the hub. Relative links only. Check saves still load, the headless `checkLevels()` still gives `[]`, and update the Add to Home Screen notes, CLAUDE.md and PLAN.md."
+
+**Stage S1: Studio check-in and treat designer.** Suggested model: Sonnet 5.5.
+Start prompt: "Do stage S1 in NEXT.md. First ask me one batch of questions with a mock-up: treat shapes, patterns, palette and stickers (all original papercraft). Then build `studio.html` with the treat designer, saving to the Family Pantry."
+
+**Stage S2: Bowl designer and Family Pantry.** Suggested model: Sonnet 5.5.
+Start prompt: "Do stage S2 in NEXT.md: bowl designer (shapes, rims, patterns) and the Family Pantry gallery in `studio.html`, with 'add your touch' (copy then edit), delete with a confirm step and a cap on saved designs."
+
+**Stage S3: More tools drawer.** Suggested model: Sonnet 5.5.
+Start prompt: "Do stage S3 in NEXT.md: a '✂️ More tools' drawer in `studio.html` with mirror symmetry, two-colour patterns, sticker size and rotation, and layers."
+
+**Stage S4: Pantry in Munchamajig.** Suggested model: Opus 5.5 (or Sonnet 5.5 if budget is tight). It's the only stage that edits the big file, so do it when the weekly allowance is fresh.
+Start prompt: "Do stage S4 in NEXT.md: each player picks a pantry treat and bowl on the setup screen (saved in their setup), and the treat and bowl draw from the design data. Visual only: the simulation and its checks must not change, and Calmer motion switches new animation off."
+
+**Proposed (user may tweak) for the series:** `index.html` as the hub and the game at `munchamajig.html`; no shared JS file (each file is self-contained, only the storage keys are shared); the Family Pantry name; the "More tools" drawer for older players; designs stored as JSON, not images.
 
 ## Stages
 Start a fresh session for each stage and paste its start prompt. The model is a suggestion.

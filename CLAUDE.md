@@ -2,7 +2,7 @@
 
 A collaborative family puzzle game. Read PLAN.md for the design and NEXT.md for where we are.
 
-- Single file: everything is in `index.html`. No build step, framework, network calls, tracking or analytics.
+- One self-contained HTML file per game, plus `index.html` as the hub (the series plan is in PLAN.md; until stage S0 is done, the game is still `index.html`). Use relative links only (GitHub Pages serves it under a sub-path). Games share players, companions and settings through the existing prefixed `localStorage` keys. No build step, framework, network calls, tracking or analytics.
 - Never put family names or any personal details in the code or repo. Names are entered at first launch and kept in `localStorage`.
 - Original art and characters only (papercraft style). Don't use any film, toy or brand characters or logos (no Star Wars, Lego, Disney, etc.).
 - Collaborative: no player-vs-player scores, no knock-outs, no fail state.
