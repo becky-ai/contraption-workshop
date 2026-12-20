@@ -108,6 +108,16 @@
   .opt small { display: block; font-size: 14px; }
   .opt button { min-height: 48px; min-width: 64px; border-radius: 12px; border: 3px solid var(--wood-edge); background: #fff; font-weight: bold; }
   .opt button[aria-pressed="true"] { background: var(--felt); color: #fff; }
+  .count, .picks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .count { flex-wrap: nowrap; } #players .opt { flex-wrap: wrap; }
+  .count button, .picks button { min-height: 48px; min-width: 48px; padding: 0 10px; border-radius: 12px; border: 3px solid var(--wood-edge); background: #fff; color: var(--navy); font-weight: bold; }
+  .count button[aria-pressed="true"], .picks button[aria-pressed="true"] { background: var(--felt); color: #fff; }
+  .picks button.comp { padding: 2px; width: 56px; height: 56px; }
+  .picks button.comp svg { width: 100%; height: 100%; display: block; }
+  .picks button.comp[aria-pressed="true"] { background: #bfe3ea; outline: 3px solid var(--felt); }
+  .pl-rows { align-self: stretch; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .prow { display: flex; flex-direction: column; gap: 8px; border-top: 2px dashed #d9cdb3; padding-top: 10px; }
+  .prow input { min-height: 48px; font: inherit; padding: 0 10px; border-radius: 10px; border: 2px solid var(--wood-edge); width: 100%; }
   .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   .companion .bod { transform-origin: 60px 110px; }
@@ -120,6 +130,7 @@
 <header>
   <a class="top" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
   <h1>Companion Bakery</h1>
+  <button class="top" id="players-btn">Players</button>
   <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#8a5a35"/></svg></button>
 </header>
 
@@ -146,7 +157,8 @@
     <p id="start-text"></p>
     <ol id="start-list"></ol>
     <button class="btn go" id="start-go">Start baking ▶</button>
-    <small>Names are set in Players on the games shelf (the home button). Companions and Kid or Grown-up are picked in Munchamajig's Players.</small>
+    <button class="btn" id="start-players">Change players</button>
+    <small>Players are shared with the other games.</small>
   </div>
 </div>
 <div class="overlay" id="done" hidden>
@@ -163,6 +175,14 @@
     <div class="tray" id="del-tray"></div>
     <p>The whole bakery did it together.</p>
     <button class="btn go" id="del-go">More orders ▶</button>
+  </div>
+</div>
+<div class="overlay" id="players" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="pl-title">
+    <h2 id="pl-title">Players</h2>
+    <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
+    <div id="pl-rows" class="pl-rows"></div>
+    <button class="btn go" id="pl-ok">Done</button>
   </div>
 </div>
 <div class="overlay" id="grownups" hidden>
@@ -720,6 +740,49 @@ $("skip").onclick = () => {
   t.order = list[i]; progress.next[lv] = (i + 1) % list.length; write(BAKERY_KEY, progress);
   startTurn(); say("Here's a different order.");
 };
+
+// Players pop-up: how many, and each player's name, Kid or Grown-up and companion. It saves to the shared setup,
+// keeping every other saved field (theme, treat, bowl, who goes first) as it is.
+let draft = null;
+function openPlayers() {
+  const s = read(SETUP_KEY);
+  draft = s && typeof s === "object" ? JSON.parse(JSON.stringify(s)) : { count: 2, first: "p1", players: {} };
+  if (!draft.players || typeof draft.players !== "object") draft.players = {};
+  if (![1, 2, 3, 4].includes(draft.count)) draft.count = 2;
+  renderPlayers(); $("start").hidden = true; $("players").hidden = false; $("pl-ok").focus();
+}
+function pressBtn(text, on, label, onclick) {
+  const b = document.createElement("button"); b.innerHTML = text; b.setAttribute("aria-pressed", on);
+  if (label) b.setAttribute("aria-label", label); b.onclick = onclick; return b;
+}
+function renderPlayers() {
+  const c = $("pl-count"); c.textContent = "";
+  for (const n of [1, 2, 3, 4]) c.appendChild(pressBtn(n, draft.count === n, n + (n === 1 ? " player" : " players"), () => { draft.count = n; renderPlayers(); }));
+  const rows = $("pl-rows"); rows.textContent = "";
+  for (let i = 1; i <= draft.count; i++) {
+    const id = "p" + i, p = draft.players[id] = Object.assign({ name: "" }, draft.players[id]);
+    if (typeof p.grown !== "boolean") p.grown = i >= 3;
+    const row = document.createElement("div"); row.className = "prow";
+    const inp = document.createElement("input"); inp.value = p.name || ""; inp.placeholder = `Player ${i}'s name`; inp.maxLength = 16;
+    inp.setAttribute("aria-label", `Player ${i}'s name`); inp.oninput = () => { p.name = inp.value; };
+    const level = document.createElement("div"); level.className = "picks"; level.setAttribute("role", "group"); level.setAttribute("aria-label", `Player ${i}: Kid or Grown-up`);
+    level.append(pressBtn("Kid", !p.grown, null, () => { p.grown = false; renderPlayers(); }), pressBtn("Grown-up", p.grown, null, () => { p.grown = true; renderPlayers(); }));
+    const comps = document.createElement("div"); comps.className = "picks"; comps.setAttribute("role", "group"); comps.setAttribute("aria-label", `Player ${i}'s companion`);
+    for (const k of Object.keys(COMPANION_NAMES)) {
+      const b = pressBtn(companionSVG(k), p.companion === k, COMPANION_NAMES[k], () => { p.companion = k; renderPlayers(); });
+      b.className = "comp"; comps.appendChild(b);
+    }
+    row.append(inp, level, comps); rows.appendChild(row);
+  }
+}
+$("pl-ok").onclick = () => {
+  for (const p of Object.values(draft.players)) if (p && typeof p.name === "string") p.name = p.name.trim();
+  if (!["p1", "p2", "p3", "p4"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
+  write(SETUP_KEY, draft); $("players").hidden = true;
+  showStart();   // who's baking changed, so start a fresh round from the start screen
+};
+$("players-btn").onclick = openPlayers;
+$("start-players").onclick = openPlayers;
 
 // Start: who's baking today.
 function showStart() {
