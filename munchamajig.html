@@ -5001,6 +5001,7 @@ if (savedSetup) {
   startGame(true);
   if (!tipSeen()) tipFirst();
   if (pendingCode) openSharedPuzzle();
+  else if (/[?&]players\b/.test(location.search)) openSetup();   // from the hub's Munchamajig card
 } else {
   loadLevel(levelIndex);
   openSetup();   // first launch; the tip follows "Let's build!"

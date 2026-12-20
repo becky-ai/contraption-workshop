@@ -67,7 +67,7 @@
 </header>
 <p class="who" id="who"></p>
 <main class="shelf">
-  <a class="game" href="munchamajig.html">
+  <a class="game" href="munchamajig.html?players">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2c6672"/><path d="M18 8 H46 L38 22 H26 Z" fill="#f0a92c"/><circle cx="32" cy="34" r="8" fill="#e8a33d"/><circle cx="29" cy="31" r="2.5" fill="#ffd68a"/><path d="M10 44 H54 Q53 60 32 60 Q11 60 10 44 Z" fill="#d64d8a"/></svg>
     <b>Munchamajig</b><span>Build a contraption together and get the treat to the bowl.</span><span class="go">Play ▶</span>
   </a>
@@ -82,7 +82,7 @@
     <h2 id="pl-title">Players</h2>
     <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
     <div id="pl-rows"></div>
-    <small>Colours, Kid or Grown-up and the board theme are picked in Munchamajig.</small>
+    <small>Companions, colours, Kid or Grown-up and the board theme are picked in Munchamajig.</small>
     <button class="main" id="pl-ok">Done</button>
   </div>
 </div>
@@ -114,8 +114,6 @@
 <script>
 // The hub shares players and settings with the games through the same localStorage keys.
 const SETUP_KEY = "contraption-workshop.players", SETTINGS_KEY = "contraption-workshop.settings";
-const COMPANIONS = { guineapig: ["🐹", "Guinea pig"], unicorn: ["🦄", "Unicorn"], robot: ["🤖", "Robot"], fox: ["🦊", "Fox"], puppy: ["🐶", "Puppy"], cat: ["🐱", "Cat"] };
-const DEFAULT_COMP = { p1: "unicorn", p2: "guineapig", p3: "robot", p4: "fox" };
 function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
 function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 const $ = id => document.getElementById(id);
@@ -150,17 +148,11 @@ function renderPlayers() {
   }
   const rows = $("pl-rows"); rows.textContent = "";
   for (let i = 1; i <= draft.count; i++) {
-    const id = "p" + i, p = draft.players[id] = Object.assign({ name: "", companion: DEFAULT_COMP[id] }, draft.players[id]);
+    const id = "p" + i, p = draft.players[id] = Object.assign({ name: "" }, draft.players[id]);
     const row = document.createElement("div"); row.className = "prow";
     const inp = document.createElement("input"); inp.value = p.name; inp.placeholder = `Player ${i}'s name`; inp.maxLength = 16;
     inp.setAttribute("aria-label", `Player ${i}'s name`); inp.oninput = () => { p.name = inp.value; };
-    const picks = document.createElement("div"); picks.className = "picks"; picks.setAttribute("role", "group"); picks.setAttribute("aria-label", `Player ${i}'s companion`);
-    for (const [key, [emoji, label]] of Object.entries(COMPANIONS)) {
-      const b = document.createElement("button"); b.textContent = label; b.setAttribute("aria-label", label);
-      b.className = p.companion === key ? "on" : ""; b.setAttribute("aria-pressed", p.companion === key);
-      b.onclick = () => { p.companion = key; renderPlayers(); }; picks.appendChild(b);
-    }
-    row.append(inp, picks); rows.appendChild(row);
+    row.append(inp); rows.appendChild(row);
   }
 }
 $("pl-ok").onclick = () => {
