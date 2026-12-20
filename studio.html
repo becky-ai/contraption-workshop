@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design Studio</title>
+<meta name="theme-color" content="#c8a072">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root { --paper:#c8a072; --card:#f3ead6; --ink:#2a1d16; --card-ink:#1d2747; --line:#d9cdb3; --go:#f0a92c; --go-dark:#b67a12; --reset:#5d6a8f; --felt:#3a7d8a; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--paper); color:var(--ink); font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; display:flex; flex-direction:column; align-items:center; gap:12px; padding:12px; }
+  header { display:flex; align-items:center; gap:12px; width:100%; max-width:980px; }
+  h1 { margin:0; font-size:clamp(22px,3vw,34px); flex:1; }
+  button { font:inherit; min-height:48px; min-width:48px; border:0; border-radius:14px; padding:8px 16px; cursor:pointer; background:var(--reset); color:#fff; font-weight:bold; box-shadow:0 3px 0 rgba(0,0,0,.25); }
+  button.go { background:var(--go); color:#1d2747; box-shadow:0 3px 0 var(--go-dark); }
+  button:focus-visible, .sw:focus-visible { outline:4px solid #1d2747; outline-offset:2px; }
+  a.back { display:inline-flex; align-items:center; min-height:48px; padding:8px 16px; border-radius:14px; background:var(--card); color:var(--card-ink); text-decoration:none; font-weight:bold; box-shadow:0 3px 0 rgba(0,0,0,.25); }
+  main { display:flex; flex-wrap:wrap; gap:14px; width:100%; max-width:980px; justify-content:center; }
+  .panel { background:var(--card); color:var(--card-ink); border-radius:16px; padding:14px; box-shadow:0 3px 0 rgba(0,0,0,.2); }
+  .stage { flex:1 1 320px; max-width:440px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  #canvas { width:min(100%,380px); aspect-ratio:1; background:var(--felt); border-radius:16px; touch-action:none; }
+  .tools { flex:1 1 320px; max-width:520px; display:flex; flex-direction:column; gap:12px; }
+  h2 { margin:0 0 6px; font-size:18px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; }
+  .opt { background:#fff; color:var(--card-ink); border:3px solid var(--line); box-shadow:none; padding:4px; width:56px; height:56px; display:grid; place-items:center; font-size:14px; }
+  .opt[aria-pressed="true"] { border-color:#d64d8a; background:#ffe6f0; }
+  .opt.wide { width:auto; padding:4px 14px; }
+  .sw { width:48px; height:48px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px var(--line); padding:0; min-height:48px; }
+  .sw[aria-pressed="true"] { box-shadow:0 0 0 4px #1d2747; }
+  .opt svg { width:44px; height:44px; }
+  #pantry { width:100%; max-width:980px; }
+  #list { display:flex; flex-wrap:wrap; gap:12px; }
+  .item { background:#fff; border-radius:12px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px; width:140px; }
+  .item svg { width:96px; height:96px; background:var(--felt); border-radius:10px; }
+  .item .name { font-size:14px; font-weight:bold; text-align:center; word-break:break-word; }
+  input[type=text] { font:inherit; min-height:48px; border-radius:12px; border:3px solid var(--line); padding:6px 12px; width:100%; }
+  #msg { min-height:1.4em; font-weight:bold; }
+  .small { font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html" aria-label="Back to the games">🏠 Home</a>
+  <h1>🎨 Design Studio</h1>
+</header>
+<main>
+  <section class="panel stage">
+    <svg id="canvas" viewBox="0 0 100 100" role="img" aria-label="Your treat"></svg>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <input type="text" id="name" maxlength="20" placeholder="Name your treat" aria-label="Name your treat">
+    <div class="row">
+      <button class="go" id="save">💾 Save to the Family Pantry</button>
+      <button id="fresh">New treat</button>
+    </div>
+  </section>
+  <section class="panel tools">
+    <div><h2>Shape</h2><div class="row" id="shapes"></div></div>
+    <div><h2>Colour</h2><div class="row" id="bases"></div></div>
+    <div><h2>Pattern</h2><div class="row" id="pats"></div></div>
+    <div><h2>Pattern colour</h2><div class="row" id="patcols"></div></div>
+    <div>
+      <h2>Stickers</h2>
+      <div class="row" id="stickers"></div>
+      <p class="small">Pick a sticker, then tap the treat to place it. Drag a sticker to move it.</p>
+      <div class="row"><button id="undo">↩ Take off last</button><button id="clearst">Take all off</button></div>
+    </div>
+  </section>
+</main>
+<section class="panel" id="pantry">
+  <h2>🥣 The Family Pantry</h2>
+  <p class="small" id="empty">Nothing here yet. Design a treat and save it!</p>
+  <div id="list"></div>
+</section>
+<script>
+"use strict";
+// Original papercraft shapes, patterns and stickers: all drawn here as SVG, no images, no network.
+// Designs are small JSON, saved in the Family Pantry (localStorage) so the other games can read them later.
+const PANTRY_KEY = "contraption-workshop.pantry";
+const PANTRY_CAP = 40;
+const NS = "http://www.w3.org/2000/svg";
+
+const SHAPES = {
+  round: { label: "Round", d: "M50 8 A42 42 0 1 1 49.9 8 Z" },
+  star: { label: "Star", d: "M50 6 L61 37 L94 38 L68 58 L77 90 L50 71 L23 90 L32 58 L6 38 L39 37 Z" },
+  heart: { label: "Heart", d: "M50 90 C10 60 6 30 26 16 C40 8 50 18 50 28 C50 18 60 8 74 16 C94 30 90 60 50 90 Z" },
+  flower: { label: "Flower", d: "M50 8 C62 8 66 20 62 30 C74 24 90 30 90 44 C90 56 78 60 70 58 C80 66 80 82 66 86 C56 88 52 80 50 74 C48 80 44 88 34 86 C20 82 20 66 30 58 C22 60 10 56 10 44 C10 30 26 24 38 30 C34 20 38 8 50 8 Z" }
+};
+// Twelve felt colours, all muted so they sit well on the teal felt and the cork.
+const COLOURS = [
+  ["Red", "#c9483f"], ["Orange", "#e0803a"], ["Yellow", "#f0c24a"], ["Lime", "#9bc255"],
+  ["Green", "#3a9e57"], ["Teal", "#2b8a8a"], ["Blue", "#3d6fb5"], ["Purple", "#7b5aa6"],
+  ["Pink", "#e07aa6"], ["Brown", "#8a5a35"], ["Cream", "#f3ead6"], ["Charcoal", "#3a3f4f"]
+];
+const PATTERNS = { plain: "Plain", stripes: "Stripes", spots: "Spots", zigzag: "Zigzag" };
+// Stickers are drawn in a 20x20 box centred on 0,0.
+const STICKERS = {
+  star: ["Star", "M0-9 L2.6-3 L9-2.8 L4-1 L5.5 7 L0 3.5 L-5.5 7 L-4-1 L-9-2.8 L-2.6-3Z"],
+  heart: ["Heart", "M0 8 C-12-1 -8-9 -3-8 C-1-7.5 0-6 0-5 C0-6 1-7.5 3-8 C8-9 12-1 0 8Z"],
+  dot: ["Dot", "M0-7 A7 7 0 1 1 -0.1-7Z"],
+  sparkle: ["Sparkle", "M0-10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0-10Z"],
+  leaf: ["Leaf", "M-8 8 C-8-4 0-9 8-8 C9 0 4 8 -8 8Z"],
+  flower: ["Flower", "M0-9 A4 4 0 1 1 0 -1 A4 4 0 1 1 8 0 A4 4 0 1 1 0 1 A4 4 0 1 1 -8 0 A4 4 0 1 1 0-1Z"],
+  bolt: ["Zap", "M3-10 L-6 1 L-1 1 L-3 10 L6-2 L1-2Z"],
+  cloud: ["Cloud", "M-7 5 A4 4 0 0 1 -6-3 A5 5 0 0 1 3-5 A5 5 0 0 1 8 2 A3 3 0 0 1 6 5Z"],
+  sun: ["Sun", "M0-9 L2-5 L6-6 L5-2 L9 0 L5 2 L6 6 L2 5 L0 9 L-2 5 L-6 6 L-5 2 L-9 0 L-5-2 L-6-6 L-2-5Z"],
+  moon: ["Moon", "M3-9 A9 9 0 1 0 9 4 A7 7 0 0 1 3-9Z"],
+  swirl: ["Swirl", "M0 0 C0-3 4-3 4 0 C4 5 -3 6 -6 2 C-9-3 -4-9 2-8 C8-7 10 0 8 5"],
+  crown: ["Crown", "M-8 6 L-9-5 L-4 0 L0-7 L4 0 L9-5 L8 6Z"]
+};
+
+let design;
+function freshDesign() {
+  return { id: "", name: "", shape: "round", base: COLOURS[2][1], pattern: "plain", patColor: COLOURS[0][1], stickers: [] };
+}
+let pickedSticker = null;
+
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+let uid = 0;
+// Draw a design into an <svg> element (viewBox 0 0 100 100).
+function drawTreat(svg, d) {
+  svg.textContent = "";
+  const cid = "clip" + (++uid);
+  const defs = el("defs", {}, svg);
+  const cp = el("clipPath", { id: cid }, defs);
+  const shape = SHAPES[d.shape] || SHAPES.round;
+  el("path", { d: shape.d }, cp);
+  el("path", { d: shape.d, fill: "rgba(0,0,0,.25)", transform: "translate(0 3)" }, svg);
+  const g = el("g", { "clip-path": "url(#" + cid + ")" }, svg);
+  el("rect", { width: 100, height: 100, fill: d.base }, g);
+  const pc = d.patColor;
+  if (d.pattern === "stripes") {
+    for (let x = -10; x < 110; x += 20) el("rect", { x, y: 0, width: 10, height: 100, fill: pc }, g);
+  } else if (d.pattern === "spots") {
+    for (let y = 14; y < 100; y += 24) for (let x = (y / 24 | 0) % 2 ? 26 : 14; x < 100; x += 24) el("circle", { cx: x, cy: y, r: 6, fill: pc }, g);
+  } else if (d.pattern === "zigzag") {
+    for (let y = 14; y < 100; y += 22) {
+      let p = "M-10 " + y;
+      for (let x = -10, up = true; x <= 110; x += 10, up = !up) p += " L" + (x + 10) + " " + (y + (up ? -7 : 7));
+      el("path", { d: p, fill: "none", stroke: pc, "stroke-width": 5, "stroke-linejoin": "round" }, g);
+    }
+  }
+  el("path", { d: shape.d, fill: "none", stroke: "#fff", "stroke-opacity": ".8", "stroke-width": 2, "stroke-dasharray": "4 3", transform: "translate(0 0)" }, svg);
+  d.stickers.forEach((s, i) => {
+    const st = STICKERS[s.k];
+    if (!st) return;
+    const gg = el("g", { transform: "translate(" + s.x + " " + s.y + ") scale(1.3)", "data-i": i }, svg);
+    el("path", { d: st[1], fill: s.k === "swirl" ? "none" : "#fff", stroke: "#1d2747", "stroke-width": 1.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, gg);
+  });
+}
+
+function toggleRow(container, items, isOn, onPick) {
+  container.textContent = "";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.className = it.cls || "opt";
+    b.setAttribute("aria-label", it.label);
+    b.title = it.label;
+    b.setAttribute("aria-pressed", isOn(it.value) ? "true" : "false");
+    if (it.style) b.style.background = it.style;
+    if (it.draw) it.draw(b);
+    if (it.text) b.textContent = it.text;
+    b.addEventListener("click", () => onPick(it.value));
+    container.appendChild(b);
+  });
+}
+function miniSvg(btn, draw) {
+  const s = document.createElementNS(NS, "svg");
+  s.setAttribute("viewBox", "0 0 100 100");
+  btn.appendChild(s); draw(s);
+}
+function renderTools() {
+  toggleRow($("shapes"), Object.keys(SHAPES).map(k => ({
+    value: k, label: SHAPES[k].label,
+    draw: b => miniSvg(b, s => drawTreat(s, { shape: k, base: design.base, pattern: "plain", patColor: "", stickers: [] }))
+  })), v => design.shape === v, v => { design.shape = v; refresh(); });
+  const cols = COLOURS.map(([n, c]) => ({ value: c, label: n, cls: "sw", style: c }));
+  toggleRow($("bases"), cols, v => design.base === v, v => { design.base = v; refresh(); });
+  toggleRow($("patcols"), cols, v => design.patColor === v, v => { design.patColor = v; if (design.pattern === "plain") design.pattern = "stripes"; refresh(); });
+  toggleRow($("pats"), Object.keys(PATTERNS).map(k => ({
+    value: k, label: PATTERNS[k],
+    draw: b => miniSvg(b, s => drawTreat(s, { shape: "round", base: design.base, pattern: k, patColor: design.patColor, stickers: [] }))
+  })), v => design.pattern === v, v => { design.pattern = v; refresh(); });
+  toggleRow($("stickers"), Object.keys(STICKERS).map(k => ({
+    value: k, label: STICKERS[k][0],
+    draw: b => miniSvg(b, s => { const g = el("g", { transform: "translate(50 50) scale(4.2)" }, s); el("path", { d: STICKERS[k][1], fill: k === "swirl" ? "none" : "#e07aa6", stroke: "#1d2747", "stroke-width": 1.2, "stroke-linejoin": "round" }, g); })
+  })), v => pickedSticker === v, v => { pickedSticker = pickedSticker === v ? null : v; renderTools(); say(pickedSticker ? "Now tap the treat to place it." : ""); });
+}
+function say(t) { $("msg").textContent = t; }
+function refresh() { drawTreat($("canvas"), design); renderTools(); }
+
+// Place and drag stickers.
+(function () {
+  const svg = $("canvas");
+  let drag = null, moved = false;
+  function pt(e) {
+    const r = svg.getBoundingClientRect();
+    return { x: Math.max(4, Math.min(96, (e.clientX - r.left) / r.width * 100)), y: Math.max(4, Math.min(96, (e.clientY - r.top) / r.height * 100)) };
+  }
+  svg.addEventListener("pointerdown", e => {
+    const g = e.target.closest("g[data-i]");
+    moved = false;
+    if (g) { drag = +g.getAttribute("data-i"); svg.setPointerCapture(e.pointerId); }
+    else if (pickedSticker) {
+      const p = pt(e);
+      if (design.stickers.length >= 12) { say("That's plenty of stickers! Take one off to add more."); return; }
+      design.stickers.push({ k: pickedSticker, x: Math.round(p.x), y: Math.round(p.y) });
+      drawTreat(svg, design);
+    }
+  });
+  svg.addEventListener("pointermove", e => {
+    if (drag === null) return;
+    const p = pt(e); const s = design.stickers[drag];
+    s.x = Math.round(p.x); s.y = Math.round(p.y); moved = true;
+    drawTreat(svg, design);
+  });
+  const end = () => { drag = null; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+})();
+$("undo").addEventListener("click", () => { design.stickers.pop(); refresh(); });
+$("clearst").addEventListener("click", () => { design.stickers = []; refresh(); });
+$("fresh").addEventListener("click", () => { design = freshDesign(); $("name").value = ""; say(""); refresh(); });
+
+// ---- Family Pantry ----
+function loadPantry() {
+  try { const p = JSON.parse(localStorage.getItem(PANTRY_KEY)); if (p && Array.isArray(p.treats)) return p; } catch { /* none saved */ }
+  return { treats: [] };
+}
+function savePantry(p) {
+  try { localStorage.setItem(PANTRY_KEY, JSON.stringify(p)); return true; } catch { return false; }
+}
+$("save").addEventListener("click", () => {
+  const p = loadPantry();
+  design.name = $("name").value.trim() || "My treat";
+  if (!design.id) design.id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const i = p.treats.findIndex(t => t.id === design.id);
+  if (i < 0 && p.treats.length >= PANTRY_CAP) { say("The pantry is full! Delete a treat first."); return; }
+  const copy = JSON.parse(JSON.stringify(design));
+  if (i >= 0) p.treats[i] = copy; else p.treats.push(copy);
+  say(savePantry(p) ? "Saved to the Family Pantry! ✓" : "Couldn't save on this device (private mode?).");
+  renderPantry();
+});
+function renderPantry() {
+  const p = loadPantry(), list = $("list");
+  list.textContent = "";
+  $("empty").hidden = p.treats.length > 0;
+  p.treats.forEach(t => {
+    const d = document.createElement("div"); d.className = "item";
+    const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 100 100"); drawTreat(s, t); d.appendChild(s);
+    const n = document.createElement("div"); n.className = "name"; n.textContent = t.name; d.appendChild(n);
+    const ed = document.createElement("button"); ed.textContent = "✏️ Open";
+    ed.addEventListener("click", () => { design = JSON.parse(JSON.stringify(t)); $("name").value = t.name; say("Editing " + t.name + "."); refresh(); scrollTo(0, 0); });
+    const del = document.createElement("button"); del.textContent = "🗑 Delete";
+    del.addEventListener("click", () => {
+      if (del.dataset.sure) { const q = loadPantry(); q.treats = q.treats.filter(x => x.id !== t.id); savePantry(q); renderPantry(); }
+      else { del.dataset.sure = "1"; del.textContent = "Sure?"; setTimeout(() => { del.dataset.sure = ""; del.textContent = "🗑 Delete"; }, 3000); }
+    });
+    d.appendChild(ed); d.appendChild(del); list.appendChild(d);
+  });
+}
+design = freshDesign();
+refresh(); renderPantry();
+</script>
+</body>
+</html>
