@@ -31,7 +31,7 @@
   .sw[aria-pressed="true"] { box-shadow:0 0 0 4px #1d2747; }
   .opt svg { width:44px; height:44px; }
   #pantry { width:100%; max-width:980px; }
-  #list, #blist { display:flex; flex-wrap:wrap; gap:12px; }
+  #nlist, #list, #blist { display:flex; flex-wrap:wrap; gap:12px; }
   .item { background:#fff; border-radius:12px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px; width:150px; }
   .item svg { width:96px; height:96px; background:var(--felt); border-radius:10px; }
   .item button { width:100%; padding:6px 8px; font-size:14px; }
@@ -93,6 +93,7 @@
 <section class="panel" id="pantry">
   <h2>The Family Pantry</h2>
   <p class="small" id="empty">Nothing here yet. Design a treat or a bowl and save it!</p>
+  <h3 id="nh">Needs decorating</h3><div id="nlist"></div>
   <h3 id="th">Treats</h3><div id="list"></div>
   <h3 id="bh">Bowls</h3><div id="blist"></div>
 </section>
@@ -343,6 +344,7 @@ $("save").addEventListener("click", () => {
   const i = list.findIndex(t => t.id === design.id);
   if (i < 0 && list.length >= PANTRY_CAP) { say("The pantry is full! Delete a " + word + " first."); return; }
   const copy = JSON.parse(JSON.stringify(design));
+  delete copy.blank; delete design.blank;   // a plain bake from the Bakery counts as decorated once it's saved
   if (i >= 0) list[i] = copy; else list.push(copy);
   say(savePantry(p) ? "Saved to the Family Pantry!" : "Couldn't save on this device (private mode?).");
   renderPantry();
@@ -350,8 +352,9 @@ $("save").addEventListener("click", () => {
 function renderPantry() {
   const p = loadPantry();
   $("empty").hidden = p.treats.length + p.bowls.length > 0;
-  [["treat", $("list"), $("th")], ["bowl", $("blist"), $("bh")]].forEach(([m, box, head]) => {
-    const items = listOf(p, m);
+  // Plain bakes from the Bakery (blank: true) wait under "Needs decorating", above the other treats.
+  [["treat", $("nlist"), $("nh"), t => t.blank], ["treat", $("list"), $("th"), t => !t.blank], ["bowl", $("blist"), $("bh"), () => true]].forEach(([m, box, head, keep]) => {
+    const items = listOf(p, m).filter(t => t && keep(t));
     box.textContent = "";
     head.hidden = box.hidden = items.length === 0;
     items.forEach(t => {
@@ -361,7 +364,7 @@ function renderPantry() {
       const load = (copy) => {
         if (mode !== m) { mode = m; }
         sel = null; design = JSON.parse(JSON.stringify(t)); if (m === "bowl") design.kind = "bowl";
-        if (copy) { design.id = ""; design.name = (t.name + " +").slice(0, 20); }
+        if (copy) { design.id = ""; design.name = (t.name + " +").slice(0, 20); delete design.blank; }
         setModeUi(); $("name").value = design.name; scrollTo(0, 0);
         say(copy ? "Your own copy of " + t.name + ". Add your touch, then save!" : "Editing " + t.name + ".");
       };
@@ -379,6 +382,11 @@ function renderPantry() {
   });
 }
 setMode("treat"); renderPantry();
+// studio.html?decorate (from the Bakery): open the first plain bake that's waiting.
+if (new URLSearchParams(location.search).has("decorate")) {
+  const first = $("nlist").querySelector(".item button");
+  if (first) { first.click(); say("Fresh from the Bakery: decorate it, then save!"); }
+}
 </script>
 </body>
 </html>
