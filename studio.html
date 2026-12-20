@@ -40,6 +40,12 @@
   #msg { min-height:1.4em; font-weight:bold; }
   .small { font-size:13px; }
   h3 { margin:12px 0 6px; font-size:16px; }
+  details.more summary { min-height:48px; display:flex; align-items:center; cursor:pointer; font-weight:bold; font-size:18px; list-style:none; padding:0 8px; border-radius:12px; background:#fff; border:3px solid var(--line); }
+  details.more summary::-webkit-details-marker { display:none; }
+  details.more[open] summary { border-color:#d64d8a; }
+  details.more .inner { display:flex; flex-direction:column; gap:12px; padding-top:12px; }
+  .opt.txt { width:auto; min-width:56px; padding:4px 12px; }
+  .opt:disabled { opacity:.4; cursor:default; }
 </style>
 </head>
 <body>
@@ -70,6 +76,18 @@
       <p class="small">Pick a sticker, then tap the treat to place it. Drag a sticker to move it.</p>
       <div class="row"><button id="undo">↩ Take off last</button><button id="clearst">Take all off</button></div>
     </div>
+    <details class="more" id="more">
+      <summary>✂️ More tools</summary>
+      <div class="inner">
+        <div><h2>Mirror</h2><div class="row" id="mirror"></div><p class="small">Mirror on: every sticker gets a twin on the other side.</p></div>
+        <div><h2>Second pattern colour</h2><div class="row" id="patcols2"></div></div>
+        <div>
+          <h2>Selected sticker</h2>
+          <p class="small" id="selhint">Tap a sticker on the design to select it.</p>
+          <div class="row" id="stick-tools"></div>
+        </div>
+      </div>
+    </details>
   </section>
 </main>
 <section class="panel" id="pantry">
@@ -125,10 +143,10 @@ const STICKERS = {
 
 let design, mode = "treat"; // mode is "treat" or "bowl"; design is the one being edited
 function freshDesign() {
-  if (mode === "bowl") return { id: "", name: "", kind: "bowl", shape: "deep", base: COLOURS[6][1], pattern: "plain", patColor: COLOURS[10][1], rim: "plain", rimColor: COLOURS[2][1], stickers: [] };
-  return { id: "", name: "", shape: "round", base: COLOURS[2][1], pattern: "plain", patColor: COLOURS[0][1], stickers: [] };
+  if (mode === "bowl") return { id: "", name: "", kind: "bowl", shape: "deep", base: COLOURS[6][1], pattern: "plain", patColor: COLOURS[10][1], patColor2: "", mirror: false, rim: "plain", rimColor: COLOURS[2][1], stickers: [] };
+  return { id: "", name: "", shape: "round", base: COLOURS[2][1], pattern: "plain", patColor: COLOURS[0][1], patColor2: "", mirror: false, stickers: [] };
 }
-let pickedSticker = null;
+let pickedSticker = null, sel = null; // sel = index of the selected sticker
 
 const $ = id => document.getElementById(id);
 function el(tag, attrs, parent) {
@@ -139,7 +157,7 @@ function el(tag, attrs, parent) {
 }
 let uid = 0;
 // Draw a design into an <svg> element (viewBox 0 0 100 100).
-function drawTreat(svg, d) {
+function drawTreat(svg, d, selected) {
   svg.textContent = "";
   const cid = "clip" + (++uid);
   const defs = el("defs", {}, svg);
@@ -150,25 +168,33 @@ function drawTreat(svg, d) {
   el("path", { d: shape.d, fill: "rgba(0,0,0,.25)", transform: "translate(0 3)" }, svg);
   const g = el("g", { "clip-path": "url(#" + cid + ")" }, svg);
   el("rect", { width: 100, height: 100, fill: d.base }, g);
-  const pc = d.patColor;
+  const pc = d.patColor, pc2 = d.patColor2 || ""; // optional second colour alternates through the pattern
   if (d.pattern === "stripes") {
-    for (let x = -10; x < 110; x += 20) el("rect", { x, y: 0, width: 10, height: 100, fill: pc }, g);
+    for (let x = -10, n = 0; x < 110; x += 20, n++) el("rect", { x, y: 0, width: 10, height: 100, fill: pc }, g);
+    if (pc2) for (let x = 0; x < 110; x += 20) el("rect", { x, y: 0, width: 10, height: 100, fill: pc2 }, g);
   } else if (d.pattern === "spots") {
-    for (let y = 14; y < 100; y += 24) for (let x = (y / 24 | 0) % 2 ? 26 : 14; x < 100; x += 24) el("circle", { cx: x, cy: y, r: 6, fill: pc }, g);
+    for (let y = 14, n = 0; y < 100; y += 24) for (let x = (y / 24 | 0) % 2 ? 26 : 14; x < 100; x += 24, n++) el("circle", { cx: x, cy: y, r: 6, fill: pc2 && n % 2 ? pc2 : pc }, g);
   } else if (d.pattern === "zigzag") {
-    for (let y = 14; y < 100; y += 22) {
+    for (let y = 14, row = 0; y < 100; y += 22, row++) {
       let p = "M-10 " + y;
       for (let x = -10, up = true; x <= 110; x += 10, up = !up) p += " L" + (x + 10) + " " + (y + (up ? -7 : 7));
-      el("path", { d: p, fill: "none", stroke: pc, "stroke-width": 5, "stroke-linejoin": "round" }, g);
+      el("path", { d: p, fill: "none", stroke: pc2 && row % 2 ? pc2 : pc, "stroke-width": 5, "stroke-linejoin": "round" }, g);
     }
   }
   el("path", { d: shape.d, fill: "none", stroke: "#fff", "stroke-opacity": ".8", "stroke-width": 2, "stroke-dasharray": "4 3" }, svg);
   if (isBowl) drawRim(svg, d, shape);
-  d.stickers.forEach((s, i) => {
+  const mirrored = d.mirror ? d.stickers.map((s, i) => ({ s, i, twin: true })).filter(o => Math.abs(o.s.x - 50) > 3) : [];
+  const all = d.stickers.map((s, i) => ({ s, i, twin: false })).concat(mirrored);
+  // Layers: the array order is the stacking order (last = on top); twins sit just above their original's layer in the same pass.
+  all.sort((a, b) => a.i - b.i || a.twin - b.twin);
+  all.forEach(({ s, i, twin }) => {
     const st = STICKERS[s.k];
     if (!st) return;
-    const gg = el("g", { transform: "translate(" + s.x + " " + s.y + ") scale(1.3)", "data-i": i }, svg);
+    const sc = s.s || 1.3, r = s.r || 0;
+    const tf = twin ? "translate(" + (100 - s.x) + " " + s.y + ") scale(" + (-sc) + " " + sc + ") rotate(" + r + ")" : "translate(" + s.x + " " + s.y + ") scale(" + sc + ") rotate(" + r + ")";
+    const gg = el("g", twin ? { transform: tf, "pointer-events": "none" } : { transform: tf, "data-i": i }, svg);
     el("path", { d: st[1], fill: s.k === "swirl" ? "none" : "#fff", stroke: "#1d2747", "stroke-width": 1.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, gg);
+    if (selected === i && !twin) el("circle", { r: 13, fill: "none", stroke: "#d64d8a", "stroke-width": 1.2, "stroke-dasharray": "3 2", "pointer-events": "none" }, gg);
   });
 }
 
@@ -230,10 +256,34 @@ function renderTools() {
     draw: b => miniSvg(b, s => { const g = el("g", { transform: "translate(50 50) scale(4.2)" }, s); el("path", { d: STICKERS[k][1], fill: k === "swirl" ? "none" : "#e07aa6", stroke: "#1d2747", "stroke-width": 1.2, "stroke-linejoin": "round" }, g); })
   })), v => pickedSticker === v, v => { pickedSticker = pickedSticker === v ? null : v; renderTools(); say(pickedSticker ? "Now tap the treat to place it." : ""); });
 }
+function selSticker() { return sel !== null ? design.stickers[sel] : null; }
+function renderMore() {
+  toggleRow($("mirror"), [{ value: false, label: "Mirror off", text: "Off", cls: "opt txt" }, { value: true, label: "Mirror on", text: "🪞 On", cls: "opt txt" }], v => !!design.mirror === v, v => { design.mirror = v; refresh(); });
+  const none = [{ value: "", label: "No second colour", text: "None", cls: "opt txt" }];
+  toggleRow($("patcols2"), none.concat(COLOURS.map(([n, c]) => ({ value: c, label: n, cls: "sw", style: c }))), v => (design.patColor2 || "") === v, v => { design.patColor2 = v; if (v && design.pattern === "plain") design.pattern = "stripes"; refresh(); });
+  const s = selSticker(), n = design.stickers.length;
+  $("selhint").textContent = s ? "Changing the " + STICKERS[s.k][0].toLowerCase() + ". Drag it to move it." : "Tap a sticker on the design to select it.";
+  const act = (text, label, fn, off) => ({ text, label, cls: "opt txt", value: fn, off });
+  const items = [
+    act("➖ Smaller", "Smaller", () => { s.s = Math.max(0.6, +((s.s || 1.3) - 0.2).toFixed(2)); }),
+    act("➕ Bigger", "Bigger", () => { s.s = Math.min(3, +((s.s || 1.3) + 0.2).toFixed(2)); }),
+    act("↺ Turn", "Turn left", () => { s.r = ((s.r || 0) - 15 + 360) % 360; }),
+    act("↻ Turn", "Turn right", () => { s.r = ((s.r || 0) + 15) % 360; }),
+    act("⬆ Forward", "Bring forward one layer", () => { if (sel < n - 1) { [design.stickers[sel], design.stickers[sel + 1]] = [design.stickers[sel + 1], design.stickers[sel]]; sel++; } }),
+    act("⬇ Back", "Send back one layer", () => { if (sel > 0) { [design.stickers[sel], design.stickers[sel - 1]] = [design.stickers[sel - 1], design.stickers[sel]]; sel--; } }),
+    act("🗑 Remove", "Remove this sticker", () => { design.stickers.splice(sel, 1); sel = null; })
+  ];
+  const box = $("stick-tools"); box.textContent = "";
+  items.forEach(it => {
+    const b = document.createElement("button"); b.className = it.cls; b.textContent = it.text; b.setAttribute("aria-label", it.label); b.disabled = !s;
+    b.addEventListener("click", () => { it.value(); refresh(); });
+    box.appendChild(b);
+  });
+}
 function say(t) { $("msg").textContent = t; }
-function show(d) { drawTreat($("canvas"), d); }
-function refresh() { show(design); renderTools(); }
-function setMode(m) { mode = m; design = freshDesign(); $("name").value = ""; say(""); setModeUi(); }
+function show(d) { drawTreat($("canvas"), d, sel); }
+function refresh() { if (sel !== null && !design.stickers[sel]) sel = null; show(design); renderTools(); renderMore(); }
+function setMode(m) { mode = m; sel = null; design = freshDesign(); $("name").value = ""; say(""); setModeUi(); }
 function setModeUi() {
   const m = mode;
   $("name").placeholder = m === "bowl" ? "Name your bowl" : "Name your treat";
@@ -254,26 +304,26 @@ function setModeUi() {
   svg.addEventListener("pointerdown", e => {
     const g = e.target.closest("g[data-i]");
     moved = false;
-    if (g) { drag = +g.getAttribute("data-i"); svg.setPointerCapture(e.pointerId); }
+    if (g) { drag = +g.getAttribute("data-i"); sel = drag; svg.setPointerCapture(e.pointerId); show(design); renderMore(); }
     else if (pickedSticker) {
       const p = pt(e);
       if (design.stickers.length >= 12) { say("That's plenty of stickers! Take one off to add more."); return; }
-      design.stickers.push({ k: pickedSticker, x: Math.round(p.x), y: Math.round(p.y) });
-      drawTreat(svg, design);
+      design.stickers.push({ k: pickedSticker, x: Math.round(p.x), y: Math.round(p.y), s: 1.3, r: 0 });
+      sel = design.stickers.length - 1; show(design); renderMore();
     }
   });
   svg.addEventListener("pointermove", e => {
     if (drag === null) return;
     const p = pt(e); const s = design.stickers[drag];
     s.x = Math.round(p.x); s.y = Math.round(p.y); moved = true;
-    drawTreat(svg, design);
+    show(design);
   });
   const end = () => { drag = null; };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
 })();
 $("undo").addEventListener("click", () => { design.stickers.pop(); refresh(); });
 $("clearst").addEventListener("click", () => { design.stickers = []; refresh(); });
-$("fresh").addEventListener("click", () => { design = freshDesign(); $("name").value = ""; say(""); refresh(); });
+$("fresh").addEventListener("click", () => { sel = null; design = freshDesign(); $("name").value = ""; say(""); refresh(); });
 
 // ---- Family Pantry ----
 // { treats: [...], bowls: [...] }; older saves with only treats still load.
@@ -310,7 +360,7 @@ function renderPantry() {
       const n = document.createElement("div"); n.className = "name"; n.textContent = t.name; d.appendChild(n);
       const load = (copy) => {
         if (mode !== m) { mode = m; }
-        design = JSON.parse(JSON.stringify(t)); if (m === "bowl") design.kind = "bowl";
+        sel = null; design = JSON.parse(JSON.stringify(t)); if (m === "bowl") design.kind = "bowl";
         if (copy) { design.id = ""; design.name = (t.name + " +").slice(0, 20); }
         setModeUi(); $("name").value = design.name; scrollTo(0, 0);
         say(copy ? "Your own copy of " + t.name + ". Add your touch, then save!" : "Editing " + t.name + ".");
