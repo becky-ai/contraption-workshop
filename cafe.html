@@ -343,6 +343,10 @@ const PD_STICKERS = {
   swirl: "M0 0 C0-3 4-3 4 0 C4 5 -3 6 -6 2 C-9-3 -4-9 2-8 C8-7 10 0 8 5",
   crown: "M-8 6 L-9-5 L-4 0 L0-7 L4 0 L9-5 L8 6Z"
 };
+// Sprinkles (play-test feedback): little felt rods at fixed spots [x, y, tilt], the same in every game. With rainbow on
+// they take these six felt colours in turn; otherwise the pattern colour (and the second colour, every other rod).
+const PD_SPRINKLES = [[35,21,150],[12,77,15],[51,11,90],[55,88,150],[56,41,45],[18,34,150],[23,57,150],[24,16,165],[44,34,135],[86,38,45],[75,67,45],[46,59,15],[72,21,105],[50,75,15],[79,87,105],[69,34,135],[91,77,60],[37,87,75],[15,46,120],[67,91,150],[66,51,135],[63,70,105],[8,21,15],[88,60,15],[27,76,45],[9,90,150],[83,13,75],[33,47,30],[60,20,165],[89,25,75],[11,8,45],[10,60,105],[25,88,120],[80,49,0]];
+const PD_RAINBOW = ["#c9483f", "#e0803a", "#f0c24a", "#3a9e57", "#3d6fb5", "#e07aa6"];
 const pdColour = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";   // designs come from storage: only plain colours go into markup
 const pdNum = (v, lo, hi, def) => Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : def;
 let pdUid = 0;
@@ -363,6 +367,8 @@ function designSVG(d, bowl) {
       for (let x = -10, up = true; x <= 110; x += 10, up = !up) p += " L" + (x + 10) + " " + (y + (up ? -7 : 7));
       s += `<path d="${p}" fill="none" stroke="${pc2 && row % 2 ? pc2 : pc}" stroke-width="5" stroke-linejoin="round"/>`;
     }
+  } else if (d.pattern === "sprinkles") {
+    PD_SPRINKLES.forEach(([x, y, a], n) => { s += `<rect x="${x - 4}" y="${y - 1.4}" width="8" height="2.8" rx="1.4" fill="${d.rainbow ? PD_RAINBOW[n % 6] : pc2 && n % 2 ? pc2 : pc}" transform="rotate(${a} ${x} ${y})"/>`; });
   }
   s += `</g><path d="${shape.d}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-dasharray="4 3"/>`;
   if (bowl) {   // the rim: a felt band across the top, with frills, dashes or dots
@@ -376,7 +382,8 @@ function designSVG(d, bowl) {
   const sts = (Array.isArray(d.stickers) ? d.stickers : []).filter(t => t && PD_STICKERS[t.k]).slice(0, 12);
   sts.forEach(t => {
     const x = pdNum(t.x, 0, 100, 50), y = pdNum(t.y, 0, 100, 50), sc = pdNum(t.s || 1.3, 0.6, 3, 1.3), r = pdNum(t.r || 0, -360, 360, 0);
-    const path = `<path d="${PD_STICKERS[t.k]}" fill="${t.k === "swirl" ? "none" : "#fff"}" stroke="#1d2747" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const tc = pdColour(t.c);   // a sticker's own colour (play-test feedback); none = white. Swirl is a line, so it takes the colour on its line.
+    const path = `<path d="${PD_STICKERS[t.k]}" fill="${t.k === "swirl" ? "none" : tc || "#fff"}" stroke="${t.k === "swirl" && tc ? tc : "#1d2747"}" stroke-width="${t.k === "swirl" && tc ? 2.4 : 1.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
     s += `<g transform="translate(${x} ${y}) scale(${sc}) rotate(${r})">${path}</g>`;
     if (d.mirror && Math.abs(x - 50) > 3) s += `<g transform="translate(${100 - x} ${y}) scale(${-sc} ${sc}) rotate(${r})">${path}</g>`;
   });
@@ -404,7 +411,7 @@ const COLOURS = [   // the Sprinkle Studio's twelve felt colours
   ["Pink", "#e07aa6"], ["Brown", "#8a5a35"], ["Cream", "#f3ead6"], ["Charcoal", "#3a3f4f"]
 ];
 const SHAPE_WORDS = { round: ["round", "not round", "round"], star: ["a star", "not a star", "star"], heart: ["a heart", "not a heart", "heart"], flower: ["a flower", "not a flower", "flower"] };
-const PATTERN_WORDS = { plain: ["plain", "not plain", "plain"], stripes: ["stripes", "no stripes", "stripy"], spots: ["spots", "no spots", "spotty"], zigzag: ["zigzags", "no zigzags", "zigzaggy"] };
+const PATTERN_WORDS = { plain: ["plain", "not plain", "plain"], stripes: ["stripes", "no stripes", "stripy"], spots: ["spots", "no spots", "spotty"], zigzag: ["zigzags", "no zigzags", "zigzaggy"], sprinkles: ["sprinkles", "no sprinkles", "sprinkly"] };
 const STICKER_NAMES = { star: "star", heart: "heart", dot: "dot", sparkle: "sparkle", leaf: "leaf", flower: "flower", bolt: "zap", cloud: "cloud", sun: "sun", moon: "moon", swirl: "swirl", crown: "crown" };
 const colourName = hex => { const c = COLOURS.find(c => c[1] === String(hex).toLowerCase()); return c ? c[0] : null; };
 
@@ -475,19 +482,19 @@ function shuffle(r, arr) { const a = arr.slice(); for (let i = a.length - 1; i >
 const SHAPE_NOUN = { round: "bun", star: "star", heart: "heart", flower: "flower" };
 function cafeTreat(r) {
   const shape = pick(r, Object.keys(SHAPE_WORDS)), [cn, base] = pick(r, COLOURS);
-  const pattern = pick(r, ["plain", "plain", "stripes", "spots", "zigzag"]);
+  const pattern = pick(r, ["plain", "plain", "stripes", "spots", "zigzag", "sprinkles"]);
   const patColor = pick(r, COLOURS.filter(c => c[1] !== base))[1];
   const stickers = r() < 0.5 ? [] : [{ k: pick(r, Object.keys(STICKER_NAMES)), x: 50, y: shape === "heart" ? 46 : 50, s: 1.9, r: 0 }];
   const adj = pattern === "plain" ? "" : PATTERN_WORDS[pattern][2] + " ";
   const name = (adj + cn.toLowerCase() + " " + SHAPE_NOUN[shape]).replace(/^./, c => c.toUpperCase());
-  return { design: { shape, base, pattern, patColor, patColor2: "", mirror: false, stickers }, name, cafe: true };
+  return { design: { shape, base, pattern, patColor, patColor2: "", rainbow: pattern === "sprinkles" && r() < 0.5, mirror: false, stickers }, name, cafe: true };
 }
 // A treat from the Family Pantry: only its drawing fields are kept.
 function cleanDesign(t) {
   const d = { shape: String(t.shape), base: pdColour(t.base) || "#f0c24a", pattern: String(t.pattern || "plain"), patColor: pdColour(t.patColor),
-              patColor2: pdColour(t.patColor2), mirror: !!t.mirror, stickers: [] };
+              patColor2: pdColour(t.patColor2), rainbow: !!t.rainbow, mirror: !!t.mirror, stickers: [] };
   if (Array.isArray(t.stickers)) d.stickers = t.stickers.filter(s => s && PD_STICKERS[s.k]).slice(0, 12)
-    .map(s => ({ k: s.k, x: pdNum(s.x, 0, 100, 50), y: pdNum(s.y, 0, 100, 50), s: pdNum(s.s || 1.3, 0.6, 3, 1.3), r: pdNum(s.r || 0, -360, 360, 0) }));
+    .map(s => ({ k: s.k, x: pdNum(s.x, 0, 100, 50), y: pdNum(s.y, 0, 100, 50), s: pdNum(s.s || 1.3, 0.6, 3, 1.3), r: pdNum(s.r || 0, -360, 360, 0), c: pdColour(s.c) }));
   return d;
 }
 function pantryTreats(p) {
@@ -525,7 +532,7 @@ function clueArt(a) {
   let s;
   if (a.k === "shape") s = `<path d="${PD_SHAPES[a.v]}" fill="#5d6a8f"/>`;
   else if (a.k === "colour") s = `<path d="${PD_SHAPES.round}" fill="${COLOURS.find(c => c[0] === a.v)[1]}" stroke="#1d2747" stroke-opacity=".35" stroke-width="2"/>`;
-  else if (a.k === "pattern") s = designSVG({ shape: "round", base: "#f3ead6", pattern: a.v, patColor: "#3a3f4f", stickers: [] }, false);
+  else if (a.k === "pattern") s = designSVG({ shape: "round", base: "#f3ead6", pattern: a.v, patColor: "#3a3f4f", rainbow: a.v === "sprinkles", stickers: [] }, false);
   else if (a.k === "sticker") s = stickerArt(a.v, 50, 50, 3.6);
   else s = a.not ? stickerArt("star", 30, 34, 2.2) + stickerArt("heart", 70, 40, 2.2) + stickerArt("dot", 48, 72, 2) : stickerArt("star", 50, 50, 3.4);
   const cross = a.not ? a.k !== "bare" : a.k === "bare";

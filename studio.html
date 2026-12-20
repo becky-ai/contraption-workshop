@@ -74,6 +74,8 @@
       <h2>Stickers</h2>
       <div class="row" id="stickers"></div>
       <p class="small">Pick a sticker, then tap the treat to place it. Drag a sticker to move it.</p>
+      <h2 style="margin-top:10px">Sticker colour</h2>
+      <div class="row" id="stcols"></div>
       <div class="row"><button id="undo">↩ Take off last</button><button id="clearst">Take all off</button></div>
     </div>
     <details class="more" id="more">
@@ -125,7 +127,12 @@ const COLOURS = [
   ["Green", "#3a9e57"], ["Teal", "#2b8a8a"], ["Blue", "#3d6fb5"], ["Purple", "#7b5aa6"],
   ["Pink", "#e07aa6"], ["Brown", "#8a5a35"], ["Cream", "#f3ead6"], ["Charcoal", "#3a3f4f"]
 ];
-const PATTERNS = { plain: "Plain", stripes: "Stripes", spots: "Spots", zigzag: "Zigzag" };
+const PATTERNS = { plain: "Plain", stripes: "Stripes", spots: "Spots", zigzag: "Zigzag", sprinkles: "Sprinkles" };
+// Sprinkles (play-test feedback): little felt rods at fixed spots [x, y, tilt], the same in every game (copied as PD_SPRINKLES).
+// design.rainbow = true gives them these six felt colours in turn; otherwise the pattern colour (and the second colour).
+const SPRINKLES = [[35,21,150],[12,77,15],[51,11,90],[55,88,150],[56,41,45],[18,34,150],[23,57,150],[24,16,165],[44,34,135],[86,38,45],[75,67,45],[46,59,15],[72,21,105],[50,75,15],[79,87,105],[69,34,135],[91,77,60],[37,87,75],[15,46,120],[67,91,150],[66,51,135],[63,70,105],[8,21,15],[88,60,15],[27,76,45],[9,90,150],[83,13,75],[33,47,30],[60,20,165],[89,25,75],[11,8,45],[10,60,105],[25,88,120],[80,49,0]];
+const RAINBOW = ["#c9483f", "#e0803a", "#f0c24a", "#3a9e57", "#3d6fb5", "#e07aa6"];
+const RAINBOW_SWATCH = "conic-gradient(" + RAINBOW.concat(RAINBOW[0]).join(",") + ")";
 // Stickers are drawn in a 20x20 box centred on 0,0.
 const STICKERS = {
   star: ["Star", "M0-9 L2.6-3 L9-2.8 L4-1 L5.5 7 L0 3.5 L-5.5 7 L-4-1 L-9-2.8 L-2.6-3Z"],
@@ -147,7 +154,7 @@ function freshDesign() {
   if (mode === "bowl") return { id: "", name: "", kind: "bowl", shape: "deep", base: COLOURS[6][1], pattern: "plain", patColor: COLOURS[10][1], patColor2: "", mirror: false, rim: "plain", rimColor: COLOURS[2][1], stickers: [] };
   return { id: "", name: "", shape: "round", base: COLOURS[2][1], pattern: "plain", patColor: COLOURS[0][1], patColor2: "", mirror: false, stickers: [] };
 }
-let pickedSticker = null, sel = null; // sel = index of the selected sticker
+let pickedSticker = null, stickerColour = "", sel = null; // stickerColour: for new stickers ("" = white) // sel = index of the selected sticker
 
 const $ = id => document.getElementById(id);
 function el(tag, attrs, parent) {
@@ -181,6 +188,8 @@ function drawTreat(svg, d, selected) {
       for (let x = -10, up = true; x <= 110; x += 10, up = !up) p += " L" + (x + 10) + " " + (y + (up ? -7 : 7));
       el("path", { d: p, fill: "none", stroke: pc2 && row % 2 ? pc2 : pc, "stroke-width": 5, "stroke-linejoin": "round" }, g);
     }
+  } else if (d.pattern === "sprinkles") {
+    SPRINKLES.forEach(([x, y, a], n) => el("rect", { x: x - 4, y: y - 1.4, width: 8, height: 2.8, rx: 1.4, fill: d.rainbow ? RAINBOW[n % 6] : pc2 && n % 2 ? pc2 : pc, transform: "rotate(" + a + " " + x + " " + y + ")" }, g));
   }
   el("path", { d: shape.d, fill: "none", stroke: "#fff", "stroke-opacity": ".8", "stroke-width": 2, "stroke-dasharray": "4 3" }, svg);
   if (isBowl) drawRim(svg, d, shape);
@@ -194,7 +203,9 @@ function drawTreat(svg, d, selected) {
     const sc = s.s || 1.3, r = s.r || 0;
     const tf = twin ? "translate(" + (100 - s.x) + " " + s.y + ") scale(" + (-sc) + " " + sc + ") rotate(" + r + ")" : "translate(" + s.x + " " + s.y + ") scale(" + sc + ") rotate(" + r + ")";
     const gg = el("g", twin ? { transform: tf, "pointer-events": "none" } : { transform: tf, "data-i": i }, svg);
-    el("path", { d: st[1], fill: s.k === "swirl" ? "none" : "#fff", stroke: "#1d2747", "stroke-width": 1.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, gg);
+    // A sticker's own colour (s.c, play-test feedback); none = white. Swirl is a line, so it takes the colour on its line.
+    const swirlC = s.k === "swirl" && s.c;
+    el("path", { d: st[1], fill: s.k === "swirl" ? "none" : s.c || "#fff", stroke: swirlC ? s.c : "#1d2747", "stroke-width": swirlC ? 2.4 : 1.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, gg);
     if (selected === i && !twin) el("circle", { r: 13, fill: "none", stroke: "#d64d8a", "stroke-width": 1.2, "stroke-dasharray": "3 2", "pointer-events": "none" }, gg);
   });
 }
@@ -247,15 +258,18 @@ function renderTools() {
   }
   const cols = COLOURS.map(([n, c]) => ({ value: c, label: n, cls: "sw", style: c }));
   toggleRow($("bases"), cols, v => design.base === v, v => { design.base = v; refresh(); });
-  toggleRow($("patcols"), cols, v => design.patColor === v, v => { design.patColor = v; if (design.pattern === "plain") design.pattern = "stripes"; refresh(); });
+  // With sprinkles, the row starts with Rainbow.
+  const rainbow = design.pattern === "sprinkles" ? [{ value: "rainbow", label: "Rainbow", cls: "sw", style: RAINBOW_SWATCH }] : [];
+  toggleRow($("patcols"), rainbow.concat(cols), v => v === "rainbow" ? !!design.rainbow : design.patColor === v && !(design.pattern === "sprinkles" && design.rainbow),
+    v => { if (v === "rainbow") design.rainbow = true; else { design.patColor = v; design.rainbow = false; } if (design.pattern === "plain") design.pattern = "stripes"; refresh(); });
   toggleRow($("pats"), Object.keys(PATTERNS).map(k => ({
     value: k, label: PATTERNS[k],
-    draw: b => miniSvg(b, s => drawTreat(s, Object.assign({ shape: bowl ? "wide" : "round", base: design.base, pattern: k, patColor: design.patColor, stickers: [] }, bowl ? { kind: "bowl", rim: "plain", rimColor: design.base } : {})))
+    draw: b => miniSvg(b, s => drawTreat(s, Object.assign({ shape: bowl ? "wide" : "round", base: design.base, pattern: k, patColor: design.patColor, rainbow: design.rainbow, stickers: [] }, bowl ? { kind: "bowl", rim: "plain", rimColor: design.base } : {})))
   })), v => design.pattern === v, v => { design.pattern = v; refresh(); });
   toggleRow($("stickers"), Object.keys(STICKERS).map(k => ({
     value: k, label: STICKERS[k][0],
-    draw: b => miniSvg(b, s => { const g = el("g", { transform: "translate(50 50) scale(4.2)" }, s); el("path", { d: STICKERS[k][1], fill: k === "swirl" ? "none" : "#e07aa6", stroke: "#1d2747", "stroke-width": 1.2, "stroke-linejoin": "round" }, g); })
-  })), v => pickedSticker === v, v => { pickedSticker = pickedSticker === v ? null : v; renderTools(); say(pickedSticker ? "Now tap the treat to place it." : ""); });
+    draw: b => miniSvg(b, s => { const g = el("g", { transform: "translate(50 50) scale(4.2)" }, s); el("path", { d: STICKERS[k][1], fill: k === "swirl" ? "none" : stickerColour || "#fff", stroke: k === "swirl" && stickerColour ? stickerColour : "#1d2747", "stroke-width": k === "swirl" && stickerColour ? 2 : 1.2, "stroke-linejoin": "round" }, g); })
+  })), v => pickedSticker === v, v => { pickedSticker = pickedSticker === v ? null : v; sel = null; show(design); renderTools(); renderMore(); say(pickedSticker ? "Now tap the treat to place it." : ""); });   // a new pick lets go of the selected sticker, so a colour picked next is for the new one
 }
 function selSticker() { return sel !== null ? design.stickers[sel] : null; }
 function renderMore() {
@@ -263,6 +277,10 @@ function renderMore() {
   const none = [{ value: "", label: "No second colour", text: "None", cls: "opt txt" }];
   toggleRow($("patcols2"), none.concat(COLOURS.map(([n, c]) => ({ value: c, label: n, cls: "sw", style: c }))), v => (design.patColor2 || "") === v, v => { design.patColor2 = v; if (v && design.pattern === "plain") design.pattern = "stripes"; refresh(); });
   const s = selSticker(), n = design.stickers.length;
+  // Sticker colour: for new stickers, and the selected sticker changes too.
+  toggleRow($("stcols"), [{ value: "", label: "White", cls: "sw", style: "#fff" }].concat(COLOURS.map(([nm, c]) => ({ value: c, label: nm, cls: "sw", style: c }))),
+    v => (s ? s.c || "" : stickerColour) === v,
+    v => { stickerColour = v; if (s) { if (v) s.c = v; else delete s.c; } refresh(); });
   $("selhint").textContent = s ? "Changing the " + STICKERS[s.k][0].toLowerCase() + ". Drag it to move it." : "Tap a sticker on the design to select it.";
   const act = (text, label, fn, off) => ({ text, label, cls: "opt txt", value: fn, off });
   const items = [
@@ -309,7 +327,7 @@ function setModeUi() {
     else if (pickedSticker) {
       const p = pt(e);
       if (design.stickers.length >= 12) { say("That's plenty of stickers! Take one off to add more."); return; }
-      design.stickers.push({ k: pickedSticker, x: Math.round(p.x), y: Math.round(p.y), s: 1.3, r: 0 });
+      design.stickers.push(Object.assign({ k: pickedSticker, x: Math.round(p.x), y: Math.round(p.y), s: 1.3, r: 0 }, stickerColour ? { c: stickerColour } : {}));
       sel = design.stickers.length - 1; show(design); renderMore();
     }
   });
