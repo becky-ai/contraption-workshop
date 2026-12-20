@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Companion Bakery</title>
+<title>Family Bakery</title>
 <meta name="description" content="A papercraft bakery where the family follows recipe cards together for their companions.">
 <meta name="theme-color" content="#f6d9b8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,19 +30,18 @@
          border: 3px solid var(--wood-edge); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
   .ico { width: 26px; height: 26px; display: block; }
 
-  /* The shop: an awning, the customers waiting, then the wooden counter. */
+  /* The shop: an awning, the display shelf of plain bakes waiting to be decorated, then the wooden counter. */
   .shop { width: min(100%, 1000px); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 0 rgba(0,0,0,.18); background: #fbe9d4; }
   .awning { height: 34px; background:
       radial-gradient(circle at 18px 0, transparent 17px, #fbe9d4 18px) 0 18px / 36px 18px repeat-x,
       repeating-linear-gradient(90deg, var(--pink) 0 36px, #f3ead6 36px 72px); }
   .turn { text-align: center; font-weight: bold; color: var(--navy); padding: 6px 10px 0; min-height: 1.6em; }
-  .customers { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 4px 10px 0; min-height: 120px; }
-  .cust { width: 64px; height: 64px; opacity: .75; }
-  .cust.now { width: 108px; height: 108px; opacity: 1; }
-  .cust svg { width: 100%; height: 100%; display: block; }
-  .bubble { position: relative; align-self: center; background: #fff; color: var(--navy); border-radius: 14px; padding: 8px 12px; max-width: 320px; font-weight: bold;
-            box-shadow: 0 2px 0 rgba(0,0,0,.12); margin-right: 4px; }
-  .bubble::after { content: ""; position: absolute; right: -10px; bottom: 14px; border: 8px solid transparent; border-left-color: #fff; }
+  .display { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 6px 10px 0; min-height: 120px; }
+  .display .row { display: flex; gap: 8px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+  .display .slot svg { width: 64px; height: 64px; display: block; }
+  .display .slot.next { width: 76px; height: 76px; border: 3px dashed var(--wood); border-radius: 14px; display: flex; align-items: center; justify-content: center;
+                        text-align: center; color: var(--navy); font-size: 13px; font-weight: bold; padding: 2px; margin-bottom: 2px; }
+  .display .plank { width: min(100%, 560px); height: 12px; background: var(--wood-light); border-radius: 6px 6px 0 0; box-shadow: 0 3px 0 var(--wood-edge); }
   .counter { background: var(--wood); border-top: 10px solid var(--wood-light); padding: 12px; display: grid; gap: 12px; grid-template-columns: 1fr; }
   @media (min-width: 760px) { .counter { grid-template-columns: minmax(240px, 320px) 1fr; } .shelf, .actions { grid-column: 1 / -1; } }
 
@@ -114,8 +113,7 @@
   @keyframes steam { 0% { transform: none; opacity: 0; } 25% { opacity: .8; } 100% { transform: translateY(-36px) scale(1.8); opacity: 0; } }
   .tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; background: var(--wood); border-radius: 16px; padding: 12px; }
   .tray figure { margin: 0; display: flex; flex-direction: column; align-items: center; color: var(--card); font-size: 15px; width: 120px; }
-  .tray .pair { display: flex; align-items: flex-end; }
-  .tray .pair svg { width: 60px; height: 60px; }
+  .tray figure svg { width: 64px; height: 64px; }
   .opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; align-self: stretch; text-align: left; }
   .opt small { display: block; font-size: 14px; }
   .opt button { min-height: 48px; min-width: 64px; border-radius: 12px; border: 3px solid var(--wood-edge); background: #fff; font-weight: bold; }
@@ -133,8 +131,6 @@
   .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   .companion .bod { transform-origin: 60px 110px; }
-  /* Stage S6: customers blink and glance at the bowl (from script, with el.animate()). These set the pivots. */
-  .companion .eyes, .companion .lid { transform-box: fill-box; transform-origin: 50% 50%; }
 </style>
 </head>
 <body>
@@ -143,7 +139,7 @@
 </defs></svg>
 <header>
   <a class="top" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
-  <h1>Companion Bakery</h1>
+  <h1>Family Bakery</h1>
   <button class="top" id="players-btn">Players</button>
   <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#8a5a35"/></svg></button>
 </header>
@@ -151,7 +147,7 @@
 <main class="shop">
   <div class="awning" aria-hidden="true"></div>
   <div class="turn" id="turn"></div>
-  <div class="customers" id="customers"></div>
+  <div class="display" id="display" role="img"></div>
   <div class="counter">
     <div class="card" id="card" aria-label="Recipe card"></div>
     <div class="bowl" id="bowl" aria-label="Mixing bowl"></div>
@@ -160,7 +156,7 @@
     <div class="actions">
       <button class="btn go" id="bake">Bake!</button>
       <button class="btn" id="empty">Start again</button>
-      <button class="btn" id="skip">Another order</button>
+      <button class="btn" id="skip">Another card</button>
     </div>
   </div>
 </main>
@@ -186,11 +182,11 @@
 </div>
 <div class="overlay" id="delivered" hidden>
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="del-title">
-    <h2 id="del-title">Every order is baked!</h2>
+    <h2 id="del-title">Every bake is done!</h2>
     <div class="tray" id="del-tray"></div>
-    <p>The whole bakery did it together. Next, decorate each bake in the Design Studio, then roll it to its companion in Munchamajig.</p>
+    <p>The whole bakery did it together. They're on the shelf in the Family Pantry, ready to decorate in the Design Studio.</p>
     <a class="btn go link" id="del-studio" href="studio.html?decorate">Decorate them ▶</a>
-    <button class="btn" id="del-go">More orders</button>
+    <button class="btn" id="del-go">More baking</button>
   </div>
 </div>
 <div class="overlay" id="players" hidden>
@@ -206,7 +202,7 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>Kid orders add up, follow simple rules ("double the eggs", "2 more than the eggs") and fix bowls a helper started, up to 20. Grown-up orders have long chains of rules in a jumbled order, and cards scaled by awkward amounts (one and a half, two thirds). Every bake comes out plain and goes into the Family Pantry (up to 8 waiting) to decorate in the Design Studio. Any order can be skipped and comes round again later.</small></p>
+    <p style="text-align:left;margin:0"><small>Kid cards add up, follow simple rules ("double the eggs", "2 more than the eggs") and fix bowls a helper started, up to 20. Grown-up cards have long chains of rules in a jumbled order, and cards scaled by awkward amounts (one and a half, two thirds). Every bake comes out plain and goes into the Family Pantry (up to 8 waiting) to decorate in the Design Studio. Any order can be skipped and comes round again later.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
@@ -347,10 +343,10 @@ function startHint(order, ing) {
 }
 // The plain treat that comes out of the oven, ready to decorate. Its colour comes from the first fruit on the card.
 const BLANK_COLOURS = { cherry: "#c9483f", blueberry: "#3d6fb5" }, BLANK_PLAIN = "#f0c24a";   // the studio's Red, Blue, Yellow
-function blankTreat(order, customer) {
+function blankTreat(order) {
   const fruit = order.lines.find(l => BLANK_COLOURS[l.ing]);
   return { name: order.name.slice(0, 20), shape: SHAPES.includes(order.shape) ? order.shape : "round", base: fruit ? BLANK_COLOURS[fruit.ing] : BLANK_PLAIN,
-           pattern: "plain", patColor: "#c9483f", patColor2: "", mirror: false, stickers: [], blank: true, ...(customer ? { for: customer } : {}) };
+           pattern: "plain", patColor: "#c9483f", patColor2: "", mirror: false, stickers: [], blank: true };
 }
 function checkOrders() {
   const problems = [], ids = new Set(), KID_RULES = ["add", "times", "more", "fewer"];
@@ -619,7 +615,6 @@ function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch
 function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode: just don't remember */ } }
 
 const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "robot", fox: "fox", puppy: "puppy", cat: "cat" };
-const SPARE = ["puppy", "cat", "fox", "guineapig", "robot", "unicorn"];   // customers when nobody picked a companion
 
 // Players from the shared setup (the hub or Munchamajig). Play starts with the ⭐ player and goes round.
 function loadPlayers() {
@@ -665,20 +660,14 @@ function blip(kind) {
 const progress = Object.assign({ next: { kid: 0, grown: 0 }, baked: [] }, read(BAKERY_KEY) || {});
 if (!Array.isArray(progress.baked)) progress.baked = [];
 
-let players = [], round = null;   // round: { turns: [{ player, order, customer }], at, bowl, misses, made: [] }
+let players = [], round = null;   // round: { turns: [{ player, order }], at, bowl, misses, made: [] }
 
-function customerFor(i) {
-  // Each baker bakes for the next player's companion (with one player, a different customer each order).
-  if (players.length === 1) return players[0].companion && round && round.count % 3 === 0 ? players[0].companion : SPARE[(round ? round.count : 0) % SPARE.length];
-  const p = players[(i + 1) % players.length];
-  return p.companion || SPARE[(i + 1) % SPARE.length];
-}
 function newRound() {
   const count = round ? round.count + 1 : 0;
   const { picks, next } = pickOrders(players.map(p => p.grown ? "grown" : "kid"), progress.next);
   progress.next = next; write(BAKERY_KEY, progress);
   round = { count, turns: [], at: 0, made: [] };
-  round.turns = players.map((p, i) => ({ player: p, order: picks[i], customer: customerFor(i) }));
+  round.turns = players.map((p, i) => ({ player: p, order: picks[i] }));
   startTurn();
 }
 // The bowl starts empty, or as a helper left it (order.start).
@@ -715,7 +704,12 @@ function treatSVG(order) { return `<svg class="baked" viewBox="0 0 100 100" aria
 // Blanks go into the Family Pantry. At most BLANKS_WAITING undecorated ones wait (the oldest is replaced); decorated
 // treats are never touched; a full pantry (the studio's cap) replaces the oldest blank, or saves nothing if there isn't one. Returns true when it was saved.
 const BLANKS_WAITING = 8, PANTRY_CAP = 40;
-function saveBlank(order, customer) {
+// The plain bakes waiting in the Family Pantry (the newest few), for the display shelf.
+function blanksWaiting() {
+  const p = read(PANTRY_KEY);
+  return p && Array.isArray(p.treats) ? p.treats.filter(t => t && t.blank && typeof t.shape === "string").slice(-(BLANKS_WAITING - 1)) : [];
+}
+function saveBlank(order) {
   let p;
   try { p = JSON.parse(localStorage.getItem(PANTRY_KEY)); } catch { p = null; }
   if (!p || typeof p !== "object" || !Array.isArray(p.treats)) p = Object.assign({}, p && typeof p === "object" ? p : {}, { treats: [] });
@@ -723,22 +717,21 @@ function saveBlank(order, customer) {
   const blanks = p.treats.filter(t => t && t.blank);
   if (blanks.length && (blanks.length >= BLANKS_WAITING || p.treats.length >= PANTRY_CAP)) p.treats.splice(p.treats.indexOf(blanks[0]), 1);
   if (p.treats.length >= PANTRY_CAP) return false;
-  p.treats.push(Object.assign({ id: "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, blankTreat(order, customer)));
+  p.treats.push(Object.assign({ id: "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, blankTreat(order)));
   try { localStorage.setItem(PANTRY_KEY, JSON.stringify(p)); return true; } catch { return false; }
 }
 
 function render() {
   const t = turn(), o = t.order, kid = !t.player.grown, need = needs(o);
   $("turn").textContent = players.length > 1
-    ? `${t.player.star ? "⭐ " : ""}${t.player.name}'s turn (order ${round.at + 1} of ${round.turns.length})`
-    : `${t.player.name}, here's your order`;
-  // Customers: the one being served at the front with a speech bubble, the others waiting behind.
-  const custs = $("customers"); custs.textContent = "";
-  const bubble = document.createElement("div"); bubble.className = "bubble"; bubble.textContent = `${o.name}, please!`;
-  custs.appendChild(bubble);
-  const front = document.createElement("div"); front.className = "cust now";
-  front.innerHTML = companionSVG(t.customer, `The ${COMPANION_NAMES[t.customer]}, waiting for ${o.name}`); custs.appendChild(front);
-  round.turns.forEach((x, i) => { if (i > round.at) { const d = document.createElement("div"); d.className = "cust"; d.innerHTML = companionSVG(x.customer); custs.appendChild(d); } });
+    ? `${t.player.star ? "⭐ " : ""}${t.player.name}'s turn (card ${round.at + 1} of ${round.turns.length})`
+    : `${t.player.name}, here's your recipe card`;
+  // The display shelf: plain bakes waiting in the Family Pantry to be decorated, and a dashed space for this one.
+  const waiting = blanksWaiting(), disp = $("display");
+  disp.innerHTML = `<div class="row">${waiting.map(w => `<span class="slot"><svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(w, false)}</svg></span>`).join("")}` +
+    `<span class="slot next"></span></div><div class="plank"></div>`;
+  disp.querySelector(".next").textContent = o.name;
+  disp.setAttribute("aria-label", `The shelf: ${waiting.length ? waiting.length + (waiting.length === 1 ? " bake" : " bakes") + " waiting to be decorated, and " : ""}a space for ${o.name}`);
   // The recipe card.
   const card = $("card");
   let h = `<h2>${esc(o.name)}</h2>`;
@@ -798,49 +791,18 @@ function change(k, d) {
   round.bowl[k] = Math.max(0, Math.min(40, (round.bowl[k] || 0) + d));
   blip(d > 0 ? "add" : "take");
   renderBowl(d > 0 ? k : null);
-  if (d > 0) glance();
 }
 function say(text) { $("msg").textContent = text; }
-
-// Customers blink now and then (each on its own 4–7 s clock, now and then a double blink), as in Munchamajig,
-// and the one being served glances down at the bowl when something goes in. Calmer motion switches both off.
-const BLINKERS = ".customers .companion, .tray .companion";
-const nextBlink = new WeakMap();
-function blink(lid) {
-  const k = [{ transform: "none" }, { transform: "scaleY(0.1)" }, { transform: "none" }];
-  lid.animate(k, { duration: 150 });
-  if (Math.random() < 0.2) lid.animate(k, { duration: 150, delay: 260 });
-}
-setInterval(() => {
-  if (document.hidden || calm()) return;
-  const now = performance.now();
-  document.querySelectorAll(BLINKERS).forEach(c => {
-    const lid = c.querySelector(".lid"), due = nextBlink.get(c);
-    if (!lid) return;
-    if (due === undefined) { nextBlink.set(c, now + Math.random() * 5500); return; }   // a new customer starts at a random point
-    if (now < due) return;
-    nextBlink.set(c, now + 4000 + Math.random() * 3000);
-    if (c.getClientRects().length && !lid.getAnimations().length) blink(lid);
-  });
-}, 200);
-function glance() {
-  const eyes = calm() ? null : document.querySelector(".cust.now .eyes");
-  if (!eyes) return;
-  eyes.getAnimations().forEach(a => a.cancel());
-  eyes.animate([{ transform: "none" }, { transform: "translate(0, 3.5px)", offset: .2 }, { transform: "translate(0, 3.5px)", offset: .75 }, { transform: "none" }],
-    { duration: 1100, easing: "ease-in-out" });
-}
 
 function bake() {
   const t = turn(), res = checkBowl(t.order, round.bowl);
   if (res.ok) return baked();
   round.misses++; blip("hmm");
-  const cname = `The ${COMPANION_NAMES[t.customer]}`;
   if (!Object.values(round.bowl).some(n => n > 0)) return say("The bowl's empty! Tap the ingredients on the shelf to put them in.");
   if (res.extra.length) { const k = res.extra[0]; renderBowl(); return say(`Oops, ${INGREDIENTS[k].many} aren't on this card. Tap − to take them out.`); }
   const l = res.lines.find(x => x.have !== x.need), word = INGREDIENTS[l.ing].many;
   let text;
-  const nudge = l.have < l.need ? `${cname} peeks in: "Ooh, nearly! I think we need more ${word}."` : `${cname} peeks in: "Hmm, a few too many ${word}, I think."`;
+  const nudge = l.have < l.need ? `Ooh, nearly! I think we need more ${word}.` : `Hmm, a few too many ${word}, I think.`;
   if (round.misses < 2) text = nudge;
   else if (t.player.grown) text = round.misses === 2 ? `${nudge} ${startHint(t.order, l.ing)}` : `${explain(t.order, l.ing)} The bowl has ${l.have}.`;
   else text = round.misses === 2 ? `${nudge} ${explain(t.order, l.ing)}` : `Let's count together: the bowl has ${l.have} ${ingName(l.ing, l.have)}, and we need ${l.need}.`;
@@ -849,26 +811,26 @@ function bake() {
 function baked() {
   const t = turn();
   if (!progress.baked.includes(t.order.id)) { progress.baked.push(t.order.id); write(BAKERY_KEY, progress); }
-  const saved = saveBlank(t.order, t.customer);
+  const saved = saveBlank(t.order);
   round.made.push(t);
   blip("ding");
   const last = round.at === round.turns.length - 1;
   $("done-title").textContent = `${t.order.name}, baked!`;
   $("oven").innerHTML = OVEN_SVG + treatSVG(t.order) + "<i class=steam></i>".repeat(3);
-  $("done-text").textContent = `The ${COMPANION_NAMES[t.customer]} says: "Yum, thank you, ${t.player.name}! Decorate it, then roll it to my bowl." ` +
-    (saved ? "" : "The pantry is full, so this one wasn't saved. Delete one in the Design Studio to make room.");
+  $("done-text").textContent = `Well done, ${t.player.name}! ` +
+    (saved ? "It goes on the shelf, plain and ready to decorate in the Design Studio." : "The pantry is full, so this one wasn't saved. Delete one in the Design Studio to make room.");
   $("done-studio").hidden = players.length > 1;
   const nextP = !last && round.turns[round.at + 1].player;
-  $("done-go").textContent = players.length === 1 ? "Next order ▶" : last ? "All baked ▶" : `Pass to ${nextP.name} ▶`;
+  $("done-go").textContent = players.length === 1 ? "Next card ▶" : last ? "All baked ▶" : `Pass to ${nextP.name} ▶`;
   say(""); $("done").hidden = false; $("done-go").focus();
 }
 $("done-go").onclick = () => {
   $("done").hidden = true;
   if (round.at < round.turns.length - 1) { round.at++; startTurn(); return; }
   if (players.length === 1) { newRound(); return; }
-  // Everyone's done: the tray of bakes, each with the companion who ordered it.
+  // Everyone's done: the tray of bakes, each with who baked it.
   blip("win");
-  $("del-tray").innerHTML = round.made.map(m => `<figure><div class="pair">${companionSVG(m.customer)}${treatSVG(m.order).replace('class="baked"', 'class="baked" style="width:60px;height:60px"')}</div><figcaption>${esc(m.order.name)}<br>for the ${COMPANION_NAMES[m.customer]}, by ${esc(m.player.name)}</figcaption></figure>`).join("");
+  $("del-tray").innerHTML = round.made.map(m => `<figure>${treatSVG(m.order)}<figcaption>${esc(m.order.name)}<br>by ${esc(m.player.name)}</figcaption></figure>`).join("");
   $("delivered").hidden = false; $("del-studio").focus();
 };
 $("del-go").onclick = () => { $("delivered").hidden = true; newRound(); };
@@ -880,9 +842,9 @@ $("skip").onclick = () => {
   const list = ORDERS[lv];
   let i = progress.next[lv] % list.length;
   for (let n = 0; used.includes(list[i].id) && n < list.length; n++) i = (i + 1) % list.length;
-  if (used.includes(list[i].id)) return say("That's every order there is right now!");
+  if (used.includes(list[i].id)) return say("That's every card there is right now!");
   t.order = list[i]; progress.next[lv] = (i + 1) % list.length; write(BAKERY_KEY, progress);
-  startTurn(); say("Here's a different order.");
+  startTurn(); say("Here's a different card.");
 };
 
 // Players pop-up: how many, and each player's name, Kid or Grown-up and companion. It saves to the shared setup,
@@ -932,10 +894,10 @@ $("start-players").onclick = openPlayers;
 function showStart() {
   players = loadPlayers();
   $("start-text").textContent = players.length > 1
-    ? "Take turns: each baker follows the recipe card for a companion's order."
+    ? "Take turns: each baker follows a recipe card."
     : "Follow the recipe card, then press Bake!";
-  $("start-text").textContent += " Every bake comes out plain: decorate it in the Design Studio, then roll it to that companion in Munchamajig.";
-  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (long chains and tricky scaling)" : "kid orders (adding up and simple rules, up to 20)"}</li>`).join("");
+  $("start-text").textContent += " Every bake comes out plain and goes into the Family Pantry, ready to decorate in the Design Studio.";
+  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up cards (long chains and tricky scaling)" : "kid cards (adding up and simple rules, up to 20)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
 $("start-go").onclick = () => { $("start").hidden = true; newRound(); };

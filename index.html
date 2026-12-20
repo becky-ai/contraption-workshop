@@ -27,9 +27,9 @@
   .top { min-height: 48px; padding: 0 14px; font-size: 18px; font-weight: bold; border-radius: 12px; background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge); }
   /* The games in the order the treats travel: bake → decorate → roll (asked for by the user). Arrows between cards
      point right on wide screens and down when the cards stack. */
-  .shelf { display: grid; grid-template-columns: minmax(220px, 320px) auto minmax(220px, 320px) auto minmax(220px, 320px); gap: 10px; padding: 6px; align-items: stretch; justify-content: center; width: min(100%, 1100px); }
+  .shelf { display: grid; grid-template-columns: repeat(3, minmax(200px, 260px) auto) minmax(200px, 260px); gap: 8px; padding: 6px; align-items: stretch; justify-content: center; width: min(100%, 1240px); }
   .flow { align-self: center; justify-self: center; font-size: 38px; font-weight: bold; color: var(--wall); line-height: 1; }
-  @media (max-width: 819px) { .shelf { grid-template-columns: minmax(0, 360px); } .flow { transform: rotate(90deg); } }
+  @media (max-width: 1099px) { .shelf { grid-template-columns: minmax(0, 420px); } .flow { transform: rotate(90deg); } .game { min-height: 0; } }
   .game .step { opacity: 1; background: var(--card); color: var(--card-ink); font-weight: bold; font-size: 16px; padding: 2px 12px; border-radius: 999px; }
   .note { margin: 0; text-align: center; font-size: 16px; opacity: .85; }
   .game {
@@ -41,6 +41,7 @@
   .game svg { width: 96px; height: 96px; }
   .game b { font-size: 26px; } .game span { font-size: 17px; opacity: .95; }
   .game.soon { background: #b9a888; color: #4a3b2a; border-color: rgba(0,0,0,.25); outline-color: #b9a888; box-shadow: none; cursor: default; }
+  .game.soon .go { background: transparent; border: 2px dashed rgba(0,0,0,.3); }
   .go { margin-top: auto; background: var(--go); color: var(--card-ink); font-weight: bold; padding: 10px 24px; border-radius: 12px; min-height: 48px; display: inline-flex; align-items: center; }
   .who { color: var(--ink); text-align: center; min-height: 1.4em; }
   .overlay { position: fixed; inset: 0; padding-top: max(12px, env(safe-area-inset-top)) !important; background: rgba(20,24,50,.7); display: flex; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
@@ -77,17 +78,22 @@
 <main class="shelf" aria-label="The games, in the order the treats travel">
   <a class="game" href="bakery.html">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#d64d8a"/><path d="M10 30 H54 Q52 56 32 56 Q12 56 10 30 Z" fill="#f3ead6"/><rect x="8" y="27" width="48" height="6" rx="3" fill="#e1d3b4"/><circle cx="24" cy="22" r="6" fill="#c62b3c"/><circle cx="38" cy="20" r="6" fill="#3d5fb5"/><path d="M42 12 L50 8 L56 12 L50 18 Z" fill="#fffaf0"/></svg>
-    <span class="step">1 · Bake</span><b>Companion Bakery</b><span>The companions order at the counter. Follow the recipe cards together and bake each order.</span><span class="go">Bake ▶</span>
+    <span class="step">1 · Bake</span><b>Family Bakery</b><span>Follow recipe cards together and bake plain treats for the Family Pantry.</span><span class="go">Bake ▶</span>
   </a>
   <span class="flow" aria-hidden="true">→</span>
   <a class="game" href="studio.html">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#a8977a"/><path d="M14 46 L40 12 L50 20 L24 54 L12 56 Z" fill="#f3ead6"/><circle cx="46" cy="46" r="8" fill="#d64d8a"/></svg>
-    <span class="step">2 · Decorate</span><b>Design Studio</b><span>Decorate each order for its companion, or design your own treats and bowls.</span><span class="go">Design ▶</span>
+    <span class="step">2 · Decorate</span><b>Design Studio</b><span>Decorate the plain bakes, or design your own treats and bowls.</span><span class="go">Design ▶</span>
   </a>
+  <span class="flow" aria-hidden="true">→</span>
+  <div class="game soon" aria-label="Companion Café, step 3, Serve: coming soon">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#8a5a35"/><ellipse cx="32" cy="50" rx="22" ry="5" fill="#f3ead6"/><path d="M18 24 H42 V38 Q42 48 30 48 Q18 48 18 38 Z" fill="#f3ead6"/><path d="M42 28 Q52 28 52 35 Q52 42 42 41" fill="none" stroke="#f3ead6" stroke-width="4"/><path d="M25 10 Q22 15 25 19 M32 8 Q29 14 32 19" fill="none" stroke="#f3ead6" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>
+    <span class="step">3 · Serve</span><b>Companion Café</b><span>The companions come in with picky orders. Work out which treat each one wants.</span><span class="go">Coming soon</span>
+  </div>
   <span class="flow" aria-hidden="true">→</span>
   <a class="game" href="munchamajig.html?players">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2c6672"/><path d="M18 8 H46 L38 22 H26 Z" fill="#f0a92c"/><circle cx="32" cy="34" r="8" fill="#e8a33d"/><circle cx="29" cy="31" r="2.5" fill="#ffd68a"/><path d="M10 44 H54 Q53 60 32 60 Q11 60 10 44 Z" fill="#d64d8a"/></svg>
-    <span class="step">3 · Deliver</span><b>Munchamajig</b><span>Build a contraption together and roll each order into its companion’s bowl.</span><span class="go">Play ▶</span>
+    <span class="step">4 · Deliver</span><b>Munchamajig</b><span>Build a contraption together and roll each order into its companion’s bowl.</span><span class="go">Play ▶</span>
   </a>
 </main>
 <p class="note">Every game works on its own too, so start wherever you like.</p>
