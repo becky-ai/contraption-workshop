@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Companion Bakery</title>
+<meta name="description" content="A papercraft bakery where the family follows recipe cards together for their companions.">
+<meta name="theme-color" content="#f6d9b8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bakery">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d64d8a'/%3E%3Cpath d='M10 30 H54 Q52 56 32 56 Q12 56 10 30 Z' fill='%23f3ead6'/%3E%3Ccircle cx='24' cy='26' r='6' fill='%23c62b3c'/%3E%3Ccircle cx='38' cy='24' r='6' fill='%23c62b3c'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper:#f6d9b8; --card:#f3ead6; --ink:#2a1d16; --navy:#1d2747; --felt:#3a7d8a; --wood:#8a5a35; --wood-light:#b07a4a; --wood-edge:#6b4426;
+    --go:#f0a92c; --go-dark:#b67a12; --reset:#5d6a8f; --reset-dark:#424c6b; --pink:#d64d8a; --plum:#8a3a62;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--paper); color: var(--ink); font: 18px/1.35 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 100vh;
+  }
+  button { font: inherit; cursor: pointer; }
+  header { width: min(100%, 1000px); display: flex; align-items: center; gap: 10px; }
+  header h1 { margin: 0; font-size: clamp(22px, 4.6vw, 34px); flex: 1; color: var(--plum); }
+  .top { min-height: 48px; min-width: 48px; padding: 0 12px; font-weight: bold; border-radius: 12px; background: var(--wood); color: var(--card);
+         border: 3px solid var(--wood-edge); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .ico { width: 26px; height: 26px; display: block; }
+
+  /* The shop: an awning, the customers waiting, then the wooden counter. */
+  .shop { width: min(100%, 1000px); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 0 rgba(0,0,0,.18); background: #fbe9d4; }
+  .awning { height: 34px; background:
+      radial-gradient(circle at 18px 0, transparent 17px, #fbe9d4 18px) 0 18px / 36px 18px repeat-x,
+      repeating-linear-gradient(90deg, var(--pink) 0 36px, #f3ead6 36px 72px); }
+  .turn { text-align: center; font-weight: bold; color: var(--navy); padding: 6px 10px 0; min-height: 1.6em; }
+  .customers { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 4px 10px 0; min-height: 120px; }
+  .cust { width: 64px; height: 64px; opacity: .75; }
+  .cust.now { width: 108px; height: 108px; opacity: 1; }
+  .cust svg { width: 100%; height: 100%; display: block; }
+  .bubble { position: relative; align-self: center; background: #fff; color: var(--navy); border-radius: 14px; padding: 8px 12px; max-width: 320px; font-weight: bold;
+            box-shadow: 0 2px 0 rgba(0,0,0,.12); margin-right: 4px; }
+  .bubble::after { content: ""; position: absolute; right: -10px; bottom: 14px; border: 8px solid transparent; border-left-color: #fff; }
+  .counter { background: var(--wood); border-top: 10px solid var(--wood-light); padding: 12px; display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .counter { grid-template-columns: minmax(240px, 320px) 1fr; } .shelf, .actions { grid-column: 1 / -1; } }
+
+  /* The recipe card: pinned white card, a little crooked. */
+  .card { background: #fff; color: var(--navy); border-radius: 8px; padding: 12px 14px; transform: rotate(-1.2deg); box-shadow: 0 4px 0 rgba(0,0,0,.2);
+          border-top: 10px solid #f2c6d8; align-self: start; }
+  .card h2 { margin: 0 0 2px; font-size: 22px; }
+  .card .makes { margin: 0 0 6px; color: var(--plum); font-weight: bold; font-size: 16px; }
+  .card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .card li { display: flex; align-items: center; gap: 8px; font-size: 19px; border-bottom: 2px dashed #e7dcc6; padding-bottom: 6px; }
+  .card li:last-child { border-bottom: 0; }
+  .card li .big { font-size: 30px; font-weight: bold; min-width: 1.4em; text-align: center; }
+  .card li .rule { color: var(--plum); }
+  .card li .tick { margin-left: auto; color: #2f8a4a; font-weight: bold; font-size: 22px; visibility: hidden; }
+  .card li.ok .tick { visibility: visible; }
+  .ing { width: 34px; height: 34px; flex: none; display: block; }
+
+  /* The mixing bowl: one row per ingredient, in groups of five so they're easy to count. */
+  .bowl { background: var(--card); border-radius: 22px 22px 50% 50% / 22px 22px 34% 34%; padding: 14px 18px 46px; min-height: 200px;
+          border: 4px solid #e1d3b4; outline: 2px dashed rgba(138,90,53,.35); outline-offset: -12px; display: flex; flex-direction: column; gap: 6px; }
+  .bowl .empty { margin: auto; text-align: center; color: #8b7a5c; }
+  .brow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brow .take { min-width: 48px; min-height: 48px; border-radius: 12px; border: 3px solid var(--reset-dark); background: #fff; color: var(--navy); font-weight: bold; font-size: 22px; }
+  .brow .items { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  .five { display: flex; gap: 1px; padding: 2px 4px; border-radius: 10px; background: rgba(255,255,255,.7); }
+  .five .ing { width: 28px; height: 28px; }
+  .brow .num { font-weight: bold; color: var(--navy); min-width: 2em; text-align: right; }
+  .pop { animation: pop .25s ease-out; }
+  @keyframes pop { from { transform: scale(.4); } to { transform: scale(1); } }
+
+  .shelf { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: var(--wood-edge); padding: 10px; border-radius: 12px; }
+  .shelf button { min-width: 88px; min-height: 88px; border-radius: 14px; border: 3px solid #e1d3b4; background: var(--card); color: var(--navy);
+                  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; font-weight: bold; padding: 6px; }
+  .shelf button .ing { width: 46px; height: 46px; }
+  .shelf button:active { transform: translateY(2px); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn { min-height: 56px; padding: 0 22px; border-radius: 14px; font-weight: bold; font-size: 20px; border: 3px solid var(--reset-dark); background: var(--reset); color: #fff; }
+  .btn.go { background: var(--go); border-color: var(--go-dark); color: var(--navy); font-size: 22px; }
+  .msg { margin: 0; text-align: center; font-weight: bold; color: var(--navy); background: #fff8e8; border-radius: 12px; padding: 10px 14px; }
+  .msg:empty { display: none; }
+  @media (min-width: 760px) { .msg { grid-column: 1 / -1; } }
+
+  /* Pop-ups: start, baked, all delivered, grown-ups. */
+  .overlay { position: fixed; inset: 0; background: rgba(20,24,50,.7); display: flex; align-items: center; justify-content: center;
+             padding: max(12px, env(safe-area-inset-top)) 12px 12px; overflow: auto; z-index: 5; }
+  .overlay[hidden] { display: none; }
+  .pop-card { background: var(--card); color: var(--navy); border-radius: 18px; padding: 20px; width: min(100%, 560px); max-height: 100%; overflow: auto;
+              display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center; }
+  .pop-card h2 { margin: 0; }
+  .pop-card ol { text-align: left; margin: 0; padding-left: 24px; align-self: stretch; }
+  .pop-card ol li { padding: 4px 0; }
+  .pop-card small { opacity: .8; }
+  .oven { position: relative; width: 220px; height: 170px; }
+  .oven svg { width: 100%; height: 100%; }
+  .baked { width: 130px; height: 130px; }
+  .baked.rise { animation: rise .6s ease-out; }
+  @keyframes rise { from { transform: translateY(40px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; background: var(--wood); border-radius: 16px; padding: 12px; }
+  .tray figure { margin: 0; display: flex; flex-direction: column; align-items: center; color: var(--card); font-size: 15px; width: 120px; }
+  .tray .pair { display: flex; align-items: flex-end; }
+  .tray .pair svg { width: 60px; height: 60px; }
+  .opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; align-self: stretch; text-align: left; }
+  .opt small { display: block; font-size: 14px; }
+  .opt button { min-height: 48px; min-width: 64px; border-radius: 12px; border: 3px solid var(--wood-edge); background: #fff; font-weight: bold; }
+  .opt button[aria-pressed="true"] { background: var(--felt); color: #fff; }
+  .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  .companion .bod { transform-origin: 60px 110px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="cw-felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.2" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.2"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-opacity=".3"/></filter>
+</defs></svg>
+<header>
+  <a class="top" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
+  <h1>Companion Bakery</h1>
+  <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#8a5a35"/></svg></button>
+</header>
+
+<main class="shop">
+  <div class="awning" aria-hidden="true"></div>
+  <div class="turn" id="turn"></div>
+  <div class="customers" id="customers"></div>
+  <div class="counter">
+    <div class="card" id="card" aria-label="Recipe card"></div>
+    <div class="bowl" id="bowl" aria-label="Mixing bowl"></div>
+    <div class="shelf" id="shelf" role="group" aria-label="Ingredients: tap to add one to the bowl"></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="actions">
+      <button class="btn go" id="bake">Bake!</button>
+      <button class="btn" id="empty">Empty the bowl</button>
+      <button class="btn" id="skip">Another order</button>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="start" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <h2 id="start-title">The bakery is open!</h2>
+    <p id="start-text"></p>
+    <ol id="start-list"></ol>
+    <button class="btn go" id="start-go">Start baking ▶</button>
+    <small>Names are set in Players on the games shelf (the home button). Companions and Kid or Grown-up are picked in Munchamajig's Players.</small>
+  </div>
+</div>
+<div class="overlay" id="done" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="done-title">
+    <h2 id="done-title"></h2>
+    <div class="oven" id="oven" aria-hidden="true"></div>
+    <p id="done-text"></p>
+    <button class="btn go" id="done-go"></button>
+  </div>
+</div>
+<div class="overlay" id="delivered" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="del-title">
+    <h2 id="del-title">Every order is delivered!</h2>
+    <div class="tray" id="del-tray"></div>
+    <p>The whole bakery did it together.</p>
+    <button class="btn go" id="del-go">More orders ▶</button>
+  </div>
+</div>
+<div class="overlay" id="grownups" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="gu-title">
+    <h2 id="gu-title">Grown-ups</h2>
+    <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
+    <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
+    <p style="text-align:left;margin:0"><small>Kids get counting orders up to 20. Grown-ups get orders that need working out: doubling, halving, "3 more than the eggs" and steps that lead into each other. Every order can always be skipped and comes round again later.</small></p>
+    <button class="btn go" id="gu-ok">Done</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---- Recipe logic (pure: no page, no storage) ----
+// An order is a recipe card. Each line says how many of one ingredient go in the mixing bowl, either as a plain count
+// ({ing, n}) or as a rule using another line: times [k, ref] ("twice the eggs"), more [k, ref] ("3 more than the eggs"),
+// fewer [k, ref], part [k, ref] ("half the sugar", "a third of the flour"), sum [refA, refB] ("the eggs and flour together")
+// and total [t, ref] ("12 altogether with the cherries"). A card can also be scaled: makes/need ("this card makes 4 buns,
+// we need 8"), which multiplies every plain count. needs(order) works out the counts; checkBowl(order, bowl) compares a bowl
+// ({ing: count}) with them. checkOrders() checks every built-in order has a whole-number answer that passes.
+const INGREDIENTS = {
+  cherry:    { one: "cherry", many: "cherries", the: "the cherries" },
+  blueberry: { one: "blueberry", many: "blueberries", the: "the blueberries" },
+  egg:       { one: "egg", many: "eggs", the: "the eggs" },
+  butter:    { one: "pat of butter", many: "pats of butter", the: "the butter", short: "butter" },
+  sugar:     { one: "sugar lump", many: "sugar lumps", the: "the sugar", short: "sugar" },
+  flour:     { one: "scoop of flour", many: "scoops of flour", the: "the flour", short: "flour" },
+};
+const ingName = (k, n) => n === 1 ? INGREDIENTS[k].one : INGREDIENTS[k].many;
+
+const KID_ORDERS = [
+  { id: "k1", name: "Cherry tops", lines: [{ ing: "cherry", n: 3 }] },
+  { id: "k2", name: "Egg custard", lines: [{ ing: "egg", n: 2 }, { ing: "sugar", n: 4 }] },
+  { id: "k3", name: "Blueberry pancakes", lines: [{ ing: "blueberry", n: 5 }, { ing: "egg", n: 1 }] },
+  { id: "k4", name: "Shortbread", lines: [{ ing: "flour", n: 6 }, { ing: "butter", n: 3 }] },
+  { id: "k5", name: "Cherry buns", lines: [{ ing: "cherry", n: 7 }, { ing: "sugar", n: 3 }] },
+  { id: "k6", name: "Berry pot", lines: [{ ing: "blueberry", n: 10 }] },
+  { id: "k7", name: "Sponge cake", lines: [{ ing: "egg", n: 4 }, { ing: "flour", n: 8 }, { ing: "butter", n: 2 }] },
+  { id: "k8", name: "Blueberry muffins", lines: [{ ing: "blueberry", n: 12 }, { ing: "egg", n: 2 }] },
+  { id: "k9", name: "Sugar biscuits", lines: [{ ing: "sugar", n: 9 }, { ing: "flour", n: 6 }] },
+  { id: "k10", name: "Cherry pie", lines: [{ ing: "cherry", n: 15 }, { ing: "butter", n: 1 }] },
+  { id: "k11", name: "Two-berry tart", lines: [{ ing: "blueberry", n: 11 }, { ing: "cherry", n: 7 }] },
+  { id: "k12", name: "Fudge squares", lines: [{ ing: "sugar", n: 14 }, { ing: "egg", n: 3 }, { ing: "butter", n: 5 }] },
+  { id: "k13", name: "Giant berry crumble", lines: [{ ing: "blueberry", n: 20 }, { ing: "flour", n: 4 }] },
+  { id: "k14", name: "Party cake", lines: [{ ing: "egg", n: 6 }, { ing: "sugar", n: 13 }, { ing: "cherry", n: 18 }] },
+];
+const GROWN_ORDERS = [
+  { id: "g1", name: "Fruit tart", lines: [{ ing: "cherry", n: 6 }, { ing: "blueberry", more: [3, "cherry"] }] },
+  { id: "g2", name: "Double batch of buns", unit: "buns", makes: 4, need: 8, lines: [{ ing: "egg", n: 2 }, { ing: "butter", n: 3 }, { ing: "sugar", n: 5 }] },
+  { id: "g3", name: "Berry muffins", lines: [{ ing: "egg", n: 3 }, { ing: "sugar", times: [2, "egg"] }, { ing: "blueberry", more: [4, "sugar"] }] },
+  { id: "g4", name: "Half-size cake", unit: "slices", makes: 12, need: 6, lines: [{ ing: "flour", n: 8 }, { ing: "egg", n: 4 }, { ing: "sugar", n: 6 }] },
+  { id: "g5", name: "Butter biscuits", lines: [{ ing: "flour", n: 9 }, { ing: "butter", part: [3, "flour"] }, { ing: "sugar", more: [1, "butter"] }] },
+  { id: "g6", name: "Berry mix", lines: [{ ing: "cherry", n: 5 }, { ing: "blueberry", total: [12, "cherry"] }, { ing: "flour", fewer: [2, "cherry"] }] },
+  { id: "g7", name: "Triple pancakes", unit: "pancakes", makes: 2, need: 6, lines: [{ ing: "egg", n: 1 }, { ing: "flour", n: 2 }, { ing: "blueberry", n: 3 }] },
+  { id: "g8", name: "Tea for four", unit: "guests", makes: 6, need: 4, lines: [{ ing: "flour", n: 6 }, { ing: "egg", n: 3 }, { ing: "blueberry", n: 9 }] },
+  { id: "g9", name: "Step-by-step sponge", lines: [{ ing: "sugar", n: 4 }, { ing: "egg", part: [2, "sugar"] }, { ing: "flour", times: [3, "egg"] }, { ing: "cherry", sum: ["egg", "flour"] }] },
+  { id: "g10", name: "Big cherry pie", unit: "slices", makes: 3, need: 9, lines: [{ ing: "egg", n: 2 }, { ing: "butter", n: 1 }, { ing: "cherry", n: 4 }, { ing: "sugar", fewer: [2, "cherry"] }] },
+  { id: "g11", name: "Upside-down cake", lines: [{ ing: "butter", fewer: [3, "egg"] }, { ing: "egg", times: [2, "sugar"] }, { ing: "sugar", n: 4 }] },
+  { id: "g12", name: "Crumble for a crowd", unit: "bowls", makes: 4, need: 10, lines: [{ ing: "flour", n: 6 }, { ing: "butter", n: 2 }, { ing: "blueberry", n: 8 }] },
+];
+const ORDERS = { kid: KID_ORDERS, grown: GROWN_ORDERS };
+const MAX_COUNT = 20;   // the most of one ingredient on any card (kids count up to 20; grown-up answers stay small too)
+
+function scaleOf(order) { return order.makes ? order.need / order.makes : 1; }
+// The value of one line once the lines it uses are known; undefined until then.
+function lineValue(l, got, scale) {
+  const v = k => got[k];
+  if ("n" in l) return l.n * scale;
+  if (l.times) return v(l.times[1]) === undefined ? undefined : v(l.times[1]) * l.times[0];
+  if (l.more) return v(l.more[1]) === undefined ? undefined : v(l.more[1]) + l.more[0];
+  if (l.fewer) return v(l.fewer[1]) === undefined ? undefined : v(l.fewer[1]) - l.fewer[0];
+  if (l.part) return v(l.part[1]) === undefined ? undefined : v(l.part[1]) / l.part[0];
+  if (l.sum) return v(l.sum[0]) === undefined || v(l.sum[1]) === undefined ? undefined : v(l.sum[0]) + v(l.sum[1]);
+  if (l.total) return v(l.total[1]) === undefined ? undefined : l.total[0] - v(l.total[1]);
+  return undefined;
+}
+function needs(order) {
+  const got = {}, scale = scaleOf(order);
+  for (let pass = 0; pass < order.lines.length; pass++)
+    for (const l of order.lines) if (!(l.ing in got)) { const x = lineValue(l, got, scale); if (x !== undefined) got[l.ing] = x; }
+  return got;
+}
+// bowl: { ing: count }. ok only when every line matches and nothing else is in the bowl.
+function checkBowl(order, bowl) {
+  const need = needs(order);
+  const lines = order.lines.map(l => ({ ing: l.ing, need: need[l.ing], have: bowl[l.ing] || 0 }));
+  const extra = Object.keys(bowl).filter(k => bowl[k] > 0 && !(k in need));
+  return { ok: !extra.length && lines.every(l => l.have === l.need), lines, extra };
+}
+// The words on the card for one line.
+const TIMES = { 2: "twice", 3: "three times", 4: "four times" }, PART = { 2: "half", 3: "a third of", 4: "a quarter of" };
+function ruleText(l) {
+  const the = k => INGREDIENTS[k].the;
+  if (l.times) return `${TIMES[l.times[0]]} ${the(l.times[1])}`;
+  if (l.more) return `${l.more[0]} more than ${the(l.more[1])}`;
+  if (l.fewer) return `${l.fewer[0]} fewer than ${the(l.fewer[1])}`;
+  if (l.part) return `${PART[l.part[0]]} ${the(l.part[1])}`;
+  if (l.sum) return `${the(l.sum[0])} and ${INGREDIENTS[l.sum[1]].short || INGREDIENTS[l.sum[1]].many} together`;
+  if (l.total) return `${l.total[0]} altogether with ${the(l.total[1])}`;
+  return "";
+}
+// A worked step for a grown-up hint ("Twice the eggs: 3 eggs, so 6 sugar lumps").
+function explain(order, ing) {
+  const need = needs(order), l = order.lines.find(x => x.ing === ing), v = need[ing], cnt = k => `${need[k]} ${ingName(k, need[k])}`;
+  if ("n" in l) return order.makes
+    ? `The card makes ${order.makes} ${order.unit} with ${l.n} ${ingName(ing, l.n)}. For ${order.need} ${order.unit}, that's ${v}.`
+    : `The card says ${v} ${ingName(ing, v)}.`;
+  const ref = l.times ? l.times[1] : l.more ? l.more[1] : l.fewer ? l.fewer[1] : l.part ? l.part[1] : l.total ? l.total[1] : null;
+  const from = l.sum ? `${cnt(l.sum[0])} and ${cnt(l.sum[1])}` : cnt(ref);
+  const r = ruleText(l);
+  return `${r[0].toUpperCase() + r.slice(1)}: ${from}, so ${v} ${ingName(ing, v)}.`;
+}
+function checkOrders() {
+  const problems = [], ids = new Set();
+  for (const level of ["kid", "grown"]) for (const o of ORDERS[level]) {
+    const name = `${level} order ${o.id} '${o.name}'`;
+    if (ids.has(o.id)) problems.push(`${name}: the id is used twice`); ids.add(o.id);
+    const seen = new Set();
+    for (const l of o.lines) {
+      if (!INGREDIENTS[l.ing]) problems.push(`${name}: unknown ingredient ${l.ing}`);
+      if (seen.has(l.ing)) problems.push(`${name}: ${l.ing} is on the card twice`); seen.add(l.ing);
+      if (!("n" in l) && !ruleText(l)) problems.push(`${name}: a line has no count or rule`);
+      if (level === "kid" && !("n" in l)) problems.push(`${name}: kid cards use plain counts only`);
+    }
+    if (level === "kid" && o.makes) problems.push(`${name}: kid cards aren't scaled`);
+    if (level === "grown" && !o.makes && o.lines.every(l => "n" in l)) problems.push(`${name}: grown-up cards need something to work out`);
+    if (o.makes && !o.unit) problems.push(`${name}: a scaled card needs a unit`);
+    const need = needs(o);
+    for (const l of o.lines) {
+      const v = need[l.ing];
+      if (v === undefined) problems.push(`${name}: ${l.ing} can't be worked out (a rule goes round in a circle?)`);
+      else if (!Number.isInteger(v) || v < 1 || v > MAX_COUNT) problems.push(`${name}: ${l.ing} comes to ${v} (needs a whole number 1–${MAX_COUNT})`);
+    }
+    // The answer bakes; one too few or one too many of any line doesn't; an ingredient not on the card doesn't.
+    const ans = Object.assign({}, need);
+    if (!checkBowl(o, ans).ok) problems.push(`${name}: the worked-out answer doesn't pass`);
+    for (const l of o.lines) for (const d of [-1, 1]) if (checkBowl(o, Object.assign({}, ans, { [l.ing]: ans[l.ing] + d })).ok) problems.push(`${name}: a wrong ${l.ing} count passes`);
+    const other = Object.keys(INGREDIENTS).find(k => !(k in need));
+    if (other && checkBowl(o, Object.assign({}, ans, { [other]: 1 })).ok) problems.push(`${name}: an extra ingredient passes`);
+  }
+  return problems;
+}
+// Which order each baker gets, in play order: the next ones on each level's list (it wraps round), never the same
+// order twice in one round. next: { kid: index, grown: index }. Returns { picks: [order], next }.
+function pickOrders(levels, next) {
+  const n = Object.assign({ kid: 0, grown: 0 }, next), used = new Set(), picks = [];
+  for (const lv of levels) {
+    const list = ORDERS[lv];
+    let i = n[lv] % list.length;
+    for (let tries = 0; used.has(list[i].id) && tries < list.length; tries++) i = (i + 1) % list.length;
+    picks.push(list[i]); used.add(list[i].id); n[lv] = (i + 1) % list.length;
+  }
+  return { picks, next: n };
+}
+</script>
+
+<script>
+"use strict";
+// ---- Pictures ----
+// Ingredients: original felt-and-card drawings on a 40x40 grid.
+const ING_ART = {
+  cherry: `<path d="M14 22 Q18 8 26 5 M26 22 Q25 12 26 5" fill="none" stroke="#4f7a2c" stroke-width="2.4" stroke-linecap="round"/><path d="M26 5 q6 -2 8 3 q-5 2 -8 -3z" fill="#6fae3d"/><circle cx="13" cy="27" r="8" fill="#c62b3c"/><circle cx="27" cy="27" r="8" fill="#d63a4a"/><circle cx="10.5" cy="24.5" r="2" fill="#fff" opacity=".6"/><circle cx="24.5" cy="24.5" r="2" fill="#fff" opacity=".6"/>`,
+  blueberry: `<circle cx="20" cy="22" r="13" fill="#3d5fb5"/><path d="M20 12 l2 3 3.5 -0.5 -2 3 2 3 -3.5 -0.5 -2 3 -2 -3 -3.5 0.5 2 -3 -2 -3 3.5 0.5z" fill="#26407e"/><circle cx="14" cy="18" r="2.5" fill="#fff" opacity=".45"/>`,
+  egg: `<path d="M20 5 C30 5 34 20 34 26 C34 33 28 37 20 37 C12 37 6 33 6 26 C6 20 10 5 20 5Z" fill="#fffaf0" stroke="#c9b89a" stroke-width="1.6"/><ellipse cx="14" cy="18" rx="2.5" ry="4" fill="#fff" />`,
+  butter: `<path d="M5 18 L13 10 H35 V26 L27 34 H5Z" fill="#f7da6a"/><path d="M5 18 H27 V34 H5Z" fill="#f2cc4a"/><path d="M27 18 L35 10 V26 L27 34Z" fill="#e8bd36"/><rect x="5" y="23" width="22" height="5" fill="#fff" opacity=".7"/>`,
+  sugar: `<path d="M8 15 L20 9 L32 15 V28 L20 34 L8 28Z" fill="#fff" stroke="#d8c7e6" stroke-width="1.6"/><path d="M8 15 L20 21 L32 15 M20 21 V34" fill="none" stroke="#d8c7e6" stroke-width="1.6"/><circle cx="14" cy="24" r="1" fill="#d8c7e6"/><circle cx="26" cy="25" r="1" fill="#d8c7e6"/>`,
+  flour: `<path d="M3 26 Q4 34 14 35 H26 Q36 34 37 26Z" fill="#a8743f"/><path d="M6 26 Q8 12 20 12 Q32 12 34 26Z" fill="#fbf6ea" stroke="#d8ccb2" stroke-width="1.4"/><rect x="35" y="25" width="5" height="3" rx="1.5" fill="#8a5a35"/>`,
+};
+const ingSVG = (k, label) => `<svg class="ing" viewBox="0 0 40 40" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`}>${ING_ART[k]}</svg>`;
+
+// Companion drawings: a copy of Munchamajig's (each game file is self-contained).
+const COMPANION_ART = {
+  guineapig: [
+    ["<ellipse cx=\"27\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(-25 27 44)\" fill=\"#e7a99f\"/>", true],
+    ["<ellipse cx=\"93\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(25 93 44)\" fill=\"#e7a99f\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"70\" rx=\"45\" ry=\"38\" fill=\"#c9874a\"/>", true],
+    ["<path d=\"M44 34 Q60 28 76 34 Q72 70 82 104 Q60 112 38 104 Q48 70 44 34 Z\" fill=\"#f7ecda\"/>", true],
+    ["<ellipse cx=\"44\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
+    ["<ellipse cx=\"76\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
+    ["<circle cx=\"40\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"80\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/>", false, "eye"],
+    ["<circle cx=\"41.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"81.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+    ["<ellipse cx=\"60\" cy=\"80\" rx=\"6\" ry=\"4\" fill=\"#d9807a\"/>", false],
+    ["<path d=\"M60 84 q-4 6 -10 4 M60 84 q4 6 10 4\" fill=\"none\" stroke=\"#7a4a2e\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"32\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"88\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
+  ],
+  unicorn: [
+    ["<path d=\"M78 30 Q104 34 102 62 Q108 80 96 100 Q86 84 88 66 Q86 46 74 40 Z\" fill=\"#b48be8\"/>", true],
+    ["<path d=\"M74 34 Q96 40 94 64 Q98 82 86 96 Q80 78 82 62 Q80 46 70 42 Z\" fill=\"#f28dc0\"/>", true],
+    ["<path d=\"M36 40 L30 16 L50 32 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M84 40 L90 16 L70 32 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M36 34 L33 23 L43 31 Z M84 34 L87 23 L77 31 Z\" fill=\"#f6b8d6\"/>", false],
+    ["<path d=\"M60 28 C86 28 92 52 88 74 C86 92 78 108 60 108 C42 108 34 92 32 74 C28 52 34 28 60 28 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M50 30 L60 2 L70 30 Z\" fill=\"#f2c14e\"/>", true],
+    ["<path d=\"M53 22 L66 18 M55 14 L64 11\" stroke=\"#c9922a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M44 26 Q58 20 74 30 Q62 32 56 44 Q50 34 44 26 Z\" fill=\"#7fc8f0\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"92\" rx=\"21\" ry=\"14\" fill=\"#f6d6e8\"/>", true],
+    ["<ellipse cx=\"53\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/><ellipse cx=\"67\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/>", false],
+    ["<circle cx=\"46\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/><circle cx=\"74\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/>", false, "eye"],
+    ["<circle cx=\"47.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"75.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+    ["<path d=\"M41 58 l-4 -3 M43 56 l-2 -4\" stroke=\"#2b2140\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<path d=\"M18 22 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z\" fill=\"#f2c14e\"/>", false],
+    ["<circle cx=\"38\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/><circle cx=\"82\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/>", false],
+  ],
+  robot: [
+    ["<path d=\"M60 34 V16\" stroke=\"#5f7f96\" stroke-width=\"5\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"60\" cy=\"13\" r=\"7\" fill=\"#f0a92c\"/>", true],
+    ["<rect x=\"12\" y=\"56\" width=\"12\" height=\"24\" rx=\"4\" fill=\"#5f7f96\"/>", true],
+    ["<rect x=\"96\" y=\"56\" width=\"12\" height=\"24\" rx=\"4\" fill=\"#5f7f96\"/>", true],
+    ["<rect x=\"20\" y=\"32\" width=\"80\" height=\"70\" rx=\"16\" fill=\"#8fb6cc\"/>", true],
+    ["<rect x=\"30\" y=\"44\" width=\"60\" height=\"42\" rx=\"10\" fill=\"#24354f\"/>", true],
+    ["<circle cx=\"46\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/><circle cx=\"74\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/>", false, "eye"],
+    ["<circle cx=\"48\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"76\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/>", false, "eye"],
+    ["<path d=\"M48 75 Q60 83 72 75\" fill=\"none\" stroke=\"#7fe3ff\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>", false],
+    ["<rect x=\"38\" y=\"104\" width=\"44\" height=\"12\" rx=\"5\" fill=\"#5f7f96\"/>", true],
+    ["<circle cx=\"30\" cy=\"94\" r=\"3\" fill=\"#f28dc0\"/><circle cx=\"90\" cy=\"94\" r=\"3\" fill=\"#f0a92c\"/>", false],
+  ],
+  fox: [
+    ["<path d=\"M22 50 L26 10 L52 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M98 50 L94 10 L68 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M27 22 L26 12 L36 21 Z M93 22 L94 12 L84 21 Z\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M30 34 L31 24 L44 36 Z M90 34 L89 24 L76 36 Z\" fill=\"#f7d9b8\"/>", false],
+    ["<path d=\"M60 108 C40 102 14 80 16 56 C18 40 34 32 60 32 C86 32 102 40 104 56 C106 80 80 102 60 108 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M60 108 C46 104 24 86 20 66 C34 72 48 74 60 86 C72 74 86 72 100 66 C96 86 74 104 60 108 Z\" fill=\"#fbf3e6\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"96\" rx=\"6.5\" ry=\"5\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M40 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<path d=\"M68 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<circle cx=\"34\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"86\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
+  ],
+  puppy: [
+    ["<path d=\"M60 26 C88 26 98 44 96 66 C94 92 80 108 60 108 C40 108 26 92 24 66 C22 44 32 26 60 26 Z\" fill=\"#e3b57c\"/>", true],
+    ["<ellipse cx=\"44\" cy=\"60\" rx=\"13\" ry=\"12\" fill=\"#c58a52\"/>", false],
+    ["<path d=\"M30 32 C14 30 6 52 12 74 C16 86 26 84 30 72 C34 58 38 44 30 32 Z\" fill=\"#7e5132\"/>", true],
+    ["<path d=\"M90 32 C106 30 114 52 108 74 C104 86 94 84 90 72 C86 58 82 44 90 32 Z\" fill=\"#7e5132\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"88\" rx=\"22\" ry=\"16\" fill=\"#f7e8d2\"/>", true],
+    ["<path d=\"M54 98 Q60 112 66 98 Z\" fill=\"#f08a9c\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"82\" rx=\"8\" ry=\"5.5\" fill=\"#2a1d16\"/>", false],
+    ["<path d=\"M60 87 v5 M60 92 q-6 4 -10 0 M60 92 q6 4 10 0\" fill=\"none\" stroke=\"#2a1d16\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"45\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"75\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/>", false, "eye"],
+    ["<circle cx=\"46.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"76.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+  ],
+  cat: [
+    ["<path d=\"M22 56 L24 14 L54 36 Z\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M98 56 L96 14 L66 36 Z\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M30 40 L30 26 L44 36 Z M90 40 L90 26 L76 36 Z\" fill=\"#f2b8c6\"/>", false],
+    ["<ellipse cx=\"60\" cy=\"70\" rx=\"44\" ry=\"38\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M52 34 l2 12 M60 32 v14 M68 34 l-2 12\" stroke=\"#6f788c\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false],
+    ["<ellipse cx=\"60\" cy=\"90\" rx=\"20\" ry=\"13\" fill=\"#eef0f5\"/>", true],
+    ["<ellipse cx=\"43\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/><ellipse cx=\"77\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/>", false, "eye"],
+    ["<ellipse cx=\"43\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/><ellipse cx=\"77\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/>", false, "eye"],
+    ["<path d=\"M55 82 h10 l-5 6 z\" fill=\"#e88aa0\"/>", false],
+    ["<path d=\"M60 88 q-5 6 -10 3 M60 88 q5 6 10 3\" fill=\"none\" stroke=\"#555d6e\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M36 86 h-22 M36 92 l-20 5 M84 86 h22 M84 92 l20 5\" stroke=\"#555d6e\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false],
+  ],
+};
+
+function companionSVG(key, label) {
+  const layers = COMPANION_ART[key];
+  if (!layers) return "";
+  let body = "", inEyes = false;
+  for (const [el, felt, eye] of layers) {
+    if (eye && !inEyes) body += `<g class="eyes"><g class="lid">`;
+    else if (!eye && inEyes) body += `</g></g>`;
+    inEyes = !!eye;
+    if (!felt) { body += el; continue; }
+    body += `<g filter="url(#cw-felt)">${el}</g>` +   // the felt piece, then its running stitch just inside the edge
+      `<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 3" transform="translate(60 60) scale(.93) translate(-60 -60)">${el.replace('fill="', 'data-f="')}</g>`;
+  }
+  const a = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
+  if (inEyes) body += `</g></g>`;
+  return `<svg class="companion" viewBox="-6 -6 132 132" ${a}><g class="bod">${body}</g></svg>`;
+}
+
+// Family Pantry designs: a copy of the studio's drawing, as in Munchamajig.
+const PANTRY_KEY = "contraption-workshop.pantry";
+function loadPantry() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PANTRY_KEY));
+    if (p && Array.isArray(p.treats)) return { treats: p.treats, bowls: Array.isArray(p.bowls) ? p.bowls : [] };
+  } catch { /* nothing saved */ }
+  return { treats: [], bowls: [] };
+}
+function pantryItem(kind, id) {
+  if (!id) return null;
+  const p = loadPantry();
+  return (kind === "bowl" ? p.bowls : p.treats).find(t => t && t.id === id) || null;
+}
+const PD_SHAPES = {
+  round: "M50 8 A42 42 0 1 1 49.9 8 Z",
+  star: "M50 6 L61 37 L94 38 L68 58 L77 90 L50 71 L23 90 L32 58 L6 38 L39 37 Z",
+  heart: "M50 90 C10 60 6 30 26 16 C40 8 50 18 50 28 C50 18 60 8 74 16 C94 30 90 60 50 90 Z",
+  flower: "M50 8 C62 8 66 20 62 30 C74 24 90 30 90 44 C90 56 78 60 70 58 C80 66 80 82 66 86 C56 88 52 80 50 74 C48 80 44 88 34 86 C20 82 20 66 30 58 C22 60 10 56 10 44 C10 30 26 24 38 30 C34 20 38 8 50 8 Z"
+};
+// Side-view bowls: y = the rim, x1–x2 = the opening, b = the lowest point.
+const PD_BOWLS = {
+  deep: { d: "M12 34 L88 34 C88 70 74 90 50 90 C26 90 12 70 12 34Z", y: 34, x1: 12, x2: 88, b: 90 },
+  wide: { d: "M5 42 L95 42 C93 68 76 84 50 84 C24 84 7 68 5 42Z", y: 42, x1: 5, x2: 95, b: 84 },
+  tall: { d: "M20 20 L80 20 C79 58 74 84 66 90 L34 90 C26 84 21 58 20 20Z", y: 20, x1: 20, x2: 80, b: 90 },
+  stand: { d: "M10 28 L90 28 C90 52 72 62 54 62 L54 78 L72 88 L72 92 L28 92 L28 88 L46 78 L46 62 C28 62 10 52 10 28Z", y: 28, x1: 10, x2: 90, b: 92 }
+};
+const PD_STICKERS = {
+  star: "M0-9 L2.6-3 L9-2.8 L4-1 L5.5 7 L0 3.5 L-5.5 7 L-4-1 L-9-2.8 L-2.6-3Z",
+  heart: "M0 8 C-12-1 -8-9 -3-8 C-1-7.5 0-6 0-5 C0-6 1-7.5 3-8 C8-9 12-1 0 8Z",
+  dot: "M0-7 A7 7 0 1 1 -0.1-7Z",
+  sparkle: "M0-10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0-10Z",
+  leaf: "M-8 8 C-8-4 0-9 8-8 C9 0 4 8 -8 8Z",
+  flower: "M0-9 A4 4 0 1 1 0 -1 A4 4 0 1 1 8 0 A4 4 0 1 1 0 1 A4 4 0 1 1 -8 0 A4 4 0 1 1 0-1Z",
+  bolt: "M3-10 L-6 1 L-1 1 L-3 10 L6-2 L1-2Z",
+  cloud: "M-7 5 A4 4 0 0 1 -6-3 A5 5 0 0 1 3-5 A5 5 0 0 1 8 2 A3 3 0 0 1 6 5Z",
+  sun: "M0-9 L2-5 L6-6 L5-2 L9 0 L5 2 L6 6 L2 5 L0 9 L-2 5 L-6 6 L-5 2 L-9 0 L-5-2 L-6-6 L-2-5Z",
+  moon: "M3-9 A9 9 0 1 0 9 4 A7 7 0 0 1 3-9Z",
+  swirl: "M0 0 C0-3 4-3 4 0 C4 5 -3 6 -6 2 C-9-3 -4-9 2-8 C8-7 10 0 8 5",
+  crown: "M-8 6 L-9-5 L-4 0 L0-7 L4 0 L9-5 L8 6Z"
+};
+const pdColour = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";   // designs come from storage: only plain colours go into markup
+const pdNum = (v, lo, hi, def) => Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : def;
+let pdUid = 0;
+// One design as SVG markup on a 100×100 grid (a treat face-on, or a bowl from the side).
+function designSVG(d, bowl) {
+  const shape = bowl ? (PD_BOWLS[d.shape] || PD_BOWLS.deep) : { d: PD_SHAPES[d.shape] || PD_SHAPES.round };
+  const cid = "pd" + (++pdUid), base = pdColour(d.base) || "#f0c24a", pc = pdColour(d.patColor) || "#c9483f", pc2 = pdColour(d.patColor2);
+  let s = `<defs><clipPath id="${cid}"><path d="${shape.d}"/></clipPath></defs>` +
+    `<path d="${shape.d}" fill="rgba(0,0,0,.25)" transform="translate(0 3)"/><g clip-path="url(#${cid})"><rect width="100" height="100" fill="${base}"/>`;
+  if (d.pattern === "stripes") {
+    for (let x = -10; x < 110; x += 20) s += `<rect x="${x}" y="0" width="10" height="100" fill="${pc}"/>`;
+    if (pc2) for (let x = 0; x < 110; x += 20) s += `<rect x="${x}" y="0" width="10" height="100" fill="${pc2}"/>`;
+  } else if (d.pattern === "spots") {
+    for (let y = 14, n = 0; y < 100; y += 24) for (let x = (y / 24 | 0) % 2 ? 26 : 14; x < 100; x += 24, n++) s += `<circle cx="${x}" cy="${y}" r="6" fill="${pc2 && n % 2 ? pc2 : pc}"/>`;
+  } else if (d.pattern === "zigzag") {
+    for (let y = 14, row = 0; y < 100; y += 22, row++) {
+      let p = "M-10 " + y;
+      for (let x = -10, up = true; x <= 110; x += 10, up = !up) p += " L" + (x + 10) + " " + (y + (up ? -7 : 7));
+      s += `<path d="${p}" fill="none" stroke="${pc2 && row % 2 ? pc2 : pc}" stroke-width="5" stroke-linejoin="round"/>`;
+    }
+  }
+  s += `</g><path d="${shape.d}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-dasharray="4 3"/>`;
+  if (bowl) {   // the rim: a felt band across the top, with frills, dashes or dots
+    const rc = pdColour(d.rimColor) || "#f0c24a", y = shape.y, x1 = shape.x1 - 3, x2 = shape.x2 + 3, edge = `stroke="#1d2747" stroke-opacity=".35" stroke-width="1"`;
+    if (d.rim === "frill") for (let x = x1 + 4; x <= x2 - 3; x += 9) s += `<circle cx="${x}" cy="${y}" r="6" fill="${rc}" ${edge}/>`;
+    s += `<rect x="${x1}" y="${y - 5}" width="${x2 - x1}" height="10" rx="5" fill="${rc}" ${edge}/>`;
+    if (d.rim === "dashes") for (let x = x1 + 8; x < x2 - 6; x += 12) s += `<rect x="${x}" y="${y - 1.5}" width="6" height="3" rx="1.5" fill="#1d2747" fill-opacity=".55"/>`;
+    if (d.rim === "dots") for (let x = x1 + 9; x < x2 - 5; x += 10) s += `<circle cx="${x}" cy="${y}" r="2.2" fill="#1d2747" fill-opacity=".55"/>`;
+  }
+  // Stickers: array order is stacking order; with mirror on, each has a drawn-only twin on the other side.
+  const sts = (Array.isArray(d.stickers) ? d.stickers : []).filter(t => t && PD_STICKERS[t.k]).slice(0, 12);
+  sts.forEach(t => {
+    const x = pdNum(t.x, 0, 100, 50), y = pdNum(t.y, 0, 100, 50), sc = pdNum(t.s || 1.3, 0.6, 3, 1.3), r = pdNum(t.r || 0, -360, 360, 0);
+    const path = `<path d="${PD_STICKERS[t.k]}" fill="${t.k === "swirl" ? "none" : "#fff"}" stroke="#1d2747" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<g transform="translate(${x} ${y}) scale(${sc}) rotate(${r})">${path}</g>`;
+    if (d.mirror && Math.abs(x - 50) > 3) s += `<g transform="translate(${100 - x} ${y}) scale(${-sc} ${sc}) rotate(${r})">${path}</g>`;
+  });
+  return s;
+}
+
+// The classic bake when the ⭐ player hasn't picked a pantry treat: a golden bun with a cherry on top.
+const CLASSIC_BAKE = `<ellipse cx="50" cy="80" rx="40" ry="10" fill="rgba(0,0,0,.2)"/><path d="M12 72 Q12 34 50 32 Q88 34 88 72 Z" fill="#e3a54e"/><path d="M12 72 H88 Q86 84 50 84 Q14 84 12 72Z" fill="#c9853a"/><path d="M22 52 Q50 40 78 52" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="4 3"/><circle cx="50" cy="26" r="10" fill="#c62b3c"/><path d="M50 16 Q54 6 62 4" fill="none" stroke="#4f7a2c" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="22" r="2.5" fill="#fff" opacity=".6"/>`;
+</script>
+
+<script>
+"use strict";
+// ---- The bakery ----
+const SETUP_KEY = "contraption-workshop.players", SETTINGS_KEY = "contraption-workshop.settings", BAKERY_KEY = "contraption-workshop.bakery";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode: just don't remember */ } }
+
+const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "robot", fox: "fox", puppy: "puppy", cat: "cat" };
+const SPARE = ["puppy", "cat", "fox", "guineapig", "robot", "unicorn"];   // customers when nobody picked a companion
+
+// Players from the shared setup (the hub or Munchamajig). Play starts with the ⭐ player and goes round.
+function loadPlayers() {
+  const s = read(SETUP_KEY) || {}, count = [1, 2, 3, 4].includes(s.count) ? s.count : 2;
+  const ids = [1, 2, 3, 4].slice(0, count).map(i => "p" + i);
+  const first = ids.includes(s.first) ? s.first : "p1";
+  const order = ids.slice(ids.indexOf(first)).concat(ids.slice(0, ids.indexOf(first)));
+  return order.map(id => {
+    const p = (s.players && s.players[id]) || {};
+    return {
+      id, star: id === first,
+      name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 16) : `Player ${id.slice(1)}`,
+      companion: COMPANION_NAMES[p.companion] ? p.companion : null,
+      grown: typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4",
+      treat: typeof p.treat === "string" ? p.treat : "",
+    };
+  });
+}
+
+const settings = Object.assign({ sound: false, calm: false }, read(SETTINGS_KEY) || {});
+settings.sound = settings.sound === true; settings.calm = settings.calm === true;
+function applySettings() { document.documentElement.classList.toggle("calm", settings.calm); }
+applySettings();
+const calm = () => settings.calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+let audio = null;
+function blip(kind) {
+  if (!settings.sound) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const notes = { add: [[620, 0.05]], take: [[440, 0.05]], hmm: [[330, 0.08], [294, 0.1]], ding: [[1047, 0.1], [1319, 0.25]],
+                    win: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.25]] }[kind];
+    let t = audio.currentTime;
+    for (const [freq, len] of notes) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + len + 0.02); t += len;
+    }
+  } catch { /* no audio: stay quiet */ }
+}
+
+// Progress: where each level's list has got to. Saved shape: { next: { kid: 0, grown: 0 }, baked: ["k1", ...] }.
+const progress = Object.assign({ next: { kid: 0, grown: 0 }, baked: [] }, read(BAKERY_KEY) || {});
+if (!Array.isArray(progress.baked)) progress.baked = [];
+
+let players = [], round = null;   // round: { turns: [{ player, order, customer }], at, bowl, misses, made: [] }
+
+function customerFor(i) {
+  // Each baker bakes for the next player's companion (with one player, a different customer each order).
+  if (players.length === 1) return players[0].companion && round && round.count % 3 === 0 ? players[0].companion : SPARE[(round ? round.count : 0) % SPARE.length];
+  const p = players[(i + 1) % players.length];
+  return p.companion || SPARE[(i + 1) % SPARE.length];
+}
+function newRound() {
+  const count = round ? round.count + 1 : 0;
+  const { picks, next } = pickOrders(players.map(p => p.grown ? "grown" : "kid"), progress.next);
+  progress.next = next; write(BAKERY_KEY, progress);
+  round = { count, turns: [], at: 0, made: [] };
+  round.turns = players.map((p, i) => ({ player: p, order: picks[i], customer: customerFor(i) }));
+  startTurn();
+}
+function startTurn() { round.bowl = {}; round.misses = 0; render(); say(""); }
+const turn = () => round.turns[round.at];
+
+function treatSVG() {
+  const star = players.find(p => p.star) || players[0], t = pantryItem("treat", star.treat);
+  return `<svg class="baked" viewBox="0 0 100 100" aria-hidden="true">${t ? designSVG(t, false) : CLASSIC_BAKE}</svg>`;
+}
+
+function render() {
+  const t = turn(), o = t.order, kid = !t.player.grown, need = needs(o);
+  $("turn").textContent = players.length > 1
+    ? `${t.player.star ? "⭐ " : ""}${t.player.name}'s turn (order ${round.at + 1} of ${round.turns.length})`
+    : `${t.player.name}, here's your order`;
+  // Customers: the one being served at the front with a speech bubble, the others waiting behind.
+  const custs = $("customers"); custs.textContent = "";
+  const bubble = document.createElement("div"); bubble.className = "bubble"; bubble.textContent = `${o.name}, please!`;
+  custs.appendChild(bubble);
+  const front = document.createElement("div"); front.className = "cust now";
+  front.innerHTML = companionSVG(t.customer, `The ${COMPANION_NAMES[t.customer]}, waiting for ${o.name}`); custs.appendChild(front);
+  round.turns.forEach((x, i) => { if (i > round.at) { const d = document.createElement("div"); d.className = "cust"; d.innerHTML = companionSVG(x.customer); custs.appendChild(d); } });
+  // The recipe card.
+  const card = $("card");
+  let h = `<h2>${esc(o.name)}</h2>`;
+  if (o.makes) h += `<p class="makes">This card makes ${o.makes} ${o.unit}. We need ${o.need}!</p>`;
+  h += "<ul>";
+  for (const l of o.lines) {
+    const word = INGREDIENTS[l.ing];
+    h += `<li data-ing="${l.ing}">${ingSVG(l.ing)}` + ("n" in l
+      ? `<span class="big">${l.n}</span><span>${ingName(l.ing, l.n)}</span>`
+      : `<span>${word.many[0].toUpperCase() + word.many.slice(1)}: <span class="rule">${ruleText(l)}</span></span>`) + `<span class="tick" aria-label="matches">✓</span></li>`;
+  }
+  card.innerHTML = h + "</ul>";
+  // The shelf: kids see just what's on the card; grown-ups get the whole shelf.
+  const shelf = $("shelf"); shelf.textContent = "";
+  for (const k of Object.keys(INGREDIENTS)) {
+    if (kid && !(k in need)) continue;
+    const b = document.createElement("button");
+    b.innerHTML = ingSVG(k) + `<span>${INGREDIENTS[k].short || INGREDIENTS[k].one}</span>`;
+    b.setAttribute("aria-label", `Add one ${INGREDIENTS[k].one}`);
+    b.onclick = () => change(k, 1);
+    shelf.appendChild(b);
+  }
+  renderBowl();
+}
+// Kids count the bowl themselves; numbers show for grown-ups, and for everyone after two tries.
+function renderBowl(popKey) {
+  const t = turn(), showNums = t.player.grown || round.misses >= 2, bowl = $("bowl");
+  bowl.textContent = "";
+  const keys = Object.keys(INGREDIENTS).filter(k => round.bowl[k] > 0);
+  if (!keys.length) { bowl.innerHTML = `<p class="empty">The mixing bowl is empty.<br>Tap the ingredients below to put them in.</p>`; }
+  for (const k of keys) {
+    const n = round.bowl[k], row = document.createElement("div"); row.className = "brow";
+    const take = document.createElement("button"); take.className = "take"; take.textContent = "−";
+    take.setAttribute("aria-label", `Take one ${INGREDIENTS[k].one} out`); take.onclick = () => change(k, -1);
+    const items = document.createElement("div"); items.className = "items";
+    items.setAttribute("role", "img"); items.setAttribute("aria-label", showNums ? `${n} ${ingName(k, n)}` : INGREDIENTS[k].many);
+    for (let i = 0; i < n; i += 5) {
+      const f = document.createElement("span"); f.className = "five";
+      for (let j = i; j < Math.min(n, i + 5); j++) f.insertAdjacentHTML("beforeend", ingSVG(k));
+      items.appendChild(f);
+    }
+    if (popKey === k && !calm()) { const last = items.querySelector(".five:last-child .ing:last-child"); if (last) last.classList.add("pop"); }
+    row.append(take, items);
+    if (showNums) { const num = document.createElement("span"); num.className = "num"; num.textContent = n; row.appendChild(num); }
+    bowl.appendChild(row);
+  }
+  // After two tries, the card ticks each line that matches.
+  const res = checkBowl(t.order, round.bowl);
+  for (const l of res.lines) $("card").querySelector(`li[data-ing="${l.ing}"]`).classList.toggle("ok", round.misses >= 2 && l.have === l.need);
+}
+function change(k, d) {
+  round.bowl[k] = Math.max(0, Math.min(40, (round.bowl[k] || 0) + d));
+  blip(d > 0 ? "add" : "take");
+  renderBowl(d > 0 ? k : null);
+}
+function say(text) { $("msg").textContent = text; }
+
+function bake() {
+  const t = turn(), res = checkBowl(t.order, round.bowl);
+  if (res.ok) return baked();
+  round.misses++; blip("hmm");
+  const cname = `The ${COMPANION_NAMES[t.customer]}`;
+  if (!Object.values(round.bowl).some(n => n > 0)) return say("The bowl's empty! Tap the ingredients on the shelf to put them in.");
+  if (res.extra.length) { const k = res.extra[0]; renderBowl(); return say(`Oops, ${INGREDIENTS[k].many} aren't on this card. Tap − to take them out.`); }
+  const l = res.lines.find(x => x.have !== x.need), word = INGREDIENTS[l.ing].many;
+  let text;
+  if (round.misses < 2) text = l.have < l.need ? `${cname} peeks in: "Ooh, nearly! I think we need more ${word}."` : `${cname} peeks in: "Hmm, a few too many ${word}, I think."`;
+  else if (t.player.grown) text = `${explain(t.order, l.ing)} The bowl has ${l.have}.`;
+  else text = `Let's count together: the bowl has ${l.have} ${ingName(l.ing, l.have)}, and the card says ${l.need}.`;
+  renderBowl(); say(text);
+}
+function baked() {
+  const t = turn();
+  if (!progress.baked.includes(t.order.id)) { progress.baked.push(t.order.id); write(BAKERY_KEY, progress); }
+  round.made.push(t);
+  blip("ding");
+  const last = round.at === round.turns.length - 1;
+  $("done-title").textContent = `${t.order.name}, baked!`;
+  $("oven").innerHTML = treatSVG().replace('class="baked"', `class="baked${calm() ? "" : " rise"}"`);
+  $("done-text").textContent = `The ${COMPANION_NAMES[t.customer]} says: "Yum! Thank you, ${t.player.name}!"`;
+  const nextP = !last && round.turns[round.at + 1].player;
+  $("done-go").textContent = players.length === 1 ? "Next order ▶" : last ? "Deliver them all ▶" : `Pass to ${nextP.name} ▶`;
+  say(""); $("done").hidden = false; $("done-go").focus();
+}
+$("done-go").onclick = () => {
+  $("done").hidden = true;
+  if (round.at < round.turns.length - 1) { round.at++; startTurn(); return; }
+  if (players.length === 1) { newRound(); return; }
+  // Everyone's done: the delivery tray, each bake with the companion it was for.
+  blip("win");
+  $("del-tray").innerHTML = round.made.map(m => `<figure><div class="pair">${companionSVG(m.customer)}${treatSVG().replace('class="baked"', 'class="baked" style="width:60px;height:60px"')}</div><figcaption>${esc(m.order.name)}<br>by ${esc(m.player.name)}</figcaption></figure>`).join("");
+  $("delivered").hidden = false; $("del-go").focus();
+};
+$("del-go").onclick = () => { $("delivered").hidden = true; newRound(); };
+$("bake").onclick = bake;
+$("empty").onclick = () => { round.bowl = {}; renderBowl(); say(""); };
+// Another order: this one goes back on the list and comes round again later; the baker gets the next one.
+$("skip").onclick = () => {
+  const t = turn(), lv = t.player.grown ? "grown" : "kid", used = round.turns.map(x => x.order.id);
+  const list = ORDERS[lv];
+  let i = progress.next[lv] % list.length;
+  for (let n = 0; used.includes(list[i].id) && n < list.length; n++) i = (i + 1) % list.length;
+  if (used.includes(list[i].id)) return say("That's every order there is right now!");
+  t.order = list[i]; progress.next[lv] = (i + 1) % list.length; write(BAKERY_KEY, progress);
+  startTurn(); say("Here's a different order.");
+};
+
+// Start: who's baking today.
+function showStart() {
+  players = loadPlayers();
+  $("start-text").textContent = players.length > 1
+    ? "Take turns: each baker follows a recipe card for someone's companion. When every order is baked, they all go out together."
+    : "Follow the recipe card, then press Bake!";
+  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (working out)" : "kid orders (counting up to 20)"}</li>`).join("");
+  $("start").hidden = false; $("start-go").focus();
+}
+$("start-go").onclick = () => { $("start").hidden = true; newRound(); };
+
+function showGrownups() {
+  for (const [k, id, label] of [["sound", "opt-sound", "Sound"], ["calm", "opt-calm", "Calmer motion"]]) {
+    const b = $(id); b.textContent = settings[k] ? "On" : "Off"; b.setAttribute("aria-pressed", settings[k]); b.setAttribute("aria-label", label + ", " + (settings[k] ? "on" : "off"));
+  }
+  $("grownups").hidden = false; $("gu-ok").focus();
+}
+function saveSettings() { write(SETTINGS_KEY, Object.assign(read(SETTINGS_KEY) || {}, settings)); }
+$("grownups-btn").onclick = showGrownups;
+$("gu-ok").onclick = () => { $("grownups").hidden = true; $("grownups-btn").focus(); };
+$("opt-sound").onclick = () => { settings.sound = !settings.sound; saveSettings(); showGrownups(); };
+$("opt-calm").onclick = () => { settings.calm = !settings.calm; saveSettings(); applySettings(); showGrownups(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("grownups").hidden = true; });
+
+showStart();
+</script>
+</body>
+</html>
