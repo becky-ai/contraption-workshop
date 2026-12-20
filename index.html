@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Family games</title>
-<meta name="description" content="A shelf of papercraft family games where everyone plays together.">
+<title>Munchamajig</title>
+<meta name="description" content="Munchamajig: a street of papercraft family games where everyone plays together.">
 <meta name="theme-color" content="#c8a072">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Family games">
+<meta name="apple-mobile-web-app-title" content="Munchamajig">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a7d8a'/%3E%3Cpath d='M8 40 H56 Q55 60 32 60 Q9 60 8 40 Z' fill='%23d64d8a'/%3E%3Ccircle cx='32' cy='22' r='13' fill='%23e8a33d'/%3E%3Ccircle cx='27' cy='17' r='4' fill='%23ffd68a'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="touch-icon">
 <style>
@@ -43,6 +43,8 @@
   .game.soon { background: #b9a888; color: #4a3b2a; border-color: rgba(0,0,0,.25); outline-color: #b9a888; box-shadow: none; cursor: default; }
   .game.soon .go { background: transparent; border: 2px dashed rgba(0,0,0,.3); }
   .go { margin-top: auto; background: var(--go); color: var(--card-ink); font-weight: bold; padding: 10px 24px; border-radius: 12px; min-height: 48px; display: inline-flex; align-items: center; }
+  /* Series name and tagline (chosen by the user): Munchamajig, "A street of papercraft games". */
+  .tagline { margin: -12px 0 0; text-align: center; font-size: 18px; font-weight: bold; font-style: italic; color: var(--wall-edge); }
   .who { color: var(--ink); text-align: center; min-height: 1.4em; }
   .overlay { position: fixed; inset: 0; padding-top: max(12px, env(safe-area-inset-top)) !important; background: rgba(20,24,50,.7); display: flex; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
   .overlay[hidden] { display: none; }
@@ -70,30 +72,31 @@
 </head>
 <body>
 <header>
-  <h1>Family games</h1>
+  <h1>Munchamajig</h1>
   <button class="top" id="players-btn">Players</button>
   <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#2c6672"/></svg></button>
 </header>
+<p class="tagline">A street of papercraft games</p>
 <p class="who" id="who"></p>
-<main class="shelf" aria-label="The games, in the order the treats travel">
+<main class="shelf" aria-label="The shops on the street, in the order the treats travel">
   <a class="game" href="bakery.html">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#d64d8a"/><path d="M10 30 H54 Q52 56 32 56 Q12 56 10 30 Z" fill="#f3ead6"/><rect x="8" y="27" width="48" height="6" rx="3" fill="#e1d3b4"/><circle cx="24" cy="22" r="6" fill="#c62b3c"/><circle cx="38" cy="20" r="6" fill="#3d5fb5"/><path d="M42 12 L50 8 L56 12 L50 18 Z" fill="#fffaf0"/></svg>
-    <span class="step">1 · Bake</span><b>Family Bakery</b><span>Follow recipe cards together and bake plain treats for the Family Pantry.</span><span class="go">Bake ▶</span>
+    <span class="step">1 · Bake</span><b>Whisk &amp; Co. Bakery</b><span>Follow recipe cards together and bake plain treats for the Family Pantry.</span><span class="go">Bake ▶</span>
   </a>
   <span class="flow" aria-hidden="true">→</span>
   <a class="game" href="studio.html">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#a8977a"/><path d="M14 46 L40 12 L50 20 L24 54 L12 56 Z" fill="#f3ead6"/><circle cx="46" cy="46" r="8" fill="#d64d8a"/></svg>
-    <span class="step">2 · Decorate</span><b>Design Studio</b><span>Decorate the plain bakes, or design your own treats and bowls.</span><span class="go">Design ▶</span>
+    <span class="step">2 · Decorate</span><b>Sprinkle Studio</b><span>Decorate the plain bakes, or design your own treats and bowls.</span><span class="go">Design ▶</span>
   </a>
   <span class="flow" aria-hidden="true">→</span>
-  <div class="game soon" aria-label="Companion Café, step 3, Serve: coming soon">
+  <div class="game soon" aria-label="The Riddle Café, step 3, Serve: coming soon">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#8a5a35"/><ellipse cx="32" cy="50" rx="22" ry="5" fill="#f3ead6"/><path d="M18 24 H42 V38 Q42 48 30 48 Q18 48 18 38 Z" fill="#f3ead6"/><path d="M42 28 Q52 28 52 35 Q52 42 42 41" fill="none" stroke="#f3ead6" stroke-width="4"/><path d="M25 10 Q22 15 25 19 M32 8 Q29 14 32 19" fill="none" stroke="#f3ead6" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>
-    <span class="step">3 · Serve</span><b>Companion Café</b><span>The companions come in with picky orders. Work out which treat each one wants.</span><span class="go">Coming soon</span>
+    <span class="step">3 · Serve</span><b>The Riddle Café</b><span>The companions come in with picky orders. Work out which treat each one wants.</span><span class="go">Coming soon</span>
   </div>
   <span class="flow" aria-hidden="true">→</span>
   <a class="game" href="munchamajig.html?players">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2c6672"/><path d="M18 8 H46 L38 22 H26 Z" fill="#f0a92c"/><circle cx="32" cy="34" r="8" fill="#e8a33d"/><circle cx="29" cy="31" r="2.5" fill="#ffd68a"/><path d="M10 44 H54 Q53 60 32 60 Q11 60 10 44 Z" fill="#d64d8a"/></svg>
-    <span class="step">4 · Deliver</span><b>Munchamajig</b><span>Build a contraption together and roll each order into its companion’s bowl.</span><span class="go">Play ▶</span>
+    <span class="step">4 · Deliver</span><b>Munchamajig Deliveries</b><span>Build a contraption together and roll each order into its companion’s bowl.</span><span class="go">Play ▶</span>
   </a>
 </main>
 <p class="note">Every game works on its own too, so start wherever you like.</p>
@@ -103,7 +106,7 @@
     <h2 id="pl-title">Players</h2>
     <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
     <div id="pl-rows"></div>
-    <small>Companions, colours and the board theme are picked in Munchamajig.</small>
+    <small>Companions, colours and the board theme are picked in Munchamajig Deliveries.</small>
     <button class="main" id="pl-ok">Done</button>
   </div>
 </div>
@@ -127,7 +130,7 @@
         <li><b>Wireless:</b> Chromecast (cast the tab), AirPlay Screen Mirroring, or Android Cast. Wireless can lag a little; try Calmer motion if it stutters.</li>
       </ul>
     </details>
-    <small>Solved levels can be cleared inside Munchamajig (the cog there).</small>
+    <small>Solved levels can be cleared inside Munchamajig Deliveries (the cog there).</small>
     <button class="main" id="gu-ok">Done</button>
   </div>
 </div>

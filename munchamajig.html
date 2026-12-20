@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Munchamajig</title>
+<title>Munchamajig Deliveries</title>
 <meta name="description" content="A papercraft puzzle game for the whole family: build a contraption together and get the treat to the bowl.">
 <!-- Add to Home Screen (stage 6): full-screen on iPad and phones, with a cork-coloured status bar. The touch icon is drawn by
      drawHomeIcon() below, so there are still no extra files. -->
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Munchamajig">
+<meta name="apple-mobile-web-app-title" content="Deliveries">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a7d8a'/%3E%3Cpath d='M8 40 H56 Q55 60 32 60 Q9 60 8 40 Z' fill='%23d64d8a'/%3E%3Ccircle cx='32' cy='22' r='13' fill='%23e8a33d'/%3E%3Ccircle cx='27' cy='17' r='4' fill='%23ffd68a'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="touch-icon">
 <style>
@@ -776,7 +776,7 @@
   <div id="bunting" aria-hidden="true"></div>
   <header>
     <a id="home-btn" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 L12 3 L21.5 12 H18.5 V20 H5.5 V12 Z" fill="#f3ead6"/><rect x="10" y="13" width="4" height="7" fill="#2c6672"/></svg></a>
-    <h1><span class="sr">Munchamajig</span><span class="badge" aria-hidden="true"><span class="munch">Munch</span><span class="amajig">amajig</span></span></h1>
+    <h1><span class="sr">Munchamajig Deliveries</span><span class="badge" aria-hidden="true"><span class="munch">Munch</span><span class="amajig">amajig</span></span></h1>
     <button id="players-btn" hidden>Players</button>
     <button id="workshop-btn" hidden>Free build</button>
     <button id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#2c6672"/></svg></button>
@@ -2438,7 +2438,7 @@ function bowlLabel() {
 }
 
 // ---- Family Pantry designs in the game (stage S4) ----
-// Each player can pick a treat and a bowl made in the Design Studio (studio.html); the ⭐ player's are the ones on the
+// Each player can pick a treat and a bowl made in the Sprinkle Studio (studio.html); the ⭐ player's are the ones on the
 // board, like their companion in the bowl. Visual only: the simulation never sees them. The drawing is a copy of the
 // studio's (each file is self-contained), as SVG strings. Saved picks are pantry ids; "" or a deleted id = the classic look.
 const PANTRY_KEY = "contraption-workshop.pantry";
@@ -4832,11 +4832,11 @@ function buildSetup() {
   showFirst();
 }
 
-// Treat and bowl from the Family Pantry (stage S4): Classic first, then everything saved in the Design Studio.
+// Treat and bowl from the Family Pantry (stage S4): Classic first, then everything saved in the Sprinkle Studio.
 // With nothing saved yet, just a link to the studio (the draft is saved first, so nothing typed is lost).
 function buildPantryPicks(box, d, pl) {
   const p = loadPantry();
-  const note = `<p class="pantry-note">${p.treats.length + p.bowls.length ? "Make more" : "Make your own treat and bowl"} in the <a href="studio.html">Design Studio</a></p>`;
+  const note = `<p class="pantry-note">${p.treats.length + p.bowls.length ? "Make more" : "Make your own treat and bowl"} in the <a href="studio.html">Sprinkle Studio</a></p>`;
   if (!p.treats.length && !p.bowls.length) { box.innerHTML = note; box.querySelector("a").addEventListener("click", keepDraft); return; }
   box.innerHTML = `<p class="themes-label" aria-hidden="true">Treat</p><div class="pantry-row" role="group" aria-label="Pick a treat"></div>` +
     `<p class="themes-label" aria-hidden="true">Bowl</p><div class="pantry-row" role="group" aria-label="Pick a bowl"></div>` + note;

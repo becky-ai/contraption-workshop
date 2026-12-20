@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Family Bakery</title>
+<title>Whisk &amp; Co. Bakery</title>
 <meta name="description" content="A papercraft bakery where the family follows recipe cards together for their companions.">
 <meta name="theme-color" content="#f6d9b8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,6 +26,10 @@
   button { font: inherit; cursor: pointer; }
   header { width: min(100%, 1000px); display: flex; align-items: center; gap: 10px; }
   header h1 { margin: 0; font-size: clamp(22px, 4.6vw, 34px); flex: 1; color: var(--plum); }
+  /* On phones "Whisk & Co. Bakery" stacks neatly on two lines ("Whisk & Co." / "Bakery") beside the three buttons. */
+  header h1 .nw { white-space: nowrap; }
+  @media (max-width: 460px) { header { gap: 8px; } header h1 { font-size: 20px; line-height: 1.1; } header .top { padding: 0 8px; font-size: 16px; flex-shrink: 0; } }
+  @media (max-width: 380px) { header h1 { font-size: 17px; } }
   .top { min-height: 48px; min-width: 48px; padding: 0 12px; font-weight: bold; border-radius: 12px; background: var(--wood); color: var(--card);
          border: 3px solid var(--wood-edge); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
   .ico { width: 26px; height: 26px; display: block; }
@@ -139,7 +143,7 @@
 </defs></svg>
 <header>
   <a class="top" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
-  <h1>Family Bakery</h1>
+  <h1><span class="nw">Whisk &amp; Co.</span> <span class="nw">Bakery</span></h1>
   <button class="top" id="players-btn">Players</button>
   <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#8a5a35"/></svg></button>
 </header>
@@ -177,14 +181,14 @@
     <div class="oven" id="oven" aria-hidden="true"></div>
     <p id="done-text"></p>
     <button class="btn go" id="done-go"></button>
-    <a class="btn link" id="done-studio" href="studio.html?decorate">Decorate in the Design Studio</a>
+    <a class="btn link" id="done-studio" href="studio.html?decorate">Decorate in the Sprinkle Studio</a>
   </div>
 </div>
 <div class="overlay" id="delivered" hidden>
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="del-title">
     <h2 id="del-title">Every bake is done!</h2>
     <div class="tray" id="del-tray"></div>
-    <p>The whole bakery did it together. They're on the shelf in the Family Pantry, ready to decorate in the Design Studio.</p>
+    <p>The whole bakery did it together. They're on the shelf in the Family Pantry, ready to decorate in the Sprinkle Studio.</p>
     <a class="btn go link" id="del-studio" href="studio.html?decorate">Decorate them ▶</a>
     <button class="btn" id="del-go">More baking</button>
   </div>
@@ -202,7 +206,7 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>Kid cards add up, follow simple rules ("double the eggs", "2 more than the eggs") and fix bowls a helper started, up to 20. Grown-up cards have long chains of rules in a jumbled order, and cards scaled by awkward amounts (one and a half, two thirds). Every bake comes out plain and goes into the Family Pantry (up to 8 waiting) to decorate in the Design Studio. Any order can be skipped and comes round again later.</small></p>
+    <p style="text-align:left;margin:0"><small>Kid cards add up, follow simple rules ("double the eggs", "2 more than the eggs") and fix bowls a helper started, up to 20. Grown-up cards have long chains of rules in a jumbled order, and cards scaled by awkward amounts (one and a half, two thirds). Every bake comes out plain and goes into the Family Pantry (up to 8 waiting) to decorate in the Sprinkle Studio. Any order can be skipped and comes round again later.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
@@ -216,7 +220,7 @@
 // sum [refA, refB] ("the eggs and flour together") and total [t, ref] ("12 altogether with the cherries"). A card can be
 // scaled: makes/need ("this card serves 4, we need 6"), which multiplies every plain count; rules then use the scaled
 // amounts. start ({ing: n}) means a helper has already put some things in the bowl, to be checked and fixed.
-// shape is the treat that comes out of the oven (a plain one, to decorate in the Design Studio).
+// shape is the treat that comes out of the oven (a plain one, to decorate in the Sprinkle Studio).
 // needs(order) works out the counts; checkBowl(order, bowl) compares a bowl ({ing: count}) with them; checkOrders() checks
 // every built-in order.
 const INGREDIENTS = {
@@ -228,7 +232,7 @@ const INGREDIENTS = {
   flour:     { one: "scoop of flour", many: "scoops of flour", the: "the flour", short: "flour" },
 };
 const ingName = (k, n) => n === 1 ? INGREDIENTS[k].one : INGREDIENTS[k].many;
-const SHAPES = ["round", "star", "heart", "flower"];   // the Design Studio's treat shapes
+const SHAPES = ["round", "star", "heart", "flower"];   // the Sprinkle Studio's treat shapes
 
 // Kids: every card has something to work out (adding up, a simple rule, or a bowl a helper started).
 const KID_ORDERS = [
@@ -675,7 +679,7 @@ function startBowl() { round.bowl = Object.assign({}, turn().order.start || {});
 function startTurn() { startBowl(); round.misses = 0; render(); say(""); }
 const turn = () => round.turns[round.at];
 
-// What comes out of the oven: a plain treat in the card's shape, ready to decorate in the Design Studio.
+// What comes out of the oven: a plain treat in the card's shape, ready to decorate in the Sprinkle Studio.
 // The oven on the "baked!" pop-up: original felt-and-card drawing, cream with two knobs, a window and a tea towel on the door.
 const feltG = (el) => `<g filter="url(#cw-felt)">${el}</g>`;
 const OVEN_SVG = `<svg class="stove" viewBox="0 0 220 160" aria-hidden="true">
@@ -818,7 +822,7 @@ function baked() {
   $("done-title").textContent = `${t.order.name}, baked!`;
   $("oven").innerHTML = OVEN_SVG + treatSVG(t.order) + "<i class=steam></i>".repeat(3);
   $("done-text").textContent = `Well done, ${t.player.name}! ` +
-    (saved ? "It goes on the shelf, plain and ready to decorate in the Design Studio." : "The pantry is full, so this one wasn't saved. Delete one in the Design Studio to make room.");
+    (saved ? "It goes on the shelf, plain and ready to decorate in the Sprinkle Studio." : "The pantry is full, so this one wasn't saved. Delete one in the Sprinkle Studio to make room.");
   $("done-studio").hidden = players.length > 1;
   const nextP = !last && round.turns[round.at + 1].player;
   $("done-go").textContent = players.length === 1 ? "Next card ▶" : last ? "All baked ▶" : `Pass to ${nextP.name} ▶`;
@@ -896,7 +900,7 @@ function showStart() {
   $("start-text").textContent = players.length > 1
     ? "Take turns: each baker follows a recipe card."
     : "Follow the recipe card, then press Bake!";
-  $("start-text").textContent += " Every bake comes out plain and goes into the Family Pantry, ready to decorate in the Design Studio.";
+  $("start-text").textContent += " Every bake comes out plain and goes into the Family Pantry, ready to decorate in the Sprinkle Studio.";
   $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up cards (long chains and tricky scaling)" : "kid cards (adding up and simple rules, up to 20)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
