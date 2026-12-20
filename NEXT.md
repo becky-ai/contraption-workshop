@@ -1,6 +1,6 @@
 # NEXT
 
-**The series (planned, not urgent):** Munchamajig is becoming one game in a series (see "The series" in PLAN.md). Next up for the series is **stage S0**; stage 8 above is still open too. See "Series stages" below for S0–S4.
+**The series (planned, not urgent):** Munchamajig is becoming one game in a series (see "The series" in PLAN.md). Stage S0 is DONE; next up for the series is **stage S1**; stage 8 above is still open too. See "Series stages" below for S0–S4.
 
 **Where we stopped:** stages 1–7 are done, plus the relay stages R1–R3 and all four visual stages V1–V4. V1 made the treat lively and the win bigger, V2 made the parts react, V3 brought the companions to life, and V4 put everything on a cork board with player-colour bunting, a cut-paper title and craft scraps around the board on laptops and TVs. The game is live on GitHub Pages at https://becky-ai.github.io/munchamajig/. Stage 8, the weekly family challenge, is still to do (it needs a check-in first). Since V4, each player can also pick a **board theme** (see "Board themes" under Stages). Since then, **the switch became a key**, **runs glide smoothly** (see "Key and smoother motion" just below) **parts can be dragged** ("Drag and drop") **the treat visibly hits what stops it** ("Hits") **the belt has a new look** ("Belt look"), **tapping the dropper drops the treat** ("Tap the dropper") and **the title is a felt badge on every theme, with the bunting on the Workshop look only** ("Felt title"). **The big relay run now rolls up from one section to the next** ("Rolling relay"). **Chutes and fans no longer have an arrow tab** ("Fewer arrows"). **"Real machines" (stages M1–M3, under Stages) is done:** M1, the mock-up (the user picked **C, felt and card**); M2, the chutes and the spring; and **M3, every other part, the dropper, doors and walls** (see "What M3 did"). **A single player can now pick Kid or Grown-up**, with 15 new grown-up levels ("Grown-up levels for 1 player"). **Stop messages now say what the treat hit and from which side** ("Clearer stop messages"). **Next up is stage 8**, the weekly family challenge (it needs a check-in first).
 
@@ -116,7 +116,7 @@
 
 Headless check, which should print `[]`:
 ```
-node -e 'const h=require("fs").readFileSync("index.html","utf8");const m={exports:{}};new Function("module",h.match(/<script id="sim">([\s\S]*?)<\/script>/)[1])(m);console.log(m.exports.checkLevels())'
+node -e 'const h=require("fs").readFileSync("munchamajig.html","utf8");const m={exports:{}};new Function("module",h.match(/<script id="sim">([\s\S]*?)<\/script>/)[1])(m);console.log(m.exports.checkLevels())'
 ```
 `checkLevels()` confirms that each level's stored solution fits its trays and reaches the bowl, that the empty board doesn't win, and (using `findSolutions()`) that **every** possible solution needs every player's tray. `findSolutions(level)` lists every distinct way to solve a level, which is handy for sketching new ones.
 
@@ -185,7 +185,7 @@ Wording and small choices Claude made without a check-in. Change any of them in 
 - Stage 6:
   - **Level map** replaces the row of 15 level buttons (1 player). The bar shows "🗺️ [3] Step down ✓" and the ? button. The map is a cream card, "🗺️ Level map", "n of 15 solved. Tap a level to play it.", with 15 round stops on a dotted trail that zig-zags (5 per row on wide screens, 3 on phones). Solved stops are green with a ✓, ★ levels show "★4", the current stop is amber with Player 1's companion beside it, and the first level with each new part has that part's sticker. "Back", Escape or a tap outside closes it.
   - **Home screen:** the name under the icon is "Munchamajig" (renamed from "Contraptions"). The icon is drawn in code (felt square, stitched edge, funnel, treat, pink bowl), the tab icon is the same idea, and the status bar is navy.
-  - **Grown-ups panel tips** (they open and close): "📱 Put it on the home screen" and "📺 Play on the TV", with the wording in `index.html`.
+  - **Grown-ups panel tips** (they open and close): "📱 Put it on the home screen" and "📺 Play on the TV", with the wording in `munchamajig.html` (and the hub).
   - **Big screens (1500×850 and up, e.g. a laptop on the TV):** bigger cells (up to 130px), parts (88px), buttons and text.
   - An amber focus ring for keyboard users.
 - Stage R3: the 5 new kid section layouts and names; a reload carrying on a saved relay (with the handover card for whoever's turn it is, or straight back to "Run the whole relay ▶"), while saving the setup or switching to 1 player starts fresh.
@@ -215,7 +215,8 @@ Wording and small choices Claude made without a check-in. Change any of them in 
 ## Series stages
 Start a fresh session for each stage. They are small and independent, so they can be spread over weeks. Mark each DONE here when finished. To save tokens, **don't read the whole of `munchamajig.html`** (about 4,800 lines): search for what you need.
 
-**Stage S0: Hub and split.** Suggested model: Sonnet 5.5.
+**Stage S0: Hub and split. DONE.** Next up is S1. Notes: the game moved with `git mv` to `munchamajig.html` (only changes: a 🏠 link to `index.html` at the start of the header, with its CSS). The new `index.html` hub has a felt card for Munchamajig, a greyed "Design Studio, coming soon" card, a 👥 Players panel (count, names, companion; keeps the other saved fields such as Kid/Grown-up and theme) and a ⚙️ Grown-ups panel (Sound, Calmer motion, home-screen and TV tips), using the existing keys `contraption-workshop.players` and `.settings`. Tested with Playwright at phone size: hub saves show up in the game, Calmer motion carries over, both links work, no console errors; headless `checkLevels()` is `[]`. The home-screen tips now live in both files. Add to Home Screen from the hub gives "Family games"; adding the game page itself still gives "Munchamajig". Proposed (user may tweak): hub title "Family games", the Design Studio placeholder card, the 🏠 button's place and look, hub players panel offering only count, name and companion.
+Original prompt:
 Start prompt: "Do stage S0 in NEXT.md: `git mv index.html munchamajig.html` without changing the game, make a new small `index.html` hub (felt games shelf with a big card per game, 👥 Players and ⚙️ Grown-ups using the existing saved setup and settings keys) and add a 🏠 button in the game back to the hub. Relative links only. Check saves still load, the headless `checkLevels()` still gives `[]`, and update the Add to Home Screen notes, CLAUDE.md and PLAN.md."
 
 **Stage S1: Studio check-in and treat designer.** Suggested model: Sonnet 5.5.

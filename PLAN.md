@@ -7,7 +7,7 @@ Munchamajig is one game in a family series of **co-operative, no-score, no-fail*
 
 | Game | File | Skill | State |
 |---|---|---|---|
-| Munchamajig (contraptions) | `munchamajig.html` | Logic and planning | Built |
+| Munchamajig (contraptions) | `munchamajig.html` | Logic and planning | Built (hub in `index.html`: stage S0 done) |
 | Design Studio | `studio.html` | Creativity | Planned: stages S0–S4 in NEXT.md |
 | Pattern weaver, Band in a box, Seek & find | - | Pattern logic, music and rhythm, careful looking | Ideas only (not chosen yet) |
 
@@ -34,7 +34,7 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 - **2–4 players:** the relay (above). The old 3–4 player split (chutes / springs / grown-ups' shared tray) is gone.
 - **Simulation is a deterministic grid, not a physics engine.** It's fair, replayable and easy to test. The treat moves one cell per tick, and each part changes its direction by a fixed rule.
 - **Sound is off by default.** Turn it on in ⚙️ Grown-ups.
-- **Tech:** one `index.html` file (the same approach as the spellings game) with no build step, no network calls and no tracking. Progress is saved in `localStorage`. Hosted on GitHub Pages.
+- **Tech:** one HTML file per game (`munchamajig.html`; `index.html` is the hub) (the same approach as the spellings game) with no build step, no network calls and no tracking. Progress is saved in `localStorage`. Hosted on GitHub Pages.
 
 ## Milestones
 **v0 – playable prototype (1–2 sessions)**
