@@ -676,7 +676,32 @@ function newRound() {
 }
 // The bowl starts empty, or as a helper left it (order.start).
 function startBowl() { round.bowl = Object.assign({}, turn().order.start || {}); }
-function startTurn() { startBowl(); round.misses = 0; render(); say(""); }
+function startTurn() { startBowl(); round.misses = 0; render(); say(""); saveRound(); }
+// Carrying on where you left off (one place for players, chosen by the user): the round in progress is saved, and a
+// reload with the same players (same order and Kid/Grown-up) picks it up again, bowl and all.
+function saveRound() {
+  progress.round = round && {
+    who: round.turns.map(t => t.player.id + (t.player.grown ? "g" : "k")), orders: round.turns.map(t => t.order.id),
+    at: round.at, made: round.made.length, bowl: round.bowl, misses: round.misses, count: round.count,
+  };
+  write(BAKERY_KEY, progress);
+}
+function resumeRound() {
+  const s = progress.round, all = KID_ORDERS.concat(GROWN_ORDERS);
+  if (!s || !Array.isArray(s.who) || !Array.isArray(s.orders)) return false;
+  if (s.who.join() !== players.map(p => p.id + (p.grown ? "g" : "k")).join()) return false;
+  const orders = s.orders.map(id => all.find(o => o.id === id));
+  if (orders.some(o => !o) || !(s.at >= 0 && s.at < orders.length)) return false;
+  const turns = players.map((p, i) => ({ player: p, order: orders[i] }));
+  const made = Math.min(Math.max(0, s.made | 0), s.at + 1);
+  round = { count: s.count | 0, turns, at: s.at, made: turns.slice(0, made), bowl: {}, misses: Math.max(0, s.misses | 0) };
+  if (made > s.at) {   // left on the "baked!" pop-up: go on to the next card, or a fresh round after the last
+    if (s.at >= turns.length - 1) return false;
+    round.at++; startTurn(); return true;
+  }
+  for (const k of Object.keys(INGREDIENTS)) if (s.bowl && s.bowl[k] > 0) round.bowl[k] = Math.min(40, s.bowl[k] | 0);
+  render(); say(""); saveRound(); return true;
+}
 const turn = () => round.turns[round.at];
 
 // What comes out of the oven: a plain treat in the card's shape, ready to decorate in the Sprinkle Studio.
@@ -794,14 +819,14 @@ function renderBowl(popKey) {
 function change(k, d) {
   round.bowl[k] = Math.max(0, Math.min(40, (round.bowl[k] || 0) + d));
   blip(d > 0 ? "add" : "take");
-  renderBowl(d > 0 ? k : null);
+  renderBowl(d > 0 ? k : null); saveRound();
 }
 function say(text) { $("msg").textContent = text; }
 
 function bake() {
   const t = turn(), res = checkBowl(t.order, round.bowl);
   if (res.ok) return baked();
-  round.misses++; blip("hmm");
+  round.misses++; blip("hmm"); saveRound();
   if (!Object.values(round.bowl).some(n => n > 0)) return say("The bowl's empty! Tap the ingredients on the shelf to put them in.");
   if (res.extra.length) { const k = res.extra[0]; renderBowl(); return say(`Oops, ${INGREDIENTS[k].many} aren't on this card. Tap − to take them out.`); }
   const l = res.lines.find(x => x.have !== x.need), word = INGREDIENTS[l.ing].many;
@@ -816,7 +841,7 @@ function baked() {
   const t = turn();
   if (!progress.baked.includes(t.order.id)) { progress.baked.push(t.order.id); write(BAKERY_KEY, progress); }
   const saved = saveBlank(t.order);
-  round.made.push(t);
+  round.made.push(t); saveRound();
   blip("ding");
   const last = round.at === round.turns.length - 1;
   $("done-title").textContent = `${t.order.name}, baked!`;
@@ -839,7 +864,7 @@ $("done-go").onclick = () => {
 };
 $("del-go").onclick = () => { $("delivered").hidden = true; newRound(); };
 $("bake").onclick = bake;
-$("empty").onclick = () => { startBowl(); renderBowl(); say(""); };
+$("empty").onclick = () => { startBowl(); renderBowl(); say(""); saveRound(); };
 // Another order: this one goes back on the list and comes round again later; the baker gets the next one.
 $("skip").onclick = () => {
   const t = turn(), lv = t.player.grown ? "grown" : "kid", used = round.turns.map(x => x.order.id);
@@ -889,7 +914,7 @@ $("pl-ok").onclick = () => {
   for (const p of Object.values(draft.players)) if (p && typeof p.name === "string") p.name = p.name.trim();
   if (!["p1", "p2", "p3", "p4"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
   write(SETUP_KEY, draft); $("players").hidden = true;
-  showStart();   // who's baking changed, so start a fresh round from the start screen
+  players = loadPlayers(); round = null; newRound();   // who's baking changed, so straight into a fresh round
 };
 $("players-btn").onclick = openPlayers;
 $("start-players").onclick = openPlayers;
@@ -905,6 +930,8 @@ function showStart() {
   $("start").hidden = false; $("start-go").focus();
 }
 $("start-go").onclick = () => { $("start").hidden = true; newRound(); };
+// Close the pop-up without changes: carry on with the round (or show the start screen if there isn't one yet).
+function closePlayers() { $("players").hidden = true; if (round) $("players-btn").focus(); else showStart(); }
 
 function showGrownups() {
   for (const [k, id, label] of [["sound", "opt-sound", "Sound"], ["calm", "opt-calm", "Calmer motion"]]) {
@@ -917,9 +944,17 @@ $("grownups-btn").onclick = showGrownups;
 $("gu-ok").onclick = () => { $("grownups").hidden = true; $("grownups-btn").focus(); };
 $("opt-sound").onclick = () => { settings.sound = !settings.sound; saveSettings(); showGrownups(); };
 $("opt-calm").onclick = () => { settings.calm = !settings.calm; saveSettings(); applySettings(); showGrownups(); };
-document.addEventListener("keydown", e => { if (e.key === "Escape") $("grownups").hidden = true; });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  $("grownups").hidden = true;
+  if (!$("players").hidden) closePlayers();
+});
 
-showStart();
+// Opening the Bakery: with players already set up (on the street or in another game), go straight in and carry on
+// where you left off. Only a first visit, with nobody set up yet, shows the start screen.
+players = loadPlayers();
+if (!read(SETUP_KEY)) showStart();
+else if (!resumeRound()) newRound();
 </script>
 </body>
 </html>

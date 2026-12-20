@@ -96,6 +96,16 @@
   .prow input { min-height: 48px; font: inherit; padding: 0 10px; border-radius: 10px; border: 2px solid var(--wall-edge); width: 100%; }
   .picks { display: flex; gap: 6px; flex-wrap: wrap; }
   .picks button { min-width: 48px; padding: 0 10px; font-size: 16px; }
+  /* Companion picks (one place for players, chosen by the user): the felt drawing with its name under it. */
+  .picks.comps { gap: 6px; }
+  .picks button.comp { width: 68px; min-height: 76px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; line-height: 1.1; }
+  .picks button.comp svg { width: 46px; height: 46px; display: block; }
+  .card .picks button.comp[aria-pressed="true"] { background: #bfe3ea; color: var(--card-ink); outline: 3px solid var(--felt); outline-offset: 1px; }
+  .phead { display: flex; align-items: center; gap: 8px; }
+  .phead input { flex: 1; min-width: 0; }
+  .card button.first { min-width: 48px; padding: 0; font-size: 26px; color: #c9861a; }
+  .card button.first[aria-pressed="true"] { background: #fff4d6; color: #c9861a; }
+  .who svg.companion { width: 28px; height: 28px; vertical-align: middle; margin-right: 2px; }
   details ul { margin: 6px 0 0; padding-left: 20px; font-size: 16px; }
   summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: bold; }
   .calm * { transition: none !important; animation: none !important; }
@@ -105,6 +115,9 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="cw-felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.2" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.2"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-opacity=".3"/></filter>
+</defs></svg>
 <header>
   <h1>Munchamajig</h1>
   <button class="top" id="players-btn">Players</button>
@@ -131,7 +144,7 @@
     <span class="step">3 · Serve</span><span class="desc">The companions come in with picky orders. Work out which treat each one wants.</span><span class="go">Coming soon</span>
   </div>
   <span class="flow" aria-hidden="true">→</span>
-  <a class="game deliveries" href="munchamajig.html?players">
+  <a class="game deliveries" href="munchamajig.html">
     <b class="sign">Munchamajig Deliveries</b><span class="awning" aria-hidden="true"></span>
     <span class="window"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2c6672"/><path d="M18 8 H46 L38 22 H26 Z" fill="#f0a92c"/><circle cx="32" cy="34" r="8" fill="#e8a33d"/><circle cx="29" cy="31" r="2.5" fill="#ffd68a"/><path d="M10 44 H54 Q53 60 32 60 Q11 60 10 44 Z" fill="#d64d8a"/></svg></span>
     <span class="step">4 · Deliver</span><span class="desc">Build a contraption together and roll each order into its companion’s bowl.</span><span class="go">Play ▶</span>
@@ -144,7 +157,7 @@
     <h2 id="pl-title">Players</h2>
     <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
     <div id="pl-rows"></div>
-    <small>Companions, colours and the board theme are picked in Munchamajig Deliveries.</small>
+    <small>Every game uses these players, so Play goes straight in. Each game has its own Players button for changes. Board themes, treats and bowls are picked in Munchamajig Deliveries.</small>
     <button class="main" id="pl-ok">Done</button>
   </div>
 </div>
@@ -179,6 +192,7 @@ const SETUP_KEY = "contraption-workshop.players", SETTINGS_KEY = "contraption-wo
 function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
 function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const settings = Object.assign({ sound: false, calm: false }, read(SETTINGS_KEY) || {});
 settings.sound = settings.sound === true; settings.calm = settings.calm === true;
@@ -188,17 +202,127 @@ applySettings();
 let setup = read(SETUP_KEY);
 function who() {
   const n = setup && [1,2,3,4].includes(setup.count) ? setup.count : 0;
-  const names = n ? [1,2,3,4].slice(0, n).map(i => { const p = setup.players && setup.players[`p${i}`]; return p && p.name && p.name.trim() || `Player ${i}`; }) : [];
-  $("who").textContent = n ? "Playing today: " + names.join(", ") : "Tap Players to say who's playing, or just pick a game!";
+  if (!n) { $("who").textContent = "Tap Players to say who's playing, or just pick a game!"; return; }
+  const first = [1,2,3,4].slice(0, n).map(i => "p" + i).includes(setup.first) ? setup.first : "p1";
+  const names = [1,2,3,4].slice(0, n).map(i => {
+    const p = setup.players && setup.players[`p${i}`], name = p && p.name && p.name.trim() || `Player ${i}`;
+    return (n > 1 && first === `p${i}` ? "⭐ " : "") + (p && COMPANION_ART[p.companion] ? companionSVG(p.companion) : "") + esc(name);
+  });
+  $("who").innerHTML = "Playing today: " + names.join(", ");
 }
-who();
 
-// Players: count, names and Kid or Grown-up. Other saved fields (companion, theme, treat, bowl, first player) are kept as they are.
+// Companion drawings: a copy of Munchamajig's (each page is self-contained), for the Players pop-up.
+const COMPANION_ART = {
+  guineapig: [
+    ["<ellipse cx=\"27\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(-25 27 44)\" fill=\"#e7a99f\"/>", true],
+    ["<ellipse cx=\"93\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(25 93 44)\" fill=\"#e7a99f\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"70\" rx=\"45\" ry=\"38\" fill=\"#c9874a\"/>", true],
+    ["<path d=\"M44 34 Q60 28 76 34 Q72 70 82 104 Q60 112 38 104 Q48 70 44 34 Z\" fill=\"#f7ecda\"/>", true],
+    ["<ellipse cx=\"44\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
+    ["<ellipse cx=\"76\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
+    ["<circle cx=\"40\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"80\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/>", false, "eye"],
+    ["<circle cx=\"41.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"81.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+    ["<ellipse cx=\"60\" cy=\"80\" rx=\"6\" ry=\"4\" fill=\"#d9807a\"/>", false],
+    ["<path d=\"M60 84 q-4 6 -10 4 M60 84 q4 6 10 4\" fill=\"none\" stroke=\"#7a4a2e\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"32\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"88\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
+  ],
+  unicorn: [
+    ["<path d=\"M78 30 Q104 34 102 62 Q108 80 96 100 Q86 84 88 66 Q86 46 74 40 Z\" fill=\"#b48be8\"/>", true],
+    ["<path d=\"M74 34 Q96 40 94 64 Q98 82 86 96 Q80 78 82 62 Q80 46 70 42 Z\" fill=\"#f28dc0\"/>", true],
+    ["<path d=\"M36 40 L30 16 L50 32 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M84 40 L90 16 L70 32 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M36 34 L33 23 L43 31 Z M84 34 L87 23 L77 31 Z\" fill=\"#f6b8d6\"/>", false],
+    ["<path d=\"M60 28 C86 28 92 52 88 74 C86 92 78 108 60 108 C42 108 34 92 32 74 C28 52 34 28 60 28 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M50 30 L60 2 L70 30 Z\" fill=\"#f2c14e\"/>", true],
+    ["<path d=\"M53 22 L66 18 M55 14 L64 11\" stroke=\"#c9922a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M44 26 Q58 20 74 30 Q62 32 56 44 Q50 34 44 26 Z\" fill=\"#7fc8f0\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"92\" rx=\"21\" ry=\"14\" fill=\"#f6d6e8\"/>", true],
+    ["<ellipse cx=\"53\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/><ellipse cx=\"67\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/>", false],
+    ["<circle cx=\"46\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/><circle cx=\"74\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/>", false, "eye"],
+    ["<circle cx=\"47.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"75.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+    ["<path d=\"M41 58 l-4 -3 M43 56 l-2 -4\" stroke=\"#2b2140\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<path d=\"M18 22 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z\" fill=\"#f2c14e\"/>", false],
+    ["<circle cx=\"38\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/><circle cx=\"82\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/>", false],
+  ],
+  robot: [
+    ["<path d=\"M60 34 V16\" stroke=\"#5f7f96\" stroke-width=\"5\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"60\" cy=\"13\" r=\"7\" fill=\"#f0a92c\"/>", true],
+    ["<rect x=\"12\" y=\"56\" width=\"12\" height=\"24\" rx=\"4\" fill=\"#5f7f96\"/>", true],
+    ["<rect x=\"96\" y=\"56\" width=\"12\" height=\"24\" rx=\"4\" fill=\"#5f7f96\"/>", true],
+    ["<rect x=\"20\" y=\"32\" width=\"80\" height=\"70\" rx=\"16\" fill=\"#8fb6cc\"/>", true],
+    ["<rect x=\"30\" y=\"44\" width=\"60\" height=\"42\" rx=\"10\" fill=\"#24354f\"/>", true],
+    ["<circle cx=\"46\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/><circle cx=\"74\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/>", false, "eye"],
+    ["<circle cx=\"48\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"76\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/>", false, "eye"],
+    ["<path d=\"M48 75 Q60 83 72 75\" fill=\"none\" stroke=\"#7fe3ff\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>", false],
+    ["<rect x=\"38\" y=\"104\" width=\"44\" height=\"12\" rx=\"5\" fill=\"#5f7f96\"/>", true],
+    ["<circle cx=\"30\" cy=\"94\" r=\"3\" fill=\"#f28dc0\"/><circle cx=\"90\" cy=\"94\" r=\"3\" fill=\"#f0a92c\"/>", false],
+  ],
+  fox: [
+    ["<path d=\"M22 50 L26 10 L52 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M98 50 L94 10 L68 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M27 22 L26 12 L36 21 Z M93 22 L94 12 L84 21 Z\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M30 34 L31 24 L44 36 Z M90 34 L89 24 L76 36 Z\" fill=\"#f7d9b8\"/>", false],
+    ["<path d=\"M60 108 C40 102 14 80 16 56 C18 40 34 32 60 32 C86 32 102 40 104 56 C106 80 80 102 60 108 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M60 108 C46 104 24 86 20 66 C34 72 48 74 60 86 C72 74 86 72 100 66 C96 86 74 104 60 108 Z\" fill=\"#fbf3e6\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"96\" rx=\"6.5\" ry=\"5\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M40 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<path d=\"M68 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<circle cx=\"34\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"86\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
+  ],
+  puppy: [
+    ["<path d=\"M60 26 C88 26 98 44 96 66 C94 92 80 108 60 108 C40 108 26 92 24 66 C22 44 32 26 60 26 Z\" fill=\"#e3b57c\"/>", true],
+    ["<ellipse cx=\"44\" cy=\"60\" rx=\"13\" ry=\"12\" fill=\"#c58a52\"/>", false],
+    ["<path d=\"M30 32 C14 30 6 52 12 74 C16 86 26 84 30 72 C34 58 38 44 30 32 Z\" fill=\"#7e5132\"/>", true],
+    ["<path d=\"M90 32 C106 30 114 52 108 74 C104 86 94 84 90 72 C86 58 82 44 90 32 Z\" fill=\"#7e5132\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"88\" rx=\"22\" ry=\"16\" fill=\"#f7e8d2\"/>", true],
+    ["<path d=\"M54 98 Q60 112 66 98 Z\" fill=\"#f08a9c\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"82\" rx=\"8\" ry=\"5.5\" fill=\"#2a1d16\"/>", false],
+    ["<path d=\"M60 87 v5 M60 92 q-6 4 -10 0 M60 92 q6 4 10 0\" fill=\"none\" stroke=\"#2a1d16\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"45\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"75\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/>", false, "eye"],
+    ["<circle cx=\"46.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"76.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+  ],
+  cat: [
+    ["<path d=\"M22 56 L24 14 L54 36 Z\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M98 56 L96 14 L66 36 Z\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M30 40 L30 26 L44 36 Z M90 40 L90 26 L76 36 Z\" fill=\"#f2b8c6\"/>", false],
+    ["<ellipse cx=\"60\" cy=\"70\" rx=\"44\" ry=\"38\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M52 34 l2 12 M60 32 v14 M68 34 l-2 12\" stroke=\"#6f788c\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false],
+    ["<ellipse cx=\"60\" cy=\"90\" rx=\"20\" ry=\"13\" fill=\"#eef0f5\"/>", true],
+    ["<ellipse cx=\"43\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/><ellipse cx=\"77\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/>", false, "eye"],
+    ["<ellipse cx=\"43\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/><ellipse cx=\"77\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/>", false, "eye"],
+    ["<path d=\"M55 82 h10 l-5 6 z\" fill=\"#e88aa0\"/>", false],
+    ["<path d=\"M60 88 q-5 6 -10 3 M60 88 q5 6 10 3\" fill=\"none\" stroke=\"#555d6e\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M36 86 h-22 M36 92 l-20 5 M84 86 h22 M84 92 l20 5\" stroke=\"#555d6e\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false],
+  ],
+};
+
+function companionSVG(key, label) {
+  const layers = COMPANION_ART[key];
+  if (!layers) return "";
+  let body = "", inEyes = false;
+  for (const [el, felt, eye] of layers) {
+    if (eye && !inEyes) body += `<g class="eyes"><g class="lid">`;
+    else if (!eye && inEyes) body += `</g></g>`;
+    inEyes = !!eye;
+    if (!felt) { body += el; continue; }
+    body += `<g filter="url(#cw-felt)">${el}</g>` +   // the felt piece, then its running stitch just inside the edge
+      `<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 3" transform="translate(60 60) scale(.93) translate(-60 -60)">${el.replace('fill="', 'data-f="')}</g>`;
+  }
+  const a = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
+  if (inEyes) body += `</g></g>`;
+  return `<svg class="companion" viewBox="-6 -6 132 132" ${a}><g class="bod">${body}</g></svg>`;
+}
+
+// Players (one place for players, chosen by the user): count, names, Kid or Grown-up, companion and who goes first.
+// Other saved fields (board theme, treat, bowl) are kept as they are; those are picked in Munchamajig Deliveries.
+const COMPANION_NAMES = { guineapig: "Guinea pig", unicorn: "Unicorn", robot: "Robot", fox: "Fox", puppy: "Puppy", cat: "Cat" };
+const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // Munchamajig's defaults
 let draft = null;
 function openPlayers() {
   const base = setup && typeof setup === "object" ? setup : { count: 2, first: "p1", players: {} };
   draft = JSON.parse(JSON.stringify(base)); draft.players = draft.players || {};
   if (![1,2,3,4].includes(draft.count)) draft.count = 2;
+  if (!["p1","p2","p3","p4"].includes(draft.first)) draft.first = "p1";
   renderPlayers(); $("players").hidden = false; $("pl-ok").focus();
 }
 function renderPlayers() {
@@ -206,13 +330,15 @@ function renderPlayers() {
   for (const n of [1,2,3,4]) {
     const b = document.createElement("button"); b.textContent = n; b.className = draft.count === n ? "on" : "";
     b.setAttribute("aria-pressed", draft.count === n); b.setAttribute("aria-label", n + (n === 1 ? " player" : " players"));
-    b.onclick = () => { draft.count = n; renderPlayers(); }; c.appendChild(b);
+    b.onclick = () => { draft.count = n; renderPlayers(); c.children[n - 1].focus(); }; c.appendChild(b);
   }
   const rows = $("pl-rows"); rows.textContent = "";
   for (let i = 1; i <= draft.count; i++) {
     const id = "p" + i, p = draft.players[id] = Object.assign({ name: "" }, draft.players[id]);
     if (typeof p.grown !== "boolean") p.grown = i >= 3;   // the games' default: Players 1–2 Kid, 3–4 Grown-up
+    if (!COMPANION_NAMES[p.companion]) p.companion = DEFAULT_COMPANION[id];
     const row = document.createElement("div"); row.className = "prow";
+    const head = document.createElement("div"); head.className = "phead";
     const inp = document.createElement("input"); inp.value = p.name; inp.placeholder = `Player ${i}'s name`; inp.maxLength = 16;
     inp.setAttribute("aria-label", `Player ${i}'s name`); inp.oninput = () => { p.name = inp.value; };
     const level = document.createElement("div"); level.className = "picks"; level.setAttribute("role", "group"); level.setAttribute("aria-label", `Player ${i}: Kid or Grown-up`);
@@ -221,15 +347,27 @@ function renderPlayers() {
       b.setAttribute("aria-pressed", p.grown === grown); b.onclick = () => { p.grown = grown; renderPlayers(); };
       level.appendChild(b);
     }
-    row.append(inp, level); rows.appendChild(row);
+    const on1 = draft.first === id;
+    const star = document.createElement("button"); star.className = "first"; star.textContent = on1 ? "★" : "☆";
+    star.setAttribute("aria-pressed", on1); star.setAttribute("aria-label", `Player ${i} goes first`); star.title = "Goes first";
+    star.hidden = draft.count === 1; star.onclick = () => { draft.first = id; renderPlayers(); };
+    head.append(inp, star);
+    const comps = document.createElement("div"); comps.className = "picks comps"; comps.setAttribute("role", "group"); comps.setAttribute("aria-label", `Player ${i}'s companion`);
+    for (const [k, nm] of Object.entries(COMPANION_NAMES)) {
+      const b = document.createElement("button"); b.className = "comp"; b.innerHTML = companionSVG(k) + `<span>${nm}</span>`;
+      b.setAttribute("aria-pressed", p.companion === k); b.onclick = () => { p.companion = k; renderPlayers(); };
+      comps.appendChild(b);
+    }
+    row.append(head, level, comps); rows.appendChild(row);
   }
 }
 $("pl-ok").onclick = () => {
   for (const p of Object.values(draft.players)) p.name = (p.name || "").trim();
-  draft.first = draft.first || "p1";
+  if (!["p1","p2","p3","p4"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
   setup = draft; write(SETUP_KEY, setup); who(); $("players").hidden = true; $("players-btn").focus();
 };
 $("players-btn").onclick = openPlayers;
+who();
 
 function showGrownups() {
   for (const [k, id, label] of [["sound", "opt-sound", "Sound"], ["calm", "opt-calm", "Calmer motion"]]) {
