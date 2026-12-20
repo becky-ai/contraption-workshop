@@ -358,7 +358,7 @@ function renderPantry() {
     box.textContent = "";
     head.hidden = box.hidden = items.length === 0;
     items.forEach(t => {
-      const d = document.createElement("div"); d.className = "item";
+      const d = document.createElement("div"); d.className = "item"; d.dataset.id = t.id || "";
       const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 100 100"); drawTreat(s, m === "bowl" ? Object.assign({}, t, { kind: "bowl" }) : t); d.appendChild(s);
       const n = document.createElement("div"); n.className = "name"; n.textContent = t.name; d.appendChild(n);
       const load = (copy) => {
@@ -382,10 +382,12 @@ function renderPantry() {
   });
 }
 setMode("treat"); renderPantry();
-// studio.html?decorate (from the Bakery): open the first plain bake that's waiting.
-if (new URLSearchParams(location.search).has("decorate")) {
-  const first = $("nlist").querySelector(".item button");
-  if (first) { first.click(); say("Fresh from the Bakery: decorate it, then save!"); }
+// studio.html?decorate=<id> (from the Bakery): open that plain bake; without a matching id, the newest one waiting.
+const wantDecorate = new URLSearchParams(location.search).get("decorate");
+if (wantDecorate !== null) {
+  const items = [...$("nlist").querySelectorAll(".item")];
+  const item = items.find(i => i.dataset.id === wantDecorate) || items[items.length - 1];
+  if (item) { item.querySelector("button").click(); say("Fresh from the Bakery: decorate it, then save!"); }
 }
 </script>
 </body>

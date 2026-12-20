@@ -911,7 +911,7 @@
 // the game is a relay of sections instead (see SECTIONS below); these levels are also the kid final sections.
 const LEVELS = [
   {
-    name: "Step down",
+    name: "Teacup Lane",
     grid: [
       "D.......",
       ".....#..",
@@ -928,7 +928,7 @@ const LEVELS = [
     ],
   },
   {
-    name: "Down the stairs",
+    name: "Button Hill",
     grid: [
       "....D...",
       "........",
@@ -946,7 +946,7 @@ const LEVELS = [
     ],
   },
   {
-    name: "Zig-zag",
+    name: "Marmalade Corner",
     grid: [
       "....D...",
       "........",
@@ -965,7 +965,7 @@ const LEVELS = [
   },
   {
     // Pick the bowl (chosen by the user): the ⭐ player taps a "?" spot first, then everyone builds.
-    name: "Which way?",
+    name: "Pudding Row",
     pick: true,
     grid: [
       "...D....",
@@ -991,7 +991,7 @@ const LEVELS = [
     },
   },
   {
-    name: "High and low",
+    name: "Biscuit Bridge",
     pick: true,
     grid: [
       "...D....",
@@ -1017,7 +1017,7 @@ const LEVELS = [
     },
   },
   {
-    name: "Long way, short way",
+    name: "Thimble Street",
     pick: true,
     grid: [
       "......D.",
@@ -1045,7 +1045,7 @@ const LEVELS = [
     },
   },
   {
-    name: "By the edge",
+    name: "Crumpet Close",
     pick: true,
     grid: [
       "..D.....",
@@ -1071,7 +1071,7 @@ const LEVELS = [
     },
   },  // ---- New parts (stage 3; how each part works was chosen by the user). Player 2 has the new part for now. ----
   {
-    name: "Over the wall",
+    name: "Jam Jar Yard",
     intro: "New part: the trampoline! The treat bounces up 2, then over 2, so it can jump a wall.",
     grid: [
       "D.......",
@@ -1085,7 +1085,7 @@ const LEVELS = [
     solution: [{ x: 0, y: 3, part: "chuteR" }, { x: 1, y: 4, part: "chuteR" }, { x: 2, y: 5, part: "trampR" }],
   },
   {
-    name: "Along the shelf",
+    name: "Muffin Mews",
     intro: "New part: the belt! The treat rides along the top. Put belts side by side to carry it further.",
     grid: [
       "D.......",
@@ -1099,7 +1099,7 @@ const LEVELS = [
     solution: [{ x: 0, y: 2, part: "chuteR" }, { x: 1, y: 3, part: "beltR" }, { x: 2, y: 3, part: "beltR" }, { x: 3, y: 3, part: "chuteR" }],
   },
   {
-    name: "Breezy",
+    name: "Pebble Path",
     intro: "New part: the fan! It blows the treat along for 3 spaces. Drop the treat into the wind!",
     grid: [
       "D.......",
@@ -1113,7 +1113,7 @@ const LEVELS = [
     solution: [{ x: 0, y: 3, part: "chuteR" }, { x: 1, y: 4, part: "chuteR" }, { x: 2, y: 5, part: "fanR" }],
   },
   {
-    name: "Knock knock",
+    name: "Daisy Green",
     intro: "New part: the key! When the treat drops onto it, it picks the key up and carries it. Doors unlock as it reaches them.",
     grid: [
       ".....D..",
@@ -1127,7 +1127,7 @@ const LEVELS = [
     solution: [{ x: 5, y: 1, part: "chuteL" }, { x: 4, y: 2, part: "chuteL" }, { x: 3, y: 3, part: "key" }],
   },
   {
-    name: "Hop back",
+    name: "Toffee Square",
     grid: [
       ".....D..",
       "........",
@@ -1140,7 +1140,7 @@ const LEVELS = [
     solution: [{ x: 5, y: 3, part: "chuteL" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampL" }],
   },
   {
-    name: "Ride along",
+    name: "Acorn Alley",
     grid: [
       "......D.",
       "........",
@@ -1153,7 +1153,7 @@ const LEVELS = [
     solution: [{ x: 6, y: 1, part: "chuteL" }, { x: 5, y: 2, part: "chuteL" }, { x: 4, y: 3, part: "chuteL" }, { x: 3, y: 4, part: "beltL" }, { x: 2, y: 4, part: "beltL" }],
   },
   {
-    name: "Gusty",
+    name: "Lantern Lane",
     grid: [
       ".......D",
       "........",
@@ -1166,7 +1166,7 @@ const LEVELS = [
     solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 2, part: "chuteL" }, { x: 5, y: 3, part: "fanL" }, { x: 1, y: 5, part: "fanL" }],
   },
   {
-    name: "Make room",
+    name: "Honeypot Hill",
     grid: [
       "..D.....",
       "........",
@@ -1184,7 +1184,7 @@ const LEVELS = [
 // Every way to solve one needs 5 or more parts, 2+ tricky part types work together, and the tray has decoys.
 const GROWN_LEVELS = [
   {
-    name: "Ramp and hop",
+    name: "Kettle Court",
     intro: "Grown-up levels! Every one needs 5 or more parts, and not every part in the tray is needed.",
     grid: [
       "D######.",
@@ -1198,7 +1198,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 0, y: 1, part: "chuteR" }, { x: 1, y: 2, part: "beltR" }, { x: 2, y: 2, part: "chuteR" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 5, part: "trampR" }],
   },
   {
-    name: "Back and forth",
+    name: "Pinecone Park",
     grid: [
       "#####..D",
       "##....#.",
@@ -1211,7 +1211,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 7, y: 2, part: "trampL" }, { x: 5, y: 1, part: "chuteL" }, { x: 4, y: 2, part: "beltL" }, { x: 3, y: 2, part: "beltL" }, { x: 2, y: 2, part: "chuteL" }],
   },
   {
-    name: "Corner pocket",
+    name: "Ribbon Road",
     grid: [
       "#######D",
       "######..",
@@ -1224,7 +1224,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 3, part: "chuteL" }, { x: 5, y: 4, part: "beltL" }, { x: 4, y: 4, part: "trampL" }, { x: 2, y: 4, part: "chuteL" }],
   },
   {
-    name: "Key first",
+    name: "Treacle Terrace",
     grid: [
       "#######D",
       "#######.",
@@ -1237,7 +1237,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 7, y: 1, part: "key" }, { x: 7, y: 2, part: "chuteL" }, { x: 6, y: 4, part: "trampL" }, { x: 4, y: 3, part: "chuteL" }, { x: 3, y: 5, part: "chuteR" }],
   },
   {
-    name: "Blown off course",
+    name: "Cobble Corner",
     grid: [
       ".D...###",
       "#..#.###",
@@ -1250,7 +1250,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 0, y: 0, part: "fanR" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampR" }, { x: 5, y: 4, part: "chuteR" }, { x: 6, y: 5, part: "chuteR" }],
   },
   {
-    name: "Belts and bounces",
+    name: "Saffron Street",
     grid: [
       "D###.###",
       "..######",
@@ -1263,7 +1263,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 0, y: 2, part: "beltR" }, { x: 1, y: 2, part: "chuteR" }, { x: 2, y: 4, part: "beltR" }, { x: 3, y: 5, part: "trampR" }, { x: 5, y: 4, part: "trampL" }],
   },
   {
-    name: "Long way down",
+    name: "Bramble Bank",
     grid: [
       "##D##.##",
       ".#.####.",
@@ -1276,7 +1276,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 2, y: 1, part: "key" }, { x: 2, y: 2, part: "chuteR" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 4, part: "beltR" }, { x: 5, y: 4, part: "chuteR" }],
   },
   {
-    name: "Up for the key",
+    name: "Willow Walk",
     grid: [
       "####D###",
       "###...##",
@@ -1289,7 +1289,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 4, y: 2, part: "chuteL" }, { x: 3, y: 3, part: "trampR" }, { x: 5, y: 2, part: "key" }, { x: 5, y: 3, part: "chuteR" }, { x: 6, y: 4, part: "chuteR" }],
   },
   {
-    name: "Hop in the breeze",
+    name: "Quill Quay",
     grid: [
       "#######D",
       "#.......",
@@ -1302,7 +1302,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 4, part: "trampL" }, { x: 4, y: 3, part: "trampL" }, { x: 5, y: 1, part: "fanL" }, { x: 1, y: 3, part: "fanL" }],
   },
   {
-    name: "Locked cellar",
+    name: "Moss Meadow",
     grid: [
       "#####D##",
       "##.##..#",
@@ -1315,7 +1315,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 5, y: 1, part: "key" }, { x: 5, y: 2, part: "chuteL" }, { x: 4, y: 3, part: "beltL" }, { x: 3, y: 3, part: "beltL" }, { x: 2, y: 4, part: "trampL" }],
   },
   {
-    name: "Gale and gate",
+    name: "Cinnamon Circle",
     grid: [
       "#D....##",
       "#..#..##",
@@ -1328,7 +1328,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 1, y: 1, part: "chuteR" }, { x: 2, y: 2, part: "trampR" }, { x: 4, y: 1, part: "chuteR" }, { x: 5, y: 2, part: "key" }, { x: 4, y: 3, part: "fanR" }],
   },
   {
-    name: "Windy key",
+    name: "Velvet Vale",
     grid: [
       ".#####D#",
       ".##.....",
@@ -1341,7 +1341,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 7, y: 1, part: "fanL" }, { x: 3, y: 2, part: "chuteL" }, { x: 2, y: 3, part: "key" }, { x: 2, y: 4, part: "chuteL" }, { x: 1, y: 5, part: "chuteL" }],
   },
   {
-    name: "Switchback",
+    name: "Hazelnut Hollow",
     grid: [
       "#####.D.",
       "..##....",
@@ -1354,7 +1354,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 6, y: 1, part: "beltR" }, { x: 7, y: 2, part: "trampL" }, { x: 5, y: 2, part: "beltL" }, { x: 4, y: 4, part: "trampL" }, { x: 2, y: 4, part: "fanR" }],
   },
   {
-    name: "Only one way",
+    name: "Juniper Junction",
     grid: [
       "D#######",
       ".####.##",
@@ -1367,7 +1367,7 @@ const GROWN_LEVELS = [
     solution: [{ x: 0, y: 3, part: "beltR" }, { x: 1, y: 3, part: "chuteR" }, { x: 2, y: 5, part: "trampR" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampR" }, { x: 5, y: 4, part: "beltR" }],
   },
   {
-    name: "Grand finale",
+    name: "Starlight Square",
     grid: [
       "D...####",
       "..#....#",
@@ -1560,7 +1560,7 @@ function soloLevel(level) { return { ...level, trays: { p1: soloTray(level) } };
 // (same column). The last section ends at the bowl. Kids get kid sections; grown-ups get harder ones (5+ parts,
 // tricky parts together, and decoy parts in the tray that aren't needed). Section: { name, grid, tray, solution }.
 const KID_MIDDLES = [
-  { name: "Little slide", grid: [
+  { name: "Sugar Lane", grid: [
       ".D......",
       "........",
       "........",
@@ -1568,7 +1568,7 @@ const KID_MIDDLES = [
       "........",
       "###E####"],
     tray: { chuteR: 2 }, solution: [{ x: 1, y: 1, part: "chuteR" }, { x: 2, y: 2, part: "chuteR" }] },
-  { name: "Over the bump", grid: [
+  { name: "Mitten Mill", grid: [
       "D.......",
       "........",
       "........",
@@ -1576,7 +1576,7 @@ const KID_MIDDLES = [
       "..#.....",
       "###E####"],
     tray: { trampR: 1, chuteR: 1 }, solution: [{ x: 0, y: 4, part: "trampR" }, { x: 2, y: 3, part: "chuteR" }] },
-  { name: "Shelf ride", grid: [
+  { name: "Puddle Place", grid: [
       "..D.....",
       "........",
       "........",
@@ -1584,7 +1584,7 @@ const KID_MIDDLES = [
       "........",
       "#####E##"],
     tray: { chuteR: 1, beltR: 2 }, solution: [{ x: 2, y: 2, part: "chuteR" }, { x: 3, y: 4, part: "beltR" }, { x: 4, y: 4, part: "beltR" }] },
-  { name: "Two steps", grid: [
+  { name: "Clover Court", grid: [
       "......D.",
       "........",
       "....#...",
@@ -1592,7 +1592,7 @@ const KID_MIDDLES = [
       "........",
       "####E###"],
     tray: { chuteL: 2 }, solution: [{ x: 6, y: 1, part: "chuteL" }, { x: 5, y: 3, part: "chuteL" }] },
-  { name: "Hop the fence", grid: [
+  { name: "Bobbin Bay", grid: [
       "...D....",
       "........",
       "........",
@@ -1600,7 +1600,7 @@ const KID_MIDDLES = [
       "....#...",
       "######E#"],
     tray: { trampR: 1, chuteR: 1 }, solution: [{ x: 3, y: 4, part: "trampR" }, { x: 5, y: 4, part: "chuteR" }] },
-  { name: "Belt home", grid: [
+  { name: "Sock Street", grid: [
       ".....D..",
       "........",
       "........",
@@ -1608,7 +1608,7 @@ const KID_MIDDLES = [
       "........",
       "##E#####"],
     tray: { chuteL: 1, beltL: 2 }, solution: [{ x: 5, y: 1, part: "chuteL" }, { x: 4, y: 2, part: "beltL" }, { x: 3, y: 2, part: "beltL" }] },
-  { name: "Corner drop", grid: [
+  { name: "Pancake Patch", grid: [
       "...D....",
       "........",
       "...#....",
@@ -1617,7 +1617,7 @@ const KID_MIDDLES = [
       "E#######"],
     tray: { chuteL: 3 }, solution: [{ x: 3, y: 1, part: "chuteL" }, { x: 2, y: 2, part: "chuteL" }, { x: 1, y: 3, part: "chuteL" }] },
   // Stage R3
-  { name: "Zig and zag", grid: [
+  { name: "Gingham Garden", grid: [
       "D.......",
       "........",
       "#.......",
@@ -1625,7 +1625,7 @@ const KID_MIDDLES = [
       "#.......",
       "#E######"],
     tray: { chuteR: 2, chuteL: 1 }, solution: [{ x: 0, y: 1, part: "chuteR" }, { x: 1, y: 2, part: "chuteR" }, { x: 2, y: 4, part: "chuteL" }] },
-  { name: "Click and drop", grid: [
+  { name: "Teapot Turn", grid: [
       "..D.....",
       "........",
       "##G#####",
@@ -1633,7 +1633,7 @@ const KID_MIDDLES = [
       "........",
       "#E######"],
     tray: { key: 1, chuteL: 1 }, solution: [{ x: 2, y: 1, part: "key" }, { x: 2, y: 3, part: "chuteL" }] },
-  { name: "Hop and slide", grid: [
+  { name: "Cosy Nook", grid: [
       "......D.",
       "........",
       "........",
@@ -1641,7 +1641,7 @@ const KID_MIDDLES = [
       ".....#..",
       "###E####"],
     tray: { trampL: 1, chuteL: 1 }, solution: [{ x: 6, y: 4, part: "trampL" }, { x: 4, y: 3, part: "chuteL" }] },
-  { name: "Breezy ride", grid: [
+  { name: "Lemon Lodge", grid: [
       "..D.....",
       "........",
       "........",
@@ -1649,7 +1649,7 @@ const KID_MIDDLES = [
       "........",
       "#######E"],
     tray: { fanR: 1, chuteR: 1 }, solution: [{ x: 2, y: 2, part: "fanR" }, { x: 6, y: 3, part: "chuteR" }] },
-  { name: "Long shelf", grid: [
+  { name: "Pickle Park", grid: [
       ".......D",
       "........",
       "........",
@@ -1659,7 +1659,7 @@ const KID_MIDDLES = [
     tray: { chuteL: 1, beltL: 3 }, solution: [{ x: 7, y: 1, part: "chuteL" }, { x: 6, y: 3, part: "beltL" }, { x: 5, y: 3, part: "beltL" }, { x: 4, y: 3, part: "beltL" }] },
 ];
 const GROWN_MIDDLES = [
-  { name: "Locked tunnel", grid: [
+  { name: "Fern Fold", grid: [
       "..D.....",
       "...#####",
       ".###....",
@@ -1668,7 +1668,7 @@ const GROWN_MIDDLES = [
       "######E#"],
     tray: { beltL: 2, key: 1, fanR: 1, trampR: 1, chuteR: 1, chuteL: 1 },
     solution: [{ x: 2, y: 1, part: "beltL" }, { x: 1, y: 1, part: "beltL" }, { x: 0, y: 1, part: "key" }, { x: 0, y: 3, part: "fanR" }, { x: 4, y: 4, part: "trampR" }] },
-  { name: "Up and over", grid: [
+  { name: "Copper Cove", grid: [
       ".....D..",
       "#####.##",
       "...#..##",
@@ -1677,7 +1677,7 @@ const GROWN_MIDDLES = [
       "E#######"],
     tray: { beltL: 2, key: 1, chuteL: 1, trampL: 1, chuteR: 1, fanL: 1 },
     solution: [{ x: 5, y: 1, part: "key" }, { x: 5, y: 2, part: "chuteL" }, { x: 4, y: 4, part: "beltL" }, { x: 3, y: 4, part: "beltL" }, { x: 2, y: 4, part: "trampL" }] },
-  { name: "Boing and blow", grid: [
+  { name: "Nutmeg Nook", grid: [
       "D.......",
       ".#######",
       ".#.....#",
@@ -1686,7 +1686,7 @@ const GROWN_MIDDLES = [
       "######E#"],
     tray: { beltR: 3, key: 1, spring: 1, fanR: 1, chuteR: 1, trampR: 1 },
     solution: [{ x: 0, y: 1, part: "key" }, { x: 0, y: 4, part: "beltR" }, { x: 1, y: 4, part: "beltR" }, { x: 2, y: 4, part: "beltR" }, { x: 3, y: 4, part: "spring" }, { x: 2, y: 2, part: "fanR" }] },
-  { name: "Through the door", grid: [
+  { name: "Orchard End", grid: [
       "#..D####",
       "#...####",
       "#.######",
@@ -1695,7 +1695,7 @@ const GROWN_MIDDLES = [
       "####E###"],
     tray: { beltL: 2, key: 1, fanR: 1, chuteL: 1, trampL: 1, chuteR: 1 },
     solution: [{ x: 3, y: 1, part: "beltL" }, { x: 2, y: 1, part: "beltL" }, { x: 1, y: 1, part: "key" }, { x: 1, y: 3, part: "fanR" }, { x: 5, y: 4, part: "chuteL" }] },
-  { name: "Hop back down", grid: [
+  { name: "Parsnip Pass", grid: [
       "##....D#",
       "##.#...#",
       "##.#.###",
@@ -1704,7 +1704,7 @@ const GROWN_MIDDLES = [
       "###E####"],
     tray: { beltL: 2, key: 1, trampL: 1, chuteR: 1, chuteL: 1, fanL: 1 },
     solution: [{ x: 6, y: 1, part: "beltL" }, { x: 5, y: 1, part: "beltL" }, { x: 4, y: 2, part: "trampL" }, { x: 2, y: 2, part: "key" }, { x: 2, y: 4, part: "chuteR" }] },
-  { name: "Hop under the roof", grid: [
+  { name: "Raspberry Reach", grid: [
       "#D...###",
       "#.....##",
       "#.##..##",
@@ -1713,7 +1713,7 @@ const GROWN_MIDDLES = [
       "##E#.###"],
     tray: { beltR: 3, key: 1, trampL: 1, chuteL: 1, fanL: 1, chuteR: 1 },
     solution: [{ x: 1, y: 1, part: "beltR" }, { x: 2, y: 1, part: "beltR" }, { x: 3, y: 1, part: "beltR" }, { x: 4, y: 1, part: "key" }, { x: 4, y: 5, part: "trampL" }] },
-  { name: "Tight squeeze", grid: [
+  { name: "Tinsel Row", grid: [
       "##..D###",
       "##...###",
       "##.#####",
@@ -1722,7 +1722,7 @@ const GROWN_MIDDLES = [
       "##.##E##"],
     tray: { beltL: 3, key: 1, trampR: 1, chuteR: 1, fanL: 1, chuteL: 1 },
     solution: [{ x: 4, y: 1, part: "beltL" }, { x: 3, y: 1, part: "beltL" }, { x: 2, y: 1, part: "key" }, { x: 2, y: 5, part: "trampR" }, { x: 4, y: 4, part: "chuteR" }] },
-  { name: "Hop into the wind", grid: [
+  { name: "Walnut Wharf", grid: [
       "D..#####",
       "...#####",
       "##......",
@@ -1733,7 +1733,7 @@ const GROWN_MIDDLES = [
     solution: [{ x: 0, y: 1, part: "beltR" }, { x: 1, y: 1, part: "beltR" }, { x: 2, y: 1, part: "key" }, { x: 2, y: 5, part: "trampR" }, { x: 3, y: 4, part: "fanR" }] },
 ];
 const GROWN_FINALS = [
-  { name: "Bounce, gate and blow", grid: [
+  { name: "Ginger Glen", grid: [
       "#D..####",
       "#...####",
       "###....#",
@@ -1742,7 +1742,7 @@ const GROWN_FINALS = [
       "########"],
     tray: { beltR: 2, key: 1, fanR: 1, chuteR: 1, trampR: 1, chuteL: 1 },
     solution: [{ x: 1, y: 1, part: "beltR" }, { x: 2, y: 1, part: "beltR" }, { x: 3, y: 1, part: "key" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 4, part: "trampR" }, { x: 6, y: 4, part: "fanR" }] },
-  { name: "Boing into the wind", grid: [
+  { name: "Plum Point", grid: [
       "######D#",
       "######.#",
       "#BG..#.#",
@@ -1751,7 +1751,7 @@ const GROWN_FINALS = [
       "########"],
     tray: { beltL: 3, key: 1, fanL: 1, spring: 1, chuteL: 1, chuteR: 1 },
     solution: [{ x: 6, y: 1, part: "key" }, { x: 6, y: 4, part: "beltL" }, { x: 5, y: 4, part: "beltL" }, { x: 4, y: 4, part: "beltL" }, { x: 3, y: 4, part: "spring" }, { x: 4, y: 2, part: "fanL" }] },
-  { name: "Gust through the gate", grid: [
+  { name: "Maple Mount", grid: [
       "###D..##",
       "###...##",
       "#####.##",
@@ -1760,7 +1760,7 @@ const GROWN_FINALS = [
       "########"],
     tray: { beltR: 2, key: 1, fanL: 1, chuteL: 1, chuteR: 1, trampL: 1 },
     solution: [{ x: 3, y: 1, part: "beltR" }, { x: 4, y: 1, part: "beltR" }, { x: 5, y: 1, part: "key" }, { x: 5, y: 3, part: "chuteL" }, { x: 4, y: 4, part: "fanL" }] },
-  { name: "The long way round", grid: [
+  { name: "Barley Brook", grid: [
       "####...D",
       "####....",
       "#....###",
@@ -1769,7 +1769,7 @@ const GROWN_FINALS = [
       "########"],
     tray: { beltL: 3, key: 1, chuteL: 1, trampL: 1, chuteR: 1, fanL: 1 },
     solution: [{ x: 7, y: 1, part: "beltL" }, { x: 6, y: 1, part: "beltL" }, { x: 5, y: 1, part: "beltL" }, { x: 4, y: 1, part: "key" }, { x: 4, y: 2, part: "chuteL" }, { x: 3, y: 4, part: "trampL" }] },
-  { name: "Click, then hop", grid: [
+  { name: "Custard Cross", grid: [
       "##...D##",
       "......##",
       "...##.##",
@@ -1778,7 +1778,7 @@ const GROWN_FINALS = [
       "#..#B###"],
     tray: { beltL: 3, key: 1, trampR: 1, chuteR: 1, fanR: 1, chuteL: 1 },
     solution: [{ x: 5, y: 1, part: "beltL" }, { x: 4, y: 1, part: "beltL" }, { x: 3, y: 1, part: "beltL" }, { x: 2, y: 1, part: "key" }, { x: 2, y: 5, part: "trampR" }] },
-  { name: "Boing from below", grid: [
+  { name: "Damson Dell", grid: [
       "##D...##",
       "##....##",
       "#B##G.##",
@@ -1787,7 +1787,7 @@ const GROWN_FINALS = [
       "#.#.####"],
     tray: { beltR: 3, key: 1, chuteL: 1, trampL: 1, spring: 1, fanL: 1 },
     solution: [{ x: 2, y: 1, part: "beltR" }, { x: 3, y: 1, part: "beltR" }, { x: 4, y: 1, part: "key" }, { x: 4, y: 4, part: "chuteL" }, { x: 3, y: 5, part: "trampL" }, { x: 1, y: 4, part: "spring" }] },
-  { name: "Blown to the gate", grid: [
+  { name: "Elderflower End", grid: [
       "#..D####",
       "#...####",
       "#.######",
@@ -1796,7 +1796,7 @@ const GROWN_FINALS = [
       "#.##.#B#"],
     tray: { beltL: 3, key: 1, fanR: 1, trampR: 1, chuteR: 1, spring: 1 },
     solution: [{ x: 3, y: 1, part: "beltL" }, { x: 2, y: 1, part: "beltL" }, { x: 1, y: 1, part: "key" }, { x: 0, y: 4, part: "fanR" }, { x: 4, y: 5, part: "trampR" }] },
-  { name: "Wind tunnel", grid: [
+  { name: "Poppyseed Place", grid: [
       "D...####",
       "....####",
       "###G..##",
@@ -2737,12 +2737,16 @@ function pickBowl(x, y) {
 }
 
 // ---- Progress: the current level and which levels are solved, by level name, in localStorage. ----
+// Levels and sections were renamed so a name never gives the answer away (play-test feedback). Saved progress may
+// still hold an old name: newName() turns it into the new one.
+const OLD_LEVEL_NAMES = {"Step down": "Teacup Lane", "Down the stairs": "Button Hill", "Zig-zag": "Marmalade Corner", "Which way?": "Pudding Row", "High and low": "Biscuit Bridge", "Long way, short way": "Thimble Street", "By the edge": "Crumpet Close", "Over the wall": "Jam Jar Yard", "Along the shelf": "Muffin Mews", "Breezy": "Pebble Path", "Knock knock": "Daisy Green", "Hop back": "Toffee Square", "Ride along": "Acorn Alley", "Gusty": "Lantern Lane", "Make room": "Honeypot Hill", "Ramp and hop": "Kettle Court", "Back and forth": "Pinecone Park", "Corner pocket": "Ribbon Road", "Key first": "Treacle Terrace", "Blown off course": "Cobble Corner", "Belts and bounces": "Saffron Street", "Long way down": "Bramble Bank", "Up for the key": "Willow Walk", "Hop in the breeze": "Quill Quay", "Locked cellar": "Moss Meadow", "Gale and gate": "Cinnamon Circle", "Windy key": "Velvet Vale", "Switchback": "Hazelnut Hollow", "Only one way": "Juniper Junction", "Grand finale": "Starlight Square", "Little slide": "Sugar Lane", "Over the bump": "Mitten Mill", "Shelf ride": "Puddle Place", "Two steps": "Clover Court", "Hop the fence": "Bobbin Bay", "Belt home": "Sock Street", "Corner drop": "Pancake Patch", "Zig and zag": "Gingham Garden", "Click and drop": "Teapot Turn", "Hop and slide": "Cosy Nook", "Breezy ride": "Lemon Lodge", "Long shelf": "Pickle Park", "Locked tunnel": "Fern Fold", "Up and over": "Copper Cove", "Boing and blow": "Nutmeg Nook", "Through the door": "Orchard End", "Hop back down": "Parsnip Pass", "Hop under the roof": "Raspberry Reach", "Tight squeeze": "Tinsel Row", "Hop into the wind": "Walnut Wharf", "Bounce, gate and blow": "Ginger Glen", "Boing into the wind": "Plum Point", "Gust through the gate": "Maple Mount", "The long way round": "Barley Brook", "Click, then hop": "Custard Cross", "Boing from below": "Damson Dell", "Blown to the gate": "Elderflower End", "Wind tunnel": "Poppyseed Place"};
+const newName = n => typeof n === "string" && Object.prototype.hasOwnProperty.call(OLD_LEVEL_NAMES, n) ? OLD_LEVEL_NAMES[n] : n;
 const PROGRESS_KEY = "contraption-workshop.progress";
-// Saved shape: { current: "Step down", currentGrown: (a grown-up level's name), solved: ["Step down", ...] } (both sets)
+// Saved shape: { current: "Teacup Lane", currentGrown: (a grown-up level's name), solved: ["Teacup Lane", ...] } (both sets)
 function loadProgress() {
   try {
     const p = JSON.parse(localStorage.getItem(PROGRESS_KEY));
-    return { current: p && p.current, currentGrown: p && p.currentGrown, solved: p && Array.isArray(p.solved) ? p.solved : [] };
+    return { current: p && newName(p.current), currentGrown: p && newName(p.currentGrown), solved: p && Array.isArray(p.solved) ? p.solved.map(newName) : [] };
   } catch { return { current: null, currentGrown: null, solved: [] }; }
 }
 let progress = loadProgress();
@@ -3941,7 +3945,7 @@ function buildLevelButtons() {
   const lv = soloLevels[levelIndex];
   const map = document.createElement("button");
   map.className = "map-btn";
-  // Screen readers hear "Level map: level 3, Step down, solved" (the visible words, plus the hidden .sr ones).
+  // Screen readers hear "Level map: level 3, Marmalade Corner, solved" (the visible words, plus the hidden .sr ones).
   map.innerHTML = `<span class="sr">Level map: level </span><span class="num"></span><span class="sr">, </span><span class="name"></span>` +
     (isSolved(levelIndex) ? `<span class="solved" aria-hidden="true">✓</span><span class="sr">, solved</span>` : "");
   map.querySelector(".num").textContent = lv.pick ? `★ ${levelIndex + 1}` : levelIndex + 1;
@@ -4056,11 +4060,11 @@ function orderLine() {
 // ---- Relay (2–4 players, chosen by the user): each player builds their own section in turn, tests it as often
 // as they like, then passes it on. When every section is built, the whole relay runs, section by section. ----
 const RELAY_KEY = "contraption-workshop.relay";
-// Saved shape: { seen: ["Little slide", ...] (oldest first), done: 3 }
+// Saved shape: { seen: ["Sugar Lane", ...] (oldest first), done: 3 }
 function loadRelayProgress() {
   try {
     const p = JSON.parse(localStorage.getItem(RELAY_KEY));
-    return { seen: p && Array.isArray(p.seen) ? p.seen.filter(n => typeof n === "string") : [], done: p && Number.isInteger(p.done) ? p.done : 0 };
+    return { seen: p && Array.isArray(p.seen) ? p.seen.filter(n => typeof n === "string").map(newName) : [], done: p && Number.isInteger(p.done) ? p.done : 0 };
   } catch { return { seen: [], done: 0 }; }
 }
 let relayProgress = loadRelayProgress();
@@ -4116,7 +4120,7 @@ function loadRelayNow() {
     const order = playOrder(), roles = rolesOf(order);
     if (!s || JSON.stringify(s.order) !== JSON.stringify(order) || JSON.stringify(s.roles) !== JSON.stringify(roles)) return null;
     const sections = s.sections.map((saved, i) => {
-      const base = SECTIONS[roles[i]][i === roles.length - 1 ? "final" : "middle"].find(b => b.name === saved.name);
+      const base = SECTIONS[roles[i]][i === roles.length - 1 ? "final" : "middle"].find(b => b.name === newName(saved.name));
       return base && (saved.mirrored ? mirror(base) : base);
     });
     if (sections.length !== order.length || sections.some(sec => !sec)) return null;

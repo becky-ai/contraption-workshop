@@ -812,6 +812,7 @@ function blip(kind) {
 const progress = Object.assign({ next: { kid: 0, grown: 0 }, baked: [] }, read(BAKERY_KEY) || {});
 if (!Array.isArray(progress.baked)) progress.baked = [];
 
+let roundFirstBlank = null;   // the first plain bake saved this round, for the relay's Decorate link
 let players = [], round = null;   // round: { turns: [{ player, order }], at, bowl, misses, made: [] }
 
 function newRound() {
@@ -883,7 +884,7 @@ const OVEN_SVG = `<svg class="stove" viewBox="0 0 220 160" aria-hidden="true">
 </svg>`;
 function treatSVG(order) { return `<svg class="baked" viewBox="0 0 100 100" aria-hidden="true">${designSVG(blankTreat(order), false)}</svg>`; }
 // Blanks go into the Family Pantry. At most BLANKS_WAITING undecorated ones wait (the oldest is replaced); decorated
-// treats are never touched; a full pantry (the studio's cap) replaces the oldest blank, or saves nothing if there isn't one. Returns true when it was saved.
+// treats are never touched; a full pantry (the studio's cap) replaces the oldest blank, or saves nothing if there isn't one. Returns the new id when it was saved (null if not).
 const BLANKS_WAITING = 8, PANTRY_CAP = 40;
 // The plain bakes waiting in the Family Pantry (the newest few), for the display shelf.
 function blanksWaiting() {
@@ -898,8 +899,9 @@ function saveBlank(order) {
   const blanks = p.treats.filter(t => t && t.blank);
   if (blanks.length && (blanks.length >= BLANKS_WAITING || p.treats.length >= PANTRY_CAP)) p.treats.splice(p.treats.indexOf(blanks[0]), 1);
   if (p.treats.length >= PANTRY_CAP) return false;
-  p.treats.push(Object.assign({ id: "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, blankTreat(order)));
-  try { localStorage.setItem(PANTRY_KEY, JSON.stringify(p)); return true; } catch { return false; }
+  const id = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  p.treats.push(Object.assign({ id }, blankTreat(order)));
+  try { localStorage.setItem(PANTRY_KEY, JSON.stringify(p)); return id; } catch { return null; }
 }
 
 function render() {
@@ -1002,6 +1004,8 @@ function baked() {
   const t = turn();
   if (!progress.baked.includes(t.order.id)) { progress.baked.push(t.order.id); write(BAKERY_KEY, progress); }
   const saved = saveBlank(t.order);
+  // The Decorate links open this bake (and, at the end of a relay, the round's first) in the Sprinkle Studio.
+  if (saved) { $("done-studio").href = "studio.html?decorate=" + saved; if (!round.made.length || !roundFirstBlank) roundFirstBlank = saved; }
   round.made.push(t); saveRound();
   blip("ding");
   const last = round.at === round.turns.length - 1;
@@ -1023,6 +1027,7 @@ $("done-go").onclick = () => {
   // Everyone's done: the tray of bakes, each with who baked it.
   blip("win");
   $("del-tray").innerHTML = round.made.map(m => `<figure>${treatSVG(m.order)}<figcaption>${esc(m.order.name)}<br>by ${esc(m.player.name)}</figcaption></figure>`).join("");
+  $("del-studio").href = "studio.html?decorate" + (roundFirstBlank ? "=" + roundFirstBlank : "");
   $("delivered").hidden = false; $("del-studio").focus();
 };
 $("del-go").onclick = () => { $("delivered").hidden = true; newRound(); };
