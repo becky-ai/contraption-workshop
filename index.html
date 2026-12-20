@@ -46,7 +46,9 @@
   .card button { min-height: 48px; min-width: 64px; padding: 0 16px; border-radius: 12px; border: 3px solid var(--wall-edge); background: #fff; color: var(--card-ink); font-weight: bold; font-size: 18px; }
   .card button.main { background: var(--go); border-color: #c9861a; }
   .card button[aria-pressed="true"], .card button.on { background: var(--felt); color: #fff; }
-  .count { display: flex; gap: 8px; } 
+  .count { display: flex; gap: 8px; }
+  #players .opt { flex-wrap: wrap; }
+
   .prow { display: flex; flex-direction: column; gap: 6px; border-top: 2px dashed var(--line, #d9cdb3); padding-top: 10px; }
   .prow input { min-height: 48px; font: inherit; padding: 0 10px; border-radius: 10px; border: 2px solid var(--wall-edge); width: 100%; }
   .picks { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -86,7 +88,7 @@
     <h2 id="pl-title">Players</h2>
     <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
     <div id="pl-rows"></div>
-    <small>Companions, colours, Kid or Grown-up and the board theme are picked in Munchamajig.</small>
+    <small>Companions, colours and the board theme are picked in Munchamajig.</small>
     <button class="main" id="pl-ok">Done</button>
   </div>
 </div>
@@ -135,7 +137,7 @@ function who() {
 }
 who();
 
-// Players: count, names and companions. Other saved fields (Kid/Grown-up, theme, first player) are kept as they are.
+// Players: count, names and Kid or Grown-up. Other saved fields (companion, theme, treat, bowl, first player) are kept as they are.
 let draft = null;
 function openPlayers() {
   const base = setup && typeof setup === "object" ? setup : { count: 2, first: "p1", players: {} };
@@ -153,10 +155,17 @@ function renderPlayers() {
   const rows = $("pl-rows"); rows.textContent = "";
   for (let i = 1; i <= draft.count; i++) {
     const id = "p" + i, p = draft.players[id] = Object.assign({ name: "" }, draft.players[id]);
+    if (typeof p.grown !== "boolean") p.grown = i >= 3;   // the games' default: Players 1–2 Kid, 3–4 Grown-up
     const row = document.createElement("div"); row.className = "prow";
     const inp = document.createElement("input"); inp.value = p.name; inp.placeholder = `Player ${i}'s name`; inp.maxLength = 16;
     inp.setAttribute("aria-label", `Player ${i}'s name`); inp.oninput = () => { p.name = inp.value; };
-    row.append(inp); rows.appendChild(row);
+    const level = document.createElement("div"); level.className = "picks"; level.setAttribute("role", "group"); level.setAttribute("aria-label", `Player ${i}: Kid or Grown-up`);
+    for (const [label, grown] of [["Kid", false], ["Grown-up", true]]) {
+      const b = document.createElement("button"); b.textContent = label; b.className = p.grown === grown ? "on" : "";
+      b.setAttribute("aria-pressed", p.grown === grown); b.onclick = () => { p.grown = grown; renderPlayers(); };
+      level.appendChild(b);
+    }
+    row.append(inp, level); rows.appendChild(row);
   }
 }
 $("pl-ok").onclick = () => {
