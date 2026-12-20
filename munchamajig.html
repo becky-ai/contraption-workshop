@@ -2407,17 +2407,17 @@ const HOLE_OUT_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="2
 const HOLE_IN_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="10" rx="16" ry="7" fill="#14203d" stroke="#fff1c9" stroke-width="2" stroke-dasharray="3 3"/><path d="M20 14 v18 m-7 -7 l7 7 l7 -7" fill="none" stroke="#fff1c9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function bowlHTML() {
   const id = bowlId();
-  const pl = PLAYERS[id], mine = starBowl();
+  const pl = PLAYERS[id], mine = starBowl(), tk = deliveryTicket(), comp = tk ? tk.companion : pl.companion;   // a café order: its customer waits in the bowl
   if (mine) {   // a pantry bowl (stage S4), with the companion peeking over its rim
     const L = pantryBowlLayers(mine);
-    return `<svg class="bowl-back" viewBox="0 0 100 100" aria-hidden="true">${L.back}</svg>` + (pl.companion ? companionSVG(pl.companion) : "") +
+    return `<svg class="bowl-back" viewBox="0 0 100 100" aria-hidden="true">${L.back}</svg>` + (comp ? companionSVG(comp) : "") +
       `<svg class="bowl-front" viewBox="0 0 100 100" aria-hidden="true">${L.front}</svg>`;
   }
   // Felt and card, like the machine parts (asked for by the user after M3): the inside and the back of the card rim
   // behind the companion, the felt bowl with its stitch and the front of the rim in front of it.
   return `<svg class="bowl-back" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="58" rx="45" ry="8" fill="${pl.dark}"/>` +
     `<ellipse cx="50" cy="58" rx="45" ry="8" fill="#000" fill-opacity=".3"/><path d="M5 58 A45 8 0 0 1 95 58" fill="none" stroke="#c49a5a" stroke-width="5"/></svg>` +
-    (pl.companion ? companionSVG(pl.companion) : "") +
+    (comp ? companionSVG(comp) : "") +
     `<svg class="bowl-front" viewBox="0 0 100 100" aria-hidden="true">${bowlFront(pl)}</svg>`;
 }
 // The front of the bowl (also the workshop's bowl tile): a felt bowl in the ⭐ player's colour on a card foot,
@@ -2534,22 +2534,26 @@ function bowlId() { const tk = deliveryTicket(); return tk ? tk.who : relay ? re
 function starTreat() { const tk = deliveryTicket(); return tk ? tk.treat : pantryItem("treat", PLAYERS[treatId()].treat); }
 // ---- Order tickets from The Riddle Café (stage S7, chosen by the user) ----
 // Each order served in the café (cafe.html) leaves a ticket: { id, who, companion, name, treat (a design) }. While one waits,
-// the next level or relay shows that treat, and that companion in their player's bowl; the win says "Delivered to the fox!"
+// the next level or relay shows that treat, and that companion in the bowl; the win says "Delivered to the fox!"
 // and the ticket is used up. Visual only: levels and the simulation don't change. The workshop never uses tickets.
-// A ticket waits until a player has that companion again.
 const CAFE_KEY = "contraption-workshop.cafe";
 function cafeTickets() {
   try { const c = JSON.parse(localStorage.getItem(CAFE_KEY)); return c && Array.isArray(c.tickets) ? c : null; } catch { return null; }
 }
+// Play-test feedback: café customers can be any companion, and orders are delivered in the order the customers came in,
+// so the oldest ticket always goes first, into the ⭐ player's bowl (relay: the last builder's), with that customer in it.
+const goodTicket = t => t && t.treat && typeof t.treat === "object" && COMPANIONS[t.companion];
 function deliveryTicket() {
   if (workshop) return null;
-  const c = cafeTickets(), ids = Object.keys(PLAYERS).slice(0, playerCount);
-  for (const t of c ? c.tickets : []) {
-    if (!t || !t.treat || typeof t.treat !== "object" || !COMPANIONS[t.companion]) continue;
-    const who = ids.find(id => PLAYERS[id].companion === t.companion);
-    if (who) return { id: t.id, who, companion: t.companion, name: String(t.name || "the treat").slice(0, 24), treat: t.treat };
-  }
-  return null;
+  const c = cafeTickets(), t = (c ? c.tickets : []).find(goodTicket);
+  if (!t) return null;
+  const who = relay ? relay.order[relay.order.length - 1] : Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1";
+  return { id: t.id, who, companion: t.companion, name: String(t.name || "the treat").slice(0, 24), treat: t.treat };
+}
+// The customers whose orders wait after this one, in order ("then the cat, then the robot").
+function ticketsAfter() {
+  const c = cafeTickets();
+  return (c ? c.tickets : []).filter(goodTicket).slice(1).map(t => COMPANIONS[t.companion].name.toLowerCase());
 }
 function useTicket(id) {
   const c = cafeTickets();
@@ -4061,7 +4065,9 @@ function loadLevel(i) {
 // An order from The Riddle Café is waiting: say whose it is.
 function orderLine() {
   const tk = deliveryTicket();
-  if (tk) say(`An order from The Riddle Café: ${tk.name}, for the ${COMPANIONS[tk.companion].name.toLowerCase()}. Roll it into the bowl!`);
+  const after = tk ? ticketsAfter() : [];
+  if (tk) say(`An order from The Riddle Café: ${tk.name}, for the ${COMPANIONS[tk.companion].name.toLowerCase()}. Roll it into the bowl!` +
+    (after.length ? ` Next in the queue: the ${after.join(", then the ")}.` : ""));
 }
 
 // ---- Relay (2–4 players, chosen by the user): each player builds their own section in turn, tests it as often

@@ -42,6 +42,13 @@
   .scene { display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding: 4px 12px 0; flex-wrap: wrap; min-height: 150px; }
   .queue { display: flex; gap: 2px; align-items: flex-end; align-self: flex-end; }
   .queue svg { width: 50px; height: 50px; display: block; }
+  /* Seated customers (the memory queue): a number for the order they came in, and a "?" for the order they gave. */
+  .seat { position: relative; margin: 0; }
+  .seat .num, .ticket .num { position: absolute; left: -2px; top: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--cocoa); color: #fff;
+                             font-size: 13px; display: grid; place-items: center; z-index: 1; }
+  .ticket { position: relative; }
+  .seat .q { position: absolute; right: -4px; top: -8px; background: #fff; border-radius: 10px; padding: 0 6px; font-weight: bold; color: var(--navy); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .clue.secret .big { font-size: 40px; line-height: 46px; height: 46px; }
   .cust svg { width: 124px; height: 124px; display: block; }
   .bubble { position: relative; background: #fff; border-radius: 16px; padding: 10px 14px; max-width: 460px; box-shadow: 0 3px 0 rgba(0,0,0,.15); margin-bottom: 40px; }
   .bubble::after { content: ""; position: absolute; left: -14px; bottom: 18px; border: 10px solid transparent; border-right: 16px solid #fff; border-left: 0; }
@@ -147,7 +154,9 @@
     <div class="case" id="case" role="group" aria-label="The display case: tap a treat to serve it"></div>
     <p class="msg" id="msg" aria-live="polite"></p>
     <div class="actions">
-      <button class="btn" id="skip">Another order</button>
+      <button class="btn go" id="next">Got it! Next customer ▶</button>
+      <button class="btn" id="peek">Peek 👀</button>
+      <button class="btn" id="skip">New customers</button>
       <a class="btn link" id="deliver" href="munchamajig.html" hidden></a>
     </div>
   </div>
@@ -175,9 +184,9 @@
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="all-title">
     <h2 id="all-title">Every order is served!</h2>
     <div class="tickets" id="all-tickets"></div>
-    <p>The whole café worked it out together. The order tickets are waiting at Munchamajig Deliveries, to roll each treat into its companion's bowl.</p>
+    <p>The whole café remembered every order! The tickets wait at Munchamajig Deliveries, in the order the customers came in: roll each treat to its customer, first come, first served.</p>
     <a class="btn go link" href="munchamajig.html">Deliver them ▶</a>
-    <button class="btn" id="all-go">More orders</button>
+    <button class="btn" id="all-go">New customers</button>
   </div>
 </div>
 <div class="overlay" id="players" hidden>
@@ -193,7 +202,7 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>Each player serves their own companion. Kid orders have one picture clue that only one treat fits. Grown-up orders have two or three clues, some with "not": each clue fits several treats, and only one treat fits them all. The display case shows the family's decorated treats from the Sprinkle Studio first, topped up with the café's own. Serving doesn't use a treat up. Each served order makes a ticket for Munchamajig Deliveries (up to 8 wait).</small></p>
+    <p style="text-align:left;margin:0"><small>A queue of customers (any of the six companions, at least 3) comes in one at a time with orders. Each sits down and their order is hidden, then the players serve them in the order they came in, taking turns from the ⭐ player. Kid orders have two picture clues (never a "not"); grown-up orders have two or three, some with "not". Each clue fits several treats, and only one treat fits them all. Peek shows an order again (kids after one wrong pick, grown-ups after two), and from the third wrong pick it stays showing. The display case shows the family's decorated treats from the Sprinkle Studio first, topped up with the café's own. Each served order makes a ticket for Munchamajig Deliveries (up to 8 wait), delivered in the order the customers came in.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
@@ -441,19 +450,15 @@ function cluesFor(feats) {
   return out;
 }
 const matching = (feats, clues) => feats.map((f, i) => clues.every(a => holds(f, a)) ? i : -1).filter(i => i >= 0);
-// Kids: one clue (never a "not") that only the wanted treat fits.
-function kidClues(feats, ti, r) {
-  const ok = cluesFor(feats).filter(a => !a.not && matching(feats, [a]).join() === String(ti));
-  return ok.length ? [pick(r, ok)] : null;
-}
-// Grown-ups: 3 (or else 2) clues. Each fits at least two treats, together they fit only the wanted one, and none is spare.
-// Preferred: clues about different things (shape, colour, pattern, stickers) with at least one "not".
-function grownClues(feats, ti, r) {
-  const cand = cluesFor(feats).filter(a => holds(feats[ti], a) && matching(feats, [a]).length >= 2);
+// Clue sets (play-test feedback made kid orders harder): every clue fits the wanted treat and at least one other, together
+// they fit only the wanted treat, and none is spare. Kids: exactly 2 clues, never a "not". Grown-ups: 3 (or else 2), and
+// preferably with at least one "not". Both prefer clues about different things (shape, colour, pattern, stickers).
+function clueSet(feats, ti, r, sizes, allowNot) {
+  const cand = cluesFor(feats).filter(a => (allowNot || !a.not) && holds(feats[ti], a) && matching(feats, [a]).length >= 2);
   const only = set => matching(feats, set).length === 1;
   const group = a => a.k === "bare" ? "sticker" : a.k;
-  const nice = set => new Set(set.map(group)).size === set.length && set.some(a => a.not);
-  for (const size of [3, 2]) {
+  const nice = set => new Set(set.map(group)).size === set.length && (!allowNot || set.some(a => a.not));
+  for (const size of sizes) {
     const found = [];
     const walk = (from, set) => {
       if (set.length === size) {
@@ -469,6 +474,8 @@ function grownClues(feats, ti, r) {
   }
   return null;
 }
+const kidClues = (feats, ti, r) => clueSet(feats, ti, r, [2], false);
+const grownClues = (feats, ti, r) => clueSet(feats, ti, r, [3, 2], true);
 
 // Seeded random numbers, so a round can be checked (and tested) without the page.
 function rngFrom(seed) {
@@ -501,24 +508,29 @@ function pantryTreats(p) {
   return p && Array.isArray(p.treats) ? p.treats.filter(t => t && !t.blank && typeof t.shape === "string")
     .map(t => ({ design: cleanDesign(t), name: String(t.name || "").trim().slice(0, 20) || "Our treat", id: String(t.id || "") })) : [];
 }
-// One order: a display case of 6 treats (the family's first, topped up by the café), which one is wanted, and the clues.
-// avoid: pantry ids already served this round, so the same treat isn't the answer twice running.
-function planOrder(pantry, grown, r, avoid = []) {
-  for (let attempt = 0; attempt < 120; attempt++) {
-    const nP = Math.max(0, Math.min(pantry.length, CASE_SIZE - Math.floor(attempt / 8)));
-    const fresh = pantry.filter(p => !avoid.includes(p.id)), used = pantry.filter(p => avoid.includes(p.id));
-    const items = shuffle(r, fresh).concat(shuffle(r, used)).slice(0, nP);
+// A queue of customers (play-test feedback: the memory queue, chosen by the user): one display case of 6 treats for them
+// all (the family's first, topped up by the café), and an order for each: a different wanted treat and its clues, with
+// grown[i] saying whether customer i is served by a grown-up. Returns { items, orders: [{ target, clues }] } or null.
+function planQueue(pantry, grown, r) {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const nP = Math.max(0, Math.min(pantry.length, CASE_SIZE - Math.floor(attempt / 10)));
+    const items = shuffle(r, pantry).slice(0, nP);
     while (items.length < CASE_SIZE) { const c = cafeTreat(r); if (!items.some(i => i.name === c.name)) items.push(c); }
-    const feats = items.map(i => feat(i.design)), idx = shuffle(r, items.map((_, i) => i));
-    // Mostly the family's own treat is the one wanted, but not always, so "it's never a café one" isn't a trick that works.
-    const mine = i => !items[i].cafe && !avoid.includes(items[i].id);
-    const targets = r() < 0.75 ? idx.filter(mine).concat(idx.filter(i => !mine(i))) : idx;
-    for (const ti of targets) {
-      const clues = grown ? grownClues(feats, ti, r) : kidClues(feats, ti, r);
-      if (!clues) continue;
-      const order = shuffle(r, items.map((_, i) => i));
-      return { items: order.map(i => items[i]), target: order.indexOf(ti), clues };
+    const feats = items.map(i => feat(i.design)), orders = [];
+    for (let n = 0; n < grown.length; n++) {
+      const idx = shuffle(r, items.map((_, i) => i)).filter(i => !orders.some(o => o.target === i));
+      // Mostly the family's own treat is the one wanted, but not always, so "it's never a café one" isn't a trick that works.
+      const mine = i => !items[i].cafe;
+      const targets = r() < 0.75 ? idx.filter(mine).concat(idx.filter(i => !mine(i))) : idx;
+      for (const ti of targets) {
+        const clues = grown[n] ? grownClues(feats, ti, r) : kidClues(feats, ti, r);
+        if (clues) { orders.push({ target: ti, clues }); break; }
+      }
+      if (orders.length <= n) break;   // nobody else fits this case: try another one
     }
+    if (orders.length !== grown.length) continue;
+    const order = shuffle(r, items.map((_, i) => i));
+    return { items: order.map(i => items[i]), orders: orders.map(o => ({ target: order.indexOf(o.target), clues: o.clues })) };
   }
   return null;
 }
@@ -555,30 +567,35 @@ function nudge(d, a) {
 }
 
 // Headless check (like the Bakery's checkOrders): lots of seeded orders for many pantries, at both levels.
-// Every order must have exactly one treat that fits all its clues; grown-up clues must each fit two or more and none be spare.
+// Every queue: a full case, a different wanted treat for each customer, and each order with exactly one treat that fits all
+// its clues. Every clue fits two or more treats and none is spare; kid orders have exactly 2 clues and no "not".
 function checkCafe() {
   const problems = [], r0 = rngFrom(7);
   const same = { design: { shape: "round", base: "#e07aa6", pattern: "plain", stickers: [] }, name: "Same", id: "s" };
   const pantries = [[], [same], Array.from({ length: 10 }, (_, i) => Object.assign({}, same, { id: "s" + i })),
     Array.from({ length: 3 }, (_, i) => Object.assign(cafeTreat(r0), { cafe: false, id: "a" + i })),
     Array.from({ length: 12 }, (_, i) => Object.assign(cafeTreat(r0), { cafe: false, id: "b" + i }))];
-  pantries.forEach((pantry, pn) => [false, true].forEach(grown => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const o = planOrder(pantry, grown, rngFrom(seed * 31 + pn), seed % 3 ? [] : ["a0", "b0"]);
-      const where = `pantry ${pn}, ${grown ? "grown-up" : "kid"}, seed ${seed}`;
-      if (!o) { problems.push(where + ": no order"); continue; }
-      const feats = o.items.map(i => feat(i.design));
-      if (o.items.length !== CASE_SIZE) problems.push(where + ": case has " + o.items.length);
-      if (matching(feats, o.clues).join() !== String(o.target)) problems.push(where + ": clues fit " + matching(feats, o.clues).length);
-      if (!grown && (o.clues.length !== 1 || o.clues[0].not)) problems.push(where + ": kid order needs one plain clue");
-      if (grown) {
-        if (o.clues.length < 2) problems.push(where + ": too few clues");
+  const levels = [[false, false, false], [true, true, true], [false, true, false], [true, false, true, false]];
+  pantries.forEach((pantry, pn) => levels.forEach((grown, ln) => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const q = planQueue(pantry, grown, rngFrom(seed * 31 + pn * 7 + ln));
+      const at = `pantry ${pn}, levels ${ln}, seed ${seed}`;
+      if (!q) { problems.push(at + ": no queue"); continue; }
+      const feats = q.items.map(i => feat(i.design));
+      if (q.items.length !== CASE_SIZE) problems.push(at + ": case has " + q.items.length);
+      if (q.orders.length !== grown.length) problems.push(at + ": " + q.orders.length + " orders");
+      if (new Set(q.orders.map(o => o.target)).size !== q.orders.length) problems.push(at + ": two customers want the same treat");
+      if (new Set(q.items.filter(i => i.cafe).map(i => i.name)).size !== q.items.filter(i => i.cafe).length) problems.push(at + ": two café treats share a name");
+      q.orders.forEach((o, n) => {
+        const where = `${at}, customer ${n + 1} (${grown[n] ? "grown-up" : "kid"})`;
+        if (matching(feats, o.clues).join() !== String(o.target)) problems.push(where + ": clues fit " + matching(feats, o.clues).length);
+        if (!grown[n] && (o.clues.length !== 2 || o.clues.some(a => a.not))) problems.push(where + ": kid order needs two plain clues");
+        if (grown[n] && o.clues.length < 2) problems.push(where + ": too few clues");
         if (o.clues.some(a => matching(feats, [a]).length < 2)) problems.push(where + ": a clue gives it away alone");
-        if (o.clues.some((_, n) => matching(feats, o.clues.filter((_, m) => m !== n)).length === 1)) problems.push(where + ": a spare clue");
-      }
-      if (o.clues.some(a => a.k === "colour" && feats.some(f => f.half.has(a.v) && f.colour !== a.v))) problems.push(where + ": colour clue on a half-coloured treat");
-      if (new Set(o.items.filter(i => i.cafe).map(i => i.name)).size !== o.items.filter(i => i.cafe).length) problems.push(where + ": two café treats share a name");
-      o.items.forEach((it, i) => { if (i !== o.target && !o.clues.some(a => !holds(feats[i], a))) problems.push(where + ": no nudge for " + i); });
+        if (o.clues.some((_, k) => matching(feats, o.clues.filter((_, m) => m !== k)).length === 1)) problems.push(where + ": a spare clue");
+        if (o.clues.some(a => a.k === "colour" && feats.some(f => f.half.has(a.v) && f.colour !== a.v))) problems.push(where + ": colour clue on a half-coloured treat");
+        q.items.forEach((it, i) => { if (i !== o.target && !o.clues.some(a => !holds(feats[i], a))) problems.push(where + ": no nudge for " + i); });
+      });
     }
   }));
   return problems;
@@ -623,89 +640,109 @@ function blip(kind) {
 }
 
 // ---- Saved state: { tickets: [{ id, who, companion, name, treat }], round } ----
+// Tickets are kept in the order the customers came in; Munchamajig Deliveries delivers the oldest first.
 const cafe = Object.assign({ tickets: [] }, read(CAFE_KEY) || {});
 if (!Array.isArray(cafe.tickets)) cafe.tickets = [];
 const saveCafe = () => write(CAFE_KEY, cafe);
-function addTicket(player, item) {
-  cafe.tickets.push({ id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), who: player.id, companion: player.companion,
+function addTicket(player, companion, item) {
+  cafe.tickets.push({ id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), who: player.id, companion,
                       name: item.name, treat: cleanDesign(item.design) });
   cafe.tickets = cafe.tickets.slice(-TICKETS_MAX);
   saveCafe();
 }
-function ticketHTML(t) {
+function ticketHTML(t, n) {
   const comp = COMPANION_NAMES[t.companion];
-  return `<div class="ticket"><svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(cleanDesign(t.treat || {}), false)}</svg>` +
+  return `<div class="ticket">${n ? `<b class="num">${n}</b>` : ""}<svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(cleanDesign(t.treat || {}), false)}</svg>` +
     (comp ? companionSVG(t.companion) : "") + `<div><b>Order for the ${comp || "companion"}</b><br>${esc(t.name || "A treat")} · to deliver</div></div>`;
 }
 
-// ---- The round: each player serves their own companion, starting with the ⭐ player. ----
-let players = [], round = null;   // round: { turns: [{ player, order }], at, misses, nope: [indices], served }
-const sig = () => players.map(p => p.id + (p.grown ? "g" : "k") + p.companion).join();
-const turn = () => round.turns[round.at];
+// ---- The round: a memory queue (play-test feedback, chosen by the user) ----
+// Customers (any of the six companions) come in one at a time and say their order, then sit down and the order is hidden.
+// Then the players serve them in the order they came in, taking turns from the ⭐ player: customer i is served by
+// players[i % players.length], and their order is a kid or grown-up one to match. One display case for the whole queue.
+// round: { items, customers: [{ companion, clues, target }], phase: "order" | "serve", at, misses, nope: [indices], served }
+// Peek shows the order again for a moment: kids from the first wrong pick, grown-ups from the second; from the third, the
+// order stays showing. Never a fail: the right treat is always there to tap.
+let players = [], round = null;
+const QUEUE_MIN = 3, PEEK_MS = 3000;
+const queueSize = () => Math.max(QUEUE_MIN, players.length);
+const sig = () => players.map(p => p.id + (p.grown ? "g" : "k")).join();
+const serverOf = i => players[i % players.length];
+const cust = () => round.customers[round.at];
+const nth = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
 const pantryNow = () => pantryTreats(read(PANTRY_KEY));
 const seed = () => (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+let peekUntil = 0, peekTimer = null;
 
 function newRound() {
-  const pantry = pantryNow(), r = rngFrom(seed()), avoid = [];
-  round = { turns: [], at: 0, served: 0 };
-  for (const p of players) {
-    const order = planOrder(pantry, p.grown, r, avoid);
-    if (order.items[order.target].id) avoid.push(order.items[order.target].id);
-    round.turns.push({ player: p, order });
-  }
-  startTurn();
+  const r = rngFrom(seed()), n = queueSize();
+  const q = planQueue(pantryNow(), Array.from({ length: n }, (_, i) => serverOf(i).grown), r);
+  const comps = shuffle(r, Object.keys(COMPANION_NAMES)).slice(0, n);
+  round = { items: q.items, customers: q.orders.map((o, i) => ({ companion: comps[i], clues: o.clues, target: o.target })), phase: "order", at: 0, misses: 0, nope: [], served: 0 };
+  render(); say(""); saveRound();
 }
-function startTurn() { round.misses = 0; round.nope = []; render(); say(""); saveRound(); }
 function saveRound() {
-  cafe.round = round && { who: sig(), orders: round.turns.map(t => t.order), at: round.at, misses: round.misses, nope: round.nope, served: round.served };
+  cafe.round = round && { v: 2, who: sig(), items: round.items, customers: round.customers, phase: round.phase, at: round.at, misses: round.misses, nope: round.nope, served: round.served };
   saveCafe();
 }
 // Carrying on where you left off: the round in progress is saved, and a reload with the same players picks it up.
+// An older save (one order per player, before the queue) doesn't fit, so a fresh round starts.
 function resumeRound() {
   const s = cafe.round;
-  if (!s || s.who !== sig() || !Array.isArray(s.orders) || s.orders.length !== players.length) return false;
-  if (!s.orders.every(o => o && Array.isArray(o.items) && o.items.length === CASE_SIZE && Array.isArray(o.clues) && o.clues.length &&
-      o.clues.every(a => a && ["shape", "colour", "pattern", "sticker", "bare"].includes(a.k)) && Number.isInteger(o.target))) return false;
-  const orders = s.orders.map(o => ({ items: o.items.map(i => ({ design: cleanDesign(i.design || {}), name: String(i.name || "").slice(0, 24), id: String(i.id || ""), cafe: !!i.cafe })),
-                                      target: o.target, clues: o.clues.map(a => ({ k: a.k, v: String(a.v), not: !!a.not })) }));
-  const feats = orders.map(o => o.items.map(i => feat(i.design)));
-  if (orders.some((o, n) => matching(feats[n], o.clues).join() !== String(o.target))) return false;
-  if (!(s.at >= 0 && s.at < orders.length)) return false;
-  round = { turns: players.map((p, i) => ({ player: p, order: orders[i] })), at: s.at, served: Math.max(0, Math.min(s.served | 0, s.at + 1)) };
-  if (round.served > round.at) {   // left on the "served" pop-up: go on to the next order, or a fresh round after the last
-    if (round.at >= orders.length - 1) return false;
-    round.at++; startTurn(); return true;
+  if (!s || s.v !== 2 || s.who !== sig() || !Array.isArray(s.items) || s.items.length !== CASE_SIZE || !Array.isArray(s.customers) || s.customers.length !== queueSize()) return false;
+  if (!s.customers.every(c => c && COMPANION_NAMES[c.companion] && Number.isInteger(c.target) && Array.isArray(c.clues) && c.clues.length &&
+      c.clues.every(a => a && ["shape", "colour", "pattern", "sticker", "bare"].includes(a.k)))) return false;
+  const items = s.items.map(i => ({ design: cleanDesign(i.design || {}), name: String(i.name || "").slice(0, 24), id: String(i.id || ""), cafe: !!i.cafe }));
+  const feats = items.map(i => feat(i.design));
+  const customers = s.customers.map(c => ({ companion: c.companion, target: c.target, clues: c.clues.map(a => ({ k: a.k, v: String(a.v), not: !!a.not })) }));
+  if (customers.some(c => matching(feats, c.clues).join() !== String(c.target))) return false;
+  if (!["order", "serve"].includes(s.phase) || !(s.at >= 0 && s.at < customers.length)) return false;
+  round = { items, customers, phase: s.phase, at: s.at, misses: Math.max(0, s.misses | 0), nope: [], served: Math.max(0, Math.min(s.served | 0, customers.length)) };
+  if (round.phase === "serve") {
+    if (round.served > round.at) {   // left on the "served" pop-up: go on to the next customer, or a fresh round after the last
+      if (round.at >= customers.length - 1) return false;
+      round.at++; round.misses = 0;
+    } else round.nope = Array.isArray(s.nope) ? s.nope.filter(i => Number.isInteger(i) && i >= 0 && i < CASE_SIZE && i !== cust().target) : [];
   }
-  round.misses = Math.max(0, s.misses | 0);
-  round.nope = Array.isArray(s.nope) ? s.nope.filter(i => Number.isInteger(i) && i >= 0 && i < CASE_SIZE && i !== orders[s.at].target) : [];
   render(); say(""); saveRound(); return true;
 }
 
+// Is this customer's order showing? Always while ordering; when serving, while peeking or from the third wrong pick.
+const orderShowing = () => round.phase === "order" || round.misses >= 3 || Date.now() < peekUntil;
+const peekFrom = () => serverOf(round.at).grown ? 2 : 1;
 function render() {
-  const t = turn(), o = t.order, p = t.player, comp = COMPANION_NAMES[p.companion];
-  $("turn").textContent = players.length > 1
-    ? `${p.star ? "⭐ " : ""}${p.name}'s turn: order ${round.at + 1} of ${round.turns.length}`
-    : `${p.name}, the ${comp} has an order`;
-  $("cust").innerHTML = companionSVG(p.companion, `The ${comp}, ordering`);
-  $("queue").innerHTML = round.turns.filter((x, i) => i > round.at).map(x => companionSVG(x.player.companion, `The ${COMPANION_NAMES[x.player.companion]}, waiting`)).join("");
-  $("say").textContent = p.grown ? "I'd like a treat that's…" : "I'd like…";
-  $("clues").innerHTML = o.clues.map(a => `<div class="clue">${clueArt(a)}<span>${esc(clueWord(a))}</span></div>`).join("");
-  $("bubble").setAttribute("aria-label", `The ${comp} says: I'd like a treat that's ${o.clues.map(clueWord).join(", ")}.`);
+  const c = cust(), p = serverOf(round.at), comp = COMPANION_NAMES[c.companion], ordering = round.phase === "order", n = round.customers.length;
+  $("turn").textContent = ordering
+    ? `Customer ${round.at + 1} of ${n} is ordering. Remember it!`
+    : (players.length > 1 ? `${p.star ? "⭐ " : ""}${p.name}'s turn: ` : `${p.name}, `) + `serve the ${comp}. They came in ${nth(round.at + 1)}.`;
+  $("cust").innerHTML = companionSVG(c.companion, ordering ? `The ${comp}, ordering` : `The ${comp}, waiting for their order`);
+  // The seats: customers who have ordered and sat down (while ordering), or who are still waiting (while serving), numbered.
+  const seated = round.customers.map((x, i) => ({ x, i })).filter(({ i }) => ordering ? i < round.at : i > round.at);
+  $("queue").innerHTML = seated.map(({ x, i }) => `<figure class="seat"><b class="num" aria-hidden="true">${i + 1}</b>${companionSVG(x.companion, `The ${COMPANION_NAMES[x.companion]}, ${nth(i + 1)} in the queue`)}<span class="q" aria-hidden="true">?</span></figure>`).join("");
+  const show = orderShowing(), grownOrder = p.grown;
+  $("say").textContent = ordering ? (grownOrder ? "I'd like a treat that's…" : "I'd like…") : show ? "Here's my order again:" : "Do you remember my order?";
+  $("clues").innerHTML = show ? c.clues.map(a => `<div class="clue">${clueArt(a)}<span>${esc(clueWord(a))}</span></div>`).join("")
+    : `<div class="clue secret" aria-hidden="true"><span class="big">?</span><span>remember</span></div>`;
+  $("bubble").setAttribute("aria-label", show ? `The ${comp} says: I'd like a treat that's ${c.clues.map(clueWord).join(", ")}.` : `The ${comp} asks: do you remember my order?`);
   const box = $("case"); box.textContent = "";
-  o.items.forEach((it, i) => {
+  round.items.forEach((it, i) => {
     const b = document.createElement("button");
     b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(it.design, false)}</svg><span></span>` + (it.cafe ? `<span class="tag">café</span>` : "");
     b.querySelector("span").textContent = it.name;
     b.setAttribute("aria-label", `${it.name}${it.cafe ? " (café)" : ""}: ${describe(it.design)}`);
-    if (round.nope.includes(i)) b.classList.add("nope");
+    if (!ordering && round.nope.includes(i)) b.classList.add("nope");
     b.onclick = () => serve(i);
     box.appendChild(b);
   });
+  $("next").hidden = !ordering;
+  $("next").textContent = round.at < n - 1 ? "Got it! Next customer ▶" : "Got it! Time to serve ▶";
+  $("peek").hidden = ordering || round.misses < peekFrom() || round.misses >= 3;
+  $("skip").hidden = ordering;
   deliverButton();
 }
 function deliverButton() {
   const n = cafe.tickets.length, d = $("deliver");
-  d.hidden = !n; d.textContent = `Deliver ${n} ${n === 1 ? "order" : "orders"} ▶`;
+  d.hidden = !n || round.phase === "order"; d.textContent = `Deliver ${n} ${n === 1 ? "order" : "orders"} ▶`;
 }
 function say(text) { $("msg").textContent = text; }
 function mood(cls) {
@@ -714,50 +751,58 @@ function mood(cls) {
   void c.offsetWidth; c.classList.add(cls);
 }
 
+// Ordering: the next customer comes in (the last one's order hidden), then serving starts with the first.
+$("next").onclick = () => {
+  if (round.at < round.customers.length - 1) { round.at++; say(""); }
+  else { round.phase = "serve"; round.at = 0; round.misses = 0; round.nope = []; say("Everyone's sitting down. Who came in first?"); }
+  render(); saveRound();
+  if (round.phase === "order") $("next").focus(); else $("case").querySelector("button").focus();
+};
+$("peek").onclick = () => {
+  peekUntil = Date.now() + PEEK_MS; render();
+  clearTimeout(peekTimer); peekTimer = setTimeout(() => { peekUntil = 0; render(); }, PEEK_MS);
+};
 function serve(i) {
-  const t = turn(), o = t.order, it = o.items[i];
-  if (i === o.target) return served(i);
+  if (round.phase === "order") { say("Listen to every order first. Then we'll serve them!"); return; }
+  const c = cust(), it = round.items[i];
+  if (i === c.target) return served(i);
   round.misses++; blip("hmm"); mood("hmm");
-  const f = feat(it.design), a = o.clues.find(a => !holds(f, a));
+  const f = feat(it.design), a = c.clues.find(a => !holds(f, a));
   if (!round.nope.includes(i)) round.nope.push(i);
   // More help after a few tries: fade the treats that don't fit the first clue (kids: from the third try; grown-ups: the
-  // first clue from the third try, the first two from the fifth). Never a fail: the right treat is always there to tap.
-  const help = t.player.grown ? (round.misses >= 5 ? 2 : round.misses >= 3 ? 1 : 0) : round.misses >= 3 ? 1 : 0;
-  if (help) o.items.forEach((x, n) => { if (n !== o.target && !round.nope.includes(n) && o.clues.slice(0, help).some(c => !holds(feat(x.design), c))) round.nope.push(n); });
+  // first clue from the third try, the first two from the fifth).
+  const help = serverOf(round.at).grown ? (round.misses >= 5 ? 2 : round.misses >= 3 ? 1 : 0) : round.misses >= 3 ? 1 : 0;
+  if (help) round.items.forEach((x, n) => { if (n !== c.target && !round.nope.includes(n) && c.clues.slice(0, help).some(k => !holds(feat(x.design), k))) round.nope.push(n); });
   render(); saveRound();
-  say(nudge(it.design, a) + (help && round.nope.length >= CASE_SIZE - 1 ? " Only one left!" : ""));
+  say(nudge(it.design, a) + (help && round.nope.length >= CASE_SIZE - 1 ? " Only one left!" : "") + (round.misses === peekFrom() ? " Tap Peek to see my order again." : ""));
 }
 function served(i) {
-  const t = turn(), it = t.order.items[i], comp = COMPANION_NAMES[t.player.companion];
-  addTicket(t.player, it); deliverButton();
-  round.served = round.at + 1; saveRound();
+  const c = cust(), p = serverOf(round.at), it = round.items[i], comp = COMPANION_NAMES[c.companion];
+  addTicket(p, c.companion, it); deliverButton();
+  round.served = round.at + 1; peekUntil = 0; saveRound();
   blip("ding"); mood("cheer");
   $("case").children[i].classList.add("yes");
-  const last = round.at === round.turns.length - 1;
+  const last = round.at === round.customers.length - 1;
   $("done-title").textContent = "Yum, thank you!";
-  $("served").innerHTML = companionSVG(t.player.companion) + `<svg class="plate" viewBox="0 0 100 100">${designSVG(it.design, false)}</svg>`;
-  $("done-text").textContent = `${it.name} is exactly what the ${comp} wanted. Well done, ${t.player.name}! The order ticket goes to Munchamajig Deliveries.`;
-  const nextP = !last && round.turns[round.at + 1].player;
-  $("done-go").textContent = players.length === 1 ? "Next order ▶" : last ? "All served ▶" : `Pass to ${nextP.name} ▶`;
+  $("served").innerHTML = companionSVG(c.companion) + `<svg class="plate" viewBox="0 0 100 100">${designSVG(it.design, false)}</svg>`;
+  $("done-text").textContent = `${it.name} is exactly what the ${comp} wanted. Well done, ${p.name}! The order ticket goes to Munchamajig Deliveries.`;
+  const nextP = !last && serverOf(round.at + 1);
+  $("done-go").textContent = last ? "All served ▶" : players.length === 1 || nextP === p ? "Next customer ▶" : `Pass to ${nextP.name} ▶`;
   say("");
   setTimeout(() => { $("done").hidden = false; $("done-go").focus(); }, calm() ? 0 : 700);
 }
 $("done-go").onclick = () => {
   $("done").hidden = true;
-  if (round.at < round.turns.length - 1) { round.at++; startTurn(); return; }
-  if (players.length === 1) { newRound(); return; }
+  if (round.at < round.customers.length - 1) { round.at++; round.misses = 0; round.nope = []; render(); say(""); saveRound(); return; }
   blip("win");
-  $("all-tickets").innerHTML = cafe.tickets.slice(-round.turns.length).map(ticketHTML).join("");
+  const n = round.customers.length, mine = cafe.tickets.slice(-n);
+  $("all-tickets").innerHTML = mine.map((t, k) => ticketHTML(t, k + 1)).join("");
   $("allserved").hidden = false; $("allserved").querySelector("a").focus();
   cafe.round = null; saveCafe();
 };
 $("all-go").onclick = () => { $("allserved").hidden = true; newRound(); };
-// Another order: a fresh order for the same player (and their companion).
-$("skip").onclick = () => {
-  const t = turn(), avoid = round.turns.map(x => x.order.items[x.order.target].id).filter(Boolean);
-  t.order = planOrder(pantryNow(), t.player.grown, rngFrom(seed()), avoid);
-  startTurn(); say("Here's a different order.");
-};
+// New customers: a fresh queue (the tickets already made stay).
+$("skip").onclick = () => { newRound(); say("Here come some new customers."); };
 
 // ---- Players pop-up (the same as the Bakery's): saves to the shared setup, keeping every other field. ----
 let draft = null;
@@ -804,9 +849,9 @@ $("start-players").onclick = openPlayers;
 
 function showStart() {
   players = loadPlayers();
-  $("start-text").textContent = (players.length > 1 ? "Take turns: each player serves their own companion." : "Your companion has a picky order.") +
-    " Read the clues, then tap the one treat in the display case that fits them all.";
-  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b> serves the ${COMPANION_NAMES[p.companion]}: ${p.grown ? "grown-up orders (two or three clues, some with \"not\")" : "kid orders (one picture clue)"}</li>`).join("");
+  $("start-text").textContent = `${queueSize()} customers come in one at a time with picky orders. Remember each one! Then serve them in the order they came in` +
+    (players.length > 1 ? ", taking turns." : ".") + " Each order fits just one treat in the display case.";
+  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (two or three clues, some with \"not\")" : "kid orders (two picture clues)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
 $("start-go").onclick = () => { $("start").hidden = true; newRound(); };
