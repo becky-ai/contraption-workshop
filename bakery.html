@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Whisk &amp; Co. Bakery</title>
-<meta name="description" content="A papercraft bakery where the family follows recipe cards together and bakes cakes, cookies and cupcakes by hand.">
+<meta name="description" content="A papercraft bakery where the family follows recipe cards together and bakes cakes, cookies, cupcakes, bread and pancakes by hand.">
 <meta name="theme-color" content="#f6d9b8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -175,6 +175,23 @@
   .batch { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 320px; }
   .batch:empty { display: none; }
   .batch svg { width: 34px; height: 34px; }
+  /* Stage B2: knead the dough, the rising bowl under a tea towel, and the pancake pan. */
+  .knead { width: min(100%, 320px); border: 0; background: transparent; padding: 0; border-radius: 16px; }
+  .knead svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .knead .ball { transform-box: fill-box; transform-origin: 50% 100%; }
+  .knead .ball.push { animation: push .3s ease-out; }
+  @keyframes push { 40% { transform: scale(1.12, .78); } }
+  .risebowl { width: min(100%, 260px); height: auto; display: block; }
+  .risebowl .dome { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .8s ease-out; }
+  .pan { position: relative; background: #3a3f4a; border: 5px solid #23262e; border-radius: 26px; padding: 12px; margin-right: 34px; }
+  .pan::after { content: ""; position: absolute; right: -40px; top: 50%; width: 38px; height: 16px; margin-top: -8px; background: var(--wood-edge); border-radius: 0 8px 8px 0; }
+  .pan .spots { display: grid; grid-template-columns: repeat(4, 62px); gap: 8px; }
+  .pan .spots button { width: 62px; height: 62px; border-radius: 50%; border: 0; background: #2c3038; padding: 2px; box-shadow: inset 0 3px 0 rgba(0,0,0,.35); }
+  .pan .spots button:disabled { cursor: default; }
+  .pan .spots button svg { width: 100%; height: 100%; display: block; }
+  .pan .spots button.flip svg { animation: flip .45s ease-in-out; }
+  @keyframes flip { 0% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-18px) scaleY(-1); } 100% { transform: none; } }
+  @media (max-width: 400px) { .pan .spots { grid-template-columns: repeat(4, 52px); } .pan .spots button { width: 52px; height: 52px; } .pan { margin-right: 30px; padding: 8px; } }
   .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   .companion .bod { transform-origin: 60px 110px; }
@@ -251,7 +268,7 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>Kid cards add up, follow simple rules ("double the eggs", "2 more than the eggs") and fix bowls a helper started, up to 20. Grown-up cards have long chains of rules in a jumbled order, and cards scaled by awkward amounts (one and a half, two thirds). After the bowl, each card is baked by hand: stir the batter, then the cake tin, cookie cutter or cupcake cases, then the oven dial, with a little number in each step (kid cards plain numbers, grown-up cards small rules like "2 each for 5 friends" or "20 less than 200"). Nothing can fail: extra stirs are fine and the oven never burns. Every bake comes out plain and goes into the Family Pantry (up to 8 waiting) to decorate in the Sprinkle Studio. Any order can be skipped and comes round again later.</small></p>
+    <p style="text-align:left;margin:0"><small>Kid cards add up, follow simple rules ("double the eggs", "2 more than the eggs") and fix bowls a helper started, up to 20. Grown-up cards have long chains of rules in a jumbled order, and cards scaled by awkward amounts (one and a half, two thirds). After the bowl, each card is baked by hand: stir the batter, then the cake tin, cookie cutter or cupcake cases, then the oven dial. Bread is kneaded (so many pushes), left to rise under a tea towel, then baked; pancakes are stirred, poured into the pan (so many pancakes) and flipped once the bubbles come. There's a little number in each step (kid cards plain numbers, grown-up cards small rules like "2 each for 5 friends" or "20 less than 200"). Nothing can fail: extra stirs and pushes are fine, and nothing ever burns. Every bake comes out plain and goes into the Family Pantry (up to 8 waiting) to decorate in the Sprinkle Studio. Any order can be skipped and comes round again later.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
@@ -283,16 +300,22 @@ const SHAPES = ["round", "star", "heart", "flower"];   // the Sprinkle Studio's 
 const KID_ORDERS = [
   { id: "kb1", name: "Star cupcakes", shape: "star", kind: "cupcakes", steps: { stir: 6, pieces: 6, temp: 180 }, lines: [{ ing: "cherry", add: [3, 4] }, { ing: "egg", n: 2 }] },
   { id: "kb2", name: "Custard heart cake", shape: "heart", kind: "cake", steps: { stir: 5, temp: 160 }, lines: [{ ing: "egg", n: 3 }, { ing: "sugar", more: [2, "egg"] }] },
+  { id: "kb15", name: "Farmhouse loaf", shape: "round", kind: "bread", steps: { knead: 8, temp: 200 }, lines: [{ ing: "flour", add: [6, 4] }, { ing: "butter", n: 2 }] },
   { id: "kb3", name: "Blueberry cake", shape: "round", kind: "cake", steps: { stir: 8, temp: 180 }, start: { blueberry: 4, egg: 3 }, lines: [{ ing: "blueberry", n: 9 }, { ing: "egg", n: 1 }] },
   { id: "kb4", name: "Flower shortbread", shape: "flower", kind: "cookies", steps: { stir: 5, pieces: 8, temp: 160 }, lines: [{ ing: "flour", add: [5, 5] }, { ing: "butter", fewer: [4, "flour"] }] },
+  { id: "kb18", name: "Blueberry pancakes", shape: "round", kind: "pancakes", steps: { stir: 5, pieces: 4 }, lines: [{ ing: "egg", n: 2 }, { ing: "blueberry", times: [2, "egg"] }, { ing: "flour", n: 3 }] },
   { id: "kb5", name: "Cherry star cookies", shape: "star", kind: "cookies", steps: { stir: 6, pieces: { add: [3, 3] }, temp: 180 }, lines: [{ ing: "cherry", n: 6 }, { ing: "sugar", times: [2, "cherry"] }] },
   { id: "kb6", name: "Berry cupcakes", shape: "round", kind: "cupcakes", steps: { stir: 7, pieces: 9, temp: 200 }, lines: [{ ing: "blueberry", add: [6, 7] }, { ing: "egg", n: 1 }] },
+  { id: "kb16", name: "Star bread", shape: "star", kind: "bread", steps: { knead: { add: [5, 5] }, temp: 180 }, lines: [{ ing: "flour", n: 8 }, { ing: "egg", fewer: [6, "flour"] }, { ing: "sugar", n: 1 }] },
   { id: "kb7", name: "Heart sponge cake", shape: "heart", kind: "cake", steps: { stir: 10, temp: 180 }, start: { egg: 6, flour: 2, butter: 1 }, lines: [{ ing: "egg", n: 4 }, { ing: "flour", times: [2, "egg"] }, { ing: "butter", n: 1 }] },
   { id: "kb8", name: "Flower muffins", shape: "flower", kind: "cupcakes", steps: { stir: { add: [5, 3] }, pieces: 12, temp: 200 }, lines: [{ ing: "egg", n: 2 }, { ing: "blueberry", more: [8, "egg"] }, { ing: "sugar", times: [2, "egg"] }] },
+  { id: "kb19", name: "Heart pancakes", shape: "heart", kind: "pancakes", steps: { stir: { add: [3, 4] }, pieces: 6 }, lines: [{ ing: "flour", add: [4, 3] }, { ing: "egg", n: 1 }, { ing: "sugar", n: 2 }] },
   { id: "kb9", name: "Sugar star cookies", shape: "star", kind: "cookies", steps: { stir: 4, pieces: 10, temp: 160 }, start: { sugar: 12, flour: 6 }, lines: [{ ing: "sugar", add: [5, 4] }, { ing: "flour", n: 6 }] },
   { id: "kb10", name: "Cherry pie", shape: "round", kind: "cake", steps: { stir: 6, temp: 200 }, lines: [{ ing: "cherry", add: [9, 6] }, { ing: "butter", fewer: [13, "cherry"] }] },
+  { id: "kb17", name: "Cherry bun loaf", shape: "heart", kind: "bread", steps: { knead: 6, temp: 180 }, start: { flour: 9, cherry: 2 }, lines: [{ ing: "flour", n: 7 }, { ing: "cherry", n: 5 }] },
   { id: "kb11", name: "Two-berry hearts", shape: "heart", kind: "cookies", steps: { stir: 8, pieces: 5, temp: 180 }, start: { cherry: 5 }, lines: [{ ing: "blueberry", n: 7 }, { ing: "cherry", more: [4, "blueberry"] }] },
   { id: "kb12", name: "Fudge cupcakes", shape: "flower", kind: "cupcakes", steps: { stir: 9, pieces: { add: [4, 4] }, temp: 180 }, lines: [{ ing: "sugar", add: [8, 6] }, { ing: "egg", n: 3 }, { ing: "butter", more: [2, "egg"] }] },
+  { id: "kb20", name: "Flower pancake stack", shape: "flower", kind: "pancakes", steps: { stir: 6, pieces: { add: [2, 3] } }, start: { egg: 4, cherry: 6 }, lines: [{ ing: "egg", n: 2 }, { ing: "cherry", n: 9 }, { ing: "flour", n: 4 }] },
   { id: "kb13", name: "Giant crumble", shape: "round", kind: "cake", steps: { stir: 12, temp: 200 }, start: { blueberry: 15, flour: 6, cherry: 2 }, lines: [{ ing: "blueberry", n: 20 }, { ing: "flour", n: 4 }] },
   { id: "kb14", name: "Party star cookies", shape: "star", kind: "cookies", steps: { stir: 6, pieces: 12, temp: 180 }, lines: [{ ing: "egg", n: 6 }, { ing: "sugar", times: [2, "egg"] }, { ing: "cherry", more: [6, "sugar"] }] },
 ];
@@ -300,16 +323,22 @@ const KID_ORDERS = [
 const GROWN_ORDERS = [
   { id: "gb1", name: "Upside-down cake", shape: "heart", kind: "cake", steps: { stir: { sum: ["egg", "sugar"] }, temp: { less: [20, 200] } }, lines: [{ ing: "butter", fewer: [3, "egg"] }, { ing: "cherry", sum: ["butter", "sugar"] }, { ing: "egg", times: [2, "sugar"] }, { ing: "sugar", n: 4 }] },
   { id: "gb2", name: "Tea cakes for six", shape: "round", kind: "cupcakes", steps: { stir: { as: "egg" }, pieces: { each: [2, 6, "guests"] }, temp: { more: [20, 160] } }, unit: "guests", makes: 4, need: 6, lines: [{ ing: "flour", n: 6 }, { ing: "egg", n: 4 }, { ing: "sugar", more: [2, "egg"] }] },
+  { id: "gb15", name: "Plaited loaf", shape: "star", kind: "bread", steps: { knead: { sum: ["egg", "butter"] }, temp: { less: [20, 220] } }, lines: [{ ing: "sugar", fewer: [2, "egg"] }, { ing: "egg", times: [2, "butter"] }, { ing: "flour", more: [5, "sugar"] }, { ing: "butter", n: 3 }] },
   { id: "gb3", name: "Berry flower cookies", shape: "flower", kind: "cookies", steps: { stir: 9, pieces: { as: "blueberry" }, temp: { half: 360 } }, lines: [{ ing: "blueberry", more: [4, "sugar"] }, { ing: "sugar", times: [2, "egg"] }, { ing: "flour", part: [2, "blueberry"] }, { ing: "egg", n: 3 }] },
   { id: "gb4", name: "Two-thirds tart", shape: "star", kind: "cake", steps: { stir: { sum: ["cherry", "flour"] }, temp: { less: [40, 200] } }, unit: "slices", makes: 6, need: 4, lines: [{ ing: "cherry", n: 9 }, { ing: "butter", n: 3 }, { ing: "flour", n: 6 }, { ing: "sugar", total: [10, "cherry"] }] },
+  { id: "gb18", name: "Pancakes for four", shape: "round", kind: "pancakes", steps: { stir: { as: "flour" }, pieces: { each: [2, 4, "of us"] } }, lines: [{ ing: "egg", part: [3, "flour"] }, { ing: "flour", more: [3, "sugar"] }, { ing: "sugar", n: 6 }, { ing: "blueberry", sum: ["egg", "sugar"] }] },
   { id: "gb5", name: "Crumble for a crowd", shape: "round", kind: "cake", steps: { stir: { twice: "butter" }, temp: { more: [40, 160] } }, unit: "bowls", makes: 4, need: 10, lines: [{ ing: "flour", n: 6 }, { ing: "butter", n: 2 }, { ing: "blueberry", n: 8 }] },
   { id: "gb6", name: "Chain buns", shape: "star", kind: "cupcakes", steps: { stir: { sum: ["flour", "sugar"] }, pieces: { each: [3, 3, "of us", 1] }, temp: 180 }, lines: [{ ing: "flour", times: [3, "butter"] }, { ing: "egg", fewer: [5, "flour"] }, { ing: "butter", part: [2, "sugar"] }, { ing: "sugar", n: 4 }, { ing: "cherry", sum: ["egg", "butter"] }] },
+  { id: "gb16", name: "Loaf for a crowd", shape: "round", kind: "bread", steps: { knead: { as: "egg" }, temp: { half: 400 } }, unit: "slices", makes: 8, need: 12, lines: [{ ing: "flour", n: 8 }, { ing: "egg", n: 4 }, { ing: "butter", n: 2 }] },
   { id: "gb7", name: "Three-quarter cake", shape: "heart", kind: "cake", steps: { stir: { as: "flour" }, temp: { half: 400 } }, unit: "slices", makes: 8, need: 6, lines: [{ ing: "egg", n: 4 }, { ing: "flour", n: 12 }, { ing: "sugar", n: 8 }, { ing: "cherry", more: [5, "egg"] }] },
   { id: "gb8", name: "Big berry pie", shape: "round", kind: "cake", steps: { stir: { sum: ["egg", "butter"] }, temp: { less: [20, 220] } }, lines: [{ ing: "cherry", total: [17, "blueberry"] }, { ing: "blueberry", times: [3, "egg"] }, { ing: "egg", fewer: [1, "butter"] }, { ing: "butter", n: 5 }] },
+  { id: "gb19", name: "Two-thirds pancakes", shape: "flower", kind: "pancakes", steps: { stir: { sum: ["egg", "flour"] }, pieces: { each: [1, 5, "friends", 1] } }, unit: "plates", makes: 3, need: 2, lines: [{ ing: "flour", n: 9 }, { ing: "egg", n: 3 }, { ing: "cherry", n: 6 }, { ing: "sugar", fewer: [2, "cherry"] }] },
   { id: "gb9", name: "Party cupcakes", shape: "flower", kind: "cupcakes", steps: { stir: { as: "egg" }, pieces: { each: [2, 5, "friends", 1] }, temp: 180 }, unit: "guests", makes: 2, need: 5, lines: [{ ing: "egg", n: 2 }, { ing: "sugar", n: 4 }, { ing: "blueberry", n: 6 }, { ing: "flour", fewer: [3, "sugar"] }] },
   { id: "gb10", name: "Midnight muffins", shape: "round", kind: "cupcakes", steps: { stir: { twice: "egg" }, pieces: { sum: ["flour", "sugar"] }, temp: { more: [20, 160] } }, lines: [{ ing: "sugar", part: [3, "flour"] }, { ing: "flour", more: [4, "cherry"] }, { ing: "egg", sum: ["sugar", "butter"] }, { ing: "cherry", n: 5 }, { ing: "butter", fewer: [2, "sugar"] }] },
+  { id: "gb17", name: "Heart tea loaf", shape: "heart", kind: "bread", steps: { knead: { twice: "egg" }, temp: { more: [20, 160] } }, lines: [{ ing: "cherry", total: [15, "flour"] }, { ing: "flour", more: [4, "egg"] }, { ing: "egg", part: [2, "sugar"] }, { ing: "sugar", n: 6 }, { ing: "butter", fewer: [1, "egg"] }] },
   { id: "gb11", name: "Half-again biscuits", shape: "star", kind: "cookies", steps: { stir: { sum: ["butter", "egg"] }, pieces: { as: "flour" }, temp: { less: [40, 200] } }, unit: "buns", makes: 6, need: 9, lines: [{ ing: "butter", n: 2 }, { ing: "flour", n: 8 }, { ing: "egg", n: 4 }, { ing: "sugar", part: [2, "flour"] }] },
   { id: "gb12", name: "Fancy flan", shape: "heart", kind: "cake", steps: { stir: { twice: "egg" }, temp: { half: 360 } }, lines: [{ ing: "egg", part: [4, "blueberry"] }, { ing: "blueberry", times: [2, "cherry"] }, { ing: "cherry", more: [2, "butter"] }, { ing: "butter", n: 6 }, { ing: "sugar", total: [20, "blueberry"] }] },
+  { id: "gb20", name: "Star pancake breakfast", shape: "star", kind: "pancakes", steps: { stir: { twice: "egg" }, pieces: { as: "butter" } }, lines: [{ ing: "blueberry", times: [3, "butter"] }, { ing: "butter", fewer: [2, "sugar"] }, { ing: "sugar", more: [3, "egg"] }, { ing: "egg", n: 4 }] },
   { id: "gb13", name: "Cake for three", shape: "flower", kind: "cake", steps: { stir: { as: "cherry" }, temp: { more: [40, 140] } }, unit: "slices", makes: 4, need: 3, lines: [{ ing: "flour", n: 8 }, { ing: "egg", n: 4 }, { ing: "cherry", n: 12 }, { ing: "butter", fewer: [1, "egg"] }] },
   { id: "gb14", name: "Long-way biscuits", shape: "round", kind: "cookies", steps: { stir: { as: "flour" }, pieces: { each: [3, 4, "of us"] }, temp: { less: [20, 180] } }, lines: [{ ing: "flour", sum: ["butter", "egg"] }, { ing: "butter", times: [2, "egg"] }, { ing: "sugar", fewer: [3, "flour"] }, { ing: "egg", part: [2, "cherry"] }, { ing: "cherry", n: 6 }] },
 ];
@@ -404,12 +433,23 @@ function blankTreat(order) {
 // Each is a plain number or a small rule: add [a, b] ("4, then 4 more"), each [k, people, word, spare] ("2 each for 5
 // friends, and 1 spare"), as ing ("one for every egg"), sum [ingA, ingB], twice ing, less [d, from], more [d, from], half x.
 // Kid cards use only plain numbers and add. Nothing can fail: stirring more than needed is fine, and the oven never burns.
+// Stage B2 adds Bread (knead the dough N pushes, leave it to rise under a tea towel, then the oven) and Pancakes (no oven:
+// stir, pour N pancakes into the pan, wait for bubbles, then flip each one). stepsFor(order) lists a card's steps.
 const KINDS = {
-  cake:     { noun: "cake", shapeStep: "Tin", icon: "🎂" },
-  cookies:  { noun: "cookies", shapeStep: "Cut", icon: "🍪" },
-  cupcakes: { noun: "cupcakes", shapeStep: "Cases", icon: "🧁" },
+  cake:     { noun: "cake", icon: "🎂", steps: ["stir", "shape", "oven"] },
+  cookies:  { noun: "cookies", icon: "🍪", steps: ["stir", "shape", "oven"] },
+  cupcakes: { noun: "cupcakes", icon: "🧁", steps: ["stir", "shape", "oven"] },
+  bread:    { noun: "bread", icon: "🍞", steps: ["knead", "rise", "oven"] },
+  pancakes: { noun: "pancakes", icon: "🥞", steps: ["stir", "pour", "flip"] },
 };
-const STEPS = ["measure", "stir", "shape", "oven"];
+const stepsFor = order => ["measure"].concat(KINDS[order.kind] ? KINDS[order.kind].steps : KINDS.cake.steps);
+// The number each step uses (rise and flip have none: you wait for the dough, and for the bubbles).
+const STEP_KEY = { stir: "stir", knead: "knead", shape: "pieces", pour: "pieces", oven: "temp" };
+// The little numbers a card's kind needs.
+function specKeys(kind) {
+  return { cake: ["stir", "temp"], bread: ["knead", "temp"], pancakes: ["stir", "pieces"] }[kind] || ["stir", "pieces", "temp"];
+}
+const PAN_SPOTS = 8;   // the griddle holds 8 pancakes
 const TEMPS = [140, 160, 180, 200, 220];
 const SHAPE_PLURAL = { round: "rounds", star: "stars", heart: "hearts", flower: "flowers" };
 function stepTarget(order, key) {
@@ -428,10 +468,11 @@ function stepTarget(order, key) {
 }
 // What a step's number means, in words: "8 times", "3 each for 4 of us", "20 less than 200".
 function specWords(order, key) {
-  const sp = order.steps[key], one = k => INGREDIENTS[k].one, unit = key !== "pieces" ? "" : order.kind === "cookies" ? " " + SHAPE_PLURAL[order.shape] : " cases";
-  if (typeof sp === "number") return key === "stir" ? `${sp} times` : `${sp}${unit}`;
-  if (sp.add) return key === "stir" ? `${sp.add[0]} times, then ${sp.add[1]} more` : `${sp.add[0]}${unit}, then ${sp.add[1]} more`;
-  if (sp.each) return `${sp.each[0]}${unit} each for ${sp.each[1]} ${sp.each[2] || "of us"}${sp.each[3] ? `, and ${sp.each[3]} spare` : ""}`;
+  const sp = order.steps[key], one = k => INGREDIENTS[k].one, times = key === "stir" || key === "knead";
+  const unit = key !== "pieces" ? "" : order.kind === "cookies" ? " " + SHAPE_PLURAL[order.shape] : order.kind === "pancakes" ? ` ${order.shape} pancakes` : " cases";
+  if (typeof sp === "number") return times ? `${sp} times` : `${sp}${unit}`;
+  if (sp.add) return times ? `${sp.add[0]} times, then ${sp.add[1]} more` : `${sp.add[0]}${unit}, then ${sp.add[1]} more`;
+  if (sp.each) return `${sp.each[0]}${sp.each[0] === 1 ? unit.replace(/s$/, "") : unit} each for ${sp.each[1]} ${sp.each[2] || "of us"}${sp.each[3] ? `, and ${sp.each[3]} spare` : ""}`;
   if (sp.as) return `once for every ${one(sp.as)}`;
   if (sp.sum) return `once for every ${one(sp.sum[0])} and ${one(sp.sum[1])}`;
   if (sp.twice) return `twice for every ${one(sp.twice)}`;
@@ -443,7 +484,11 @@ function specWords(order, key) {
 // The card's line for each step after measuring.
 function stepText(order, step) {
   if (step === "stir") return `Stir ${specWords(order, "stir")}`;
+  if (step === "knead") return `Knead it ${specWords(order, "knead")}`;
+  if (step === "rise") return "Leave it to rise under a tea towel";
+  if (step === "flip") return "Wait for bubbles, then flip";
   if (step === "oven") return `Oven: ${specWords(order, "temp")}`.replace(/^Oven: (\d+)$/, "Oven to $1");
+  if (step === "pour") return `Pour ${specWords(order, "pieces")}`.replace(/^Pour once/, `Pour one ${order.shape} pancake`).replace(/^Pour twice/, `Pour two ${order.shape} pancakes`);
   if (order.kind === "cake") return `Bake it in the ${order.shape} tin`;
   if (order.kind === "cookies") return `Cut ${specWords(order, "pieces")}`.replace(/^Cut once/, `Cut one ${order.shape}`).replace(/^Cut twice/, `Cut two ${SHAPE_PLURAL[order.shape]}`);
   return `Fill ${specWords(order, "pieces")}`.replace(/^Fill once/, "Fill one case").replace(/^Fill twice/, "Fill two cases");
@@ -462,10 +507,14 @@ function explainStep(order, key) {
   if (sp.half) return `Half of ${sp.half} is ${v}.`;
   return "";
 }
-// Checks one step. stir: the number of stirs (more is fine). shape: cake { tin }, cookies { cookies: [shape] },
-// cupcakes { cases: n }. oven: the dial. Returns { ok, under, over, wrong }.
+// Checks one step. stir / knead: the number of stirs or pushes (more is fine). shape: cake { tin }, cookies { cookies: [shape] },
+// cupcakes { cases: n }. pour: the number of pancakes in the pan. rise: { stage } (ready once risen, stage 2).
+// flip: { flipped: [bool] } (ready when every pancake is flipped). oven: the dial. Returns { ok, under, over, wrong }.
 function checkStep(order, step, value) {
-  if (step === "stir") { const t = stepTarget(order, "stir"); return { ok: value >= t, under: value < t }; }
+  if (step === "stir" || step === "knead") { const t = stepTarget(order, step); return { ok: value >= t, under: value < t }; }
+  if (step === "pour") { const t = stepTarget(order, "pieces"); return { ok: value === t, under: value < t, over: value > t }; }
+  if (step === "rise") return { ok: value.stage >= 2, under: value.stage < 2 };
+  if (step === "flip") { const left = value.flipped.filter(f => !f).length; return { ok: value.flipped.length > 0 && !left, under: left > 0 }; }
   if (step === "oven") { const t = stepTarget(order, "temp"); return { ok: value === t, under: value < t, over: value > t }; }
   if (order.kind === "cake") return { ok: value.tin === order.shape, wrong: !!value.tin && value.tin !== order.shape };
   const t = stepTarget(order, "pieces");
@@ -513,23 +562,37 @@ function checkOrders() {
     // Baking steps: a kind, whole little numbers in range, kid rules only on kid cards, the right answer passes and a near miss doesn't.
     if (!KINDS[o.kind]) problems.push(`${name}: needs a kind (${Object.keys(KINDS).join(", ")})`);
     else {
-      const keys = ["stir", "temp"].concat(o.kind === "cake" ? [] : ["pieces"]);
+      const keys = specKeys(o.kind), steps = stepsFor(o).slice(1);
+      for (const k of Object.keys(o.steps || {})) if (!keys.includes(k)) problems.push(`${name}: ${o.kind} has no ${k} step`);
       for (const k of keys) {
         const v = stepTarget(o, k), sp = o.steps && o.steps[k];
         if (v === undefined) { problems.push(`${name}: the ${k} step can't be worked out`); continue; }
-        if (k === "stir" && !(Number.isInteger(v) && v >= 3 && v <= 12)) problems.push(`${name}: stir comes to ${v} (needs 3–12)`);
-        if (k === "pieces" && !(Number.isInteger(v) && v >= 1 && v <= 12)) problems.push(`${name}: pieces come to ${v} (needs 1–12)`);
+        if ((k === "stir" || k === "knead") && !(Number.isInteger(v) && v >= 3 && v <= 12)) problems.push(`${name}: ${k} comes to ${v} (needs 3–12)`);
+        const most = o.kind === "pancakes" ? PAN_SPOTS : 12;
+        if (k === "pieces" && !(Number.isInteger(v) && v >= 1 && v <= most)) problems.push(`${name}: pieces come to ${v} (needs 1–${most})`);
         if (k === "temp" && !TEMPS.includes(v)) problems.push(`${name}: the oven comes to ${v} (needs one of ${TEMPS.join(", ")})`);
         if (level === "kid" && typeof sp === "object" && !sp.add) problems.push(`${name}: kid steps are plain numbers or add up`);
-        if (!stepText(o, k === "temp" ? "oven" : k === "pieces" ? "shape" : k) || !explainStep(o, k)) problems.push(`${name}: the ${k} step has no words`);
+        const step = steps.find(st => STEP_KEY[st] === k);
+        if (!step || !stepText(o, step) || !explainStep(o, k)) problems.push(`${name}: the ${k} step has no words`);
       }
+      for (const st of steps) if (!stepText(o, st)) problems.push(`${name}: the ${st} step has no words`);
       if (level === "grown" && !keys.some(k => typeof o.steps[k] === "object")) problems.push(`${name}: grown-up cards need a step with a rule`);
-      if (checkStep(o, "stir", stepTarget(o, "stir") - 1).ok || !checkStep(o, "stir", stepTarget(o, "stir")).ok) problems.push(`${name}: the stir check is wrong`);
+      for (const k of ["stir", "knead"]) if (keys.includes(k) && (checkStep(o, k, stepTarget(o, k) - 1).ok || !checkStep(o, k, stepTarget(o, k)).ok)) problems.push(`${name}: the ${k} check is wrong`);
       const temp = stepTarget(o, "temp");
-      if (!checkStep(o, "oven", temp).ok || checkStep(o, "oven", temp + 20).ok || checkStep(o, "oven", temp - 20).ok) problems.push(`${name}: the oven check is wrong`);
+      if (keys.includes("temp") && (!checkStep(o, "oven", temp).ok || checkStep(o, "oven", temp + 20).ok || checkStep(o, "oven", temp - 20).ok)) problems.push(`${name}: the oven check is wrong`);
+      if (o.kind === "pancakes" && keys.includes("temp")) problems.push(`${name}: pancakes don't go in the oven`);
+      if (steps.includes("rise") && (checkStep(o, "rise", { stage: 1 }).ok || !checkStep(o, "rise", { stage: 2 }).ok)) problems.push(`${name}: the rise check is wrong`);
+      if (steps.includes("flip")) {
+        const t = stepTarget(o, "pieces");
+        if (!checkStep(o, "flip", { flipped: Array(t).fill(true) }).ok || checkStep(o, "flip", { flipped: Array(t - 1).fill(true).concat(false) }).ok) problems.push(`${name}: the flip check is wrong`);
+      }
       const other = SHAPES.find(x => x !== o.shape);
       if (o.kind === "cake" && (!checkStep(o, "shape", { tin: o.shape }).ok || checkStep(o, "shape", { tin: other }).ok)) problems.push(`${name}: the tin check is wrong`);
-      if (o.kind !== "cake") {
+      if (o.kind === "pancakes") {
+        const t = stepTarget(o, "pieces");
+        if (!checkStep(o, "pour", t).ok || checkStep(o, "pour", t - 1).ok || checkStep(o, "pour", t + 1).ok) problems.push(`${name}: the pour check is wrong`);
+      }
+      if (o.kind === "cookies" || o.kind === "cupcakes") {
         const t = stepTarget(o, "pieces"), val = n => o.kind === "cookies" ? { cookies: Array(n).fill(o.shape) } : { cases: n };
         if (!checkStep(o, "shape", val(t)).ok || checkStep(o, "shape", val(t - 1)).ok || checkStep(o, "shape", val(t + 1)).ok) problems.push(`${name}: the pieces check is wrong`);
         if (o.kind === "cookies" && checkStep(o, "shape", { cookies: Array(t - 1).fill(o.shape).concat(other) }).ok) problems.push(`${name}: a wrong cutter passes`);
@@ -832,7 +895,7 @@ function newRound() {
 }
 // The bowl starts empty, or as a helper left it (order.start).
 function startBowl() { round.bowl = Object.assign({}, turn().order.start || {}); }
-function startTurn() { stopOven(); startBowl(); round.step = "measure"; round.st = null; round.misses = 0; render(); say(""); saveRound(); }
+function startTurn() { stopTimer(); startBowl(); round.step = "measure"; round.st = null; round.misses = 0; render(); say(""); saveRound(); }
 // Carrying on where you left off (one place for players, chosen by the user): the round in progress is saved, and a
 // reload with the same players (same order and Kid/Grown-up) picks it up again, bowl and all.
 function saveRound() {
@@ -856,10 +919,10 @@ function resumeRound() {
     round.at++; startTurn(); return true;
   }
   for (const k of Object.keys(INGREDIENTS)) if (s.bowl && s.bowl[k] > 0) round.bowl[k] = Math.min(40, s.bowl[k] | 0);
-  round.step = STEPS.includes(s.step) ? s.step : "measure";
+  round.step = stepsFor(turn().order).includes(s.step) ? s.step : "measure";
   round.st = restoreState(round.step, turn().order, s.st);
   render(); say(""); saveRound();
-  if (round.step === "oven" && round.st.stage >= 0 && round.st.stage < 2) startOven();
+  startTimer();   // a bake still in the oven, dough still rising or pancakes still waiting for bubbles carries on
   return true;
 }
 const turn = () => round.turns[round.at];
@@ -888,6 +951,15 @@ const OVEN_SVG = `<svg class="stove" viewBox="0 0 220 160" aria-hidden="true">
     <rect x="58" y="55" width="104" height="8" rx="4" fill="#8a5a35"/>
     ${feltG(`<path d="M124 58 h22 l3 40 h-28z" fill="#c62b3c"/>`)}<path d="M122.4 70 h25.2 M121.8 86 h26.4" stroke="#fff" stroke-width="3"/>
   </g>
+</svg>`;
+// Pancakes don't go in the oven: on their pop-up the treat jumps out of a frying pan on the hob instead.
+const PAN_SVG = `<svg class="stove" viewBox="0 0 220 160" aria-hidden="true">
+  <ellipse cx="110" cy="154" rx="96" ry="6" fill="#2a1d16" opacity=".18"/>
+  ${feltG(`<rect x="10" y="112" width="200" height="40" rx="12" fill="#f2dba4"/>`)}<rect x="10" y="112" width="200" height="40" rx="12" fill="none" stroke="#b98d4e" stroke-width="3"/>
+  <circle cx="40" cy="132" r="8" fill="#8a5a35"/><circle cx="180" cy="132" r="8" fill="#8a5a35"/>
+  <ellipse cx="96" cy="112" rx="58" ry="8" fill="#f0a92c" opacity=".55"/>
+  <rect x="146" y="92" width="70" height="12" rx="6" fill="#6b4426" transform="rotate(-8 146 98)"/>
+  ${feltG(`<ellipse cx="96" cy="100" rx="66" ry="16" fill="#3a3f4a"/>`)}<ellipse cx="96" cy="96" rx="56" ry="11" fill="#5f6673"/>
 </svg>`;
 function treatSVG(order) { return `<svg class="baked" viewBox="0 0 100 100" aria-hidden="true">${designSVG(blankTreat(order), false)}</svg>`; }
 // Blanks go into the Family Pantry. At most BLANKS_WAITING undecorated ones wait (the oldest is replaced); decorated
@@ -935,9 +1007,9 @@ function render() {
       : l.add ? `<span class="rule">${ruleText(l)}</span>`
       : `<span>${word.many[0].toUpperCase() + word.many.slice(1)}: <span class="rule">${ruleText(l)}</span></span>`) + `<span class="tick" aria-label="matches">✓</span></li>`;
   }
-  const at = STEPS.indexOf(round.step);
-  h += `</ul><ol class="method" aria-label="Then">` + STEPS.slice(1).map((s, i) =>
-    `<li class="${i + 1 < at ? "done" : i + 1 === at ? "now" : ""}"><span class="mi" aria-hidden="true">${s === "stir" ? "🥄" : s === "oven" ? "🔥" : KINDS[o.kind].icon}</span>` +
+  const steps = stepsFor(o), at = steps.indexOf(round.step);
+  h += `</ul><ol class="method" aria-label="Then">` + steps.slice(1).map((s, i) =>
+    `<li class="${i + 1 < at ? "done" : i + 1 === at ? "now" : ""}"><span class="mi" aria-hidden="true">${STEP_ICONS[s] || KINDS[o.kind].icon}</span>` +
     `<span>${esc(stepText(o, s))}</span><span class="tick" aria-label="done">✓</span></li>`).join("") + "</ol>";
   card.innerHTML = h;
   if (at > 0) card.querySelectorAll("li[data-ing]").forEach(li => li.classList.add("ok"));
@@ -995,7 +1067,7 @@ function say(text) { $("msg").textContent = text; }
 
 function bake() {
   const t = turn(), res = checkBowl(t.order, round.bowl);
-  if (res.ok) { goStep("stir"); return say("That's everything! Now stir it all together."); }
+  if (res.ok) { const next = stepsFor(t.order)[1]; goStep(next); return say(next === "knead" ? "That's everything! Now knead it into a dough." : "That's everything! Now stir it all together."); }
   round.misses++; blip("hmm"); saveRound();
   if (!Object.values(round.bowl).some(n => n > 0)) return say("The bowl's empty! Tap the ingredients on the shelf to put them in.");
   if (res.extra.length) { const k = res.extra[0]; renderBowl(); return say(`Oops, ${INGREDIENTS[k].many} aren't on this card. Tap − to take them out.`); }
@@ -1016,11 +1088,13 @@ function baked() {
   round.made.push(t); saveRound();
   blip("ding");
   const last = round.at === round.turns.length - 1;
-  $("done-title").textContent = `${t.order.name}, baked!`;
-  $("oven").innerHTML = OVEN_SVG + treatSVG(t.order) + "<i class=steam></i>".repeat(3);
-  const many = t.order.kind !== "cake" && stepTarget(t.order, "pieces"), base = blankTreat(t.order).base;
-  $("done-batch").innerHTML = many ? Array.from({ length: many }, () => t.order.kind === "cookies" ? cookieSVG(t.order.shape, base) : cupcakeSVG(base)).join("") : "";
-  $("done-text").textContent = `Well done, ${t.player.name}! ` + (many ? `${many} ${t.order.kind === "cookies" ? t.order.shape + " cookies" : "cupcakes"} on the cooling rack. ` : "") +
+  const o = t.order, pan = o.kind === "pancakes";
+  $("done-title").textContent = `${o.name}, ${pan ? "cooked" : "baked"}!`;
+  $("oven").innerHTML = (pan ? PAN_SVG : OVEN_SVG) + treatSVG(o) + "<i class=steam></i>".repeat(3);
+  const many = (o.kind === "cookies" || o.kind === "cupcakes" || pan) && stepTarget(o, "pieces"), base = blankTreat(o).base;
+  $("done-batch").innerHTML = many ? Array.from({ length: many }, () => o.kind === "cookies" ? cookieSVG(o.shape, base) : pan ? pancakeSVG(o.shape, PANCAKE_GOLD) : cupcakeSVG(base)).join("") : "";
+  $("done-text").textContent = `Well done, ${t.player.name}! ` +
+    (many ? `${many} ${o.kind === "cookies" ? o.shape + " cookies" : pan ? o.shape + (many === 1 ? " pancake" : " pancakes") : "cupcakes"} ${pan ? "on the plate" : "on the cooling rack"}. ` : "") +
     (saved ? (many ? "One goes" : "It goes") + " on the shelf, plain and ready to decorate in the Sprinkle Studio." : `The pantry is full, so ${many ? "none went" : "this one wasn't saved"}. Delete one in the Sprinkle Studio to make room.`);
   $("done-studio").hidden = players.length > 1;
   const nextP = !last && round.turns[round.at + 1].player;
@@ -1039,20 +1113,36 @@ $("done-go").onclick = () => {
 };
 $("del-go").onclick = () => { $("delivered").hidden = true; newRound(); };
 // ---- Baking by hand (Stage B1): stir, then the tin, cutter or cases, then mind the oven ----
-// round.step is "measure", "stir", "shape" or "oven"; round.st holds the step's state (saved, so a reload carries on).
-let ovenTimer = null;
-function stopOven() { clearInterval(ovenTimer); ovenTimer = null; }
-function freshState(step, order) {
-  if (step === "stir") return { n: 0 };
+// Stage B2: bread is knead, rise, oven; pancakes are stir, pour, flip (stepsFor).
+// round.step is one of the card's steps; round.st holds the step's state (saved, so a reload carries on).
+const STEP_ICONS = { stir: "🥄", knead: "👐", rise: "⏳", flip: "🍳", oven: "🔥" };
+let stepTimer = null;
+function stopTimer() { clearInterval(stepTimer); stepTimer = null; }
+// The pancakes in the pan: the spots they were poured into (the first ones, if that's lost).
+function pouredSpots(order, prev) {
+  const n = stepTarget(order, "pieces");
+  const at = prev && Array.isArray(prev.spots) ? prev.spots.map((f, i) => f ? i : -1).filter(i => i >= 0) : [];
+  return at.length === n ? at : Array.from({ length: n }, (_, i) => i);
+}
+function freshState(step, order, prev) {
+  if (step === "stir" || step === "knead") return { n: 0 };
   if (step === "shape") return order.kind === "cake" ? { tin: null } : order.kind === "cookies" ? { cutter: null, cookies: [] } : { holes: Array(12).fill(false) };
+  if (step === "pour") return { spots: Array(PAN_SPOTS).fill(false) };
+  if (step === "rise") return { stage: -1 };
+  if (step === "flip") { const at = pouredSpots(order, prev); return { at, bubbles: 0, flipped: at.map(() => false) }; }
   if (step === "oven") return { temp: 140, stage: -1 };
   return null;
 }
 function restoreState(step, order, st) {
   const f = freshState(step, order);
   if (!f || !st || typeof st !== "object") return f;
-  if (step === "stir") f.n = Math.min(40, Math.max(0, st.n | 0));
+  if (step === "stir" || step === "knead") f.n = Math.min(40, Math.max(0, st.n | 0));
   if (step === "oven") { if (TEMPS.includes(st.temp)) f.temp = st.temp; f.stage = Math.min(2, Math.max(-1, st.stage | 0)); }
+  if (step === "rise") f.stage = Math.min(2, Math.max(-1, st.stage | 0));
+  if (step === "pour" && Array.isArray(st.spots) && st.spots.length === PAN_SPOTS) f.spots = st.spots.map(Boolean);
+  if (step === "flip" && Array.isArray(st.at) && st.at.length === f.at.length && st.at.every(i => Number.isInteger(i) && i >= 0 && i < PAN_SPOTS) && Array.isArray(st.flipped) && st.flipped.length === f.at.length) {
+    f.at = st.at; f.flipped = st.flipped.map(Boolean); f.bubbles = Math.min(f.at.length, Math.max(0, st.bubbles | 0));
+  }
   if (step === "shape") {
     if (SHAPES.includes(st.tin)) f.tin = st.tin;
     if (SHAPES.includes(st.cutter)) f.cutter = st.cutter;
@@ -1062,29 +1152,34 @@ function restoreState(step, order, st) {
   return f;
 }
 function goStep(step) {
-  stopOven();
-  round.step = step; round.st = freshState(step, turn().order); round.misses = 0;
-  render(); saveRound();
+  stopTimer();
+  round.step = step; round.st = freshState(step, turn().order, round.st); round.misses = 0;
+  render(); saveRound(); startTimer();
 }
 const BATTER = { cherry: "#f2b9b0", blueberry: "#c6c8ee" }, BATTER_PLAIN = "#f5dc9a";
 const batterColour = o => { const f = o.lines.find(l => BATTER[l.ing]); return f ? BATTER[f.ing] : BATTER_PLAIN; };
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const showCounts = t => t.player.grown || round.misses >= 3;
-const piecesWord = o => o.kind === "cookies" ? SHAPE_PLURAL[o.shape] : "cases";
+const piecesWord = o => o.kind === "cookies" ? SHAPE_PLURAL[o.shape] : o.kind === "pancakes" ? "pancakes" : "cases";
 
 function updateActions() {
   const o = turn().order, st = round.st;
   $("bake").textContent = {
-    measure: "Mix it! ▶", stir: "Done stirring ▶",
+    measure: "Mix it! ▶", stir: "Done stirring ▶", knead: "Done kneading ▶",
     shape: o.kind === "cake" ? "Pour it in ▶" : o.kind === "cookies" ? "Tray's ready ▶" : "Tin's ready ▶",
+    pour: "Pan's ready ▶", rise: st && st.stage >= 0 ? "Lift the towel ▶" : "Cover it up ▶", flip: "Onto the plate ▶",
     oven: st && st.stage >= 0 ? "Take it out ▶" : "In it goes ▶",
   }[round.step];
   $("skip").hidden = round.step !== "measure";
-  $("empty").hidden = round.step === "oven" && st.stage >= 0;
+  // Start again restarts the step, except once something is cooking or rising (or the pancakes are in the pan).
+  $("empty").hidden = (round.step === "oven" || round.step === "rise") && st.stage >= 0 || round.step === "flip";
 }
 function renderStep() {
   if (round.step === "stir") renderStir();
+  else if (round.step === "knead") renderKnead();
   else if (round.step === "shape") renderShape();
+  else if (round.step === "pour" || round.step === "flip") renderPan();
+  else if (round.step === "rise") renderRise();
   else if (round.step === "oven") renderOven();
 }
 
@@ -1133,11 +1228,15 @@ function updateStir() {
   const t = turn(), o = t.order, n = round.st.n, target = stepTarget(o, "stir"), box = $("step");
   const left = Math.max(0, Math.round(LUMP_AT.length * (1 - n / target))), ings = Object.keys(needs(o));
   box.querySelector(".lumps").innerHTML = LUMP_AT.slice(0, left).map(([x, y], i) => `<g transform="translate(${x - 12} ${y - 12}) scale(.6)">${ING_ART[ings[i % ings.length]]}</g>`).join("");
-  const beads = box.querySelector(".beads");
+  showBeads(t, n, "stir", "stirs");
+}
+// A bead for each stir or push, in fives; the number too for grown-ups (and kids from the third try).
+function showBeads(t, n, one, many) {
+  const beads = $("step").querySelector(".beads");
   let h = "";
   for (let i = 0; i < n; i += 5) h += `<span class="five">${"<i class=bead></i>".repeat(Math.min(5, n - i))}</span>`;
   beads.innerHTML = h + (showCounts(t) ? `<b class="count2">${n}</b>` : "");
-  beads.setAttribute("aria-label", n ? (showCounts(t) ? `${n} ${n === 1 ? "stir" : "stirs"} so far` : "Beads, one for each stir") : "No stirs yet");
+  beads.setAttribute("aria-label", n ? (showCounts(t) ? `${n} ${n === 1 ? one : many} so far` : `Beads, one for each ${one}`) : `No ${many} yet`);
 }
 function stir() {
   round.st.n = Math.min(40, round.st.n + 1);
@@ -1186,6 +1285,92 @@ function renderShape() {
   if (focused) { const f = box.querySelector(`[data-f="${focused}"]`) || box.querySelector(".dough"); if (f) f.focus(); }
 }
 
+// Knead (Stage B2, bread): push the dough on the floured board. Each push is one; the flour dusting goes as you knead,
+// and it's smooth at the card's number. Kneading more is fine.
+const DUST_AT = [[70, 52], [118, 40], [168, 54], [92, 76], [146, 78], [60, 70], [182, 72], [124, 62], [104, 50], [150, 46]];
+function renderKnead() {
+  const o = turn().order, box = $("step");
+  box.innerHTML = `<p class="step-title">Knead the dough</p>
+    <button class="knead" id="knead-btn" aria-label="The dough: tap to push it"><svg viewBox="0 0 240 120" aria-hidden="true">
+      ${feltG(`<rect x="8" y="70" width="224" height="42" rx="12" fill="#b07a4a"/>`)}<rect x="16" y="76" width="208" height="30" rx="8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <g class="ball">${feltG(`<path d="M40 90 Q40 26 120 26 Q200 26 200 90 Z" fill="${batterColour(o)}"/>`)}<g class="dust"></g>
+      <path d="M78 58 q12 -8 24 0 M138 58 q12 -8 24 0" fill="none" stroke="#8a5a35" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/></g>
+    </svg></button>
+    <div class="beads" role="img"></div>
+    <p class="tip">Tap the dough to push it.</p>`;
+  $("knead-btn").onclick = () => {
+    const ball = box.querySelector(".ball");
+    ball.classList.remove("push"); void ball.getBBox(); if (!calm()) ball.classList.add("push");
+    round.st.n = Math.min(40, round.st.n + 1); blip("add"); updateKnead(); saveRound();
+  };
+  updateKnead();
+}
+function updateKnead() {
+  const t = turn(), n = round.st.n, target = stepTarget(t.order, "knead"), box = $("step");
+  const left = Math.max(0, Math.round(DUST_AT.length * (1 - n / target)));
+  box.querySelector(".dust").innerHTML = DUST_AT.slice(0, left).map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="#fffaf0" opacity=".85"/>`).join("");
+  showBeads(t, n, "push", "pushes");
+}
+
+// Rise (Stage B2, bread): cover the bowl with the tea towel and watch the dough rise under it, lifting the towel. Lifting
+// it early just says wait; once it has doubled, lift the towel and it goes to the oven.
+const RISE_STAGES = [{ h: 30, say: "Shh… it's resting." }, { h: 50, say: "It's rising…" }, { h: 74, say: "It's doubled in size! Lift the towel." }];
+function renderRise() {
+  const o = turn().order, st = round.st, s = RISE_STAGES[Math.max(0, st.stage)], top = 112 - s.h;
+  // The towel drapes over the dough and hangs down over the bowl's rim; it lifts as the dough rises.
+  const towel = st.stage < 0 ? "" : (() => {
+    const y = Math.min(102, top + 14), c = 2 * (top - 6) - y, c2 = c + 22;
+    return feltG(`<path d="M18 138 L30 ${y} Q120 ${c} 210 ${y} L222 138 Q196 130 170 140 Q144 130 120 140 Q96 130 70 140 Q44 130 18 138 Z" fill="#c62b3c"/>`) +
+      `<path d="M28 ${y + 12} Q120 ${c + 12} 212 ${y + 12} M24 ${y + 24} Q120 ${c2} 216 ${y + 24}" fill="none" stroke="#fff" stroke-width="3"/>`;
+  })();
+  $("step").innerHTML = `<p class="step-title">Leave it to rise</p>
+    <svg class="risebowl" viewBox="0 0 240 200" role="img" aria-label="${st.stage < 0 ? "The dough in a bowl" : "The bowl under a tea towel. " + s.say}">
+      <ellipse cx="120" cy="190" rx="96" ry="7" fill="#2a1d16" opacity=".15"/>
+      <path class="dome" d="M46 112 Q46 ${top} 120 ${top} Q194 ${top} 194 112 Z" fill="${batterColour(o)}" stroke="#c99a52" stroke-width="2"/>
+      ${feltG(`<path d="M28 100 H212 Q208 188 120 188 Q32 188 28 100 Z" fill="#5d8fb0"/>`)}
+      <path d="M38 108 H202 Q196 178 120 178 Q44 178 38 108 Z" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="4 3"/>
+      ${towel}
+    </svg>
+    ${st.stage < 0 ? `<p class="tip">Cover it with the tea towel and give it time to rise.</p>` : `<p class="stage" aria-live="polite">${s.say}</p>`}`;
+}
+
+// The pan (Stage B2, pancakes). Pour: tap a spot on the griddle to pour a pancake in the card's shape, tap it again to
+// scoop it back. Flip: the pancakes sizzle, bubbles come up on each in turn, and a bubbly one flips when tapped.
+// Flipping before the bubbles just says wait.
+const PANCAKE_GOLD = "#d9a352";
+const pancakeSVG = (s, fill, bubbles) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path ${shapeAt(s, .86)} fill="${fill}" stroke="#c99a52" stroke-width="4"/>` +
+  (bubbles ? `<g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5"><circle cx="40" cy="44" r="4"/><circle cx="58" cy="38" r="3"/><circle cx="56" cy="58" r="4.5"/><circle cx="42" cy="62" r="2.5"/></g>` : "") + "</svg>";
+function renderPan() {
+  const t = turn(), o = t.order, st = round.st, box = $("step"), focused = document.activeElement && document.activeElement.dataset.f;
+  const raw = batterColour(o);
+  if (round.step === "pour") {
+    const n = st.spots.filter(Boolean).length;
+    box.innerHTML = `<p class="step-title">Pour the pancakes</p><div class="pan"><div class="spots" role="group" aria-label="The pan: tap a spot to pour a pancake">` +
+      st.spots.map((f, i) => `<button data-f="s${i}" aria-pressed="${f}" aria-label="${f ? `A ${o.shape} pancake: tap to scoop it back` : "An empty spot: tap to pour a pancake"}">${f ? pancakeSVG(o.shape, raw) : ""}</button>`).join("") + "</div></div>" +
+      (showCounts(t) ? `<p class="count2">In the pan: ${n}</p>` : `<p class="tip">Tap the pan to pour a pancake. Tap it again to scoop it back.</p>`);
+    box.querySelectorAll(".spots button").forEach((b, i) => b.onclick = () => { st.spots[i] = !st.spots[i]; blip(st.spots[i] ? "add" : "take"); renderPan(); saveRound(); });
+  } else {
+    const left = st.flipped.filter(f => !f).length;
+    box.innerHTML = `<p class="step-title">Wait for bubbles, then flip</p><div class="pan"><div class="spots" role="group" aria-label="The pan: tap a bubbly pancake to flip it">` +
+      Array.from({ length: PAN_SPOTS }, (_, i) => {
+        const k = st.at.indexOf(i);
+        if (k < 0) return `<button disabled aria-hidden="true" tabindex="-1"></button>`;
+        const done = st.flipped[k], bub = k < st.bubbles;
+        return `<button data-f="s${i}" class="${done ? "flipped" : ""}" aria-label="${done ? "A golden pancake, flipped" : bub ? "A bubbly pancake: tap to flip it" : "A pancake, sizzling"}">${pancakeSVG(o.shape, done ? PANCAKE_GOLD : raw, bub && !done)}</button>`;
+      }).join("") + "</div></div>" +
+      `<p class="stage" aria-live="polite">${!left ? "All golden! Onto the plate." : st.bubbles > st.flipped.filter(Boolean).length ? "Bubbles! Tap a bubbly pancake to flip it." : "Sizzle… wait for the bubbles."}</p>`;
+    box.querySelectorAll(".spots button[data-f]").forEach(b => b.onclick = () => {
+      const k = st.at.indexOf(+b.dataset.f.slice(1));
+      if (st.flipped[k]) return say("That one's done. It's golden on both sides!");
+      if (k >= st.bubbles) return say("Not yet! Wait for the bubbles, then flip it.");
+      st.flipped[k] = true; blip("add"); renderPan(); saveRound();
+      const nb = box.querySelector(`[data-f="${b.dataset.f}"]`); if (nb && !calm()) nb.classList.add("flip");
+      say(st.flipped.every(Boolean) ? "All flipped and golden! Onto the plate." : "Flip! Golden on the bottom.");
+    });
+  }
+  if (focused) { const f = box.querySelector(`[data-f="${focused}"]`); if (f) f.focus(); }
+}
+
 // Mind the oven: turn the dial to the card's number, in it goes, and watch it rise through the window:
 // pale, rising, golden. Taking it out early just says wait; it stays golden and never burns.
 const OVEN_STAGES = [{ fill: "#f6e6bf", h: 10, say: "Pale and wobbly…" }, { fill: "#ecc77e", h: 18, say: "Rising…" }, { fill: "#d49a45", h: 26, say: "Golden brown! Take it out." }];
@@ -1203,18 +1388,32 @@ function renderOven() {
     $("temp-down").onclick = () => turnDial(-20); $("temp-up").onclick = () => turnDial(20);
   }
 }
-function startOven() {
-  stopOven();
-  ovenTimer = setInterval(() => {
-    if (!round || round.step !== "oven" || round.st.stage >= 2) return stopOven();
-    round.st.stage++; renderStep(); updateActions(); saveRound();
-    if (round.st.stage === 2) { blip("ding"); say("Golden brown! Take it out."); stopOven(); }
-  }, 1800);
+// One timer for the steps that wait: the oven (pale, rising, golden), the dough rising, and the pancakes' bubbles.
+function startTimer() {
+  stopTimer();
+  const st = round && round.st;
+  if (!st) return;
+  const step = round.step;
+  const waiting = step === "oven" || step === "rise" ? st.stage >= 0 && st.stage < 2 : step === "flip" ? st.bubbles < st.at.length : false;
+  if (waiting) stepTimer = setInterval(tick, step === "flip" ? 1300 : 1800);
+}
+function tick() {
+  const st = round && round.st, step = round && round.step;
+  if (step === "flip") {
+    if (st.bubbles >= st.at.length) return stopTimer();
+    st.bubbles++; renderPan(); saveRound();
+    if (st.bubbles === 1) { blip("ding"); say("Bubbles! Tap that pancake to flip it."); }
+    if (st.bubbles >= st.at.length) stopTimer();
+    return;
+  }
+  if ((step !== "oven" && step !== "rise") || st.stage >= 2) return stopTimer();
+  st.stage++; renderStep(); updateActions(); saveRound();
+  if (st.stage === 2) { blip("ding"); say(step === "oven" ? "Golden brown! Take it out." : "It's doubled in size! Lift the towel."); stopTimer(); }
 }
 function takeOut() {
   const st = round.st;
   if (st.stage < 2) return say(st.stage === 0 ? "Still pale and wobbly. Let's wait a little longer!" : "It's still rising. Nearly there, wait a little longer!");
-  stopOven(); baked();
+  stopTimer(); baked();
 }
 
 // The big button does the step: check the bowl, finish stirring, the tin is ready, the oven.
@@ -1222,29 +1421,45 @@ function act() {
   const t = turn(), o = t.order, st = round.st;
   if (round.step === "measure") return bake();
   if (round.step === "oven" && st.stage >= 0) return takeOut();
-  const value = round.step === "stir" ? st.n : round.step === "oven" ? st.temp
+  const ovenSay = () => t.player.grown && typeof o.steps.temp === "object" ? "Ready for the oven. Work out the number on the card, then turn the dial." : "Ready for the oven. Turn the dial to the number on the card.";
+  if (round.step === "rise") {
+    if (st.stage < 0) { st.stage = 0; blip("add"); renderRise(); updateActions(); saveRound(); startTimer(); return say("Under the tea towel it goes. Watch it rise!"); }
+    if (st.stage < 2) return say(st.stage === 0 ? "It's only just started. Let's give it a little longer!" : "It's rising nicely. Nearly there, wait a little longer!");
+    goStep("oven"); return say(`Look how big it's got! ${ovenSay()}`);
+  }
+  if (round.step === "flip") {
+    const left = st.flipped.filter(f => !f).length;
+    if (!left) { stopTimer(); return baked(); }
+    return say(st.bubbles > st.flipped.length - left ? `Flip them all first: ${left} still to flip. Tap a bubbly one.` : "Wait for the bubbles, then tap each pancake to flip it.");
+  }
+  const value = round.step === "stir" || round.step === "knead" ? st.n : round.step === "oven" ? st.temp : round.step === "pour" ? st.spots.filter(Boolean).length
     : o.kind === "cake" ? { tin: st.tin } : o.kind === "cookies" ? { cookies: st.cookies } : { cases: st.holes.filter(Boolean).length };
   const res = checkStep(o, round.step, value);
   if (res.ok) {
-    if (round.step === "stir") { goStep("shape"); say(o.kind === "cake" ? "Lovely and smooth! Now pick the tin." : o.kind === "cookies" ? "Lovely! It's a dough now. Pick the cutter." : "Lovely and smooth! Now fill the cases."); }
-    else if (round.step === "shape") { goStep("oven"); say(t.player.grown && typeof o.steps.temp === "object" ? "Ready for the oven. Work out the number on the card, then turn the dial." : "Ready for the oven. Turn the dial to the number on the card."); }
-    else { st.stage = 0; blip("add"); renderOven(); updateActions(); saveRound(); startOven(); say("In it goes! Watch it through the window."); }
+    if (round.step === "stir") { goStep(stepsFor(o)[2]); say(o.kind === "cake" ? "Lovely and smooth! Now pick the tin." : o.kind === "cookies" ? "Lovely! It's a dough now. Pick the cutter." : o.kind === "pancakes" ? "Lovely and smooth! Now pour the pancakes into the pan." : "Lovely and smooth! Now fill the cases."); }
+    else if (round.step === "knead") { goStep("rise"); say("Lovely and stretchy! Now cover it with the tea towel and let it rise."); }
+    else if (round.step === "pour") { goStep("flip"); say("Sizzle! Wait for the bubbles, then tap each pancake to flip it."); }
+    else if (round.step === "shape") { goStep("oven"); say(ovenSay()); }
+    else { st.stage = 0; blip("add"); renderOven(); updateActions(); saveRound(); startTimer(); say("In it goes! Watch it through the window."); }
     return;
   }
   round.misses++; blip("hmm"); saveRound(); renderStep(); say(stepHint(t, res, value));
 }
 function stepHint(t, res, value) {
-  const o = t.order, step = round.step, key = step === "stir" ? "stir" : step === "oven" ? "temp" : "pieces";
+  const o = t.order, step = round.step, key = STEP_KEY[step];
   if (step === "shape" && o.kind === "cake") return !value.tin ? "Tap a tin first." : `That's the ${value.tin} tin. The card says the ${o.shape} tin!`;
   if (step === "shape" && o.kind === "cookies" && !value.cookies.length) return "Pick a cutter, then tap the dough to cut the cookies.";
   if (res.wrong) return `Some of those aren't ${SHAPE_PLURAL[o.shape]}. Tap them to squash them back into the dough, then use the ${o.shape} cutter.`;
   const nudge = step === "stir" ? "Still a bit lumpy. Keep stirring!"
+    : step === "knead" ? "The dough's still a bit sticky. Keep kneading!"
     : step === "oven" ? `Hmm, check the dial. I think it needs to go ${res.under ? "up" : "down"}.`
     : res.under ? `Nearly! I think we need more ${piecesWord(o)}.`
-    : o.kind === "cookies" ? "A few extra! Tap a cookie to squash it back into the dough." : "A few too many cases. Tap a case to take it out.";
+    : o.kind === "cookies" ? "A few extra! Tap a cookie to squash it back into the dough."
+    : o.kind === "pancakes" ? "A few too many! Tap a pancake to scoop it back into the jug." : "A few too many cases. Tap a case to take it out.";
   if (round.misses < 2) return nudge;
   if (round.misses === 2) return `${nudge} ${explainStep(o, key)}`;
-  const have = step === "stir" ? `That's ${value} ${value === 1 ? "stir" : "stirs"} so far.` : step === "oven" ? `The dial says ${value}.`
+  const have = step === "stir" ? `That's ${value} ${value === 1 ? "stir" : "stirs"} so far.` : step === "knead" ? `That's ${value} ${value === 1 ? "push" : "pushes"} so far.`
+    : step === "oven" ? `The dial says ${value}.` : step === "pour" ? `There ${value === 1 ? "is 1" : `are ${value}`} in the pan.`
     : o.kind === "cookies" ? `There are ${value.cookies.length} on the tray.` : `There are ${value.cases} in the tin.`;
   return `${explainStep(o, key)} ${have}`;
 }
