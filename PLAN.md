@@ -84,7 +84,7 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 Munchamajig Deliveries is the strongest game, above all for grown-ups: you make a plan, press GO, watch it go wrong and fix it. The Bakery and Café mostly check one right answer, so harder cards are more work rather than more thinking. In this order:
 
 1. **The Mixing Machine (Bakery). Done in stage G1.** It replaces the recipe cards: see the Bakery in the table above and "The Mixing Machine" in NEXT.md.
-2. **Café quick fix (later).** Today all 6 treats are on show while customers order, so the riddle can be solved on the spot. For grown-ups: cover the display case during ordering, show 9–12 treats, and add comparing clues ("the same shape as the fox's").
-3. **The Parcel Room (later, a new shop).** Pack odd-shaped parcels into a box, with rules such as "nothing on top of the eggs". A spatial puzzle: no score, no timer, no fail. Needs a mock-up and a check-in on its rules first.
+2. **Café quick fix. Done in stage G2.** The case is covered while a grown-up's customer orders, there are 9–12 treats when grown-ups play, and their clues compare with earlier customers ("the same shape as the fox's"). Kids' orders are unchanged.
+3. **The Parcel Room (next, a new shop).** Pack odd-shaped parcels into a box, with rules such as "nothing on top of the eggs". A spatial puzzle: no score, no timer, no fail. Needs a mock-up and a check-in on its rules first.
 
 Ideas not chosen: The Seating Plan (Café), cookie cutter squeeze (Bakery), fold and snip or copy the cake (Studio), two treats at once in Deliveries, The Lantern Shop, The Two-Key Locksmith, The Night Post, The Music Box.

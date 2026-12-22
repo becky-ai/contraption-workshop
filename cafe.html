@@ -74,6 +74,15 @@
   .case button:active { transform: translateY(2px); }
   .case button.nope { opacity: .35; }
   .case button.yes { border-color: var(--go); box-shadow: 0 0 0 4px rgba(240,169,44,.55); }
+  /* Stage G2: a striped cloth over the case while a grown-up's customer orders, and comparing clues (who, and = or ≠). */
+  .case.covered { padding: 0; overflow: hidden; }
+  .cloth { margin: 0; width: 100%; min-height: 124px; display: grid; place-items: center; padding: 14px; text-align: center; font-weight: bold; color: var(--navy);
+           background: repeating-linear-gradient(90deg, #f3ead6 0 26px, #cfe5df 26px 52px); border-bottom: 10px dashed #fff; }
+  .cloth span { background: #fffbe9; border-radius: 12px; padding: 8px 14px; }
+  .cmp { position: relative; display: block; width: 64px; }
+  .cmp b { position: absolute; right: -8px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 20px; line-height: 1; }
+  .clue svg.companion { width: 54px; height: 54px; }
+  .clue > span:last-child { max-width: 132px; text-align: center; line-height: 1.15; }
   @media (max-width: 460px) { .case { gap: 6px; padding: 6px; } .case button { width: calc(33.3% - 4px); min-width: 88px; } }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .btn { min-height: 56px; padding: 0 22px; border-radius: 14px; font-weight: bold; font-size: 20px; border: 3px solid var(--reset-dark); background: var(--reset); color: #fff; }
@@ -202,7 +211,7 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>A queue of customers (any of the six companions, at least 3) comes in one at a time with orders. Each sits down and their order is hidden, then the players serve them in the order they came in, taking turns from the ⭐ player. Kid orders have two picture clues (never a "not"); grown-up orders have two or three, some with "not". Each clue fits several treats, and only one treat fits them all. Peek shows an order again (kids after one wrong pick, grown-ups after two), and from the third wrong pick it stays showing. The display case shows the family's decorated treats from the Sprinkle Studio first, topped up with the café's own. Each served order makes a ticket for Munchamajig Deliveries (up to 8 wait), delivered in the order the customers came in.</small></p>
+    <p style="text-align:left;margin:0"><small>A queue of customers (any of the six companions, at least 3) comes in one at a time with orders. Each sits down and their order is hidden, then the players serve them in the order they came in, taking turns from the ⭐ player. Kid orders have two picture clues (never a "not") and 6 treats to choose from. Grown-up orders have two or three clues, some with "not" and some about an earlier customer ("the same shape as the fox's"), with 9 treats, or 12 when only grown-ups play, and the display case is covered while they order. Each clue fits several treats, and only one treat fits them all. Peek shows an order again after one wrong pick, and from the third wrong pick it stays showing. The display case shows the family's decorated treats from the Sprinkle Studio first, topped up with the café's own. Each served order makes a ticket for Munchamajig Deliveries (up to 8 wait), delivered in the order the customers came in.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
@@ -413,7 +422,11 @@ const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "r
 const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // Munchamajig's defaults
 
 // ---- The riddles: pure functions, no page needed (checked by checkCafe()). ----
-const CASE_SIZE = 6, TICKETS_MAX = 8;
+const TICKETS_MAX = 8;
+// The display case (stage G2): kids' customers always choose from 6 treats, in plain sight. With grown-ups in the queue the
+// case is bigger: 9 when kids are playing too, 12 for grown-ups only.
+const KID_CASE = 6;
+const caseSize = grown => !grown.includes(true) ? KID_CASE : grown.includes(false) ? 9 : 12;
 const COLOURS = [   // the Sprinkle Studio's twelve felt colours
   ["Red", "#c9483f"], ["Orange", "#e0803a"], ["Yellow", "#f0c24a"], ["Lime", "#9bc255"],
   ["Green", "#3a9e57"], ["Teal", "#2b8a8a"], ["Blue", "#3d6fb5"], ["Purple", "#7b5aa6"],
@@ -453,29 +466,40 @@ const matching = (feats, clues) => feats.map((f, i) => clues.every(a => holds(f,
 // Clue sets (play-test feedback made kid orders harder): every clue fits the wanted treat and at least one other, together
 // they fit only the wanted treat, and none is spare. Kids: exactly 2 clues, never a "not". Grown-ups: 3 (or else 2), and
 // preferably with at least one "not". Both prefer clues about different things (shape, colour, pattern, stickers).
-function clueSet(feats, ti, r, sizes, allowNot) {
-  const cand = cluesFor(feats).filter(a => (allowNot || !a.not) && holds(feats[ti], a) && matching(feats, [a]).length >= 2);
-  const only = set => matching(feats, set).length === 1;
-  const group = a => a.k === "bare" ? "sticker" : a.k;
-  const nice = set => new Set(set.map(group)).size === set.length && (!allowNot || set.some(a => a.not));
+// link(a) (grown-ups, stage G2) lists the earlier customers a clue could be said about ("the same shape as the fox's"). Sets
+// with one are used if there are any, and one clue becomes a comparing one: its as is that customer's place in the queue.
+// needLink: only a set with a comparing clue will do.
+function clueSet(feats, ti, r, sizes, allowNot, link, needLink) {
+  const mask = a => feats.reduce((m, f, i) => holds(f, a) ? m | 1 << i : m, 0), want = 1 << ti, all = (1 << feats.length) - 1;
+  const cand = cluesFor(feats).filter(a => allowNot || !a.not).map(a => ({ a, m: mask(a) })).filter(c => c.m & want && c.m !== want);
+  const group = a => a.k === "bare" ? "sticker" : a.k, both = set => set.reduce((m, c) => m & c.m, all);
+  const nice = set => new Set(set.map(c => group(c.a))).size === set.length && (!allowNot || set.some(c => c.a.not));
+  const linked = set => !!link && set.some(c => link(c.a).length);
   for (const size of sizes) {
-    const found = [];
+    let found = [];
     const walk = (from, set) => {
       if (set.length === size) {
-        if (only(set) && set.every((_, n) => !only(set.filter((_, m) => m !== n)))) found.push(set.slice());
+        if (both(set) === want && set.every(x => both(set.filter(y => y !== x)) !== want)) found.push(set.slice());
         return;
       }
       for (let i = from; i < cand.length; i++) { set.push(cand[i]); walk(i + 1, set); set.pop(); }
     };
     walk(0, []);
+    if (found.some(linked)) found = found.filter(linked); else if (needLink) continue;
     const best = found.filter(nice);
-    if (best.length) return shuffle(r, pick(r, best));
-    if (found.length) return shuffle(r, pick(r, found));
+    if (!found.length) continue;
+    const set = shuffle(r, pick(r, best.length ? best : found)).map(c => c.a);
+    const at = link ? set.findIndex(a => link(a).length) : -1;
+    return set.map((a, i) => i === at ? Object.assign({}, a, { as: pick(r, link(a)) }) : a);
   }
   return null;
 }
 const kidClues = (feats, ti, r) => clueSet(feats, ti, r, [2], false);
-const grownClues = (feats, ti, r) => clueSet(feats, ti, r, [3, 2], true);
+const grownClues = (feats, ti, r, link, needLink) => clueSet(feats, ti, r, [3, 2], true, link, needLink);
+// Which clues can be about an earlier customer's treat (f): the same or a different shape, colour or pattern. Not "plain"
+// (that's no pattern at all), and not the colour of a stripy treat (it has more than one).
+const sameAs = (a, f) => a.k === "shape" ? f.shape === a.v : a.k === "colour" ? f.colour === a.v && f.pattern !== "stripes"
+  : a.k === "pattern" && a.v !== "plain" && f.pattern === a.v;
 
 // Seeded random numbers, so a round can be checked (and tested) without the page.
 function rngFrom(seed) {
@@ -508,29 +532,36 @@ function pantryTreats(p) {
   return p && Array.isArray(p.treats) ? p.treats.filter(t => t && !t.blank && typeof t.shape === "string")
     .map(t => ({ design: cleanDesign(t), name: String(t.name || "").trim().slice(0, 20) || "Our treat", id: String(t.id || "") })) : [];
 }
-// A queue of customers (play-test feedback: the memory queue, chosen by the user): one display case of 6 treats for them
-// all (the family's first, topped up by the café), and an order for each: a different wanted treat and its clues, with
-// grown[i] saying whether customer i is served by a grown-up. Returns { items, orders: [{ target, clues }] } or null.
+// A queue of customers (play-test feedback: the memory queue, chosen by the user): one display case for them all (the
+// family's treats first, topped up by the café), and an order for each: a different wanted treat and its clues, with
+// grown[i] saying whether customer i is served by a grown-up. Returns { items, kids, orders: [{ target, clues }] } or null.
+// kids: the 6 treats that kids' customers choose from (their clues only have to tell those apart).
 function planQueue(pantry, grown, r) {
+  const size = caseSize(grown);
   for (let attempt = 0; attempt < 200; attempt++) {
-    const nP = Math.max(0, Math.min(pantry.length, CASE_SIZE - Math.floor(attempt / 10)));
+    const nP = Math.max(0, Math.min(pantry.length, size - Math.floor(attempt / 6)));
     const items = shuffle(r, pantry).slice(0, nP);
-    while (items.length < CASE_SIZE) { const c = cafeTreat(r); if (!items.some(i => i.name === c.name)) items.push(c); }
+    while (items.length < size) { const c = cafeTreat(r); if (!items.some(i => i.name === c.name)) items.push(c); }
     const feats = items.map(i => feat(i.design)), orders = [];
     for (let n = 0; n < grown.length; n++) {
-      const idx = shuffle(r, items.map((_, i) => i)).filter(i => !orders.some(o => o.target === i));
+      const seen = grown[n] ? feats : feats.slice(0, KID_CASE);
+      const idx = shuffle(r, seen.map((_, i) => i)).filter(i => !orders.some(o => o.target === i));
       // Mostly the family's own treat is the one wanted, but not always, so "it's never a café one" isn't a trick that works.
       const mine = i => !items[i].cafe;
       const targets = r() < 0.75 ? idx.filter(mine).concat(idx.filter(i => !mine(i))) : idx;
-      for (const ti of targets) {
-        const clues = grown[n] ? grownClues(feats, ti, r) : kidClues(feats, ti, r);
-        if (clues) { orders.push({ target: ti, clues }); break; }
+      const link = a => orders.map((o, i) => sameAs(a, feats[o.target]) ? i : -1).filter(i => i >= 0);
+      // A grown-up's customer compares with an earlier one's treat if any treat allows it.
+      for (const need of grown[n] && n ? [true, false] : [false]) for (const ti of targets) {
+        if (orders.length > n) break;
+        const clues = grown[n] ? grownClues(feats, ti, r, link, need) : kidClues(seen, ti, r);
+        if (clues) orders.push({ target: ti, clues });
       }
       if (orders.length <= n) break;   // nobody else fits this case: try another one
     }
     if (orders.length !== grown.length) continue;
     const order = shuffle(r, items.map((_, i) => i));
-    return { items: order.map(i => items[i]), orders: orders.map(o => ({ target: order.indexOf(o.target), clues: o.clues })) };
+    return { items: order.map(i => items[i]), kids: order.map((x, i) => x < KID_CASE ? i : -1).filter(i => i >= 0),
+             orders: orders.map(o => ({ target: order.indexOf(o.target), clues: o.clues })) };
   }
   return null;
 }
@@ -550,6 +581,9 @@ function clueArt(a) {
   const cross = a.not ? a.k !== "bare" : a.k === "bare";
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${s}${cross ? CROSS : ""}</svg>`;
 }
+// A comparing clue in words: who is the earlier customer ("fox"). told adds the answer, once help is needed.
+const compareWord = (a, who, told) => `${a.not ? "a different" : "the same"} ${a.k} ${a.not ? "from" : "as"} the ${who}'s` +
+  (told ? ` (${a.k === "colour" ? a.v.toLowerCase() : a.k === "shape" ? SHAPE_WORDS[a.v][2] : PATTERN_WORDS[a.v][0]})` : "");
 // What a treat is like, for screen readers: "round, pink, spots, a moon sticker".
 function describe(d) {
   const f = feat(d), st = [...f.stickers].map(k => STICKER_NAMES[k]);
@@ -557,7 +591,8 @@ function describe(d) {
           st.length ? "stickers: " + st.join(", ") : "no stickers"].filter(Boolean).join(", ");
 }
 // The companion's gentle answer when the treat doesn't fit a clue (never a fail: just try another).
-function nudge(d, a) {
+function nudge(d, a, who) {
+  if (who) return a.not ? `That one's the same ${a.k} as the ${who}'s, and I'd like a different one!` : `Hmm, that one isn't the same ${a.k} as the ${who}'s.`;
   const f = feat(d), was = a.not ? "and I said " + clueWord(a) + "!" : "";
   if (a.k === "shape") return a.not ? `That one's ${SHAPE_WORDS[f.shape][0]}, ${was}` : `Ooh, that one's ${SHAPE_WORDS[f.shape][0]}. I'd like ${clueWord(a)}!`;
   if (a.k === "colour") return a.not ? `That one's ${a.v.toLowerCase()}, ${was}` : f.colour ? `Ooh, that one's ${f.colour.toLowerCase()}. I'd like ${a.v.toLowerCase()}!` : `Hmm, that one isn't ${a.v.toLowerCase()}.`;
@@ -568,9 +603,10 @@ function nudge(d, a) {
 
 // Headless check (like the Bakery's checkOrders): lots of seeded orders for many pantries, at both levels.
 // Every queue: a full case, a different wanted treat for each customer, and each order with exactly one treat that fits all
-// its clues. Every clue fits two or more treats and none is spare; kid orders have exactly 2 clues and no "not".
+// its clues. Every clue fits two or more treats and none is spare; kid orders have exactly 2 clues, no "not" and no comparing.
+// A comparing clue is about an earlier customer, and true of what they ordered; most later grown-up orders have one.
 function checkCafe() {
-  const problems = [], r0 = rngFrom(7);
+  const problems = [], r0 = rngFrom(7); let later = 0, comparing = 0;
   const same = { design: { shape: "round", base: "#e07aa6", pattern: "plain", stickers: [] }, name: "Same", id: "s" };
   const pantries = [[], [same], Array.from({ length: 10 }, (_, i) => Object.assign({}, same, { id: "s" + i })),
     Array.from({ length: 3 }, (_, i) => Object.assign(cafeTreat(r0), { cafe: false, id: "a" + i })),
@@ -581,23 +617,30 @@ function checkCafe() {
       const q = planQueue(pantry, grown, rngFrom(seed * 31 + pn * 7 + ln));
       const at = `pantry ${pn}, levels ${ln}, seed ${seed}`;
       if (!q) { problems.push(at + ": no queue"); continue; }
-      const feats = q.items.map(i => feat(i.design));
-      if (q.items.length !== CASE_SIZE) problems.push(at + ": case has " + q.items.length);
+      const every = q.items.map(i => feat(i.design));
+      if (q.kids.length !== KID_CASE || q.kids.some(i => !q.items[i])) problems.push(at + ": the kids' treats are wrong");
+      if (q.items.length !== caseSize(grown)) problems.push(at + ": case has " + q.items.length);
       if (q.orders.length !== grown.length) problems.push(at + ": " + q.orders.length + " orders");
       if (new Set(q.orders.map(o => o.target)).size !== q.orders.length) problems.push(at + ": two customers want the same treat");
       if (new Set(q.items.filter(i => i.cafe).map(i => i.name)).size !== q.items.filter(i => i.cafe).length) problems.push(at + ": two café treats share a name");
       q.orders.forEach((o, n) => {
         const where = `${at}, customer ${n + 1} (${grown[n] ? "grown-up" : "kid"})`;
-        if (matching(feats, o.clues).join() !== String(o.target)) problems.push(where + ": clues fit " + matching(feats, o.clues).length);
+        // Only what this customer's server can see counts.
+        const view = grown[n] ? every.map((_, i) => i) : q.kids, feats = view.map(i => every[i]), links = o.clues.filter(a => a.as !== undefined);
+        if (grown[n] && n) { later++; if (links.length) comparing++; }
+        if (links.length > (grown[n] ? 1 : 0)) problems.push(where + ": too many comparing clues");
+        if (links.some(a => !(a.as < n) || !sameAs(a, every[q.orders[a.as].target]))) problems.push(where + ": a comparing clue isn't true");
+        if (matching(feats, o.clues).map(i => view[i]).join() !== String(o.target)) problems.push(where + ": clues fit " + matching(feats, o.clues).length);
         if (!grown[n] && (o.clues.length !== 2 || o.clues.some(a => a.not))) problems.push(where + ": kid order needs two plain clues");
         if (grown[n] && o.clues.length < 2) problems.push(where + ": too few clues");
         if (o.clues.some(a => matching(feats, [a]).length < 2)) problems.push(where + ": a clue gives it away alone");
         if (o.clues.some((_, k) => matching(feats, o.clues.filter((_, m) => m !== k)).length === 1)) problems.push(where + ": a spare clue");
         if (o.clues.some(a => a.k === "colour" && feats.some(f => f.half.has(a.v) && f.colour !== a.v))) problems.push(where + ": colour clue on a half-coloured treat");
-        q.items.forEach((it, i) => { if (i !== o.target && !o.clues.some(a => !holds(feats[i], a))) problems.push(where + ": no nudge for " + i); });
+        view.forEach(i => { if (i !== o.target && !o.clues.some(a => !holds(every[i], a))) problems.push(where + ": no nudge for " + i); });
       });
     }
   }));
+  if (comparing < later * .8) problems.push(`only ${comparing} of ${later} later grown-up orders compare`);
   return problems;
 }
 
@@ -660,9 +703,11 @@ function ticketHTML(t, n) {
 // Customers (any of the six companions) come in one at a time and say their order, then sit down and the order is hidden.
 // Then the players serve them in the order they came in, taking turns from the ⭐ player: customer i is served by
 // players[i % players.length], and their order is a kid or grown-up one to match. One display case for the whole queue.
-// round: { items, customers: [{ companion, clues, target }], phase: "order" | "serve", at, misses, nope: [indices], served }
-// Peek shows the order again for a moment: kids from the first wrong pick, grown-ups from the second; from the third, the
-// order stays showing. Never a fail: the right treat is always there to tap.
+// Stage G2 (chosen by the user): the case is covered while a grown-up's customer orders, so the riddle can't be solved on the
+// spot, and their clues can compare with an earlier customer's treat. Kids' customers show their 6 treats all the time.
+// round: { items, kids: [indices], customers: [{ companion, clues, target }], phase: "order" | "serve", at, misses, nope: [indices], served }
+// Peek shows the order again for a moment, from the first wrong pick; from the third, the order stays showing (and a
+// comparing clue says what it means). Never a fail: the right treat is always there to tap.
 let players = [], round = null;
 const QUEUE_MIN = 3, PEEK_MS = 3000;
 const queueSize = () => Math.max(QUEUE_MIN, players.length);
@@ -678,38 +723,46 @@ function newRound() {
   const r = rngFrom(seed()), n = queueSize();
   const q = planQueue(pantryNow(), Array.from({ length: n }, (_, i) => serverOf(i).grown), r);
   const comps = shuffle(r, Object.keys(COMPANION_NAMES)).slice(0, n);
-  round = { items: q.items, customers: q.orders.map((o, i) => ({ companion: comps[i], clues: o.clues, target: o.target })), phase: "order", at: 0, misses: 0, nope: [], served: 0 };
+  round = { items: q.items, kids: q.kids, customers: q.orders.map((o, i) => ({ companion: comps[i], clues: o.clues, target: o.target })), phase: "order", at: 0, misses: 0, nope: [], served: 0 };
   render(); say(""); saveRound();
 }
 function saveRound() {
-  cafe.round = round && { v: 2, who: sig(), items: round.items, customers: round.customers, phase: round.phase, at: round.at, misses: round.misses, nope: round.nope, served: round.served };
+  cafe.round = round && { v: 3, who: sig(), items: round.items, kids: round.kids, customers: round.customers, phase: round.phase, at: round.at, misses: round.misses, nope: round.nope, served: round.served };
   saveCafe();
 }
 // Carrying on where you left off: the round in progress is saved, and a reload with the same players picks it up.
-// An older save (one order per player, before the queue) doesn't fit, so a fresh round starts.
+// An older save (before the covered case) doesn't fit, so a fresh round starts.
 function resumeRound() {
   const s = cafe.round;
-  if (!s || s.v !== 2 || s.who !== sig() || !Array.isArray(s.items) || s.items.length !== CASE_SIZE || !Array.isArray(s.customers) || s.customers.length !== queueSize()) return false;
+  if (!s || s.v !== 3 || s.who !== sig() || !Array.isArray(s.items) || s.items.length !== caseSize(Array.from({ length: queueSize() }, (_, i) => serverOf(i).grown)) || !Array.isArray(s.customers) || s.customers.length !== queueSize()) return false;
   if (!s.customers.every(c => c && COMPANION_NAMES[c.companion] && Number.isInteger(c.target) && Array.isArray(c.clues) && c.clues.length &&
       c.clues.every(a => a && ["shape", "colour", "pattern", "sticker", "bare"].includes(a.k)))) return false;
   const items = s.items.map(i => ({ design: cleanDesign(i.design || {}), name: String(i.name || "").slice(0, 24), id: String(i.id || ""), cafe: !!i.cafe }));
   const feats = items.map(i => feat(i.design));
-  const customers = s.customers.map(c => ({ companion: c.companion, target: c.target, clues: c.clues.map(a => ({ k: a.k, v: String(a.v), not: !!a.not })) }));
-  if (customers.some(c => matching(feats, c.clues).join() !== String(c.target))) return false;
+  const customers = s.customers.map(c => ({ companion: c.companion, target: c.target, clues: c.clues.map(a => Object.assign({ k: a.k, v: String(a.v), not: !!a.not }, Number.isInteger(a.as) ? { as: a.as } : {})) }));
+  const kids = Array.isArray(s.kids) ? s.kids.filter(i => Number.isInteger(i) && items[i]) : [];
+  if (kids.length !== KID_CASE) return false;
+  if (customers.some((c, n) => matching(feats, c.clues).filter(i => serverOf(n).grown || kids.includes(i)).join() !== String(c.target))) return false;
+  if (customers.some((c, n) => c.clues.some(a => "as" in a && !(a.as >= 0 && a.as < n)))) return false;
   if (!["order", "serve"].includes(s.phase) || !(s.at >= 0 && s.at < customers.length)) return false;
-  round = { items, customers, phase: s.phase, at: s.at, misses: Math.max(0, s.misses | 0), nope: [], served: Math.max(0, Math.min(s.served | 0, customers.length)) };
+  round = { items, kids, customers, phase: s.phase, at: s.at, misses: Math.max(0, s.misses | 0), nope: [], served: Math.max(0, Math.min(s.served | 0, customers.length)) };
   if (round.phase === "serve") {
     if (round.served > round.at) {   // left on the "served" pop-up: go on to the next customer, or a fresh round after the last
       if (round.at >= customers.length - 1) return false;
       round.at++; round.misses = 0;
-    } else round.nope = Array.isArray(s.nope) ? s.nope.filter(i => Number.isInteger(i) && i >= 0 && i < CASE_SIZE && i !== cust().target) : [];
+    } else round.nope = Array.isArray(s.nope) ? s.nope.filter(i => Number.isInteger(i) && i >= 0 && i < items.length && i !== cust().target) : [];
   }
   render(); say(""); saveRound(); return true;
 }
 
 // Is this customer's order showing? Always while ordering; when serving, while peeking or from the third wrong pick.
 const orderShowing = () => round.phase === "order" || round.misses >= 3 || Date.now() < peekUntil;
-const peekFrom = () => serverOf(round.at).grown ? 2 : 1;
+const PEEK_FROM = 1;
+// The treats this customer chooses from (indices), and the name of the customer a comparing clue is about.
+const viewNow = () => serverOf(round.at).grown ? round.items.map((_, i) => i) : round.kids;
+const whoOf = a => a.as === undefined ? "" : COMPANION_NAMES[round.customers[a.as].companion];
+const clueSay = a => a.as === undefined ? clueWord(a) : compareWord(a, whoOf(a), round.phase === "serve" && round.misses >= 3);
+const cluePic = a => a.as === undefined ? clueArt(a) : `<span class="cmp">${companionSVG(round.customers[a.as].companion)}<b>${a.not ? "≠" : "="}</b></span>`;
 function render() {
   const c = cust(), p = serverOf(round.at), comp = COMPANION_NAMES[c.companion], ordering = round.phase === "order", n = round.customers.length;
   $("turn").textContent = ordering
@@ -721,22 +774,26 @@ function render() {
   $("queue").innerHTML = seated.map(({ x, i }) => `<figure class="seat"><b class="num" aria-hidden="true">${i + 1}</b>${companionSVG(x.companion, `The ${COMPANION_NAMES[x.companion]}, ${nth(i + 1)} in the queue`)}<span class="q" aria-hidden="true">?</span></figure>`).join("");
   const show = orderShowing(), grownOrder = p.grown;
   $("say").textContent = ordering ? (grownOrder ? "I'd like a treat that's…" : "I'd like…") : show ? "Here's my order again:" : "Do you remember my order?";
-  $("clues").innerHTML = show ? c.clues.map(a => `<div class="clue">${clueArt(a)}<span>${esc(clueWord(a))}</span></div>`).join("")
+  $("clues").innerHTML = show ? c.clues.map(a => `<div class="clue">${cluePic(a)}<span>${esc(clueSay(a))}</span></div>`).join("")
     : `<div class="clue secret" aria-hidden="true"><span class="big">?</span><span>remember</span></div>`;
-  $("bubble").setAttribute("aria-label", show ? `The ${comp} says: I'd like a treat that's ${c.clues.map(clueWord).join(", ")}.` : `The ${comp} asks: do you remember my order?`);
+  $("bubble").setAttribute("aria-label", show ? `The ${comp} says: I'd like a treat that's ${c.clues.map(clueSay).join(", ")}.` : `The ${comp} asks: do you remember my order?`);
   const box = $("case"); box.textContent = "";
-  round.items.forEach((it, i) => {
-    const b = document.createElement("button");
+  const covered = ordering && p.grown;   // a grown-up's customer: no solving it on the spot
+  box.classList.toggle("covered", covered);
+  box.setAttribute("aria-label", covered ? "The display case, covered" : ordering ? "The display case" : "The display case: tap a treat to serve it");
+  if (covered) box.innerHTML = `<p class="cloth"><span>No peeking! The treats are covered while the ${comp} orders.</span></p>`;
+  else viewNow().forEach(i => {
+    const it = round.items[i], b = document.createElement("button");
     b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(it.design, false)}</svg><span></span>` + (it.cafe ? `<span class="tag">café</span>` : "");
     b.querySelector("span").textContent = it.name;
     b.setAttribute("aria-label", `${it.name}${it.cafe ? " (café)" : ""}: ${describe(it.design)}`);
     if (!ordering && round.nope.includes(i)) b.classList.add("nope");
-    b.onclick = () => serve(i);
+    b.dataset.i = i; b.onclick = () => serve(i);
     box.appendChild(b);
   });
   $("next").hidden = !ordering;
   $("next").textContent = round.at < n - 1 ? "Got it! Next customer ▶" : "Got it! Time to serve ▶";
-  $("peek").hidden = ordering || round.misses < peekFrom() || round.misses >= 3;
+  $("peek").hidden = ordering || round.misses < PEEK_FROM || round.misses >= 3;
   $("skip").hidden = ordering;
   deliverButton();
 }
@@ -769,19 +826,20 @@ function serve(i) {
   round.misses++; blip("hmm"); mood("hmm");
   const f = feat(it.design), a = c.clues.find(a => !holds(f, a));
   if (!round.nope.includes(i)) round.nope.push(i);
+  const view = viewNow();
   // More help after a few tries: fade the treats that don't fit the first clue (kids: from the third try; grown-ups: the
   // first clue from the third try, the first two from the fifth).
   const help = serverOf(round.at).grown ? (round.misses >= 5 ? 2 : round.misses >= 3 ? 1 : 0) : round.misses >= 3 ? 1 : 0;
-  if (help) round.items.forEach((x, n) => { if (n !== c.target && !round.nope.includes(n) && c.clues.slice(0, help).some(k => !holds(feat(x.design), k))) round.nope.push(n); });
+  if (help) view.forEach(n => { if (n !== c.target && !round.nope.includes(n) && c.clues.slice(0, help).some(k => !holds(feat(round.items[n].design), k))) round.nope.push(n); });
   render(); saveRound();
-  say(nudge(it.design, a) + (help && round.nope.length >= CASE_SIZE - 1 ? " Only one left!" : "") + (round.misses === peekFrom() ? " Tap Peek to see my order again." : ""));
+  say(nudge(it.design, a, whoOf(a)) + (help && round.nope.length >= view.length - 1 ? " Only one left!" : "") + (round.misses === PEEK_FROM ? " Tap Peek to see my order again." : ""));
 }
 function served(i) {
   const c = cust(), p = serverOf(round.at), it = round.items[i], comp = COMPANION_NAMES[c.companion];
   addTicket(p, c.companion, it); deliverButton();
   round.served = round.at + 1; peekUntil = 0; saveRound();
   blip("ding"); mood("cheer");
-  $("case").children[i].classList.add("yes");
+  $("case").querySelector(`[data-i="${i}"]`).classList.add("yes");
   const last = round.at === round.customers.length - 1;
   $("done-title").textContent = "Yum, thank you!";
   $("served").innerHTML = companionSVG(c.companion) + `<svg class="plate" viewBox="0 0 100 100">${designSVG(it.design, false)}</svg>`;
@@ -851,7 +909,7 @@ function showStart() {
   players = loadPlayers();
   $("start-text").textContent = `${queueSize()} customers come in one at a time with picky orders. Remember each one! Then serve them in the order they came in` +
     (players.length > 1 ? ", taking turns." : ".") + " Each order fits just one treat in the display case.";
-  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (two or three clues, some with \"not\")" : "kid orders (two picture clues)"}</li>`).join("");
+  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (the treats are covered, and the clues are trickier)" : "kid orders (two picture clues)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
 $("start-go").onclick = () => { $("start").hidden = true; newRound(); };

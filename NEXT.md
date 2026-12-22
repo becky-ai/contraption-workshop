@@ -1,6 +1,6 @@
 # NEXT
 
-**Next: Stage G2, the café quick fix.** Stage G1 is done: the Mixing Machine has replaced the Bakery's recipe cards.
+**Next: Stage G3, The Parcel Room** (a new shop; starts with a mock-up). Stages G1 (the Mixing Machine) and G2 (the café quick fix) are done.
 
 ## Making the other shops as good as Deliveries (Stage G; order chosen by the user, reasons in PLAN.md)
 **G1: the Mixing Machine in the Bakery. DONE.**
@@ -14,10 +14,16 @@
 - **Proposed (user may tweak):** all wording, orders and names; machine colours by kind (plum multiplies, teal halves, orange adds, blue takes away); tray and oven numbers are plain (no sums) so baking is a reward; the display shelf is hidden while mixing, to leave room; the first hint is a nudge and later ones make a space glow; confetti on a right mix.
 - **Next small step ideas:** a share code for home-made mixing puzzles; a loaf tin, to bring bread back.
 
-**G2: Café quick fix (next).** Suggested model: Opus. For grown-ups: cover the case during ordering, 9–12 treats, comparing clues. Ask first: what kids see when a kid and a grown-up share one queue.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G2, the café quick fix: ask the open question first, then build, extend checkCafe(), test, update NEXT.md, commit and push to main."
+**G2: Café quick fix. DONE.**
+- **Chosen by the user:** the display case is covered **only while a grown-up's customer orders**; more treats and comparing clues for grown-ups.
+- **Play:** a grown-up's customer orders with a striped cloth over the case. Kids' customers are as before: 2 plain clues and the same 6 treats, in sight. The case holds 6 treats (kids only), 9 (mixed) or 12 (grown-ups only).
+- **Comparing clues:** from the second customer on, a grown-up order nearly always has one clue about an earlier customer ("the same shape as the fox's", "a different colour from the cat's"), shown as that companion with = or ≠. From the third wrong pick it also says the answer: "(star)".
+- **Code (`cafe.html`):** `caseSize(grown)`; `planQueue()` also returns `kids` (the 6 treats kids choose from); a comparing clue has `as` (the earlier customer's place) beside its real `k`/`v`/`not`, so `holds()` is unchanged; `viewNow()` is what this customer's server sees. The save is `v: 3`; a round in progress from before starts again, tickets are kept.
+- **Checks:** `checkCafe()` `[]` on 800 seeded queues: also the case size, the kids' 6, and that every comparing clue is true and about an earlier customer (at least 80% of later grown-up orders have one).
+- **Tested:** Playwright at 1280×800 (mixed), iPhone 13 (one grown-up), 360×740 (kids) and 820×1180 with reduced motion (four players): whole rounds with reloads, wrong picks, Peek and help. Buttons at least 48px, no sideways scroll, no errors.
+- **Proposed (user may tweak):** 9 and 12 treats; **Peek now comes after one wrong pick for grown-ups too** (it was two), as their orders are harder to remember; the cloth's look and "No peeking! The treats are covered while the fox orders."; never comparing with "plain" or with a stripy treat's colour.
 
-**G3: The Parcel Room (later, a new shop).** Suggested model: Opus. Start with a playable mock-up and one batch of questions (rules, parcel shapes, how a relay works, where it sits on the street).
+**G3: The Parcel Room (next, a new shop).** Suggested model: Opus. Start with a playable mock-up and one batch of questions (rules, parcel shapes, how a relay works, where it sits on the street).
 - Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G3: make a playable mock-up of The Parcel Room with one kid and three grown-up puzzles, then ask me about the rules."
 
 
