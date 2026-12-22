@@ -1,6 +1,6 @@
 # NEXT
 
-**Next: Stage G3, The Parcel Room** (a new shop; starts with a mock-up). Stages G1 (the Mixing Machine) and G2 (the café quick fix) are done.
+**Next: Stage G4, build The Parcel Room** (the mock-up, `parcel-mockup.html`, is ready for the family to try; the questions are under G3 below). Stages G1 (the Mixing Machine) and G2 (the café quick fix) are done.
 
 ## Making the other shops as good as Deliveries (Stage G; order chosen by the user, reasons in PLAN.md)
 **G1: the Mixing Machine in the Bakery. DONE.**
@@ -23,8 +23,18 @@
 - **Tested:** Playwright at 1280×800 (mixed), iPhone 13 (one grown-up), 360×740 (kids) and 820×1180 with reduced motion (four players): whole rounds with reloads, wrong picks, Peek and help. Buttons at least 48px, no sideways scroll, no errors.
 - **Proposed (user may tweak):** 9 and 12 treats; **Peek now comes after one wrong pick for grown-ups too** (it was two), as their orders are harder to remember; the cloth's look and "No peeking! The treats are covered while the fox orders."; never comparing with "plain" or with a stripy treat's colour.
 
-**G3: The Parcel Room (next, a new shop).** Suggested model: Opus. Start with a playable mock-up and one batch of questions (rules, parcel shapes, how a relay works, where it sits on the street).
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G3: make a playable mock-up of The Parcel Room with one kid and three grown-up puzzles, then ask me about the rules."
+**G3: The Parcel Room mock-up. DONE.** `parcel-mockup.html`, not linked from the street yet.
+- **Play:** a box seen from the front, and a bench of odd-shaped parcels. Tap a parcel then a spot (or drag it) and it **falls straight down**, so the packing order matters. Tap a parcel in the box to take it out, along with whatever is above it. Close the lid ▶ checks the rules; the parcel that's unhappy wobbles. Hints: a nudge first, then a glowing parcel and spot, or a parcel to take out.
+- **Rules tried:** nothing on top of eggs; heavy goes on the bottom; hot and cold can't touch side to side (corners are fine); "this way up" parcels can't be turned. Grown-ups can turn parcels; kids don't need to.
+- **Puzzles:** kid (4×4, 5 parcels, eggs only, 2 answers) and three grown-up: eggs and heavy (5×5, 6 parcels, 1 answer), hot and cold (5×5, 6 parcels, 1 answer), everything (6×5, 7 parcels, 2 answers). Without the rules they could be packed 4, 12, 78 and 62 ways.
+- **Code to reuse:** pure `cellsOf()`, `drop(p, placed, i, rot, x)`, `broken(p, placed)`, `solveAll(p)`, `liftOut()`, `nextMove()` (hints from the stored `ANSWERS`). `solveAll` takes a few seconds for all four, so it's for checking, not for the page.
+- **Checks:** `checkParcels()` `[]`: the stored answers are all of the answers, the rules matter, and hints lead to an answer.
+- **Tested:** Playwright at 1280×800, 820×1180 with reduced motion, 360×740 and iPhone 13: every puzzle solved, a broken rule put right using hints only, dragging in and out, turning, keyboard, a parcel sticking out of the top. Buttons at least 48px, no sideways scroll, no errors.
+- **Proposed (user may tweak):** all wording and puzzles; parcel colours by kind (yellow eggs, grey heavy, red hot, blue cold, brown plain); rules are only checked when the lid closes, not while packing.
+- **Questions for the user (before G4):** was it fun, and how hard was it; keep parcels falling, or place them anywhere; which rules to keep or add; can kids turn parcels; how a relay works; where the shop sits in the story and on the street.
+
+**G4: The Parcel Room (next).** Suggested model: Opus.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G4: ask the Parcel Room questions in one batch (unless they're answered), then build it as a new shop with puzzles for both levels, test, update NEXT.md, commit and push to main."
 
 
 **Bread and Pancakes (Stage B2; since replaced by the Mixing Machine):** the Bakery now bakes bread (knead the dough, leave it to rise under a tea towel, then the oven) and cooks pancakes (stir, pour them into the pan, wait for bubbles, then flip each one; no oven), with 3 new cards of each at both levels. All the stages planned so far are done; the next stages are G1–G3 above .

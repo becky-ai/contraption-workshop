@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The Parcel Room (mock-up)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --paper:#e6dcc3; --card:#f3ead6; --ink:#2a1d16; --navy:#1d2747; --wood:#8a5a35; --wood-light:#b07a4a; --wood-edge:#6b4426; --green:#3f6047;
+    --go:#f0a92c; --go-dark:#b67a12; --reset:#5d6a8f; --reset-dark:#424c6b; --kraft:#c99a62; --kraft-dark:#8f6236;
+    --w:5; --h:5; --c:min(66px, calc((100vw - 72px) / var(--w)));
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.35 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 100vh;
+  }
+  button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 4px solid var(--navy); outline-offset: 2px; }
+  header, main { width: min(100%, 1000px); }
+  header { display: flex; align-items: center; gap: 10px; }
+  h1 { margin: 0; font-size: clamp(21px, 4.6vw, 34px); color: var(--green); line-height: 1.1; }
+  .top { min-height: 48px; padding: 0 12px; font-weight: bold; border-radius: 12px; background: var(--wood); color: var(--card); border: 3px solid var(--wood-edge);
+         display: inline-flex; align-items: center; text-decoration: none; }
+  main { background: #f7f0df; border-radius: 18px; box-shadow: 0 6px 0 rgba(0,0,0,.18); padding: 12px; display: grid; gap: 12px; }
+  #tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  #tabs button { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 3px solid var(--wood-edge); background: #fff; color: var(--navy); font-weight: bold; }
+  #tabs button[aria-pressed="true"] { background: var(--green); color: #fff; }
+  .order { display: flex; align-items: center; gap: 10px; justify-content: center; }
+  .order > svg { width: 76px; height: 76px; flex: none; }
+  #goal { margin: 0; font-weight: bold; color: var(--navy); background: #fff; border-radius: 14px; padding: 8px 14px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  #rules { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .rule { display: flex; align-items: center; gap: 6px; background: #fffbe9; border: 2px dashed var(--wood); border-radius: 10px; padding: 4px 10px 4px 6px; font-size: 16px; font-weight: bold; color: var(--navy); }
+  .rule svg { width: 34px; height: 34px; flex: none; }
+  @media (max-width: 759px) { :root { --c:min(56px, calc((100vw - 72px) / var(--w))); } .boxwrap { padding: 26px 8px 0 !important; } .rule { font-size: 14px !important; }
+    #tray { gap: 6px !important; padding: 6px !important; } .tile { padding: 5px !important; min-width: 56px !important; min-height: 56px !important; } .btn { min-height: 50px !important; padding: 0 13px !important; font-size: 17px !important; } }
+  .bench { display: grid; gap: 12px; justify-items: center; }
+  @media (min-width: 760px) { .bench { grid-template-columns: auto minmax(0, 1fr); align-items: center; } }
+
+  /* The box, seen from the front: two open flaps, then the spaces. */
+  .boxwrap { padding: 26px 14px 0; position: relative; }
+  .flap { position: absolute; top: 6px; width: 70px; height: 24px; background: #d9ad77; border: 3px solid var(--kraft-dark); }
+  .flap.l { left: 4px; transform: skewX(35deg); } .flap.r { right: 4px; transform: skewX(-35deg); }
+  #box { position: relative; width: calc(var(--c) * var(--w) + 12px); height: calc(var(--c) * var(--h) + 6px); border: 6px solid var(--kraft-dark); border-top: 0; border-radius: 0 0 8px 8px;
+         background: #efd9b4; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #spaces { position: absolute; inset: 0; background-image: linear-gradient(#dcbf90 2px, transparent 2px), linear-gradient(90deg, #dcbf90 2px, transparent 2px); background-size: var(--c) var(--c); }
+  .piece { position: absolute; width: calc(var(--c) * var(--pw)); height: calc(var(--c) * var(--ph)); left: calc(var(--c) * var(--x)); top: calc(var(--c) * var(--y)); pointer-events: none; }
+  .piece svg, #float svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .piece.land { opacity: .45; }
+  .piece.hint { opacity: .7; animation: glow 1s ease-in-out infinite alternate; }
+  .piece.lift { animation: glow 1s ease-in-out infinite alternate; z-index: 1; }
+  @keyframes glow { to { filter: drop-shadow(0 0 7px #e07b00) brightness(1.12); } }
+  .piece.bad { z-index: 2; animation: wobble .45s ease-in-out 2; }
+  .piece.bad svg { filter: drop-shadow(0 0 5px #b3261e); }
+  @keyframes wobble { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+  .col { position: absolute; top: 0; bottom: 0; width: var(--c); left: calc(var(--c) * var(--x)); background: none; border: 0; padding: 0; touch-action: none; z-index: 3; }
+  #lid { position: absolute; inset: 0 -6px -6px; background: var(--kraft); border: 4px solid var(--kraft-dark); border-radius: 0 0 8px 8px; z-index: 4; display: grid; place-items: center; animation: shut .45s ease-in; transform-origin: top; }
+  #lid[hidden] { display: none; }
+  #lid::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 34px; margin-left: -17px; background: #ead2a6; }
+  @keyframes shut { from { transform: scaleY(0); } }
+  .label { position: relative; background: #fffbe9; border: 2px dashed var(--wood); border-radius: 10px; padding: 8px 14px; text-align: center; font-weight: bold; color: var(--navy); transform: rotate(-3deg); }
+  .label svg { width: 84px; height: 84px; display: block; margin: auto; }
+
+  .side { display: grid; gap: 12px; width: 100%; }
+  #tray { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; min-height: 110px; background: var(--wood-light); border: 4px solid var(--wood-edge); border-radius: 14px; padding: 10px; }
+  .tile { min-width: 64px; min-height: 64px; padding: 8px; border-radius: 12px; border: 3px solid transparent; background: rgba(255,248,230,.3); display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .tile.sel { background: #fff8e6; border-color: var(--go); box-shadow: 0 0 0 3px var(--navy); }
+  .tile.glow { animation: glow 1s ease-in-out infinite alternate; background: #fff8e6; border-color: #e07b00; }
+  .tile svg { display: block; overflow: visible; pointer-events: none; }
+  .empty { margin: 0; color: #fff; font-weight: bold; text-align: center; }
+  #float { position: fixed; z-index: 9; pointer-events: none; opacity: .9; }
+  #msg { margin: 0; min-height: 3.4em; display: grid; place-items: center; text-align: center; font-weight: bold; color: var(--navy); background: #fff8e8; border-radius: 12px; padding: 8px 14px; }
+  #msg.win { background: #d5ead2; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .btn { min-height: 54px; padding: 0 14px; border-radius: 14px; font-weight: bold; font-size: 18px; border: 3px solid var(--reset-dark); background: var(--reset); color: #fff; }
+  .btn.go { background: var(--go); border-color: var(--go-dark); color: var(--navy); }
+  .btn[hidden] { display: none; }
+  .calm *, .calm *::before { animation: none !important; transition: none !important; }
+  .calm .piece.hint, .calm .piece.lift, .calm .tile.glow { outline: 4px dashed #e07b00; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } .piece.hint, .piece.lift, .tile.glow { outline: 4px dashed #e07b00; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="cw-felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.2" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.2"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-opacity=".3"/></filter>
+</defs></svg>
+<header><a class="top" href="index.html">Home</a><h1>The Parcel Room <small>(mock-up)</small></h1></header>
+<main>
+  <div id="tabs" role="group" aria-label="Pick a puzzle"></div>
+  <div class="order" id="order"><p id="goal"></p></div>
+  <div id="rules"></div>
+  <div class="bench">
+    <div class="boxwrap"><span class="flap l"></span><span class="flap r"></span>
+      <div id="box"><div id="spaces"></div><div id="pieces"></div><div id="cols"></div><div id="lid" hidden></div></div>
+    </div>
+    <div class="side">
+      <div id="tray" role="group" aria-label="Parcels to pack"></div>
+      <p id="msg" aria-live="polite"></p>
+      <div class="actions">
+        <button class="btn" id="turn">Turn it ↻</button>
+        <button class="btn go" id="close">Close the lid ▶</button>
+        <button class="btn" id="hint">Hint</button>
+        <button class="btn" id="again">Empty box</button>
+        <button class="btn go" id="next" hidden>Next puzzle ▶</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+// ---- The packing rules: pure, no page needed ----
+// A parcel is { shape: rows of "#" and ".", kind: plain | eggs | heavy | hot | cold, up: true if it can't be turned }.
+// A placed parcel is { i, rot, x, y }: x and y are its top-left space, y counting down from the top of the box.
+function cellsOf(shape, rot) {
+  let c = shape.flatMap((row, y) => [...row].flatMap((ch, x) => ch === "#" ? [[x, y]] : [])), h = shape.length;
+  for (let k = 0; k < rot; k++) { c = c.map(([x, y]) => [h - 1 - y, x]); h = Math.max(...c.map(q => q[1])) + 1; }
+  return c;
+}
+const sizeOf = cells => [Math.max(...cells.map(c => c[0])) + 1, Math.max(...cells.map(c => c[1])) + 1];
+// grid[y][x] is the parcel's number, or -1 for an empty space.
+function gridOf(p, placed) {
+  const g = Array.from({ length: p.h }, () => Array(p.w).fill(-1));
+  for (const q of placed) for (const [x, y] of cellsOf(p.parcels[q.i].shape, q.rot)) g[q.y + y][q.x + x] = q.i;
+  return g;
+}
+// Let go of a parcel above the box: it falls straight down until something stops it. null = it sticks out of the top.
+function drop(p, placed, i, rot, x) {
+  const g = gridOf(p, placed), cells = cellsOf(p.parcels[i].shape, rot), [w, h] = sizeOf(cells);
+  if (x < 0 || x + w > p.w) return null;
+  const free = y => cells.every(([a, b]) => y + b < p.h && (y + b < 0 || g[y + b][x + a] < 0));
+  let y = -h; while (free(y + 1)) y++;
+  return y < 0 ? null : { i, rot, x, y };
+}
+// Every broken rule: { rule, i, j } where i is the parcel that's unhappy and j the one upsetting it.
+function broken(p, placed) {
+  const g = gridOf(p, placed), out = [], seen = new Set(), kind = i => p.parcels[i].kind;
+  const add = (rule, i, j) => { const k = rule + i + "," + j; if (!seen.has(k)) { seen.add(k); out.push({ rule, i, j }); } };
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+    const i = g[y][x]; if (i < 0) continue;
+    if (kind(i) === "eggs" && y > 0 && g[y - 1][x] >= 0 && g[y - 1][x] !== i) add("eggs", i, g[y - 1][x]);
+    for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      const j = g[b] && g[b][a]; if (j >= 0 && kind(i) === "hot" && kind(j) === "cold") add("cold", j, i);
+    }
+  }
+  for (const q of placed) if (kind(q.i) === "heavy" && q.y + sizeOf(cellsOf(p.parcels[q.i].shape, q.rot))[1] < p.h) add("heavy", q.i, -1);
+  return out;
+}
+// The ways round a parcel can go, leaving out ones that look the same.
+function rotsOf(p, i) {
+  if (!p.turn || p.parcels[i].up) return [0];
+  const seen = new Set();
+  return [0, 1, 2, 3].filter(r => { const k = cellsOf(p.parcels[i].shape, r).map(String).sort().join(";"); return !seen.has(k) && seen.add(k); });
+}
+// Every way to pack all the parcels from here by dropping them in, each as an order of drops. ruleFree ignores the rules.
+function solveAll(p, start = [], { ruleFree = false, limit = Infinity } = {}) {
+  const area = p.parcels.reduce((n, q) => n + cellsOf(q.shape, 0).length, 0), spare = p.w * p.h - area, seen = new Set(), out = [];
+  const type = p.parcels.map(q => q.shape.join("/") + q.kind + !!q.up), first = type.map(t => type.indexOf(t));
+  const ok = placed => {
+    if (!ruleFree && broken(p, placed).length) return false;
+    const g = gridOf(p, placed); let holes = 0;   // a space with a parcel over it can't be filled any more
+    for (let x = 0; x < p.w; x++) { let over = false; for (let y = 0; y < p.h; y++) if (g[y][x] >= 0) over = true; else if (over) holes++; }
+    return holes <= spare;
+  };
+  (function walk(placed) {
+    if (out.length >= limit) return;
+    const key = gridOf(p, placed).flat().map(i => i < 0 ? "." : String.fromCharCode(97 + first[i])).join("") + placed.map(q => first[q.i]).sort().join();
+    if (seen.has(key)) return; seen.add(key);
+    if (placed.length === p.parcels.length) { out.push(placed); return; }
+    const tried = new Set();
+    p.parcels.forEach((q, i) => {
+      if (tried.has(first[i]) || placed.some(a => a.i === i)) return; tried.add(first[i]);
+      for (const rot of rotsOf(p, i)) for (let x = 0; x < p.w; x++) {
+        const d = drop(p, placed, i, rot, x), next = d && [...placed, d];
+        if (d && ok(next)) walk(next);
+      }
+    });
+  })(start);
+  return out;
+}
+const pc = (shape, kind = "plain", up = false) => ({ shape: shape.split("/"), kind, up });
+// answers: every way to pack it, each as drops in order: "parcel rot x". checkParcels() proves the list is complete.
+const PUZZLES = [
+  { tab: "Kid", who: "fox", w: 4, h: 4, turn: false,
+    parcels: [pc("##/.#/.#"), pc("#./#./##"), pc("##", "eggs"), pc("##/.#"), pc("#./##")],
+    nudge: "The eggs need to go in last. Which parcels fill the bottom corners?" },
+  { tab: "Grown-up 1", who: "fox", w: 5, h: 5, turn: true,
+    parcels: [pc(".#/.#/##/.#"), pc("##./###", "eggs"), pc("#/#/#/#", "eggs"), pc("#./##/.#"), pc("##/#./#."), pc("###", "heavy")],
+    nudge: "The box is exactly full, so both sets of eggs must reach the very top." },
+  { tab: "Grown-up 2", who: "fox", w: 5, h: 5, turn: true,
+    parcels: [pc("####", "eggs"), pc(".#/##/#.", "cold"), pc("##/#./##", "cold"), pc("#./##", "hot"), pc("###/#.."), pc("##/##")],
+    nudge: "One space stays empty. Which plain parcels could keep the hot pie away from the cold ones?" },
+  { tab: "Grown-up 3", who: "fox", w: 6, h: 5, turn: true,
+    parcels: [pc(".#/##/#.", "heavy"), pc("#../###", "hot", true), pc("#./##/#."), pc("#../###"), pc("###/##.", "cold", true), pc("#./#./##", "eggs"), pc("##/##", "cold")],
+    nudge: "Start with the two parcels that can't be turned. How far apart can they go?" },
+];
+const ANSWERS = [
+  [[[1,0,0],[0,0,0],[4,0,2],[3,0,2],[2,0,2]],[[1,0,2],[0,0,2],[4,0,0],[3,0,0],[2,0,0]]],
+  [[[5,0,2],[2,0,4],[3,1,0],[4,1,1],[0,2,0],[1,2,1]]],
+  [[[2,3,2],[1,0,3],[5,0,0],[4,2,0],[3,0,0],[0,0,1]]],
+  [[[1,0,0],[0,1,2],[2,2,0],[6,0,4],[4,0,2],[3,2,3],[5,1,0]],[[1,0,1],[0,1,3],[2,0,2],[3,1,0],[4,0,0],[6,0,4],[5,1,3]]],
+];
+PUZZLES.forEach((p, n) => { p.answers = ANSWERS[n].map(a => a.map(([i, rot, x]) => ({ i, rot, x }))); });
+// Play an answer's drops. Returns the placed parcels, or null if one doesn't fit.
+const play = (p, ans) => ans.reduce((pl, d) => { const q = pl && drop(p, pl, d.i, d.rot, d.x); return q ? [...pl, q] : null; }, []);
+const sig = (p, q) => q.i + ":" + cellsOf(p.parcels[q.i].shape, q.rot).map(([x, y]) => (x + q.x) + "," + (y + q.y)).sort().join(" ");
+// What to do next: { drop } a parcel towards the nearest answer, or { lift: i } one that's in the way.
+function nextMove(p, placed) {
+  const goals = p.answers.map(a => play(p, a)), here = placed.map(q => sig(p, q));
+  const right = g => { const s = new Set(g.map(q => sig(p, q))); return here.filter(k => s.has(k)).length; };
+  const goal = goals.reduce((a, b) => right(b) > right(a) ? b : a), want = new Set(goal.map(q => sig(p, q)));
+  const wrong = placed.filter(q => !want.has(sig(p, q)));
+  if (wrong.length) return { lift: wrong[wrong.length - 1].i };
+  for (const q of goal) {
+    if (placed.some(a => a.i === q.i)) continue;
+    const d = drop(p, placed, q.i, q.rot, q.x); if (d && d.y === q.y) return { drop: d };
+  }
+  return placed.length < p.parcels.length ? { lift: placed[placed.length - 1].i } : null;
+}
+// Taking a parcel out also takes out whatever sits above it. Returns the numbers that come out, that parcel first.
+function liftOut(p, placed, i) {
+  const g = gridOf(p, placed), out = [i];
+  for (let n = 0; n < out.length; n++) for (let x = 0; x < p.w; x++) {
+    let under = false; for (let y = p.h - 1; y >= 0; y--) { const j = g[y][x]; if (j === out[n]) under = true; else if (under && j >= 0 && !out.includes(j)) out.push(j); }
+  }
+  return out;
+}
+// Headless check: the stored answers are all of the answers, the rules matter, and hints lead there. Empty = all good.
+function checkParcels() {
+  const bad = [];
+  for (const p of PUZZLES) {
+    const key = pl => pl.map(q => sig(p, q)).sort().join("|"), all = solveAll(p).map(key).sort(), mine = p.answers.map(a => play(p, a));
+    if (mine.some(pl => !pl || pl.length !== p.parcels.length || broken(p, pl).length)) { bad.push(p.tab + ": an answer doesn't work"); continue; }
+    if (all.join() !== mine.map(key).sort().join()) bad.push(`${p.tab}: ${all.length} answers found, ${mine.length} stored`);
+    if (solveAll(p, [], { ruleFree: true, limit: all.length + 1 }).length <= all.length) bad.push(p.tab + ": the rules don't matter");
+    let pl = [], n = 0; for (let m; pl.length < p.parcels.length && n++ < 40 && (m = nextMove(p, pl));) { if (m.drop) pl = [...pl, m.drop]; else { const o = liftOut(p, pl, m.lift); pl = pl.filter(q => !o.includes(q.i)); } }
+    if (pl.length < p.parcels.length || broken(p, pl).length) bad.push(p.tab + ": hints don't lead to an answer");
+  }
+  return bad;
+}
+
+// ---- Pictures ----
+const COMPANION_ART = {
+  fox: [
+    ["<path d=\"M22 50 L26 10 L52 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M98 50 L94 10 L68 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M27 22 L26 12 L36 21 Z M93 22 L94 12 L84 21 Z\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M30 34 L31 24 L44 36 Z M90 34 L89 24 L76 36 Z\" fill=\"#f7d9b8\"/>", false],
+    ["<path d=\"M60 108 C40 102 14 80 16 56 C18 40 34 32 60 32 C86 32 102 40 104 56 C106 80 80 102 60 108 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M60 108 C46 104 24 86 20 66 C34 72 48 74 60 86 C72 74 86 72 100 66 C96 86 74 104 60 108 Z\" fill=\"#fbf3e6\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"96\" rx=\"6.5\" ry=\"5\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M40 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<path d=\"M68 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<circle cx=\"34\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"86\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
+  ],
+};
+function companionSVG(key, label) {
+  const layers = COMPANION_ART[key];
+  if (!layers) return "";
+  let body = "", inEyes = false;
+  for (const [el, felt, eye] of layers) {
+    if (eye && !inEyes) body += `<g class="eyes"><g class="lid">`;
+    else if (!eye && inEyes) body += `</g></g>`;
+    inEyes = !!eye;
+    if (!felt) { body += el; continue; }
+    body += `<g filter="url(#cw-felt)">${el}</g>` +   // the felt piece, then its running stitch just inside the edge
+      `<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 3" transform="translate(60 60) scale(.93) translate(-60 -60)">${el.replace('fill="', 'data-f="')}</g>`;
+  }
+  const a = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
+  if (inEyes) body += `</g></g>`;
+  return `<svg class="companion" viewBox="-6 -6 132 132" ${a}><g class="bod">${body}</g></svg>`;
+}
+const ICON = {   // each drawn around 0,0 in a 44-wide space
+  eggs: `<path d="M-19 4 H19 L15 17 H-15Z" fill="#8a9a72" stroke="#55633f" stroke-width="2"/><g fill="#fffaf0" stroke="#b08a5a" stroke-width="1.6"><path d="M-17 4 q0 -15 6 -15 q6 0 6 15z M5 4 q0 -15 6 -15 q6 0 6 15z M-6 4 q0 -18 6 -18 q6 0 6 18z"/></g>`,
+  heavy: `<path d="M-8 -7 V-12 a8 7 0 0 1 16 0 V-7" fill="none" stroke="#20283a" stroke-width="4.5"/><path d="M-13 -7 H13 L19 17 H-19Z" fill="#39435c" stroke="#20283a" stroke-width="2"/><path d="M-9 5 H9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+  hot: `<path d="M-9 -5 q-4 -5 0 -9 t0 -7 M1 -5 q-4 -5 0 -9 t0 -7 M11 -5 q-4 -5 0 -9 t0 -7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-20 4 Q0 -8 20 4Z" fill="#e8b25c" stroke="#7a3d1b" stroke-width="2"/><path d="M-20 4 H20 L14 17 H-14Z" fill="#fff3dc" stroke="#7a3d1b" stroke-width="2"/>`,
+  cold: `<g stroke="#17456b" stroke-width="3.4" stroke-linecap="round" fill="none">${[0, 60, 120].map(a => `<path transform="rotate(${a})" d="M0 -18 V18 M-5 -15 L0 -10 L5 -15 M-5 15 L0 10 L5 15"/>`).join("")}</g>`,
+  up: `<path d="M-9 14 V-6 M9 14 V-6 M-15 0 L-9 -8 L-3 0 M3 0 L9 -8 L15 0 M-16 18 H16" fill="none" stroke="#3b2413" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const TINT = { eggs: "#f2cf63", heavy: "#9aa5bd", hot: "#d9654a", cold: "#a9d6ec" }, KRAFT = ["#c99763", "#b7835a", "#d6ab78", "#bf9a78"];
+const NAME = { plain: "Plain parcel", eggs: "Eggs", heavy: "Heavy parcel", hot: "Hot pie", cold: "Cold parcel" };
+// The outline of a parcel, pulled in by d, with soft corners (60 units to a space).
+function outline(cells, d) {
+  const has = new Set(cells.map(String)), next = {};
+  for (const [x, y] of cells) for (const [dx, dy, a, b] of [[0, -1, [x, y], [x + 1, y]], [1, 0, [x + 1, y], [x + 1, y + 1]], [0, 1, [x + 1, y + 1], [x, y + 1]], [-1, 0, [x, y + 1], [x, y]]])
+    if (!has.has([x + dx, y + dy].join())) (next[a] = next[a] || []).push(b);
+  const from = Object.keys(next)[0], pts = [from.split(",").map(Number)];
+  for (let at = from; ;) { const to = next[at].shift(); at = String(to); if (at === from) break; pts.push(to); }
+  const n = pts.length, dir = (a, b) => [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])];
+  const corners = pts.map((q, k) => ({ q, a: dir(pts[(k + n - 1) % n], q), b: dir(q, pts[(k + 1) % n]) })).filter(c => String(c.a) !== String(c.b));
+  return corners.map(({ q, a, b }, k) => {
+    const X = q[0] * 60 + d * (-a[1] - b[1]), Y = q[1] * 60 + d * (a[0] + b[0]), r = 8;
+    return `${k ? "L" : "M"}${X - a[0] * r} ${Y - a[1] * r}Q${X} ${Y} ${X + b[0] * r} ${Y + b[1] * r}`;
+  }).join("") + "Z";
+}
+function parcelSVG(p, i, rot, px) {
+  const q = p.parcels[i], cells = cellsOf(q.shape, rot), [w, h] = sizeOf(cells);
+  const mid = [cells.reduce((s, c) => s + c[0], 0) / cells.length, cells.reduce((s, c) => s + c[1], 0) / cells.length];
+  const near = cells.slice().sort((a, b) => Math.hypot(a[0] - mid[0], a[1] - mid[1]) - Math.hypot(b[0] - mid[0], b[1] - mid[1]));
+  const pics = [...(q.kind === "plain" ? [] : [q.kind]), ...(q.up ? ["up"] : [])];
+  return `<svg viewBox="0 0 ${w * 60} ${h * 60}"${px ? ` width="${w * px}" height="${h * px}"` : ""} aria-hidden="true">
+    <path d="${outline(cells, 2.5)}" fill="${TINT[q.kind] || KRAFT[i % KRAFT.length]}" stroke="#5d3f28" stroke-width="3"/>
+    <path d="${outline(cells, 8)}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="5 5"/>
+    ${pics.map((k, n) => `<g transform="translate(${near[n][0] * 60 + 30} ${near[n][1] * 60 + 30})">${ICON[k]}</g>`).join("")}</svg>`;
+}
+
+// ---- The page ----
+const $ = id => document.getElementById(id);
+let saved = {}; try { saved = JSON.parse(localStorage.getItem("contraption-workshop.settings")) || {}; } catch { /* private mode */ }
+const calm = () => !!saved.calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.documentElement.classList.toggle("calm", !!saved.calm);
+let at = 0, placed, rots, sel, hints, shut, bad, tip, land, drag = null, skipClick = false;
+const done = new Set(), P = () => PUZZLES[at];
+const label = i => { const q = P().parcels[i]; return `${NAME[q.kind]}, ${cellsOf(q.shape, 0).length} spaces${q.up ? ", this way up" : ""}`; };
+function say(t, win) { $("msg").textContent = t; $("msg").classList.toggle("win", !!win); }
+function load(i) {
+  at = i; placed = []; rots = P().parcels.map(() => 0); sel = null; hints = 0; shut = false; touched();
+  say(P().turn ? "Tap a parcel, then tap where to drop it. Tap it again to turn it. You can drag too." : "Tap a parcel, then tap where to drop it. You can drag too."); render();
+}
+function touched() { bad = new Set(); tip = null; land = null; }
+function render(fell) {
+  const p = P(), key = document.activeElement && document.activeElement.dataset.key, root = document.documentElement.style;
+  root.setProperty("--w", p.w); root.setProperty("--h", p.h);
+  $("tabs").innerHTML = PUZZLES.map((q, i) => `<button data-key="tab${i}" aria-pressed="${i === at}">${q.tab}${done.has(i) ? " ✓" : ""}</button>`).join("");
+  [...$("tabs").children].forEach((b, i) => b.onclick = () => load(i));
+  const area = p.parcels.reduce((n, q) => n + cellsOf(q.shape, 0).length, 0), spare = p.w * p.h - area;
+  $("goal").textContent = `Please pack all ${p.parcels.length} parcels in one box. ${spare ? `There'll be ${spare} empty space${spare > 1 ? "s" : ""}.` : "They fill it right up!"}`;
+  const has = k => p.parcels.some(q => q.kind === k), pic = k => `<svg viewBox="-24 -24 48 48" aria-hidden="true">${k === "hot" ? `<rect x="-23" y="-23" width="46" height="46" rx="8" fill="${TINT.hot}"/>` : ""}${ICON[k]}</svg>`, card = (k, t) => `<span class="rule">${k.map(pic).join("")}${t}</span>`;
+  $("rules").innerHTML = (has("eggs") ? card(["eggs"], "Nothing on top of eggs") : "") + (has("heavy") ? card(["heavy"], "Heavy goes on the bottom") : "") +
+    (has("hot") ? card(["hot", "cold"], "Hot and cold can't touch") : "") + (p.parcels.some(q => q.up) ? card(["up"], "This way up: no turning") : "");
+  const piece = (q, cls) => { const [w, h] = sizeOf(cellsOf(p.parcels[q.i].shape, q.rot)); return `<div class="piece ${cls}" data-i="${q.i}" style="--x:${q.x};--y:${q.y};--pw:${w};--ph:${h}">${parcelSVG(p, q.i, q.rot)}</div>`; };
+  $("pieces").innerHTML = placed.map(q => piece(q, (bad.has(q.i) ? "bad" : "") + (tip && tip.lift === q.i ? " lift" : ""))).join("") + (land ? piece(land, "land") : "") + (tip && tip.drop ? piece(tip.drop, "hint") : "");
+  $("cols").innerHTML = Array.from({ length: p.w }, (_, x) => `<button class="col" data-key="col${x}" style="--x:${x}" aria-label="Column ${x + 1}: ${sel === null ? "take out the top parcel" : "drop it here"}"></button>`).join("");
+  $("lid").hidden = !shut;
+  if (shut) $("lid").innerHTML = `<div class="label">${companionSVG(p.who)}To the ${p.who}<br>With care</div>`;
+  const left = p.parcels.map((_, i) => i).filter(i => !placed.some(q => q.i === i) && !(drag && drag.on && drag.i === i));
+  $("tray").innerHTML = left.map(i => `<button class="tile${sel === i ? " sel" : ""}${tip && tip.drop && tip.drop.i === i ? " glow" : ""}" data-key="tile${i}" data-i="${i}" aria-pressed="${sel === i}" aria-label="${label(i)}">${parcelSVG(p, i, rots[i], innerWidth < 760 ? 25 : 34)}</button>`).join("") ||
+    `<p class="empty">${shut ? "All packed!" : "Every parcel is in. Close the lid!"}</p>`;
+  $("turn").hidden = !p.turn || shut; $("close").hidden = $("hint").hidden = shut; $("next").hidden = !shut || at === PUZZLES.length - 1;
+  $("again").textContent = shut ? "Pack it again" : "Empty box";
+  if (fell && !calm()) {
+    const el = $("pieces").querySelector(`[data-i="${fell.i}"]`), far = (fell.y + 1) * colWidth();
+    el.animate([{ transform: `translateY(${-far}px)`, easing: "ease-in" }, { transform: "none", offset: .75, easing: "ease-out" }, { transform: "translateY(-5px)", offset: .88 }, { transform: "none" }], 180 + 60 * fell.y + 120);
+  }
+  if (key) { const b = document.querySelector(`[data-key="${key}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+const colWidth = () => $("cols").firstElementChild.getBoundingClientRect().width;
+// The left-hand column for parcel i when its middle is held over screen position cx.
+function leftFor(i, cx) {
+  const w = sizeOf(cellsOf(P().parcels[i].shape, rots[i]))[0], at0 = (cx - $("spaces").getBoundingClientRect().left) / colWidth();
+  return Math.max(0, Math.min(P().w - w, Math.round(at0 - w / 2)));
+}
+function parcelAt(cx, cy) {
+  const r = $("spaces").getBoundingClientRect(), x = Math.floor((cx - r.left) / colWidth()), y = Math.floor((cy - r.top) / colWidth()), row = gridOf(P(), placed)[y];
+  return row && row[x] >= 0 ? row[x] : null;
+}
+function putIn(i, x) {
+  const d = drop(P(), placed, i, rots[i], x); touched();
+  if (!d) { sel = i; say("That would stick out of the top, so the lid won't close. Try another spot."); return render(); }
+  placed.push(d); sel = null;
+  say(placed.length === P().parcels.length ? "Every parcel is in. Ready to close the lid?" : "In it goes! Tap a parcel in the box to take it out."); render(d);
+}
+function takeOut(i) {
+  const out = liftOut(P(), placed, i); placed = placed.filter(q => !out.includes(q.i)); touched(); sel = null;
+  say(out.length > 1 ? "Out it comes, and so does what was on top of it." : "Out it comes."); render();
+}
+function turn(i) {
+  if (P().parcels[i].up) say("This one has to stay this way up, so it can't be turned.");
+  else { rots[i] = (rots[i] + 1) % 4; touched(); say("Turned! Tap where to drop it."); }
+  render();
+}
+$("turn").onclick = () => sel === null ? say("Tap a parcel first, then turn it.") : turn(sel);
+$("again").onclick = () => load(at);
+$("next").onclick = () => load(at + 1);
+$("tray").onclick = e => {
+  const b = e.target.closest(".tile"); if (!b || skipClick || shut) return;
+  const i = +b.dataset.i;
+  if (sel === i) { if (P().turn) return turn(i); sel = null; } else { sel = i; const keep = tip; touched(); tip = keep && keep.drop && keep.drop.i === i ? keep : null; say(P().turn && !P().parcels[i].up ? "Tap where to drop it, or tap it again to turn it." : "Now tap where to drop it."); }
+  render();
+};
+$("box").onclick = e => {
+  const c = e.target.closest(".col"); if (!c || skipClick || shut) return;
+  const byKey = e.detail === 0, r = c.getBoundingClientRect(), cx = byKey ? r.left + r.width / 2 : e.clientX;
+  if (sel !== null) return putIn(sel, leftFor(sel, cx));
+  const x = Math.round((r.left - $("spaces").getBoundingClientRect().left) / r.width), i = byKey ? gridOf(P(), placed).map(w => w[x]).find(v => v >= 0) : parcelAt(e.clientX, e.clientY);
+  if (i !== null && i !== undefined) takeOut(i); else say("Tap a parcel first, then tap where to drop it.");
+};
+// Dragging, from the tray or from the box. The parcel is held by its middle, and a pale copy shows where it will land.
+document.addEventListener("pointerdown", e => {
+  skipClick = false; if (shut || drag || !e.isPrimary || e.button > 0) return;
+  const t = e.target.closest(".tile"), inBox = !t && e.target.closest(".col"), i = t ? +t.dataset.i : inBox && sel === null ? parcelAt(e.clientX, e.clientY) : null;
+  if (i === null || i === false) return;
+  drag = { i, id: e.pointerId, x: e.clientX, y: e.clientY, on: false, box: !t };
+});
+const overBox = e => { const r = $("box").getBoundingClientRect(), m = 40; return e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - 2 * m && e.clientY < r.bottom + m / 2; };
+document.addEventListener("pointermove", e => {
+  if (drag && e.pointerId === drag.id) {
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return;
+      drag.on = true; if (drag.box) takeOut(drag.i); touched(); sel = null;
+      const [w, h] = sizeOf(cellsOf(P().parcels[drag.i].shape, rots[drag.i])), c = colWidth(), f = document.createElement("div");
+      f.id = "float"; f.style.width = w * c + "px"; f.style.height = h * c + "px"; f.innerHTML = parcelSVG(P(), drag.i, rots[drag.i]); document.body.append(f); drag.el = f; drag.half = [w * c / 2, h * c / 2];
+      render();
+    }
+    drag.el.style.left = e.clientX - drag.half[0] + "px"; drag.el.style.top = e.clientY - drag.half[1] + "px";
+    return preview(overBox(e) ? drop(P(), placed, drag.i, rots[drag.i], leftFor(drag.i, e.clientX)) : null);
+  }
+  if (!drag && sel !== null && !shut && e.pointerType === "mouse") preview(e.target.closest && e.target.closest(".col") ? drop(P(), placed, sel, rots[sel], leftFor(sel, e.clientX)) : null);
+});
+function preview(d) {   // only the pale copy changes, so the buttons under the pointer stay put
+  if (JSON.stringify(d) === JSON.stringify(land)) return; land = d;
+  const old = $("pieces").querySelector(".land"); if (old) old.remove();
+  if (!d) return;
+  const [w, h] = sizeOf(cellsOf(P().parcels[d.i].shape, d.rot));
+  $("pieces").insertAdjacentHTML("beforeend", `<div class="piece land" style="--x:${d.x};--y:${d.y};--pw:${w};--ph:${h}">${parcelSVG(P(), d.i, d.rot)}</div>`);
+}
+function endDrag(e, dropIt) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const g = drag; drag = null; if (!g.on) return;
+  g.el.remove(); skipClick = true; setTimeout(() => { skipClick = false; }, 60);
+  if (dropIt && overBox(e)) putIn(g.i, leftFor(g.i, e.clientX)); else { touched(); say("Back on the bench."); render(); }
+}
+document.addEventListener("pointerup", e => endDrag(e, true));
+document.addEventListener("pointercancel", e => endDrag(e, false));
+$("close").onclick = () => {
+  const p = P(), left = p.parcels.length - placed.length; touched(); sel = null;
+  if (left) { say(left === 1 ? "One parcel still needs a space." : `${left} parcels still need a space.`); return render(); }
+  const b = broken(p, placed);
+  if (b.length) {
+    b.forEach(q => { bad.add(q.i); if (q.rule === "cold") bad.add(q.j); });
+    const n = b[0], on = n.j >= 0 && p.parcels[n.j].kind;
+    say(n.rule === "eggs" ? `Careful, the eggs have ${on === "plain" ? "a parcel" : on === "eggs" ? "more eggs" : on === "hot" ? "a hot pie" : `a ${on} parcel`} on top!` : n.rule === "heavy" ? "The heavy parcel isn't on the bottom of the box." : "The hot pie is touching something cold. It'll melt!");
+    return render();
+  }
+  shut = true; done.add(at); say(`Packed with care! It's ready to go to the ${p.who}.`, true); render();
+};
+$("hint").onclick = () => {
+  touched(); sel = null;
+  if (hints++ === 0) say(P().nudge);
+  else {
+    tip = nextMove(P(), placed);
+    if (!tip) say("It all looks good. Close the lid!");
+    else if (tip.drop) { rots[tip.drop.i] = tip.drop.rot; say("Try the glowing parcel in the glowing spot."); }
+    else say("Try taking the glowing parcel out.");
+  }
+  render();
+};
+$("order").insertAdjacentHTML("afterbegin", companionSVG("fox", "The fox"));
+load(0);
+</script>
+</body>
+</html>
