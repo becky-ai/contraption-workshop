@@ -1,6 +1,24 @@
 # NEXT
 
-**Bread and Pancakes (Stage B2, new):** the Bakery now bakes bread (knead the dough, leave it to rise under a tea towel, then the oven) and cooks pancakes (stir, pour them into the pan, wait for bubbles, then flip each one; no oven), with 3 new cards of each at both levels. All the stages planned so far are done; **there's no numbered stage next yet** (see "Bread and Pancakes" for small ideas the user can pick from).
+**Next: Stage G1, the Mixing Machine in the Bakery.** The mock-up is ready for the family to try (see "Making the other shops as good as Deliveries" just below).
+
+## Making the other shops as good as Deliveries (Stage G; order chosen by the user, reasons in PLAN.md)
+- **G0, mock-up: DONE.** `mixing-mockup.html`, not linked from the street. 1 kid puzzle and 3 grown-up ones; tap or drag machines, GO, Clear, and hints (a nudge, then a glowing space). After a run, the number that came out of each machine stays under it.
+- **Code to reuse:** `applyOp()`, `runLine(p, placed)` (pure) and `solveAll(p)`; `checkMix()` checks that each solution is the only answer and needs every space.
+- **Tested:** `checkMix()` `[]`; Playwright at 1280×800, 820×1180 with reduced motion, 360×740 and iPhone 13: every puzzle run empty, wrong and solved, plus dragging, swapping, hints and changing the line mid-run. Buttons at least 48px, no sideways scroll, no errors.
+- **Proposed (user may tweak):** the four puzzles and all wording; machine colours by kind (plum multiplies, teal halves, orange adds, blue takes away); each mock-up puzzle has exactly one answer; empty spaces are allowed; the line's limit (20–30 scoops).
+
+**G1: the Mixing Machine in the Bakery.** Suggested model: Opus. Ask first, in one batch, after the family has tried the mock-up: was it fun and how hard was it; one answer per puzzle or several; how it sits beside recipe cards (a choice at the start, or mixed into the relay); whether hand-baking follows each win.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G1: ask the mock-up questions in one batch, then build the Mixing Machine into the Bakery with puzzles for both levels, test, update NEXT.md, commit and push to main."
+
+**G2: Café quick fix (later).** Suggested model: Opus. For grown-ups: cover the case during ordering, 9–12 treats, comparing clues. Ask first: what kids see when a kid and a grown-up share one queue.
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G2, the café quick fix: ask the open question first, then build, extend checkCafe(), test, update NEXT.md, commit and push to main."
+
+**G3: The Parcel Room (later, a new shop).** Suggested model: Opus. Start with a playable mock-up and one batch of questions (rules, parcel shapes, how a relay works, where it sits on the street).
+- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G3: make a playable mock-up of The Parcel Room with one kid and three grown-up puzzles, then ask me about the rules."
+
+
+**Bread and Pancakes (Stage B2, new):** the Bakery now bakes bread (knead the dough, leave it to rise under a tea towel, then the oven) and cooks pancakes (stir, pour them into the pan, wait for bubbles, then flip each one; no oven), with 3 new cards of each at both levels. All the stages planned so far are done; the next stages are G1–G3 above (see "Bread and Pancakes" for small ideas the user can pick from).
 
 **Play-test feedback (Stage F, new):** six notes from a play-test are done: Decorate opens the bake you just made, sticker colours, a Sprinkles pattern, harder kid café orders, a café memory queue delivered in customer order, and level names that don't give the answer away (see "Play-test feedback").
 

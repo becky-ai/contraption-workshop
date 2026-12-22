@@ -79,3 +79,12 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 **Later ideas**
 - A level editor so the girls can design puzzles for each other and for you, with a share code so others can play them (done in stage 7: "Make a puzzle" in the workshop, with Check, an Easy / Medium / Tricky rating, a handover, and share codes and links)
 - Weekly "family challenge" levels
+
+## Making the other shops as good as Deliveries (chosen by the user)
+Munchamajig Deliveries is the strongest game, above all for grown-ups: you make a plan, press GO, watch it go wrong and fix it. The Bakery and Café mostly check one right answer, so harder cards are more work rather than more thinking. In this order:
+
+1. **The Mixing Machine (Bakery, first).** Line up machines (double, triple, halve, add, take away) that change how many scoops of dough there are, press GO and get each order exactly right. Kids get 2–3 machines; grown-ups get decoys, a bolted-down machine, two doughs through one line, and a splitter with two orders. Halving an odd number, or going over the line's limit, stops the line with a friendly message; nothing fails. Recipe cards stay. A playable mock-up with 1 kid and 3 grown-up puzzles is in `mixing-mockup.html` (not linked from the street).
+2. **Café quick fix (later).** Today all 6 treats are on show while customers order, so the riddle can be solved on the spot. For grown-ups: cover the display case during ordering, show 9–12 treats, and add comparing clues ("the same shape as the fox's").
+3. **The Parcel Room (later, a new shop).** Pack odd-shaped parcels into a box, with rules such as "nothing on top of the eggs". A spatial puzzle: no score, no timer, no fail. Needs a mock-up and a check-in on its rules first.
+
+Ideas not chosen: The Seating Plan (Café), cookie cutter squeeze (Bakery), fold and snip or copy the cake (Studio), two treats at once in Deliveries, The Lantern Shop, The Two-Key Locksmith, The Night Post, The Music Box.
