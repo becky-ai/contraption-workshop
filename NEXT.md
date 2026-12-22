@@ -1,28 +1,31 @@
 # NEXT
 
-**Next: Stage G1, the Mixing Machine in the Bakery.** The mock-up is ready for the family to try (see "Making the other shops as good as Deliveries" just below).
+**Next: Stage G2, the café quick fix.** Stage G1 is done: the Mixing Machine has replaced the Bakery's recipe cards.
 
 ## Making the other shops as good as Deliveries (Stage G; order chosen by the user, reasons in PLAN.md)
-- **G0, mock-up: DONE.** `mixing-mockup.html`, not linked from the street. 1 kid puzzle and 3 grown-up ones; tap or drag machines, GO, Clear, and hints (a nudge, then a glowing space). After a run, the number that came out of each machine stays under it.
-- **Code to reuse:** `applyOp()`, `runLine(p, placed)` (pure) and `solveAll(p)`; `checkMix()` checks that each solution is the only answer and needs every space.
-- **Tested:** `checkMix()` `[]`; Playwright at 1280×800, 820×1180 with reduced motion, 360×740 and iPhone 13: every puzzle run empty, wrong and solved, plus dragging, swapping, hints and changing the line mid-run. Buttons at least 48px, no sideways scroll, no errors.
-- **Proposed (user may tweak):** the four puzzles and all wording; machine colours by kind (plum multiplies, teal halves, orange adds, blue takes away); each mock-up puzzle has exactly one answer; empty spaces are allowed; the line's limit (20–30 scoops).
+**G1: the Mixing Machine in the Bakery. DONE.**
+- **Chosen by the user after trying the mock-up:** the difficulty is fine; one or several answers are both fine; it **replaces the recipe cards**; after the mix the dough goes **in the trays and is baked**.
+- **Play:** each order is a mixing puzzle. Tap or drag machines onto the line, press GO, and the number that came out of each machine stays by it. A right mix opens "Into the tin / Into the cases / Onto the tray", then the oven, then the plain bake goes to the Family Pantry as before.
+- **Orders:** 16 kid (2–4 spaces; double, add, take away; up to 20; some with two doughs) and 18 grown-up, in turn: a bolted-down halver, two doughs on one line, the splitter, a five-machine line, then mixtures.
+- **Removed with the recipe cards:** the mixing bowl and ingredients, stirring, kneading, rising, **bread and pancakes** (they had no tray-and-oven step). They're in git before this stage if wanted again.
+- **Code (`bakery.html`):** pure `applyOp()`, `runLine(p, placed)`, `solveAll(p)`, `nextMachine(p, placed)` (hints: the answer nearest to the line so far); page: `renderMix()`, `runMix()`. `round.step` is `mix`, `shape` or `oven`; the save is `v: 2`, and older Bakery progress is dropped (pantry treats are kept).
+- **Checks:** `checkOrders()` `[]`: every order has 1–2 answers (kids up to 6), needs every space, has a spare machine (except splitters), follows the kid limits, and its hints lead to an answer.
+- **Tested:** Playwright at 1280×800, 820×1180 with reduced motion, 360×740 and iPhone 13: a two-player round from start to pantry, hints, dragging, picking up mid-run, reload after a win, an old save, and the layout of all 34 orders. Buttons at least 48px, no sideways scroll, no errors.
+- **Proposed (user may tweak):** all wording, orders and names; machine colours by kind (plum multiplies, teal halves, orange adds, blue takes away); tray and oven numbers are plain (no sums) so baking is a reward; the display shelf is hidden while mixing, to leave room; the first hint is a nudge and later ones make a space glow; confetti on a right mix.
+- **Next small step ideas:** a share code for home-made mixing puzzles; a loaf tin, to bring bread back.
 
-**G1: the Mixing Machine in the Bakery.** Suggested model: Opus. Ask first, in one batch, after the family has tried the mock-up: was it fun and how hard was it; one answer per puzzle or several; how it sits beside recipe cards (a choice at the start, or mixed into the relay); whether hand-baking follows each win.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G1: ask the mock-up questions in one batch, then build the Mixing Machine into the Bakery with puzzles for both levels, test, update NEXT.md, commit and push to main."
-
-**G2: Café quick fix (later).** Suggested model: Opus. For grown-ups: cover the case during ordering, 9–12 treats, comparing clues. Ask first: what kids see when a kid and a grown-up share one queue.
+**G2: Café quick fix (next).** Suggested model: Opus. For grown-ups: cover the case during ordering, 9–12 treats, comparing clues. Ask first: what kids see when a kid and a grown-up share one queue.
 - Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G2, the café quick fix: ask the open question first, then build, extend checkCafe(), test, update NEXT.md, commit and push to main."
 
 **G3: The Parcel Room (later, a new shop).** Suggested model: Opus. Start with a playable mock-up and one batch of questions (rules, parcel shapes, how a relay works, where it sits on the street).
 - Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G3: make a playable mock-up of The Parcel Room with one kid and three grown-up puzzles, then ask me about the rules."
 
 
-**Bread and Pancakes (Stage B2, new):** the Bakery now bakes bread (knead the dough, leave it to rise under a tea towel, then the oven) and cooks pancakes (stir, pour them into the pan, wait for bubbles, then flip each one; no oven), with 3 new cards of each at both levels. All the stages planned so far are done; the next stages are G1–G3 above (see "Bread and Pancakes" for small ideas the user can pick from).
+**Bread and Pancakes (Stage B2; since replaced by the Mixing Machine):** the Bakery now bakes bread (knead the dough, leave it to rise under a tea towel, then the oven) and cooks pancakes (stir, pour them into the pan, wait for bubbles, then flip each one; no oven), with 3 new cards of each at both levels. All the stages planned so far are done; the next stages are G1–G3 above .
 
 **Play-test feedback (Stage F, new):** six notes from a play-test are done: Decorate opens the bake you just made, sticker colours, a Sprinkles pattern, harder kid café orders, a café memory queue delivered in customer order, and level names that don't give the answer away (see "Play-test feedback").
 
-**More baking (Stage B1, new):** the Bakery is more hands-on: after the bowl, each card is stirred, shaped (cake tin, cookie cutter or cupcake cases) and baked in the oven (see "More baking").
+**More baking (Stage B1; the tray and oven steps remain):** the Bakery is more hands-on: after the bowl, each card is stirred, shaped (cake tin, cookie cutter or cupcake cases) and baked in the oven (see "More baking").
 
 **The Riddle Café (Stage S7, new):** `cafe.html` is built and open on the street. Each player serves their own companion a picky order, and each served order becomes a ticket that Munchamajig Deliveries delivers (see "The Riddle Café").
 

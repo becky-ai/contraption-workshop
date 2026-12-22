@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Whisk &amp; Co. Bakery</title>
-<meta name="description" content="A papercraft bakery where the family follows recipe cards together and bakes cakes, cookies, cupcakes, bread and pancakes by hand.">
+<meta name="description" content="A papercraft bakery where the family builds a mixing machine for each order, then bakes cakes, cookies and cupcakes.">
 <meta name="theme-color" content="#f6d9b8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
 <style>
   :root {
     --paper:#f6d9b8; --card:#f3ead6; --ink:#2a1d16; --navy:#1d2747; --felt:#3a7d8a; --wood:#8a5a35; --wood-light:#b07a4a; --wood-edge:#6b4426;
-    --go:#f0a92c; --go-dark:#b67a12; --reset:#5d6a8f; --reset-dark:#424c6b; --pink:#d64d8a; --plum:#8a3a62;
+    --go:#f0a92c; --go-dark:#b67a12; --reset:#5d6a8f; --reset-dark:#424c6b; --pink:#d64d8a; --plum:#8a3a62; --row:112px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -47,40 +47,60 @@
                         text-align: center; color: var(--navy); font-size: 13px; font-weight: bold; padding: 2px; margin-bottom: 2px; }
   .display .plank { width: min(100%, 560px); height: 12px; background: var(--wood-light); border-radius: 6px 6px 0 0; box-shadow: 0 3px 0 var(--wood-edge); }
   .counter { background: var(--wood); border-top: 10px solid var(--wood-light); padding: 12px; display: grid; gap: 12px; grid-template-columns: 1fr; }
-  @media (min-width: 760px) { .counter { grid-template-columns: minmax(240px, 320px) 1fr; } .shelf, .actions { grid-column: 1 / -1; } }
+  @media (min-width: 760px) { .counter { grid-template-columns: minmax(240px, 320px) 1fr; } .actions { grid-column: 1 / -1; } }
 
-  /* The recipe card: pinned white card, a little crooked. */
+  /* The order card: pinned white card, a little crooked. */
   .card { background: #fff; color: var(--navy); border-radius: 8px; padding: 12px 14px; transform: rotate(-1.2deg); box-shadow: 0 4px 0 rgba(0,0,0,.2);
           border-top: 10px solid #f2c6d8; align-self: start; }
   .card h2 { margin: 0 0 2px; font-size: 22px; }
-  .card .makes { margin: 0 0 6px; color: var(--plum); font-weight: bold; font-size: 16px; }
-  .card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .card li { display: flex; align-items: center; gap: 8px; font-size: 19px; border-bottom: 2px dashed #e7dcc6; padding-bottom: 6px; }
-  .card li:last-child { border-bottom: 0; }
-  .card li .big { font-size: 30px; font-weight: bold; min-width: 1.4em; text-align: center; }
-  .card li .rule { color: var(--plum); }
-  .card li .tick { margin-left: auto; color: #2f8a4a; font-weight: bold; font-size: 22px; visibility: hidden; }
-  .card li.ok .tick { visibility: visible; }
-  .ing { width: 34px; height: 34px; flex: none; display: block; }
+  /* The Mixing Machine (Stage G1): 7 columns (dough in, 5 spaces at most, order out), one or two lanes high. */
+  .shop { position: relative; }
+  .goal, .rule { margin: 0; text-align: center; color: var(--navy); padding: 4px 12px 0; }
+  .goal { font-weight: bold; font-size: clamp(18px, 2.6vw, 22px); } .rule { font-size: 16px; padding-top: 0; }
+  .line { position: relative; display: grid; margin: 14px 2px 0; grid-auto-rows: var(--row); touch-action: manipulation; }
+  .belt { position: absolute; height: 18px; border-radius: 9px; background: repeating-linear-gradient(90deg, #6b5a55 0 14px, #7c6a64 14px 28px); border: 3px solid #4d403c; }
+  .mcell { position: relative; display: flex; align-items: center; justify-content: center; padding: 3px; }
+  .mslot { width: 100%; height: 100%; border: 3px dashed var(--wood); border-radius: 12px; background: rgba(255,255,255,.62); padding: 0; position: relative; z-index: 3; touch-action: none; }
+  .mslot.full { border-color: transparent; background: none; }
+  .mslot.open { background: #fff3c9; border-color: var(--go-dark); }
+  .mslot.glow { border: 4px solid var(--go); background: #ffe9a8; }
+  .mslot.sel .mach, .mtile.sel .mach { filter: drop-shadow(0 0 0 #1d2747) drop-shadow(0 0 5px #1d2747); transform: translateY(-4px); }
+  .mach { width: 100%; height: 100%; display: block; pointer-events: none; overflow: visible; }
+  .mfixed { width: 100%; height: 100%; position: relative; z-index: 3; }
+  .work .mach { animation: work .36s ease-in-out; }
+  .stuck .mach { animation: stuck .5s ease-in-out; }
+  @keyframes work { 30% { transform: scale(1.08, .9); } 65% { transform: scale(.94, 1.08); } }
+  @keyframes stuck { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+  .morder { z-index: 1; width: 100%; height: 88px; background: #fff; border-radius: 8px; border-top: 8px solid #f2c6d8; box-shadow: 0 3px 0 rgba(0,0,0,.2); text-align: center; color: var(--navy);
+           font-size: 13px; line-height: 1.1; padding-top: 6px; align-self: center; font-weight: bold; }
+  .morder b { display: block; font-size: clamp(24px, 5vw, 34px); }
+  .morder.ok { background: #d9efd2; } .morder.no { background: #fbdcd5; }
+  .mdough { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; }
+  .mdough svg { position: absolute; transform: translate(-50%, -50%); overflow: visible; }
+  .mdough span { position: absolute; transform: translate(-50%, -50%); font-weight: bold; color: var(--ink); font-size: 20px; }
+  .mdough.front { z-index: 4; }
+  .mnote { position: absolute; z-index: 5; transform: translate(-50%, -50%); background: var(--navy); color: #fff; font-weight: bold; font-size: 15px; border-radius: 999px; padding: 1px 8px; pointer-events: none; }
 
-  /* The mixing bowl: one row per ingredient, in groups of five so they're easy to count. */
-  .bowl { background: var(--card); border-radius: 22px 22px 50% 50% / 22px 22px 34% 34%; padding: 14px 18px 46px; min-height: 200px;
-          border: 4px solid #e1d3b4; outline: 2px dashed rgba(138,90,53,.35); outline-offset: -12px; display: flex; flex-direction: column; gap: 6px; }
-  .bowl .empty { margin: auto; text-align: center; color: #8b7a5c; }
-  .brow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .brow .take { min-width: 48px; min-height: 48px; border-radius: 12px; border: 3px solid var(--reset-dark); background: #fff; color: var(--navy); font-weight: bold; font-size: 22px; }
-  .brow .items { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
-  .five { display: flex; gap: 1px; padding: 2px 4px; border-radius: 10px; background: rgba(255,255,255,.7); }
-  .five .ing { width: 28px; height: 28px; }
-  .brow .num { font-weight: bold; color: var(--navy); min-width: 2em; text-align: right; }
-  .pop { animation: pop .25s ease-out; }
-  @keyframes pop { from { transform: scale(.4); } to { transform: scale(1); } }
+  .mtray { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; background: var(--wood-edge); border-radius: 12px; padding: 10px; }
+  .mtile { width: 84px; height: 112px; padding: 2px 2px 0; border-radius: 12px; border: 3px solid #d9c9a5; background: var(--card); color: var(--navy); font-size: 14px; font-weight: bold;
+          line-height: 1.1; display: flex; flex-direction: column; align-items: center; touch-action: none; }
+  .mtile .mach { height: 80px; }
+  .mtile.used { opacity: .35; }
+  .mghost { position: fixed; z-index: 50; width: 76px; height: 92px; pointer-events: none; transform: translate(-50%, -60%); }
+  .mbit { position: absolute; top: -12px; width: 10px; height: 14px; z-index: 9; pointer-events: none; }
+  @media (min-width: 760px) { .mtray { grid-column: 1 / -1; } }
+  .mix[hidden], .display[hidden] { display: none; }
+  @media (max-width: 600px) {
+    :root { --row: 92px; }
+    body { padding-left: max(5px, env(safe-area-inset-left)); padding-right: max(5px, env(safe-area-inset-right)); }
+    .line { margin-left: 0; margin-right: 0; } .mcell { padding: 1px; }
+    .mtile { width: 72px; height: 92px; font-size: 13px; } .mtile .mach { height: 62px; }
+    .mtray { gap: 6px; padding: 8px 4px; }
+    .morder { font-size: 11px; height: 76px; }
+    .mdough span { font-size: 17px; } .mnote { font-size: 13px; padding: 1px 6px; }
+    .actions .btn { padding: 0 14px; font-size: 18px; }
+  }
 
-  .shelf { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: var(--wood-edge); padding: 10px; border-radius: 12px; }
-  .shelf button { min-width: 88px; min-height: 88px; border-radius: 14px; border: 3px solid #e1d3b4; background: var(--card); color: var(--navy);
-                  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; font-weight: bold; padding: 6px; }
-  .shelf button .ing { width: 46px; height: 46px; }
-  .shelf button:active { transform: translateY(2px); }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .btn { min-height: 56px; padding: 0 22px; border-radius: 14px; font-weight: bold; font-size: 20px; border: 3px solid var(--reset-dark); background: var(--reset); color: #fff; }
   .btn.go { background: var(--go); border-color: var(--go-dark); color: var(--navy); font-size: 22px; }
@@ -133,8 +153,8 @@
   .prow { display: flex; flex-direction: column; gap: 8px; border-top: 2px dashed #d9cdb3; padding-top: 10px; }
   .prow input { min-height: 48px; font: inherit; padding: 0 10px; border-radius: 10px; border: 2px solid var(--wood-edge); width: 100%; }
   .counter [hidden] { display: none !important; }
-  /* Stage B1, baking by hand: the method on the card, and the step panel (stir, tin/cutter/cases, oven). */
-  .card .method { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 3px solid #f2c6d8; display: flex; flex-direction: column; gap: 4px; }
+  /* Baking by hand (Stage B1): the steps on the card, and the step panel (tin/cutter/cases, oven). */
+  .card .method { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
   .card .method li { display: flex; align-items: center; gap: 8px; font-size: 17px; padding: 4px 6px; border-radius: 8px; }
   .card .method li.now { background: #fff3c4; font-weight: bold; }
   .card .method li.done { opacity: .75; }
@@ -143,13 +163,6 @@
   .card .method .mi { font-size: 22px; width: 28px; text-align: center; flex: none; }
   .step { background: var(--card); border-radius: 22px; border: 4px solid #e1d3b4; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 200px; }
   .step-title { margin: 0; font-weight: bold; font-size: 20px; color: var(--navy); }
-  .stirbowl { width: min(100%, 250px); height: auto; touch-action: none; overflow: visible; cursor: grab; }
-  .spoonspin { transform-origin: 120px 124px; }
-  .spoonspin.spin { animation: spin .5s ease-in-out; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .beads { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; min-height: 24px; }
-  .beads .five { gap: 3px; padding: 3px 5px; }
-  .bead { width: 16px; height: 16px; border-radius: 50%; background: var(--pink); display: block; }
   .tip { margin: 0; font-size: 15px; color: #6b5a40; text-align: center; }
   .count2 { margin: 0; font-weight: bold; color: var(--navy); }
   .tins, .cutters { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -175,23 +188,6 @@
   .batch { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 320px; }
   .batch:empty { display: none; }
   .batch svg { width: 34px; height: 34px; }
-  /* Stage B2: knead the dough, the rising bowl under a tea towel, and the pancake pan. */
-  .knead { width: min(100%, 320px); border: 0; background: transparent; padding: 0; border-radius: 16px; }
-  .knead svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .knead .ball { transform-box: fill-box; transform-origin: 50% 100%; }
-  .knead .ball.push { animation: push .3s ease-out; }
-  @keyframes push { 40% { transform: scale(1.12, .78); } }
-  .risebowl { width: min(100%, 260px); height: auto; display: block; }
-  .risebowl .dome { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .8s ease-out; }
-  .pan { position: relative; background: #3a3f4a; border: 5px solid #23262e; border-radius: 26px; padding: 12px; margin-right: 34px; }
-  .pan::after { content: ""; position: absolute; right: -40px; top: 50%; width: 38px; height: 16px; margin-top: -8px; background: var(--wood-edge); border-radius: 0 8px 8px 0; }
-  .pan .spots { display: grid; grid-template-columns: repeat(4, 62px); gap: 8px; }
-  .pan .spots button { width: 62px; height: 62px; border-radius: 50%; border: 0; background: #2c3038; padding: 2px; box-shadow: inset 0 3px 0 rgba(0,0,0,.35); }
-  .pan .spots button:disabled { cursor: default; }
-  .pan .spots button svg { width: 100%; height: 100%; display: block; }
-  .pan .spots button.flip svg { animation: flip .45s ease-in-out; }
-  @keyframes flip { 0% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-18px) scaleY(-1); } 100% { transform: none; } }
-  @media (max-width: 400px) { .pan .spots { grid-template-columns: repeat(4, 52px); } .pan .spots button { width: 52px; height: 52px; } .pan { margin-right: 30px; padding: 8px; } }
   .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   .companion .bod { transform-origin: 60px 110px; }
@@ -212,16 +208,17 @@
   <div class="awning" aria-hidden="true"></div>
   <div class="turn" id="turn"></div>
   <div class="display" id="display" role="img"></div>
+  <div class="mix" id="mix"><p class="goal" id="goal"></p><p class="rule" id="rule"></p><div class="line" id="line"></div></div>
   <div class="counter">
-    <div class="card" id="card" aria-label="Recipe card"></div>
-    <div class="bowl" id="bowl" aria-label="Mixing bowl"></div>
+    <div class="card" id="card" aria-label="The order" hidden></div>
     <div class="step" id="step" hidden></div>
-    <div class="shelf" id="shelf" role="group" aria-label="Ingredients: tap to add one to the bowl"></div>
     <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="mtray" id="mtray" role="group" aria-label="Machines"></div>
     <div class="actions">
-      <button class="btn go" id="bake">Bake!</button>
-      <button class="btn" id="empty">Start again</button>
-      <button class="btn" id="skip">Another card</button>
+      <button class="btn go" id="bake">GO ▶</button>
+      <button class="btn" id="empty">Clear</button>
+      <button class="btn" id="hint">Hint</button>
+      <button class="btn" id="skip">Another order</button>
     </div>
   </div>
 </main>
@@ -268,342 +265,240 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>Kid cards add up, follow simple rules ("double the eggs", "2 more than the eggs") and fix bowls a helper started, up to 20. Grown-up cards have long chains of rules in a jumbled order, and cards scaled by awkward amounts (one and a half, two thirds). After the bowl, each card is baked by hand: stir the batter, then the cake tin, cookie cutter or cupcake cases, then the oven dial. Bread is kneaded (so many pushes), left to rise under a tea towel, then baked; pancakes are stirred, poured into the pan (so many pancakes) and flipped once the bubbles come. There's a little number in each step (kid cards plain numbers, grown-up cards small rules like "2 each for 5 friends" or "20 less than 200"). Nothing can fail: extra stirs and pushes are fine, and nothing ever burns. Every bake comes out plain and goes into the Family Pantry (up to 8 waiting) to decorate in the Sprinkle Studio. Any order can be skipped and comes round again later.</small></p>
+    <p style="text-align:left;margin:0"><small>Each order is a mixing puzzle: pick the machines, press GO and get exactly the scoops ordered. Kid orders use 2 to 4 machines that double, add and take away, up to 20. Grown-up orders have longer lines, halving, two doughs on one line, and a splitter. GO is free, and Hint helps as often as you like. Then the dough goes into the tin, cases or tray, and the oven.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
 
 <script>
 "use strict";
-// ---- Recipe logic (pure: no page, no storage) ----
-// An order is a recipe card. Each line says how many of one ingredient go in the mixing bowl: a plain count ({ing, n}),
-// a sum ({ing, add: [a, b]}: "3 cherries, then 4 more"), or a rule using another line: times [k, ref] ("twice the eggs"),
-// more [k, ref] ("3 more than the eggs"), fewer [k, ref], part [k, ref] ("half the sugar", "a third of the flour"),
-// sum [refA, refB] ("the eggs and flour together") and total [t, ref] ("12 altogether with the cherries"). A card can be
-// scaled: makes/need ("this card serves 4, we need 6"), which multiplies every plain count; rules then use the scaled
-// amounts. start ({ing: n}) means a helper has already put some things in the bowl, to be checked and fixed.
-// shape is the treat that comes out of the oven (a plain one, to decorate in the Sprinkle Studio).
-// needs(order) works out the counts; checkBowl(order, bowl) compares a bowl ({ing: count}) with them; checkOrders() checks
-// every built-in order.
-const INGREDIENTS = {
-  cherry:    { one: "cherry", many: "cherries", the: "the cherries" },
-  blueberry: { one: "blueberry", many: "blueberries", the: "the blueberries" },
-  egg:       { one: "egg", many: "eggs", the: "the eggs" },
-  butter:    { one: "pat of butter", many: "pats of butter", the: "the butter", short: "butter" },
-  sugar:     { one: "sugar lump", many: "sugar lumps", the: "the sugar", short: "sugar" },
-  flour:     { one: "scoop of flour", many: "scoops of flour", the: "the flour", short: "flour" },
-};
-const ingName = (k, n) => n === 1 ? INGREDIENTS[k].one : INGREDIENTS[k].many;
+// ---- The Mixing Machine (pure: no page, no storage) ----
+// Stage G1, chosen by the user: it replaces the recipe cards. An order is a mixing puzzle: put machines on the line, press GO,
+// and each dough must come out with exactly the scoops ordered. Then the dough goes in the tin, cases or tray, and the oven.
+// An order: { id, name, shape, kind, fruit?, pieces?, temp } for the bake, and the puzzle:
+// { starts: [scoops], goals: [scoops], max (the most the line holds), cols, tray: [op] }. cols, left to right: "slot" (a space
+// every dough goes through), { fixed: op } (a machine that's bolted down), "split" (shares one dough equally between two
+// lanes) or "lanes" (a space in each lane). ops: "x2", "x3" (times), "/2" (halve), "+n" (add n) and "-n" (take n away).
 const SHAPES = ["round", "star", "heart", "flower"];   // the Sprinkle Studio's treat shapes
-
-// Kids: every card has something to work out (adding up, a simple rule, or a bowl a helper started).
+// Kids: 2 to 4 spaces, up to 20 scoops, and no halving or tripling.
 const KID_ORDERS = [
-  { id: "kb1", name: "Star cupcakes", shape: "star", kind: "cupcakes", steps: { stir: 6, pieces: 6, temp: 180 }, lines: [{ ing: "cherry", add: [3, 4] }, { ing: "egg", n: 2 }] },
-  { id: "kb2", name: "Custard heart cake", shape: "heart", kind: "cake", steps: { stir: 5, temp: 160 }, lines: [{ ing: "egg", n: 3 }, { ing: "sugar", more: [2, "egg"] }] },
-  { id: "kb15", name: "Farmhouse loaf", shape: "round", kind: "bread", steps: { knead: 8, temp: 200 }, lines: [{ ing: "flour", add: [6, 4] }, { ing: "butter", n: 2 }] },
-  { id: "kb3", name: "Blueberry cake", shape: "round", kind: "cake", steps: { stir: 8, temp: 180 }, start: { blueberry: 4, egg: 3 }, lines: [{ ing: "blueberry", n: 9 }, { ing: "egg", n: 1 }] },
-  { id: "kb4", name: "Flower shortbread", shape: "flower", kind: "cookies", steps: { stir: 5, pieces: 8, temp: 160 }, lines: [{ ing: "flour", add: [5, 5] }, { ing: "butter", fewer: [4, "flour"] }] },
-  { id: "kb18", name: "Blueberry pancakes", shape: "round", kind: "pancakes", steps: { stir: 5, pieces: 4 }, lines: [{ ing: "egg", n: 2 }, { ing: "blueberry", times: [2, "egg"] }, { ing: "flour", n: 3 }] },
-  { id: "kb5", name: "Cherry star cookies", shape: "star", kind: "cookies", steps: { stir: 6, pieces: { add: [3, 3] }, temp: 180 }, lines: [{ ing: "cherry", n: 6 }, { ing: "sugar", times: [2, "cherry"] }] },
-  { id: "kb6", name: "Berry cupcakes", shape: "round", kind: "cupcakes", steps: { stir: 7, pieces: 9, temp: 200 }, lines: [{ ing: "blueberry", add: [6, 7] }, { ing: "egg", n: 1 }] },
-  { id: "kb16", name: "Star bread", shape: "star", kind: "bread", steps: { knead: { add: [5, 5] }, temp: 180 }, lines: [{ ing: "flour", n: 8 }, { ing: "egg", fewer: [6, "flour"] }, { ing: "sugar", n: 1 }] },
-  { id: "kb7", name: "Heart sponge cake", shape: "heart", kind: "cake", steps: { stir: 10, temp: 180 }, start: { egg: 6, flour: 2, butter: 1 }, lines: [{ ing: "egg", n: 4 }, { ing: "flour", times: [2, "egg"] }, { ing: "butter", n: 1 }] },
-  { id: "kb8", name: "Flower muffins", shape: "flower", kind: "cupcakes", steps: { stir: { add: [5, 3] }, pieces: 12, temp: 200 }, lines: [{ ing: "egg", n: 2 }, { ing: "blueberry", more: [8, "egg"] }, { ing: "sugar", times: [2, "egg"] }] },
-  { id: "kb19", name: "Heart pancakes", shape: "heart", kind: "pancakes", steps: { stir: { add: [3, 4] }, pieces: 6 }, lines: [{ ing: "flour", add: [4, 3] }, { ing: "egg", n: 1 }, { ing: "sugar", n: 2 }] },
-  { id: "kb9", name: "Sugar star cookies", shape: "star", kind: "cookies", steps: { stir: 4, pieces: 10, temp: 160 }, start: { sugar: 12, flour: 6 }, lines: [{ ing: "sugar", add: [5, 4] }, { ing: "flour", n: 6 }] },
-  { id: "kb10", name: "Cherry pie", shape: "round", kind: "cake", steps: { stir: 6, temp: 200 }, lines: [{ ing: "cherry", add: [9, 6] }, { ing: "butter", fewer: [13, "cherry"] }] },
-  { id: "kb17", name: "Cherry bun loaf", shape: "heart", kind: "bread", steps: { knead: 6, temp: 180 }, start: { flour: 9, cherry: 2 }, lines: [{ ing: "flour", n: 7 }, { ing: "cherry", n: 5 }] },
-  { id: "kb11", name: "Two-berry hearts", shape: "heart", kind: "cookies", steps: { stir: 8, pieces: 5, temp: 180 }, start: { cherry: 5 }, lines: [{ ing: "blueberry", n: 7 }, { ing: "cherry", more: [4, "blueberry"] }] },
-  { id: "kb12", name: "Fudge cupcakes", shape: "flower", kind: "cupcakes", steps: { stir: 9, pieces: { add: [4, 4] }, temp: 180 }, lines: [{ ing: "sugar", add: [8, 6] }, { ing: "egg", n: 3 }, { ing: "butter", more: [2, "egg"] }] },
-  { id: "kb20", name: "Flower pancake stack", shape: "flower", kind: "pancakes", steps: { stir: 6, pieces: { add: [2, 3] } }, start: { egg: 4, cherry: 6 }, lines: [{ ing: "egg", n: 2 }, { ing: "cherry", n: 9 }, { ing: "flour", n: 4 }] },
-  { id: "kb13", name: "Giant crumble", shape: "round", kind: "cake", steps: { stir: 12, temp: 200 }, start: { blueberry: 15, flour: 6, cherry: 2 }, lines: [{ ing: "blueberry", n: 20 }, { ing: "flour", n: 4 }] },
-  { id: "kb14", name: "Party star cookies", shape: "star", kind: "cookies", steps: { stir: 6, pieces: 12, temp: 180 }, lines: [{ ing: "egg", n: 6 }, { ing: "sugar", times: [2, "egg"] }, { ing: "cherry", more: [6, "sugar"] }] },
+  { id: "km1", name: "Star cupcakes", shape: "star", kind: "cupcakes", fruit: "cherry", pieces: 6, temp: 180,
+    starts: [4], goals: [9], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+3"] },
+  { id: "km2", name: "Custard heart cake", shape: "heart", kind: "cake", temp: 160,
+    starts: [3], goals: [16], max: 20, cols: ["slot", "slot"], tray: ["x2", "+4", "+5"] },
+  { id: "km3", name: "Flower shortbread", shape: "flower", kind: "cookies", pieces: 5, temp: 160,
+    starts: [7], goals: [15], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2"] },
+  { id: "km4", name: "Blueberry cake", shape: "round", kind: "cake", fruit: "blueberry", temp: 180,
+    starts: [4], goals: [16], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2", "+4"] },
+  { id: "km5", name: "Cherry star cookies", shape: "star", kind: "cookies", fruit: "cherry", pieces: 6, temp: 180,
+    starts: [5], goals: [20], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+2", "+3"] },
+  { id: "km6", name: "Berry cupcakes", shape: "round", kind: "cupcakes", fruit: "blueberry", pieces: 8, temp: 200,
+    starts: [2, 4], goals: [6, 10], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2"] },
+  { id: "km7", name: "Heart sponge cake", shape: "heart", kind: "cake", temp: 180,
+    starts: [4], goals: [19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+3", "+4"] },
+  { id: "km8", name: "Flower muffins", shape: "flower", kind: "cupcakes", fruit: "blueberry", pieces: 9, temp: 200,
+    starts: [6], goals: [16], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+3", "+5", "-2"] },
+  { id: "km9", name: "Sugar star cookies", shape: "star", kind: "cookies", pieces: 8, temp: 160,
+    starts: [2, 4], goals: [5, 9], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2", "+4"] },
+  { id: "km10", name: "Cherry pie", shape: "round", kind: "cake", fruit: "cherry", temp: 200,
+    starts: [5], goals: [20], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+4", "-2", "-3"] },
+  { id: "km11", name: "Two-berry hearts", shape: "heart", kind: "cookies", fruit: "blueberry", pieces: 5, temp: 180,
+    starts: [5, 7], goals: [15, 19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+2", "+3", "+4"] },
+  { id: "km12", name: "Fudge cupcakes", shape: "flower", kind: "cupcakes", pieces: 7, temp: 180,
+    starts: [4], goals: [15], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+2", "+4", "-1", "-3"] },
+  { id: "km13", name: "Giant crumble", shape: "round", kind: "cake", fruit: "blueberry", temp: 200,
+    starts: [2, 4], goals: [15, 19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+2", "+3", "+4"] },
+  { id: "km14", name: "Party star cookies", shape: "star", kind: "cookies", fruit: "cherry", pieces: 10, temp: 180,
+    starts: [3], goals: [19], max: 20, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "+1", "+2", "+3", "+4"] },
+  { id: "km15", name: "Cherry flower cake", shape: "flower", kind: "cake", fruit: "cherry", temp: 160,
+    starts: [4, 5], goals: [9, 11], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+3", "+4", "+5", "-1"] },
+  { id: "km16", name: "Birthday cupcakes", shape: "heart", kind: "cupcakes", fruit: "cherry", pieces: 12, temp: 180,
+    starts: [6], goals: [19], max: 20, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "+3", "+5", "-2", "-3"] },
 ];
-// Grown-ups: long chains listed out of order (find where to start), or cards scaled by an awkward amount.
+// Grown-ups, in turn: a bolted-down halver, two doughs on one line, the splitter, a long line, then mixtures of those.
 const GROWN_ORDERS = [
-  { id: "gb1", name: "Upside-down cake", shape: "heart", kind: "cake", steps: { stir: { sum: ["egg", "sugar"] }, temp: { less: [20, 200] } }, lines: [{ ing: "butter", fewer: [3, "egg"] }, { ing: "cherry", sum: ["butter", "sugar"] }, { ing: "egg", times: [2, "sugar"] }, { ing: "sugar", n: 4 }] },
-  { id: "gb2", name: "Tea cakes for six", shape: "round", kind: "cupcakes", steps: { stir: { as: "egg" }, pieces: { each: [2, 6, "guests"] }, temp: { more: [20, 160] } }, unit: "guests", makes: 4, need: 6, lines: [{ ing: "flour", n: 6 }, { ing: "egg", n: 4 }, { ing: "sugar", more: [2, "egg"] }] },
-  { id: "gb15", name: "Plaited loaf", shape: "star", kind: "bread", steps: { knead: { sum: ["egg", "butter"] }, temp: { less: [20, 220] } }, lines: [{ ing: "sugar", fewer: [2, "egg"] }, { ing: "egg", times: [2, "butter"] }, { ing: "flour", more: [5, "sugar"] }, { ing: "butter", n: 3 }] },
-  { id: "gb3", name: "Berry flower cookies", shape: "flower", kind: "cookies", steps: { stir: 9, pieces: { as: "blueberry" }, temp: { half: 360 } }, lines: [{ ing: "blueberry", more: [4, "sugar"] }, { ing: "sugar", times: [2, "egg"] }, { ing: "flour", part: [2, "blueberry"] }, { ing: "egg", n: 3 }] },
-  { id: "gb4", name: "Two-thirds tart", shape: "star", kind: "cake", steps: { stir: { sum: ["cherry", "flour"] }, temp: { less: [40, 200] } }, unit: "slices", makes: 6, need: 4, lines: [{ ing: "cherry", n: 9 }, { ing: "butter", n: 3 }, { ing: "flour", n: 6 }, { ing: "sugar", total: [10, "cherry"] }] },
-  { id: "gb18", name: "Pancakes for four", shape: "round", kind: "pancakes", steps: { stir: { as: "flour" }, pieces: { each: [2, 4, "of us"] } }, lines: [{ ing: "egg", part: [3, "flour"] }, { ing: "flour", more: [3, "sugar"] }, { ing: "sugar", n: 6 }, { ing: "blueberry", sum: ["egg", "sugar"] }] },
-  { id: "gb5", name: "Crumble for a crowd", shape: "round", kind: "cake", steps: { stir: { twice: "butter" }, temp: { more: [40, 160] } }, unit: "bowls", makes: 4, need: 10, lines: [{ ing: "flour", n: 6 }, { ing: "butter", n: 2 }, { ing: "blueberry", n: 8 }] },
-  { id: "gb6", name: "Chain buns", shape: "star", kind: "cupcakes", steps: { stir: { sum: ["flour", "sugar"] }, pieces: { each: [3, 3, "of us", 1] }, temp: 180 }, lines: [{ ing: "flour", times: [3, "butter"] }, { ing: "egg", fewer: [5, "flour"] }, { ing: "butter", part: [2, "sugar"] }, { ing: "sugar", n: 4 }, { ing: "cherry", sum: ["egg", "butter"] }] },
-  { id: "gb16", name: "Loaf for a crowd", shape: "round", kind: "bread", steps: { knead: { as: "egg" }, temp: { half: 400 } }, unit: "slices", makes: 8, need: 12, lines: [{ ing: "flour", n: 8 }, { ing: "egg", n: 4 }, { ing: "butter", n: 2 }] },
-  { id: "gb7", name: "Three-quarter cake", shape: "heart", kind: "cake", steps: { stir: { as: "flour" }, temp: { half: 400 } }, unit: "slices", makes: 8, need: 6, lines: [{ ing: "egg", n: 4 }, { ing: "flour", n: 12 }, { ing: "sugar", n: 8 }, { ing: "cherry", more: [5, "egg"] }] },
-  { id: "gb8", name: "Big berry pie", shape: "round", kind: "cake", steps: { stir: { sum: ["egg", "butter"] }, temp: { less: [20, 220] } }, lines: [{ ing: "cherry", total: [17, "blueberry"] }, { ing: "blueberry", times: [3, "egg"] }, { ing: "egg", fewer: [1, "butter"] }, { ing: "butter", n: 5 }] },
-  { id: "gb19", name: "Two-thirds pancakes", shape: "flower", kind: "pancakes", steps: { stir: { sum: ["egg", "flour"] }, pieces: { each: [1, 5, "friends", 1] } }, unit: "plates", makes: 3, need: 2, lines: [{ ing: "flour", n: 9 }, { ing: "egg", n: 3 }, { ing: "cherry", n: 6 }, { ing: "sugar", fewer: [2, "cherry"] }] },
-  { id: "gb9", name: "Party cupcakes", shape: "flower", kind: "cupcakes", steps: { stir: { as: "egg" }, pieces: { each: [2, 5, "friends", 1] }, temp: 180 }, unit: "guests", makes: 2, need: 5, lines: [{ ing: "egg", n: 2 }, { ing: "sugar", n: 4 }, { ing: "blueberry", n: 6 }, { ing: "flour", fewer: [3, "sugar"] }] },
-  { id: "gb10", name: "Midnight muffins", shape: "round", kind: "cupcakes", steps: { stir: { twice: "egg" }, pieces: { sum: ["flour", "sugar"] }, temp: { more: [20, 160] } }, lines: [{ ing: "sugar", part: [3, "flour"] }, { ing: "flour", more: [4, "cherry"] }, { ing: "egg", sum: ["sugar", "butter"] }, { ing: "cherry", n: 5 }, { ing: "butter", fewer: [2, "sugar"] }] },
-  { id: "gb17", name: "Heart tea loaf", shape: "heart", kind: "bread", steps: { knead: { twice: "egg" }, temp: { more: [20, 160] } }, lines: [{ ing: "cherry", total: [15, "flour"] }, { ing: "flour", more: [4, "egg"] }, { ing: "egg", part: [2, "sugar"] }, { ing: "sugar", n: 6 }, { ing: "butter", fewer: [1, "egg"] }] },
-  { id: "gb11", name: "Half-again biscuits", shape: "star", kind: "cookies", steps: { stir: { sum: ["butter", "egg"] }, pieces: { as: "flour" }, temp: { less: [40, 200] } }, unit: "buns", makes: 6, need: 9, lines: [{ ing: "butter", n: 2 }, { ing: "flour", n: 8 }, { ing: "egg", n: 4 }, { ing: "sugar", part: [2, "flour"] }] },
-  { id: "gb12", name: "Fancy flan", shape: "heart", kind: "cake", steps: { stir: { twice: "egg" }, temp: { half: 360 } }, lines: [{ ing: "egg", part: [4, "blueberry"] }, { ing: "blueberry", times: [2, "cherry"] }, { ing: "cherry", more: [2, "butter"] }, { ing: "butter", n: 6 }, { ing: "sugar", total: [20, "blueberry"] }] },
-  { id: "gb20", name: "Star pancake breakfast", shape: "star", kind: "pancakes", steps: { stir: { twice: "egg" }, pieces: { as: "butter" } }, lines: [{ ing: "blueberry", times: [3, "butter"] }, { ing: "butter", fewer: [2, "sugar"] }, { ing: "sugar", more: [3, "egg"] }, { ing: "egg", n: 4 }] },
-  { id: "gb13", name: "Cake for three", shape: "flower", kind: "cake", steps: { stir: { as: "cherry" }, temp: { more: [40, 140] } }, unit: "slices", makes: 4, need: 3, lines: [{ ing: "flour", n: 8 }, { ing: "egg", n: 4 }, { ing: "cherry", n: 12 }, { ing: "butter", fewer: [1, "egg"] }] },
-  { id: "gb14", name: "Long-way biscuits", shape: "round", kind: "cookies", steps: { stir: { as: "flour" }, pieces: { each: [3, 4, "of us"] }, temp: { less: [20, 180] } }, lines: [{ ing: "flour", sum: ["butter", "egg"] }, { ing: "butter", times: [2, "egg"] }, { ing: "sugar", fewer: [3, "flour"] }, { ing: "egg", part: [2, "cherry"] }, { ing: "cherry", n: 6 }] },
+  { id: "gm1", name: "Upside-down cake", shape: "heart", kind: "cake", fruit: "cherry", temp: 180,
+    starts: [6], goals: [14], max: 30, cols: ["slot", "slot", { fixed: "/2" }, "slot", "slot"], tray: ["x2", "x2", "/2", "+3", "-3", "-4"] },
+  { id: "gm2", name: "Tea cakes", shape: "round", kind: "cupcakes", pieces: 6, temp: 180,
+    starts: [3, 5], goals: [6, 14], max: 30, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "x2", "/2", "+4", "-4", "-5"] },
+  { id: "gm3", name: "Berry flower cookies", shape: "flower", kind: "cookies", fruit: "blueberry", pieces: 6, temp: 180,
+    starts: [6], goals: [17, 12], max: 30, cols: ["slot", "slot", "split", "lanes", "lanes"], tray: ["x2", "x2", "x3", "/2", "+1", "+2"] },
+  { id: "gm4", name: "Star tart", shape: "star", kind: "cake", fruit: "cherry", temp: 160,
+    starts: [3], goals: [29], max: 30, cols: ["slot", "slot", "slot", "slot", "slot"], tray: ["x2", "x3", "+2", "+4", "-2", "-3"] },
+  { id: "gm5", name: "Sunday crumble", shape: "round", kind: "cake", fruit: "blueberry", temp: 200,
+    starts: [3, 7], goals: [11, 17], max: 30, cols: ["slot", "slot", { fixed: "/2" }, "slot", "slot"], tray: ["x2", "x3", "+2", "+5", "-2", "-3"] },
+  { id: "gm6", name: "Chain buns", shape: "star", kind: "cupcakes", fruit: "cherry", pieces: 8, temp: 180,
+    starts: [7], goals: [4, 10], max: 30, cols: ["slot", { fixed: "/2" }, "split", "lanes", "lanes"], tray: ["x2", "+4", "+5", "-2", "-3", "-5"] },
+  { id: "gm7", name: "Coffee-time cake", shape: "heart", kind: "cake", temp: 180,
+    starts: [4], goals: [17], max: 30, cols: ["slot", "slot", { fixed: "/2" }, "slot", "slot"], tray: ["x2", "x2", "x3", "/2", "+3", "+4", "-1"] },
+  { id: "gm8", name: "Big berry pie", shape: "round", kind: "cake", fruit: "blueberry", temp: 200,
+    starts: [6, 10], goals: [14, 20], max: 30, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "x3", "/2", "+1", "+2", "-1", "-3"] },
+  { id: "gm9", name: "Party cupcakes", shape: "flower", kind: "cupcakes", fruit: "blueberry", pieces: 9, temp: 180,
+    starts: [5], goals: [6, 12], max: 30, cols: ["slot", "slot", "split", "lanes", "lanes"], tray: ["x2", "x3", "/2", "+1", "+2", "-4"] },
+  { id: "gm10", name: "Midnight muffins", shape: "round", kind: "cupcakes", fruit: "blueberry", pieces: 7, temp: 180,
+    starts: [8], goals: [25], max: 30, cols: ["slot", "slot", "slot", "slot", "slot"], tray: ["x2", "x2", "x3", "/2", "-2", "-4", "-5"] },
+  { id: "gm11", name: "Snap biscuits", shape: "star", kind: "cookies", pieces: 8, temp: 160,
+    starts: [4, 8], goals: [11, 15], max: 30, cols: ["slot", "slot", { fixed: "/2" }, "slot", "slot"], tray: ["x2", "x2", "+1", "+3", "+5", "-2", "-3"] },
+  { id: "gm12", name: "Fancy flan", shape: "heart", kind: "cake", fruit: "cherry", temp: 180,
+    starts: [5], goals: [8, 3], max: 30, cols: ["slot", { fixed: "/2" }, "split", "lanes", "lanes"], tray: ["x2", "x2", "+2", "+3", "+5", "-4"] },
+  { id: "gm13", name: "Garden cake", shape: "flower", kind: "cake", temp: 180,
+    starts: [7], goals: [16], max: 40, cols: ["slot", "slot", { fixed: "/2" }, "slot", "slot"], tray: ["x2", "/2", "+3", "+4", "-1", "-3", "-4"] },
+  { id: "gm14", name: "Long-way biscuits", shape: "round", kind: "cookies", pieces: 9, temp: 160,
+    starts: [8, 10], goals: [15, 17], max: 40, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "/2", "+5", "-1", "-2", "-3", "-5"] },
+  { id: "gm15", name: "Love heart cookies", shape: "heart", kind: "cookies", fruit: "cherry", pieces: 7, temp: 180,
+    starts: [4], goals: [13, 7], max: 40, cols: ["slot", "slot", "split", "lanes", "lanes"], tray: ["x2", "x2", "/2", "+2", "+5", "-4", "-5"] },
+  { id: "gm16", name: "Starlight sponge", shape: "star", kind: "cake", fruit: "blueberry", temp: 200,
+    starts: [6], goals: [37], max: 40, cols: ["slot", "slot", "slot", "slot", "slot"], tray: ["x2", "x2", "/2", "+2", "+4", "-1", "-5"] },
+  { id: "gm17", name: "Picnic cupcakes", shape: "flower", kind: "cupcakes", pieces: 10, temp: 200,
+    starts: [6, 9], goals: [12, 15], max: 40, cols: ["slot", "slot", { fixed: "/2" }, "slot", "slot"], tray: ["x2", "x2", "x3", "/2", "+4", "+5", "-1"] },
+  { id: "gm18", name: "Grand cherry cake", shape: "round", kind: "cake", fruit: "cherry", temp: 220,
+    starts: [6], goals: [5, 12], max: 40, cols: ["slot", { fixed: "/2" }, "split", "lanes", "lanes"], tray: ["x3", "/2", "+3", "+5", "-1", "-2", "-4"] },
 ];
 const ORDERS = { kid: KID_ORDERS, grown: GROWN_ORDERS };
-const MAX_COUNT = 20;   // the most of one ingredient on any card, or in a started bowl
-
-function scaleOf(order) { return order.makes ? order.need / order.makes : 1; }
-const plain = l => "n" in l || !!l.add;   // lines that don't use another line
-function refsOf(l) {
-  if (l.sum) return l.sum.slice();
-  const r = l.times || l.more || l.fewer || l.part || l.total;
-  return r ? [r[1]] : [];
+function applyOp(op, v, max) {
+  const n = +op.slice(1), r = op[0] === "x" ? v * n : op[0] === "/" ? v / n : op[0] === "+" ? v + n : v - n;
+  return !Number.isInteger(r) ? { stuck: "odd" } : r < 1 ? { stuck: "empty" } : r > max ? { stuck: "full" } : { v: r };
 }
-// The value of one line once the lines it uses are known; undefined until then.
-function lineValue(l, got, scale) {
-  const v = k => got[k];
-  if ("n" in l) return l.n * scale;
-  if (l.add) return l.add[0] + l.add[1];
-  if (l.times) return v(l.times[1]) === undefined ? undefined : v(l.times[1]) * l.times[0];
-  if (l.more) return v(l.more[1]) === undefined ? undefined : v(l.more[1]) + l.more[0];
-  if (l.fewer) return v(l.fewer[1]) === undefined ? undefined : v(l.fewer[1]) - l.fewer[0];
-  if (l.part) return v(l.part[1]) === undefined ? undefined : v(l.part[1]) / l.part[0];
-  if (l.sum) return v(l.sum[0]) === undefined || v(l.sum[1]) === undefined ? undefined : v(l.sum[0]) + v(l.sum[1]);
-  if (l.total) return v(l.total[1]) === undefined ? undefined : l.total[0] - v(l.total[1]);
-  return undefined;
+// placed: { "col" or "col-lane": op }. Returns { steps: [{ col, vals }], outcome: "win" | "miss" | "stuck", stuck?, lane? }.
+function runLine(p, placed) {
+  let vals = p.starts.slice();
+  const steps = [{ col: -1, vals }];
+  for (let c = 0; c < p.cols.length; c++) {
+    const col = p.cols[c];
+    if (col === "split") {
+      if (vals[0] % 2) return { steps, outcome: "stuck", stuck: "split", col: c, lane: 0 };
+      vals = [vals[0] / 2, vals[0] / 2];
+    } else {
+      const next = [];
+      for (let l = 0; l < vals.length; l++) {
+        const op = typeof col === "object" ? col.fixed : placed[col === "lanes" ? c + "-" + l : String(c)];
+        const r = op ? applyOp(op, vals[l], p.max) : { v: vals[l] };
+        if (r.stuck) return { steps, outcome: "stuck", stuck: r.stuck, col: c, lane: l };
+        next.push(r.v);
+      }
+      vals = next;
+    }
+    steps.push({ col: c, vals });
+  }
+  return { steps, outcome: vals.every((v, i) => v === p.goals[i]) ? "win" : "miss" };
 }
-function needs(order) {
-  const got = {}, scale = scaleOf(order);
-  for (let pass = 0; pass < order.lines.length; pass++)
-    for (const l of order.lines) if (!(l.ing in got)) { const x = lineValue(l, got, scale); if (x !== undefined) got[l.ing] = x; }
-  return got;
+const slotsOf = p => p.cols.flatMap((c, i) => c === "slot" ? [String(i)] : c === "lanes" ? [i + "-0", i + "-1"] : []);
+// Every way to fill the spaces (leaving some empty is fine) that gets every order right.
+function solveAll(p) {
+  const slots = slotsOf(p), left = p.tray.slice(), placed = {}, out = [];
+  let tried = 0;
+  (function walk(i) {
+    if (i === slots.length) { tried++; if (runLine(p, placed).outcome === "win") out.push({ ...placed }); return; }
+    walk(i + 1);
+    for (const op of new Set(left)) {
+      left.splice(left.indexOf(op), 1); placed[slots[i]] = op; walk(i + 1); delete placed[slots[i]]; left.push(op);
+    }
+  })(0);
+  return Object.assign(out, { tried });
 }
-// bowl: { ing: count }. ok only when every line matches and nothing else is in the bowl.
-function checkBowl(order, bowl) {
-  const need = needs(order);
-  const lines = order.lines.map(l => ({ ing: l.ing, need: need[l.ing], have: bowl[l.ing] || 0 }));
-  const extra = Object.keys(bowl).filter(k => bowl[k] > 0 && !(k in need));
-  return { ok: !extra.length && lines.every(l => l.have === l.need), lines, extra };
+const signOf = op => ({ x: "×", "/": "÷", "+": "+", "-": "−" })[op[0]] + op.slice(1);
+const opWord = op => op === "x2" ? "Double" : op === "x3" ? "Triple" : op === "/2" ? "Halve" : (op[0] === "+" ? "Add " : "Take ") + op.slice(1);
+const scoops = n => n === 1 ? "1 scoop" : n + " scoops";
+function goalText(p) {
+  if (p.cols.includes("split")) return `Split one dough: turn ${scoops(p.starts[0])} into ${p.goals[0]} and ${p.goals[1]}`;
+  if (p.starts.length > 1) return `Two doughs, one line: turn ${p.starts[0]} into ${p.goals[0]}, and ${p.starts[1]} into ${p.goals[1]}`;
+  return `Turn ${scoops(p.starts[0])} into ${p.goals[0]}`;
 }
-// The words on the card for one line that isn't a plain count.
-const TIMES = { 2: "double", 3: "three times", 4: "four times" }, PART = { 2: "half", 3: "a third of", 4: "a quarter of" };
-function ruleText(l) {
-  const the = k => INGREDIENTS[k].the;
-  if (l.add) return `${l.add[0]} ${ingName(l.ing, l.add[0])}, then ${l.add[1]} more`;
-  if (l.times) return `${TIMES[l.times[0]]} ${the(l.times[1])}`;
-  if (l.more) return `${l.more[0]} more than ${the(l.more[1])}`;
-  if (l.fewer) return `${l.fewer[0]} fewer than ${the(l.fewer[1])}`;
-  if (l.part) return `${PART[l.part[0]]} ${the(l.part[1])}`;
-  if (l.sum) return `${the(l.sum[0])} and ${INGREDIENTS[l.sum[1]].short || INGREDIENTS[l.sum[1]].many} together`;
-  if (l.total) return `${l.total[0]} altogether with ${the(l.total[1])}`;
-  return "";
+function rulesText(p) {
+  const fixed = p.cols.find(c => typeof c === "object"), out = [];
+  if (p.starts.length > 1) out.push("Both doughs go through every machine.");
+  if (fixed) out.push(`"${opWord(fixed.fixed)}" is bolted down.`);
+  if (p.cols.includes("split")) out.push("The splitter shares the dough equally.");
+  out.push(`The line holds ${p.max} scoops at most.`);
+  return out.join(" ");
 }
-// How many steps a line is from a plain number (0 for a plain line).
-function depthOf(order, ing, seen = new Set()) {
-  const l = order.lines.find(x => x.ing === ing);
-  if (!l || seen.has(ing)) return Infinity;
-  const refs = refsOf(l);
-  if (!refs.length) return 0;
-  const next = new Set(seen).add(ing);
-  return 1 + Math.max(...refs.map(r => depthOf(order, r, next)));
+// What came out, in words, after a run that didn't fit the order.
+function missText(p, r) {
+  const vals = r.steps[r.steps.length - 1].vals;
+  if (r.outcome === "stuck") {
+    const v = vals[r.lane];
+    return r.stuck === "split" ? `The splitter can't share ${v} equally. It needs an even number.` : r.stuck === "odd" ? `${v} won't halve evenly, so the machine stopped.`
+      : r.stuck === "full" ? `Too much dough! The line only holds ${p.max} scoops.` : "There'd be no dough left, so the machine stopped.";
+  }
+  return vals.map((v, l) => {
+    const d = v - p.goals[l], who = vals.length > 1 ? (l ? "Bottom: " : "Top: ") : "";
+    return who + (d === 0 ? "just right!" : `${v} came out, ${scoops(Math.abs(d))} too ${d > 0 ? "many" : "few"}.`);
+  }).join(" ");
 }
-// A worked step ("Double the eggs: 3 eggs, so 6 sugar lumps").
-function explain(order, ing) {
-  const need = needs(order), l = order.lines.find(x => x.ing === ing), v = need[ing], cnt = k => `${need[k]} ${ingName(k, need[k])}`;
-  if ("n" in l) return order.makes
-    ? `The card makes ${order.makes} ${order.unit} with ${l.n} ${ingName(ing, l.n)}. For ${order.need} ${order.unit}, that's ${v}.`
-    : `The card says ${v} ${ingName(ing, v)}.`;
-  if (l.add) return `${l.add[0]} ${ingName(ing, l.add[0])} and ${l.add[1]} more makes ${v} ${ingName(ing, v)}.`;
-  const r = ruleText(l), refs = refsOf(l);
-  const from = refs.length === 2 ? `${cnt(refs[0])} and ${cnt(refs[1])}` : cnt(refs[0]);
-  return `${r[0].toUpperCase() + r.slice(1)}: ${from}, so ${v} ${ingName(ing, v)}.`;
+// Hints: first a way to think about it, then a space and the machine that goes in it, from the answer nearest to what's
+// already on the line (a puzzle can have more than one answer).
+function nudgeText(p) {
+  if (p.cols.includes("split")) return "Work backwards: how much could each lane start with, to finish on its order? Both lanes get the same.";
+  if (p.starts.length > 1) return `The doughs start ${Math.abs(p.starts[1] - p.starts[0])} apart and finish ${Math.abs(p.goals[1] - p.goals[0])} apart. Adding and taking away don't change the gap.`;
+  return p.cols.length > 3 ? `Work backwards from ${p.goals[0]}. What could go into the last machine?` : "The order matters. Should \"Double\" go before the adding, or after it?";
 }
-// Where to start working out a line: follow what it uses back to a plain number (a grown-up's second hint).
-function startHint(order, ing) {
-  let l = order.lines.find(x => x.ing === ing);
-  for (let i = 0; i < order.lines.length && refsOf(l).length; i++) l = order.lines.find(x => x.ing === refsOf(l)[0]);
-  const scaled = order.makes ? ` The card is for ${order.makes} ${order.unit} and we need ${order.need}, so scale it first.` : "";
-  if (l.ing === ing) return order.makes ? `Look at ${INGREDIENTS[ing].the}.${scaled}` : explain(order, ing);
-  return `Start with ${INGREDIENTS[l.ing].the}, a plain number on the card.${scaled} Then work along to ${INGREDIENTS[ing].the}.`;
+function nextMachine(p, placed) {
+  const same = s => Object.keys(s).filter(k => s[k] === placed[k]).length;
+  const best = solveAll(p).sort((a, b) => same(b) - same(a))[0];
+  const k = slotsOf(p).find(k => best[k] !== placed[k]);
+  return k === undefined ? null : { slot: k, op: best[k] };   // op undefined: this space should be empty
 }
-// The plain treat that comes out of the oven, ready to decorate. Its colour comes from the first fruit on the card.
+// The plain treat that comes out of the oven, ready to decorate. Its colour comes from the order's fruit.
 const BLANK_COLOURS = { cherry: "#c9483f", blueberry: "#3d6fb5" }, BLANK_PLAIN = "#f0c24a";   // the studio's Red, Blue, Yellow
 function blankTreat(order) {
-  const fruit = order.lines.find(l => BLANK_COLOURS[l.ing]);
-  return { name: order.name.slice(0, 20), shape: SHAPES.includes(order.shape) ? order.shape : "round", base: fruit ? BLANK_COLOURS[fruit.ing] : BLANK_PLAIN,
+  return { name: order.name.slice(0, 20), shape: SHAPES.includes(order.shape) ? order.shape : "round", base: BLANK_COLOURS[order.fruit] || BLANK_PLAIN,
            pattern: "plain", patColor: "#c9483f", patColor2: "", mirror: false, stickers: [], blank: true, bake: KINDS[order.kind] ? order.kind : "cake" };
 }
-// ---- Baking steps (Stage B1: more baking, chosen by the user) ----
-// After the bowl is right, every card is baked by hand: stir the batter, shape it (cake: pour into the right tin;
-// cookies: press the right cutter; cupcakes: fill paper cases), then mind the oven. order.kind is the kind of bake and
-// order.steps holds the little numbers: stir (how many stirs), pieces (cookies or cases) and temp (the oven dial).
-// Each is a plain number or a small rule: add [a, b] ("4, then 4 more"), each [k, people, word, spare] ("2 each for 5
-// friends, and 1 spare"), as ing ("one for every egg"), sum [ingA, ingB], twice ing, less [d, from], more [d, from], half x.
-// Kid cards use only plain numbers and add. Nothing can fail: stirring more than needed is fine, and the oven never burns.
-// Stage B2 adds Bread (knead the dough N pushes, leave it to rise under a tea towel, then the oven) and Pancakes (no oven:
-// stir, pour N pancakes into the pan, wait for bubbles, then flip each one). stepsFor(order) lists a card's steps.
-const KINDS = {
-  cake:     { noun: "cake", icon: "🎂", steps: ["stir", "shape", "oven"] },
-  cookies:  { noun: "cookies", icon: "🍪", steps: ["stir", "shape", "oven"] },
-  cupcakes: { noun: "cupcakes", icon: "🧁", steps: ["stir", "shape", "oven"] },
-  bread:    { noun: "bread", icon: "🍞", steps: ["knead", "rise", "oven"] },
-  pancakes: { noun: "pancakes", icon: "🥞", steps: ["stir", "pour", "flip"] },
-};
-const stepsFor = order => ["measure"].concat(KINDS[order.kind] ? KINDS[order.kind].steps : KINDS.cake.steps);
-// The number each step uses (rise and flip have none: you wait for the dough, and for the bubbles).
-const STEP_KEY = { stir: "stir", knead: "knead", shape: "pieces", pour: "pieces", oven: "temp" };
-// The little numbers a card's kind needs.
-function specKeys(kind) {
-  return { cake: ["stir", "temp"], bread: ["knead", "temp"], pancakes: ["stir", "pieces"] }[kind] || ["stir", "pieces", "temp"];
-}
-const PAN_SPOTS = 8;   // the griddle holds 8 pancakes
+// ---- Trays and baking (chosen by the user: after the mix, straight into the trays and the oven) ----
+// shape: cake, the right tin; cookies, the right cutter, order.pieces times; cupcakes, order.pieces paper cases. Then the oven,
+// at order.temp. Nothing can fail and nothing burns.
+const KINDS = { cake: { noun: "cake", icon: "🎂" }, cookies: { noun: "cookies", icon: "🍪" }, cupcakes: { noun: "cupcakes", icon: "🧁" } };
+const STEPS = ["mix", "shape", "oven"];
 const TEMPS = [140, 160, 180, 200, 220];
 const SHAPE_PLURAL = { round: "rounds", star: "stars", heart: "hearts", flower: "flowers" };
-function stepTarget(order, key) {
-  const sp = order.steps && order.steps[key], need = needs(order);
-  if (typeof sp === "number") return sp;
-  if (!sp || typeof sp !== "object") return undefined;
-  if (sp.add) return sp.add[0] + sp.add[1];
-  if (sp.each) return sp.each[0] * sp.each[1] + (sp.each[3] || 0);
-  if (sp.as) return need[sp.as];
-  if (sp.sum) return need[sp.sum[0]] === undefined || need[sp.sum[1]] === undefined ? undefined : need[sp.sum[0]] + need[sp.sum[1]];
-  if (sp.twice) return need[sp.twice] === undefined ? undefined : need[sp.twice] * 2;
-  if (sp.less) return sp.less[1] - sp.less[0];
-  if (sp.more) return sp.more[1] + sp.more[0];
-  if (sp.half) return sp.half / 2;
-  return undefined;
-}
-// What a step's number means, in words: "8 times", "3 each for 4 of us", "20 less than 200".
-function specWords(order, key) {
-  const sp = order.steps[key], one = k => INGREDIENTS[k].one, times = key === "stir" || key === "knead";
-  const unit = key !== "pieces" ? "" : order.kind === "cookies" ? " " + SHAPE_PLURAL[order.shape] : order.kind === "pancakes" ? ` ${order.shape} pancakes` : " cases";
-  if (typeof sp === "number") return times ? `${sp} times` : `${sp}${unit}`;
-  if (sp.add) return times ? `${sp.add[0]} times, then ${sp.add[1]} more` : `${sp.add[0]}${unit}, then ${sp.add[1]} more`;
-  if (sp.each) return `${sp.each[0]}${sp.each[0] === 1 ? unit.replace(/s$/, "") : unit} each for ${sp.each[1]} ${sp.each[2] || "of us"}${sp.each[3] ? `, and ${sp.each[3]} spare` : ""}`;
-  if (sp.as) return `once for every ${one(sp.as)}`;
-  if (sp.sum) return `once for every ${one(sp.sum[0])} and ${one(sp.sum[1])}`;
-  if (sp.twice) return `twice for every ${one(sp.twice)}`;
-  if (sp.less) return `${sp.less[0]} less than ${sp.less[1]}`;
-  if (sp.more) return `${sp.more[0]} more than ${sp.more[1]}`;
-  if (sp.half) return `half of ${sp.half}`;
-  return "";
-}
-// The card's line for each step after measuring.
 function stepText(order, step) {
-  if (step === "stir") return `Stir ${specWords(order, "stir")}`;
-  if (step === "knead") return `Knead it ${specWords(order, "knead")}`;
-  if (step === "rise") return "Leave it to rise under a tea towel";
-  if (step === "flip") return "Wait for bubbles, then flip";
-  if (step === "oven") return `Oven: ${specWords(order, "temp")}`.replace(/^Oven: (\d+)$/, "Oven to $1");
-  if (step === "pour") return `Pour ${specWords(order, "pieces")}`.replace(/^Pour once/, `Pour one ${order.shape} pancake`).replace(/^Pour twice/, `Pour two ${order.shape} pancakes`);
-  if (order.kind === "cake") return `Bake it in the ${order.shape} tin`;
-  if (order.kind === "cookies") return `Cut ${specWords(order, "pieces")}`.replace(/^Cut once/, `Cut one ${order.shape}`).replace(/^Cut twice/, `Cut two ${SHAPE_PLURAL[order.shape]}`);
-  return `Fill ${specWords(order, "pieces")}`.replace(/^Fill once/, "Fill one case").replace(/^Fill twice/, "Fill two cases");
+  if (step === "mix") return `Mix the dough: ${order.goals.join(" and ")} scoops`;
+  if (step === "oven") return `Oven to ${order.temp}`;
+  return order.kind === "cake" ? `Use the ${order.shape} tin` : order.kind === "cookies" ? `Cut ${order.pieces} ${SHAPE_PLURAL[order.shape]}` : `Fill ${order.pieces} cases`;
 }
-// A worked step for a hint ("3 each for 4 of us: 3 × 4 = 12").
-function explainStep(order, key) {
-  const sp = order.steps[key], v = stepTarget(order, key), need = needs(order), cnt = k => `${need[k]} ${ingName(k, need[k])}`;
-  if (typeof sp === "number") return `The card says ${v}.`;
-  if (sp.add) return `${sp.add[0]} and ${sp.add[1]} more makes ${v}.`;
-  if (sp.each) return `${sp.each[0]} each for ${sp.each[1]}: ${sp.each[0]} × ${sp.each[1]} = ${sp.each[0] * sp.each[1]}${sp.each[3] ? `, and ${sp.each[3]} spare makes ${v}` : ""}.`;
-  if (sp.as) return `The bowl has ${cnt(sp.as)}, so ${v}.`;
-  if (sp.sum) return `${cnt(sp.sum[0])} and ${cnt(sp.sum[1])} together make ${v}.`;
-  if (sp.twice) return `Twice ${cnt(sp.twice)} is ${v}.`;
-  if (sp.less) return `${sp.less[0]} less than ${sp.less[1]} is ${v}.`;
-  if (sp.more) return `${sp.more[0]} more than ${sp.more[1]} is ${v}.`;
-  if (sp.half) return `Half of ${sp.half} is ${v}.`;
-  return "";
-}
-// Checks one step. stir / knead: the number of stirs or pushes (more is fine). shape: cake { tin }, cookies { cookies: [shape] },
-// cupcakes { cases: n }. pour: the number of pancakes in the pan. rise: { stage } (ready once risen, stage 2).
-// flip: { flipped: [bool] } (ready when every pancake is flipped). oven: the dial. Returns { ok, under, over, wrong }.
+// Checks a step. shape: cake { tin }, cookies { cookies: [shape] }, cupcakes { cases: n }. oven: the dial.
+// Returns { ok, under, over, wrong }.
 function checkStep(order, step, value) {
-  if (step === "stir" || step === "knead") { const t = stepTarget(order, step); return { ok: value >= t, under: value < t }; }
-  if (step === "pour") { const t = stepTarget(order, "pieces"); return { ok: value === t, under: value < t, over: value > t }; }
-  if (step === "rise") return { ok: value.stage >= 2, under: value.stage < 2 };
-  if (step === "flip") { const left = value.flipped.filter(f => !f).length; return { ok: value.flipped.length > 0 && !left, under: left > 0 }; }
-  if (step === "oven") { const t = stepTarget(order, "temp"); return { ok: value === t, under: value < t, over: value > t }; }
+  if (step === "oven") return { ok: value === order.temp, under: value < order.temp, over: value > order.temp };
   if (order.kind === "cake") return { ok: value.tin === order.shape, wrong: !!value.tin && value.tin !== order.shape };
-  const t = stepTarget(order, "pieces");
-  if (order.kind === "cookies") {
-    const wrong = value.cookies.some(c => c !== order.shape), n = value.cookies.length;
-    return { ok: !wrong && n === t, wrong, under: n < t, over: n > t };
-  }
-  return { ok: value.cases === t, under: value.cases < t, over: value.cases > t };
+  const wrong = order.kind === "cookies" && value.cookies.some(c => c !== order.shape), n = order.kind === "cookies" ? value.cookies.length : value.cases;
+  return { ok: !wrong && n === order.pieces, wrong, under: n < order.pieces, over: n > order.pieces };
 }
+// Headless check of every order. Returns a list of problems (empty = all good).
 function checkOrders() {
-  const problems = [], ids = new Set(), KID_RULES = ["add", "times", "more", "fewer"];
+  const problems = [], ids = new Set(), seen = new Set();
   for (const level of ["kid", "grown"]) for (const o of ORDERS[level]) {
-    const name = `${level} order ${o.id} '${o.name}'`;
-    if (ids.has(o.id)) problems.push(`${name}: the id is used twice`); ids.add(o.id);
-    if (!SHAPES.includes(o.shape)) problems.push(`${name}: needs a shape (${SHAPES.join(", ")})`);
-    const seen = new Set();
-    for (const l of o.lines) {
-      if (!INGREDIENTS[l.ing]) problems.push(`${name}: unknown ingredient ${l.ing}`);
-      if (seen.has(l.ing)) problems.push(`${name}: ${l.ing} is on the card twice`); seen.add(l.ing);
-      if (!("n" in l) && !ruleText(l)) problems.push(`${name}: a line has no count or rule`);
-      if (level === "kid" && !("n" in l) && !KID_RULES.some(k => l[k])) problems.push(`${name}: kid cards only add up, double, or say more or fewer`);
-      if (level === "kid" && l.times && l.times[0] !== 2) problems.push(`${name}: kids only double`);
-      for (const r of refsOf(l)) if (!o.lines.some(x => x.ing === r)) problems.push(`${name}: ${l.ing} uses ${r}, which isn't on the card`);
-    }
-    if (o.makes && !o.unit) problems.push(`${name}: a scaled card needs a unit`);
-    const need = needs(o);
-    for (const l of o.lines) {
-      const v = need[l.ing];
-      if (v === undefined) problems.push(`${name}: ${l.ing} can't be worked out (a rule goes round in a circle?)`);
-      else if (!Number.isInteger(v) || v < 1 || v > MAX_COUNT) problems.push(`${name}: ${l.ing} comes to ${v} (needs a whole number 1–${MAX_COUNT})`);
-    }
-    if (level === "kid") {
-      if (o.makes) problems.push(`${name}: kid cards aren't scaled`);
-      if (o.lines.every(l => "n" in l) && !o.start) problems.push(`${name}: nothing to work out (every line is a plain number and the bowl starts empty)`);
-    } else {
-      const deep = Math.max(...o.lines.map(l => depthOf(o, l.ing))), awkward = !!o.makes && !Number.isInteger(scaleOf(o));
-      if (deep < 2 && !awkward) problems.push(`${name}: grown-up cards need a chain at least 3 lines long or an awkward scale`);
-      const jumbled = o.lines.some((l, i) => refsOf(l).some(r => o.lines.findIndex(x => x.ing === r) > i));
-      if (deep >= 2 && !jumbled) problems.push(`${name}: a chain card should be jumbled (some line before a line it uses)`);
-    }
-    if (o.start) {
-      for (const [k, n] of Object.entries(o.start)) if (!INGREDIENTS[k] || !Number.isInteger(n) || n < 0 || n > MAX_COUNT) problems.push(`${name}: start has a bad ${k}`);
-      if (checkBowl(o, o.start).ok) problems.push(`${name}: the started bowl already bakes`);
-    }
-    // Baking steps: a kind, whole little numbers in range, kid rules only on kid cards, the right answer passes and a near miss doesn't.
-    if (!KINDS[o.kind]) problems.push(`${name}: needs a kind (${Object.keys(KINDS).join(", ")})`);
-    else {
-      const keys = specKeys(o.kind), steps = stepsFor(o).slice(1);
-      for (const k of Object.keys(o.steps || {})) if (!keys.includes(k)) problems.push(`${name}: ${o.kind} has no ${k} step`);
-      for (const k of keys) {
-        const v = stepTarget(o, k), sp = o.steps && o.steps[k];
-        if (v === undefined) { problems.push(`${name}: the ${k} step can't be worked out`); continue; }
-        if ((k === "stir" || k === "knead") && !(Number.isInteger(v) && v >= 3 && v <= 12)) problems.push(`${name}: ${k} comes to ${v} (needs 3–12)`);
-        const most = o.kind === "pancakes" ? PAN_SPOTS : 12;
-        if (k === "pieces" && !(Number.isInteger(v) && v >= 1 && v <= most)) problems.push(`${name}: pieces come to ${v} (needs 1–${most})`);
-        if (k === "temp" && !TEMPS.includes(v)) problems.push(`${name}: the oven comes to ${v} (needs one of ${TEMPS.join(", ")})`);
-        if (level === "kid" && typeof sp === "object" && !sp.add) problems.push(`${name}: kid steps are plain numbers or add up`);
-        const step = steps.find(st => STEP_KEY[st] === k);
-        if (!step || !stepText(o, step) || !explainStep(o, k)) problems.push(`${name}: the ${k} step has no words`);
-      }
-      for (const st of steps) if (!stepText(o, st)) problems.push(`${name}: the ${st} step has no words`);
-      if (level === "grown" && !keys.some(k => typeof o.steps[k] === "object")) problems.push(`${name}: grown-up cards need a step with a rule`);
-      for (const k of ["stir", "knead"]) if (keys.includes(k) && (checkStep(o, k, stepTarget(o, k) - 1).ok || !checkStep(o, k, stepTarget(o, k)).ok)) problems.push(`${name}: the ${k} check is wrong`);
-      const temp = stepTarget(o, "temp");
-      if (keys.includes("temp") && (!checkStep(o, "oven", temp).ok || checkStep(o, "oven", temp + 20).ok || checkStep(o, "oven", temp - 20).ok)) problems.push(`${name}: the oven check is wrong`);
-      if (o.kind === "pancakes" && keys.includes("temp")) problems.push(`${name}: pancakes don't go in the oven`);
-      if (steps.includes("rise") && (checkStep(o, "rise", { stage: 1 }).ok || !checkStep(o, "rise", { stage: 2 }).ok)) problems.push(`${name}: the rise check is wrong`);
-      if (steps.includes("flip")) {
-        const t = stepTarget(o, "pieces");
-        if (!checkStep(o, "flip", { flipped: Array(t).fill(true) }).ok || checkStep(o, "flip", { flipped: Array(t - 1).fill(true).concat(false) }).ok) problems.push(`${name}: the flip check is wrong`);
-      }
-      const other = SHAPES.find(x => x !== o.shape);
-      if (o.kind === "cake" && (!checkStep(o, "shape", { tin: o.shape }).ok || checkStep(o, "shape", { tin: other }).ok)) problems.push(`${name}: the tin check is wrong`);
-      if (o.kind === "pancakes") {
-        const t = stepTarget(o, "pieces");
-        if (!checkStep(o, "pour", t).ok || checkStep(o, "pour", t - 1).ok || checkStep(o, "pour", t + 1).ok) problems.push(`${name}: the pour check is wrong`);
-      }
-      if (o.kind === "cookies" || o.kind === "cupcakes") {
-        const t = stepTarget(o, "pieces"), val = n => o.kind === "cookies" ? { cookies: Array(n).fill(o.shape) } : { cases: n };
-        if (!checkStep(o, "shape", val(t)).ok || checkStep(o, "shape", val(t - 1)).ok || checkStep(o, "shape", val(t + 1)).ok) problems.push(`${name}: the pieces check is wrong`);
-        if (o.kind === "cookies" && checkStep(o, "shape", { cookies: Array(t - 1).fill(o.shape).concat(other) }).ok) problems.push(`${name}: a wrong cutter passes`);
-      }
-    }
-    // The answer bakes; one too few or one too many of any line doesn't; an ingredient not on the card doesn't.
-    const ans = Object.assign({}, need);
-    if (!checkBowl(o, ans).ok) problems.push(`${name}: the worked-out answer doesn't pass`);
-    for (const l of o.lines) for (const d of [-1, 1]) if (checkBowl(o, Object.assign({}, ans, { [l.ing]: ans[l.ing] + d })).ok) problems.push(`${name}: a wrong ${l.ing} count passes`);
-    const other = Object.keys(INGREDIENTS).find(k => !(k in need));
-    if (other && checkBowl(o, Object.assign({}, ans, { [other]: 1 })).ok) problems.push(`${name}: an extra ingredient passes`);
+    const bad = t => problems.push(`${level} order ${o.id} '${o.name}': ${t}`), kid = level === "kid";
+    if (ids.has(o.id)) bad("the id is used twice"); ids.add(o.id);
+    const same = JSON.stringify([o.starts, o.goals, o.cols, o.tray]); if (seen.has(same)) bad("the same puzzle is used twice"); seen.add(same);
+    if (!SHAPES.includes(o.shape)) bad("needs a shape");
+    if (!KINDS[o.kind]) bad("needs a kind");
+    if (o.fruit && !BLANK_COLOURS[o.fruit]) bad("unknown fruit");
+    if (!TEMPS.includes(o.temp)) bad("the oven can't be set to that");
+    if (o.kind === "cake" ? "pieces" in o : !(Number.isInteger(o.pieces) && o.pieces >= 3 && o.pieces <= 12)) bad("needs 3 to 12 pieces (none for a cake)");
+    // The puzzle.
+    const split = o.cols.indexOf("split");
+    if (o.cols.length > 5) bad("the line is too long for a phone");
+    if (o.goals.length !== (split >= 0 ? 2 : o.starts.length)) bad("needs an order for each dough");
+    if (split >= 0 && o.starts.length !== 1 || o.cols.some((c, i) => (c === "lanes") !== (split >= 0 && i > split) && c !== "split")) bad("the lanes come after the splitter, and only one dough goes in");
+    if (![...o.tray, ...o.cols.filter(c => typeof c === "object").map(c => c.fixed)].every(op => /^(x[23]|\/2|[+-][1-9])$/.test(op))) bad("unknown machine");
+    if (kid && (o.max > 20 || split >= 0 || o.cols.some(c => typeof c === "object") || o.tray.some(op => op === "x3" || op[0] === "/"))) bad("too hard for a kid order");
+    const all = solveAll(o), n = slotsOf(o).length;
+    if (!all.length) { bad("has no answer"); continue; }
+    if (all.length > (kid ? 6 : 2)) bad(`has ${all.length} answers`);
+    if (all.some(s => Object.keys(s).length < n)) bad("can be solved with a space left empty");
+    if (n < (kid ? 2 : 4)) bad("too few spaces");
+    if (split < 0 && o.tray.length <= n) bad("needs a spare machine in the tray");
+    // Following the hints from an empty line always gets there.
+    const line = {};
+    for (let i = 0, h; i <= n && (h = nextMachine(o, line)); i++) line[h.slot] = h.op;
+    if (runLine(o, line).outcome !== "win") bad("the hints don't reach the answer");
+    // The trays and the oven.
+    const other = SHAPES.find(x => x !== o.shape), val = k => o.kind === "cookies" ? { cookies: Array(k).fill(o.shape) } : { cases: k };
+    if (o.kind === "cake" ? !checkStep(o, "shape", { tin: o.shape }).ok || checkStep(o, "shape", { tin: other }).ok
+      : !checkStep(o, "shape", val(o.pieces)).ok || checkStep(o, "shape", val(o.pieces - 1)).ok || checkStep(o, "shape", val(o.pieces + 1)).ok) bad("the tray check is wrong");
+    if (o.kind === "cookies" && checkStep(o, "shape", { cookies: Array(o.pieces - 1).fill(o.shape).concat(other) }).ok) bad("a wrong cutter passes");
+    if (!checkStep(o, "oven", o.temp).ok || checkStep(o, "oven", o.temp + 20).ok) bad("the oven check is wrong");
   }
   return problems;
 }
@@ -624,17 +519,6 @@ function pickOrders(levels, next) {
 <script>
 "use strict";
 // ---- Pictures ----
-// Ingredients: original felt-and-card drawings on a 40x40 grid.
-const ING_ART = {
-  cherry: `<path d="M14 22 Q18 8 26 5 M26 22 Q25 12 26 5" fill="none" stroke="#4f7a2c" stroke-width="2.4" stroke-linecap="round"/><path d="M26 5 q6 -2 8 3 q-5 2 -8 -3z" fill="#6fae3d"/><circle cx="13" cy="27" r="8" fill="#c62b3c"/><circle cx="27" cy="27" r="8" fill="#d63a4a"/><circle cx="10.5" cy="24.5" r="2" fill="#fff" opacity=".6"/><circle cx="24.5" cy="24.5" r="2" fill="#fff" opacity=".6"/>`,
-  blueberry: `<circle cx="20" cy="22" r="13" fill="#3d5fb5"/><path d="M20 12 l2 3 3.5 -0.5 -2 3 2 3 -3.5 -0.5 -2 3 -2 -3 -3.5 0.5 2 -3 -2 -3 3.5 0.5z" fill="#26407e"/><circle cx="14" cy="18" r="2.5" fill="#fff" opacity=".45"/>`,
-  egg: `<path d="M20 5 C30 5 34 20 34 26 C34 33 28 37 20 37 C12 37 6 33 6 26 C6 20 10 5 20 5Z" fill="#fffaf0" stroke="#c9b89a" stroke-width="1.6"/><ellipse cx="14" cy="18" rx="2.5" ry="4" fill="#fff" />`,
-  butter: `<path d="M5 18 L13 10 H35 V26 L27 34 H5Z" fill="#f7da6a"/><path d="M5 18 H27 V34 H5Z" fill="#f2cc4a"/><path d="M27 18 L35 10 V26 L27 34Z" fill="#e8bd36"/><rect x="5" y="23" width="22" height="5" fill="#fff" opacity=".7"/>`,
-  sugar: `<path d="M8 15 L20 9 L32 15 V28 L20 34 L8 28Z" fill="#fff" stroke="#d8c7e6" stroke-width="1.6"/><path d="M8 15 L20 21 L32 15 M20 21 V34" fill="none" stroke="#d8c7e6" stroke-width="1.6"/><circle cx="14" cy="24" r="1" fill="#d8c7e6"/><circle cx="26" cy="25" r="1" fill="#d8c7e6"/>`,
-  flour: `<path d="M3 26 Q4 34 14 35 H26 Q36 34 37 26Z" fill="#a8743f"/><path d="M6 26 Q8 12 20 12 Q32 12 34 26Z" fill="#fbf6ea" stroke="#d8ccb2" stroke-width="1.4"/><rect x="35" y="25" width="5" height="3" rx="1.5" fill="#8a5a35"/>`,
-};
-const ingSVG = (k, label) => `<svg class="ing" viewBox="0 0 40 40" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`}>${ING_ART[k]}</svg>`;
-
 // Companion drawings: a copy of Munchamajig's (each game file is self-contained).
 const COMPANION_ART = {
   guineapig: [
@@ -878,12 +762,14 @@ function blip(kind) {
   } catch { /* no audio: stay quiet */ }
 }
 
-// Progress: where each level's list has got to. Saved shape: { next: { kid: 0, grown: 0 }, baked: ["k1", ...] }.
-const progress = Object.assign({ next: { kid: 0, grown: 0 }, baked: [] }, read(BAKERY_KEY) || {});
+// Progress: where each level's list has got to. Saved shape: { v: 2, next: { kid: 0, grown: 0 }, baked: ["k1", ...] }.
+// v 2: the Mixing Machine's orders (progress from the old recipe cards is dropped).
+let progress = read(BAKERY_KEY);
+if (!progress || progress.v !== 2) progress = { v: 2, next: { kid: 0, grown: 0 }, baked: [] };
 if (!Array.isArray(progress.baked)) progress.baked = [];
 
 let roundFirstBlank = null;   // the first plain bake saved this round, for the relay's Decorate link
-let players = [], round = null;   // round: { turns: [{ player, order }], at, bowl, misses, made: [] }
+let players = [], round = null;   // round: { turns: [{ player, order }], at, step, st, misses, made: [] }
 
 function newRound() {
   const count = round ? round.count + 1 : 0;
@@ -893,15 +779,13 @@ function newRound() {
   round.turns = players.map((p, i) => ({ player: p, order: picks[i] }));
   startTurn();
 }
-// The bowl starts empty, or as a helper left it (order.start).
-function startBowl() { round.bowl = Object.assign({}, turn().order.start || {}); }
-function startTurn() { stopTimer(); startBowl(); round.step = "measure"; round.st = null; round.misses = 0; render(); say(""); saveRound(); }
+function startTurn() { stopTimer(); resetMix(); round.step = "mix"; round.st = freshState("mix", turn().order); round.misses = 0; render(); say("Tap a machine, then tap a space. You can drag them too."); saveRound(); }
 // Carrying on where you left off (one place for players, chosen by the user): the round in progress is saved, and a
-// reload with the same players (same order and Kid/Grown-up) picks it up again, bowl and all.
+// reload with the same players (same order and Kid/Grown-up) picks it up again, machines and all.
 function saveRound() {
   progress.round = round && {
     who: round.turns.map(t => t.player.id + (t.player.grown ? "g" : "k")), orders: round.turns.map(t => t.order.id),
-    at: round.at, made: round.made.length, bowl: round.bowl, misses: round.misses, count: round.count, step: round.step, st: round.st,
+    at: round.at, made: round.made.length, misses: round.misses, count: round.count, step: round.step, st: round.st,
   };
   write(BAKERY_KEY, progress);
 }
@@ -913,16 +797,16 @@ function resumeRound() {
   if (orders.some(o => !o) || !(s.at >= 0 && s.at < orders.length)) return false;
   const turns = players.map((p, i) => ({ player: p, order: orders[i] }));
   const made = Math.min(Math.max(0, s.made | 0), s.at + 1);
-  round = { count: s.count | 0, turns, at: s.at, made: turns.slice(0, made), bowl: {}, misses: Math.max(0, s.misses | 0) };
-  if (made > s.at) {   // left on the "baked!" pop-up: go on to the next card, or a fresh round after the last
+  round = { count: s.count | 0, turns, at: s.at, made: turns.slice(0, made), misses: Math.max(0, s.misses | 0) };
+  if (made > s.at) {   // left on the "baked!" pop-up: go on to the next order, or a fresh round after the last
     if (s.at >= turns.length - 1) return false;
     round.at++; startTurn(); return true;
   }
-  for (const k of Object.keys(INGREDIENTS)) if (s.bowl && s.bowl[k] > 0) round.bowl[k] = Math.min(40, s.bowl[k] | 0);
-  round.step = stepsFor(turn().order).includes(s.step) ? s.step : "measure";
+  round.step = STEPS.includes(s.step) ? s.step : "mix";
   round.st = restoreState(round.step, turn().order, s.st);
+  if (round.st.won) showWon();
   render(); say(""); saveRound();
-  startTimer();   // a bake still in the oven, dough still rising or pancakes still waiting for bubbles carries on
+  startTimer();   // a bake still in the oven carries on
   return true;
 }
 const turn = () => round.turns[round.at];
@@ -952,15 +836,6 @@ const OVEN_SVG = `<svg class="stove" viewBox="0 0 220 160" aria-hidden="true">
     ${feltG(`<path d="M124 58 h22 l3 40 h-28z" fill="#c62b3c"/>`)}<path d="M122.4 70 h25.2 M121.8 86 h26.4" stroke="#fff" stroke-width="3"/>
   </g>
 </svg>`;
-// Pancakes don't go in the oven: on their pop-up the treat jumps out of a frying pan on the hob instead.
-const PAN_SVG = `<svg class="stove" viewBox="0 0 220 160" aria-hidden="true">
-  <ellipse cx="110" cy="154" rx="96" ry="6" fill="#2a1d16" opacity=".18"/>
-  ${feltG(`<rect x="10" y="112" width="200" height="40" rx="12" fill="#f2dba4"/>`)}<rect x="10" y="112" width="200" height="40" rx="12" fill="none" stroke="#b98d4e" stroke-width="3"/>
-  <circle cx="40" cy="132" r="8" fill="#8a5a35"/><circle cx="180" cy="132" r="8" fill="#8a5a35"/>
-  <ellipse cx="96" cy="112" rx="58" ry="8" fill="#f0a92c" opacity=".55"/>
-  <rect x="146" y="92" width="70" height="12" rx="6" fill="#6b4426" transform="rotate(-8 146 98)"/>
-  ${feltG(`<ellipse cx="96" cy="100" rx="66" ry="16" fill="#3a3f4a"/>`)}<ellipse cx="96" cy="96" rx="56" ry="11" fill="#5f6673"/>
-</svg>`;
 function treatSVG(order) { return `<svg class="baked" viewBox="0 0 100 100" aria-hidden="true">${designSVG(blankTreat(order), false)}</svg>`; }
 // Blanks go into the Family Pantry. At most BLANKS_WAITING undecorated ones wait (the oldest is replaced); decorated
 // treats are never touched; a full pantry (the studio's cap) replaces the oldest blank, or saves nothing if there isn't one. Returns the new id when it was saved (null if not).
@@ -984,101 +859,229 @@ function saveBlank(order) {
 }
 
 function render() {
-  const t = turn(), o = t.order, kid = !t.player.grown, need = needs(o);
-  $("turn").textContent = players.length > 1
-    ? `${t.player.star ? "⭐ " : ""}${t.player.name}'s turn (card ${round.at + 1} of ${round.turns.length})`
-    : `${t.player.name}, here's your recipe card`;
+  const t = turn(), o = t.order, mix = round.step === "mix";
+  $("turn").textContent = `${players.length > 1 ? `${t.player.star ? "⭐ " : ""}${t.player.name}'s turn (${round.at + 1} of ${round.turns.length}): ` : ""}${o.name}`;
+  $("display").hidden = $("card").hidden = $("step").hidden = mix;
+  $("mix").hidden = $("mtray").hidden = !mix;
+  updateActions();
+  if (mix) return renderMix();
   // The display shelf: plain bakes waiting in the Family Pantry to be decorated, and a dashed space for this one.
   const waiting = blanksWaiting(), disp = $("display");
   disp.innerHTML = `<div class="row">${waiting.map(w => `<span class="slot"><svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(w, false)}</svg></span>`).join("")}` +
     `<span class="slot next"></span></div><div class="plank"></div>`;
   disp.querySelector(".next").textContent = o.name;
   disp.setAttribute("aria-label", `The shelf: ${waiting.length ? waiting.length + (waiting.length === 1 ? " bake" : " bakes") + " waiting to be decorated, and " : ""}a space for ${o.name}`);
-  // The recipe card.
-  const card = $("card");
-  let h = `<h2>${esc(o.name)}</h2>`;
-  if (o.makes) h += `<p class="makes">This card makes ${o.makes} ${o.unit}. We need ${o.need}!${o.lines.some(l => !plain(l)) ? ` Rules use the amounts for ${o.need}.` : ""}</p>`;
-  if (o.start) h += `<p class="makes">A helper started the bowl. Check it!</p>`;
-  h += "<ul>";
-  for (const l of o.lines) {
-    const word = INGREDIENTS[l.ing];
-    h += `<li data-ing="${l.ing}">${ingSVG(l.ing)}` + ("n" in l
-      ? `<span class="big">${l.n}</span><span>${ingName(l.ing, l.n)}</span>`
-      : l.add ? `<span class="rule">${ruleText(l)}</span>`
-      : `<span>${word.many[0].toUpperCase() + word.many.slice(1)}: <span class="rule">${ruleText(l)}</span></span>`) + `<span class="tick" aria-label="matches">✓</span></li>`;
-  }
-  const steps = stepsFor(o), at = steps.indexOf(round.step);
-  h += `</ul><ol class="method" aria-label="Then">` + steps.slice(1).map((s, i) =>
-    `<li class="${i + 1 < at ? "done" : i + 1 === at ? "now" : ""}"><span class="mi" aria-hidden="true">${STEP_ICONS[s] || KINDS[o.kind].icon}</span>` +
+  // The order: what's done and what's next.
+  const at = STEPS.indexOf(round.step);
+  $("card").innerHTML = `<h2>${esc(o.name)}</h2><ol class="method">` + STEPS.map((s, i) =>
+    `<li class="${i < at ? "done" : i === at ? "now" : ""}"><span class="mi" aria-hidden="true">${{ mix: "🥣", shape: KINDS[o.kind].icon, oven: "🔥" }[s]}</span>` +
     `<span>${esc(stepText(o, s))}</span><span class="tick" aria-label="done">✓</span></li>`).join("") + "</ol>";
-  card.innerHTML = h;
-  if (at > 0) card.querySelectorAll("li[data-ing]").forEach(li => li.classList.add("ok"));
-  const measuring = round.step === "measure";
-  $("bowl").hidden = $("shelf").hidden = !measuring; $("step").hidden = measuring;
-  updateActions();
-  if (!measuring) return renderStep();
-  // The shelf: kids see just what's on the card; grown-ups get the whole shelf.
-  const shelf = $("shelf"); shelf.textContent = "";
-  for (const k of Object.keys(INGREDIENTS)) {
-    if (kid && !(k in need)) continue;
-    const b = document.createElement("button");
-    b.innerHTML = ingSVG(k) + `<span>${INGREDIENTS[k].short || INGREDIENTS[k].one}</span>`;
-    b.setAttribute("aria-label", `Add one ${INGREDIENTS[k].one}`);
-    b.onclick = () => change(k, 1);
-    shelf.appendChild(b);
-  }
-  renderBowl();
+  if (round.step === "shape") renderShape(); else renderOven();
 }
-// Hint stages. Kids: a nudge, then the worked step and ticks, then counts in the bowl. Grown-ups (who always see counts):
-// a nudge, then where to start, then the worked step and ticks.
-const ticksFrom = t => t.player.grown ? 3 : 2;
-// Kids count the bowl themselves; numbers show for grown-ups, and for kids from the third try.
-function renderBowl(popKey) {
-  const t = turn(), showNums = t.player.grown || round.misses >= 3, bowl = $("bowl");
-  bowl.textContent = "";
-  const keys = Object.keys(INGREDIENTS).filter(k => round.bowl[k] > 0);
-  if (!keys.length) { bowl.innerHTML = `<p class="empty">The mixing bowl is empty.<br>Tap the ingredients below to put them in.</p>`; }
-  for (const k of keys) {
-    const n = round.bowl[k], row = document.createElement("div"); row.className = "brow";
-    const take = document.createElement("button"); take.className = "take"; take.textContent = "−";
-    take.setAttribute("aria-label", `Take one ${INGREDIENTS[k].one} out`); take.onclick = () => change(k, -1);
-    const items = document.createElement("div"); items.className = "items";
-    items.setAttribute("role", "img"); items.setAttribute("aria-label", showNums ? `${n} ${ingName(k, n)}` : INGREDIENTS[k].many);
-    for (let i = 0; i < n; i += 5) {
-      const f = document.createElement("span"); f.className = "five";
-      for (let j = i; j < Math.min(n, i + 5); j++) f.insertAdjacentHTML("beforeend", ingSVG(k));
-      items.appendChild(f);
+// ---- The Mixing Machine on the page ----
+// round.st is { placed: { space: index into the order's tray }, hints, won } while mixing.
+const FELT = { x: "#a8467a", "/": "#2f7f86", "+": "#c0561f", "-": "#3f62a0" };
+// Original felt-and-card machine: a hopper on top, a stitched felt body, two card feet and a sign.
+function machSVG(op, bolted) {
+  const split = op === "split", c = split ? "#5b6b3a" : FELT[op[0]];
+  return `<svg class="mach" viewBox="0 0 64 84" aria-hidden="true">
+    <path d="M12 78 h12 l-2 -8 h-8z M40 78 h12 l-2 -8 h-8z" fill="#b98a55" stroke="#8a5a35" stroke-width="1.5"/>
+    <path d="M18 5 H46 L39 20 H25Z" fill="#d9b27c" stroke="#8a5a35" stroke-width="2"/><ellipse cx="32" cy="5" rx="14" ry="3.4" fill="#5d3f28"/>
+    <rect x="3" y="18" width="58" height="54" rx="11" fill="${c}"/><rect x="7" y="22" width="50" height="46" rx="8" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 4" opacity=".85"/>
+    <rect x="11" y="28" width="42" height="28" rx="6" fill="#fff8e6"/>
+    ${split ? `<path d="M17 42 h11 l10 -8 h8 M28 42 l10 8 h8" fill="none" stroke="#1d2747" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<text x="32" y="51" text-anchor="middle" font-size="25" font-weight="bold" fill="#1d2747">${signOf(op)}</text>`}
+    <circle cx="20" cy="63" r="2.6" fill="#f0c24a"/><circle cx="32" cy="63" r="2.6" fill="#f3ead6"/><circle cx="44" cy="63" r="2.6" fill="#f0c24a"/>${bolted ? `<g fill="#c3c8d1" stroke="#4d5462" stroke-width="1.8"><circle cx="18" cy="75" r="4"/><circle cx="46" cy="75" r="4"/></g>` : ""}</svg>`;
+}
+let sel = null, glow = null;      // sel: the machine picked up, { from: "tray", i } or { from: a space }; glow: a hint's space
+let runId = 0, busy = false, shown = null;   // shown: the last run, while its doughs stay on the line ({ col, vals, steps })
+const lanesOf = p => Math.max(p.starts.length, p.goals.length);
+const placedOps = () => Object.fromEntries(Object.entries(round.st.placed).map(([k, i]) => [k, turn().order.tray[i]]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function stopRun() { runId++; busy = false; shown = null; }
+function resetMix() { stopRun(); sel = glow = null; }
+// A finished mix (after a reload): the doughs are waiting at the end of the line.
+function showWon() { const o = turn().order; shown = { col: o.cols.length, vals: o.goals, steps: runLine(o, placedOps()).steps }; }
+
+function renderMix() {
+  const p = turn().order, st = round.st, n = lanesOf(p), key = document.activeElement && document.activeElement.dataset.key;
+  $("goal").textContent = goalText(p); $("rule").textContent = rulesText(p);
+  const line = $("line"); line.textContent = "";
+  line.style.gridTemplateColumns = `repeat(${p.cols.length + 2}, minmax(0, 1fr))`;
+  line.style.gridTemplateRows = `repeat(${n}, var(--row))`;
+  const add = (col, lane, html) => {   // lane null: as tall as the whole line
+    const d = document.createElement("div"); d.className = "mcell"; d.innerHTML = html;
+    d.style.gridColumn = col + 2; d.style.gridRow = lane === null ? `1 / span ${n}` : lane + 1;
+    line.appendChild(d); return d;
+  };
+  add(-1, null, "");
+  p.cols.forEach((c, i) => {
+    if (c === "split") add(i, null, `<div class="mfixed" data-at="${i}" role="img" aria-label="Splitter: shares the dough equally">${machSVG("split")}</div>`);
+    else if (typeof c === "object") add(i, null, `<div class="mfixed" data-at="${i}" role="img" aria-label="${opWord(c.fixed)}, bolted down">${machSVG(c.fixed, true)}</div>`);
+    else for (const l of c === "lanes" ? [0, 1] : [null]) {
+      const k = l === null ? String(i) : i + "-" + l, full = k in st.placed, b = document.createElement("button");
+      b.className = "mslot" + (full ? " full" : "") + (sel && !full ? " open" : "") + (sel && sel.from === k ? " sel" : "") + (glow === k ? " glow" : "");
+      b.dataset.key = b.dataset.slot = b.dataset.at = k;
+      b.setAttribute("aria-label", `Space ${i + 1}${l === null ? "" : l ? ", bottom lane" : ", top lane"}: ${full ? opWord(p.tray[st.placed[k]]) : "empty"}`);
+      if (full) b.innerHTML = machSVG(p.tray[st.placed[k]]);
+      b.onclick = () => tapSlot(k); add(i, l, "").appendChild(b);
     }
-    if (popKey === k && !calm()) { const last = items.querySelector(".five:last-child .ing:last-child"); if (last) last.classList.add("pop"); }
-    row.append(take, items);
-    if (showNums) { const num = document.createElement("span"); num.className = "num"; num.textContent = n; row.appendChild(num); }
-    bowl.appendChild(row);
+  });
+  p.goals.forEach((g, l) => add(p.cols.length, p.goals.length > 1 ? l : null, `<div class="morder${st.won ? " ok" : ""}" data-order="${l}">Order<b>${g}</b>scoops</div>`));
+  const tray = $("mtray"); tray.textContent = "";
+  p.tray.forEach((op, i) => {
+    const used = Object.values(st.placed).includes(i), b = document.createElement("button");
+    b.className = "mtile" + (used ? " used" : "") + (sel && sel.from === "tray" && sel.i === i ? " sel" : "");
+    b.dataset.key = "tray" + i; b.dataset.tray = i; b.innerHTML = machSVG(op) + opWord(op);
+    b.setAttribute("aria-label", opWord(op) + (used ? " (on the line)" : "")); b.onclick = () => tapTray(i, used);
+    tray.appendChild(b);
+  });
+  drawBelts(); drawDough();
+  if (key) { const el = document.querySelector(`[data-key="${key}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+// The middle of a column and lane, in the line's own pixels. count: how many doughs there are at that point (1 = the middle).
+function spot(col, lane, count) {
+  const p = turn().order, w = $("line").clientWidth / (p.cols.length + 2), h = $("line").clientHeight;
+  return { x: w * (col + 1.5), y: count === 1 ? h / 2 : h / lanesOf(p) * (lane + .5), w };
+}
+function drawBelts() {
+  const p = turn().order, s = p.cols.indexOf("split"), end = p.cols.length, runs = [];
+  if (s >= 0) runs.push([-1, s, 0, 1], [s, end, 0, 2], [s, end, 1, 2]);
+  else p.starts.forEach((_, l) => runs.push([-1, end, l, p.starts.length]));
+  for (const [a, b, l, n] of runs) {
+    const A = spot(a, l, n), B = spot(b, l, n), d = document.createElement("div"); d.className = "belt";
+    Object.assign(d.style, { left: A.x - A.w * .4 + "px", width: B.x - A.x + A.w * .6 + "px", top: A.y + 22 + "px" });
+    $("line").prepend(d);
   }
-  // Later tries: the card ticks each line that matches.
-  const res = checkBowl(t.order, round.bowl);
-  for (const l of res.lines) $("card").querySelector(`li[data-ing="${l.ing}"]`).classList.toggle("ok", round.misses >= ticksFrom(t) && l.have === l.need);
 }
-function change(k, d) {
-  round.bowl[k] = Math.max(0, Math.min(40, (round.bowl[k] || 0) + d));
-  blip(d > 0 ? "add" : "take");
-  renderBowl(d > 0 ? k : null); saveRound();
+function doughHTML(v) {
+  const size = Math.min(26 + Math.sqrt(v) * 6, spot(0, 0, 1).w * .96);
+  return `<svg width="${size}" height="${size * .86}" viewBox="0 0 60 52" aria-hidden="true"><path d="M30 3 C48 1 59 14 58 30 C57 45 47 50 30 50 C13 50 3 45 2 30 C1 14 12 1 30 3Z" fill="${batterColour(turn().order)}" stroke="#b98d4e" stroke-width="2.5"/>
+    <path d="M12 21 C14 13 21 9 28 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg><span>${v}</span>`;
 }
+function drawDough() {
+  const s = shown || { col: -1, vals: turn().order.starts };
+  const els = s.vals.map((v, l) => {
+    const d = document.createElement("div"), at = spot(s.col, l, s.vals.length); d.className = "mdough" + (shown ? " front" : ""); d.innerHTML = doughHTML(v);
+    d.style.transform = `translate(${at.x}px, ${at.y}px)`; $("line").appendChild(d); return d;
+  });
+  if (shown) shown.steps.slice(1).forEach(st => st.vals.forEach((v, l) => note(st.col, l, st.vals.length, v)));
+  return els;
+}
+// What came out of each machine stays by it after a run (under it, or above a tall machine's top lane), so it's easy to
+// see where the line went wrong.
+function note(col, lane, count, v) {
+  const p = turn().order, s = spot(col, lane, count), d = document.createElement("div"), h = $("line").clientHeight;
+  const top = count > 1 && lane === 0 && p.cols[col] !== "lanes" ? 8 : s.y + h / (count === 1 ? 2 : lanesOf(p) * 2) - 8;
+  d.className = "mnote"; d.textContent = v; d.style.left = s.x + "px"; d.style.top = top + "px"; $("line").appendChild(d);
+}
+// Any change to the line clears the last run.
+function changed() { stopRun(); sel = glow = null; round.st.won = false; renderMix(); updateActions(); saveRound(); }
+function put(from, slot) {
+  const at = round.st.placed, i = from.from === "tray" ? from.i : at[from.from], old = at[slot];
+  if (from.from !== "tray") { delete at[from.from]; if (old !== undefined && from.from !== slot) at[from.from] = old; }
+  at[slot] = i; blip("add"); changed();
+  say(Object.keys(at).length === slotsOf(turn().order).length ? "Ready? Press GO." : "Keep building, or press GO to test it.");
+}
+function putBack(slot) { delete round.st.placed[slot]; blip("take"); changed(); say(""); }
+function tapSlot(k) {
+  if (sel && sel.from === k) return putBack(k);
+  if (sel) return put(sel, k);
+  if (!(k in round.st.placed)) return say("Pick a machine from the shelf first.");
+  if (busy) { stopRun(); updateActions(); }
+  sel = { from: k }; renderMix(); say("Tap another space to move it, or tap it again to put it back.");
+}
+function tapTray(i, used) {
+  if (sel && sel.from !== "tray") return putBack(sel.from);
+  if (used) return say("That one is already on the line.");
+  if (busy) { stopRun(); updateActions(); }
+  sel = sel && sel.i === i ? null : { from: "tray", i }; renderMix(); say(sel ? "Now tap a space on the line." : "");
+}
+// Drag and drop: a press becomes a drag after 10 pixels; dropping off the line puts a machine back on the shelf.
+let drag = null, dragged = false;
+addEventListener("pointerdown", e => {
+  if (!e.isPrimary) return;
+  endDrag(e, false); dragged = false;
+  const t = e.target.closest(".mtile, .mslot"); if (!t || round.step !== "mix") return;
+  const tray = turn().order.tray, i = t.dataset.tray !== undefined ? +t.dataset.tray : round.st.placed[t.dataset.slot];
+  if (i === undefined || t.classList.contains("used")) return;
+  drag = { from: t.dataset.tray !== undefined ? { from: "tray", i } : { from: t.dataset.slot }, op: tray[i], x: e.clientX, y: e.clientY };
+});
+addEventListener("pointermove", e => {
+  if (!drag || !e.isPrimary) return;
+  if (!drag.ghost) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 10) return;
+    drag.ghost = document.createElement("div"); drag.ghost.className = "mghost"; drag.ghost.innerHTML = machSVG(drag.op); document.body.appendChild(drag.ghost);
+  }
+  drag.ghost.style.left = e.clientX + "px"; drag.ghost.style.top = e.clientY + "px";
+});
+function endDrag(e, drop) {
+  const d = drag; drag = null; if (!d || !d.ghost) return;
+  d.ghost.remove(); dragged = true; setTimeout(() => { dragged = false; }, 0);
+  if (!drop) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY), slot = el && el.closest(".mslot");
+  if (slot) put(d.from, slot.dataset.slot); else if (d.from.from !== "tray") putBack(d.from.from);
+}
+addEventListener("pointerup", e => { if (e.isPrimary) endDrag(e, true); });
+addEventListener("pointercancel", e => { if (e.isPrimary) endDrag(e, false); });
+addEventListener("click", e => { if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
+// GO: the doughs ride the line, one machine at a time.
+async function runMix() {
+  if (busy) return;
+  stopRun(); sel = glow = null; renderMix(); busy = true; say("Mixing…");
+  const id = runId, p = turn().order, r = runLine(p, placedOps()), t = calm() ? 0 : 420;
+  const machine = (col, l) => $("line").querySelector(`[data-at="${col}"]`) || $("line").querySelector(`[data-at="${col}-${l}"]`);
+  let els = [...$("line").querySelectorAll(".mdough")], vals = p.starts;
+  for (let i = 1; i <= r.steps.length; i++) {
+    const st = r.steps[i], col = st ? st.col : r.outcome === "stuck" ? r.col : p.cols.length;
+    els.forEach((el, l) => {
+      const at = spot(col, l, vals.length), to = `translate(${at.x}px, ${at.y}px)`;
+      if (t) el.animate([{ transform: el.style.transform }, { transform: to }], { duration: t, easing: "ease-in-out" });
+      el.style.transform = to;
+    });
+    await wait(t || 350); if (id !== runId) return;
+    if (!st) break;
+    for (const m of new Set(st.vals.map((_, l) => machine(col, l)))) if (m.matches(".mfixed, .full")) m.classList.add("work");
+    if (st.vals.length > els.length) { const d = els[0].cloneNode(true); $("line").appendChild(d); els.push(d); }
+    vals = st.vals; els.forEach((el, l) => { el.innerHTML = doughHTML(vals[l]); note(col, l, vals.length, vals[l]); });
+    blip("add");
+    await wait(t ? 260 : 350); if (id !== runId) return;
+  }
+  busy = false; els.forEach(el => el.classList.add("front"));
+  shown = { col: r.outcome === "stuck" ? r.col : p.cols.length, vals, steps: r.steps };
+  if (r.outcome === "stuck") machine(r.col, r.lane).classList.add("stuck");
+  else vals.forEach((v, l) => $("line").querySelector(`[data-order="${l}"]`).classList.add(v === p.goals[l] ? "ok" : "no"));
+  if (r.outcome !== "win") { blip("hmm"); return say(missText(p, r)); }
+  round.st.won = true; blip("win"); updateActions(); saveRound(); confetti();
+  say(`Perfect mix! ${p.kind === "cake" ? "Now for the tin." : p.kind === "cookies" ? "Now cut the cookies." : "Now fill the cases."}`);
+}
+function confetti() {
+  if (calm()) return;
+  const box = document.querySelector(".shop"), h = box.clientHeight;
+  for (let i = 0; i < 28; i++) {
+    const b = document.createElement("i"); b.className = "mbit"; b.style.left = Math.random() * 98 + "%"; b.style.background = Object.values(FELT)[i % 4]; box.appendChild(b);
+    b.animate([{ transform: "none" }, { transform: `translateY(${h}px) rotate(${360 + Math.random() * 360}deg)` }], { duration: 1500 + Math.random() * 1200, easing: "ease-in" }).onfinish = () => b.remove();
+  }
+}
+$("hint").onclick = () => {
+  if (busy) return;
+  const p = turn().order, h = nextMachine(p, placedOps());
+  if (!h) return say("It looks right to me. Press GO!");
+  round.st.hints++; saveRound();
+  if (round.st.hints === 1) return say(nudgeText(p));
+  stopRun(); sel = null; glow = h.slot; renderMix();
+  say(`Try "${opWord(h.op)}" in the glowing space.`);
+};
+let lastWidth = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth === lastWidth || !round) return;
+  lastWidth = innerWidth; if (round.step !== "mix") return;
+  if (busy) { stopRun(); say(""); }
+  renderMix();
+});
 function say(text) { $("msg").textContent = text; }
 
-function bake() {
-  const t = turn(), res = checkBowl(t.order, round.bowl);
-  if (res.ok) { const next = stepsFor(t.order)[1]; goStep(next); return say(next === "knead" ? "That's everything! Now knead it into a dough." : "That's everything! Now stir it all together."); }
-  round.misses++; blip("hmm"); saveRound();
-  if (!Object.values(round.bowl).some(n => n > 0)) return say("The bowl's empty! Tap the ingredients on the shelf to put them in.");
-  if (res.extra.length) { const k = res.extra[0]; renderBowl(); return say(`Oops, ${INGREDIENTS[k].many} aren't on this card. Tap − to take them out.`); }
-  const l = res.lines.find(x => x.have !== x.need), word = INGREDIENTS[l.ing].many;
-  let text;
-  const nudge = l.have < l.need ? `Ooh, nearly! I think we need more ${word}.` : `Hmm, a few too many ${word}, I think.`;
-  if (round.misses < 2) text = nudge;
-  else if (t.player.grown) text = round.misses === 2 ? `${nudge} ${startHint(t.order, l.ing)}` : `${explain(t.order, l.ing)} The bowl has ${l.have}.`;
-  else text = round.misses === 2 ? `${nudge} ${explain(t.order, l.ing)}` : `Let's count together: the bowl has ${l.have} ${ingName(l.ing, l.have)}, and we need ${l.need}.`;
-  renderBowl(); say(text);
-}
 function baked() {
   const t = turn();
   if (!progress.baked.includes(t.order.id)) { progress.baked.push(t.order.id); write(BAKERY_KEY, progress); }
@@ -1088,17 +1091,17 @@ function baked() {
   round.made.push(t); saveRound();
   blip("ding");
   const last = round.at === round.turns.length - 1;
-  const o = t.order, pan = o.kind === "pancakes";
-  $("done-title").textContent = `${o.name}, ${pan ? "cooked" : "baked"}!`;
-  $("oven").innerHTML = (pan ? PAN_SVG : OVEN_SVG) + treatSVG(o) + "<i class=steam></i>".repeat(3);
-  const many = (o.kind === "cookies" || o.kind === "cupcakes" || pan) && stepTarget(o, "pieces"), base = blankTreat(o).base;
-  $("done-batch").innerHTML = many ? Array.from({ length: many }, () => o.kind === "cookies" ? cookieSVG(o.shape, base) : pan ? pancakeSVG(o.shape, PANCAKE_GOLD) : cupcakeSVG(base)).join("") : "";
+  const o = t.order;
+  $("done-title").textContent = `${o.name}, baked!`;
+  $("oven").innerHTML = OVEN_SVG + treatSVG(o) + "<i class=steam></i>".repeat(3);
+  const many = o.pieces || 0, base = blankTreat(o).base;
+  $("done-batch").innerHTML = many ? Array.from({ length: many }, () => o.kind === "cookies" ? cookieSVG(o.shape, base) : cupcakeSVG(base)).join("") : "";
   $("done-text").textContent = `Well done, ${t.player.name}! ` +
-    (many ? `${many} ${o.kind === "cookies" ? o.shape + " cookies" : pan ? o.shape + (many === 1 ? " pancake" : " pancakes") : "cupcakes"} ${pan ? "on the plate" : "on the cooling rack"}. ` : "") +
+    (many ? `${many} ${o.kind === "cookies" ? o.shape + " cookies" : "cupcakes"} on the cooling rack. ` : "") +
     (saved ? (many ? "One goes" : "It goes") + " on the shelf, plain and ready to decorate in the Sprinkle Studio." : `The pantry is full, so ${many ? "none went" : "this one wasn't saved"}. Delete one in the Sprinkle Studio to make room.`);
   $("done-studio").hidden = players.length > 1;
   const nextP = !last && round.turns[round.at + 1].player;
-  $("done-go").textContent = players.length === 1 ? "Next card ▶" : last ? "All baked ▶" : `Pass to ${nextP.name} ▶`;
+  $("done-go").textContent = players.length === 1 ? "Next order ▶" : last ? "All baked ▶" : `Pass to ${nextP.name} ▶`;
   say(""); $("done").hidden = false; $("done-go").focus();
 }
 $("done-go").onclick = () => {
@@ -1112,37 +1115,25 @@ $("done-go").onclick = () => {
   $("delivered").hidden = false; $("del-studio").focus();
 };
 $("del-go").onclick = () => { $("delivered").hidden = true; newRound(); };
-// ---- Baking by hand (Stage B1): stir, then the tin, cutter or cases, then mind the oven ----
-// Stage B2: bread is knead, rise, oven; pancakes are stir, pour, flip (stepsFor).
-// round.step is one of the card's steps; round.st holds the step's state (saved, so a reload carries on).
-const STEP_ICONS = { stir: "🥄", knead: "👐", rise: "⏳", flip: "🍳", oven: "🔥" };
+// ---- The steps: mix, then the tin, cutter or cases, then mind the oven ----
+// round.step is one of STEPS; round.st holds the step's state (saved, so a reload carries on).
 let stepTimer = null;
 function stopTimer() { clearInterval(stepTimer); stepTimer = null; }
-// The pancakes in the pan: the spots they were poured into (the first ones, if that's lost).
-function pouredSpots(order, prev) {
-  const n = stepTarget(order, "pieces");
-  const at = prev && Array.isArray(prev.spots) ? prev.spots.map((f, i) => f ? i : -1).filter(i => i >= 0) : [];
-  return at.length === n ? at : Array.from({ length: n }, (_, i) => i);
-}
-function freshState(step, order, prev) {
-  if (step === "stir" || step === "knead") return { n: 0 };
+function freshState(step, order) {
+  if (step === "mix") return { placed: {}, hints: 0, won: false };
   if (step === "shape") return order.kind === "cake" ? { tin: null } : order.kind === "cookies" ? { cutter: null, cookies: [] } : { holes: Array(12).fill(false) };
-  if (step === "pour") return { spots: Array(PAN_SPOTS).fill(false) };
-  if (step === "rise") return { stage: -1 };
-  if (step === "flip") { const at = pouredSpots(order, prev); return { at, bubbles: 0, flipped: at.map(() => false) }; }
-  if (step === "oven") return { temp: 140, stage: -1 };
-  return null;
+  return { temp: 140, stage: -1 };
 }
 function restoreState(step, order, st) {
   const f = freshState(step, order);
-  if (!f || !st || typeof st !== "object") return f;
-  if (step === "stir" || step === "knead") f.n = Math.min(40, Math.max(0, st.n | 0));
-  if (step === "oven") { if (TEMPS.includes(st.temp)) f.temp = st.temp; f.stage = Math.min(2, Math.max(-1, st.stage | 0)); }
-  if (step === "rise") f.stage = Math.min(2, Math.max(-1, st.stage | 0));
-  if (step === "pour" && Array.isArray(st.spots) && st.spots.length === PAN_SPOTS) f.spots = st.spots.map(Boolean);
-  if (step === "flip" && Array.isArray(st.at) && st.at.length === f.at.length && st.at.every(i => Number.isInteger(i) && i >= 0 && i < PAN_SPOTS) && Array.isArray(st.flipped) && st.flipped.length === f.at.length) {
-    f.at = st.at; f.flipped = st.flipped.map(Boolean); f.bubbles = Math.min(f.at.length, Math.max(0, st.bubbles | 0));
+  if (!st || typeof st !== "object") return f;
+  if (step === "mix") {
+    const slots = slotsOf(order), used = new Set();
+    for (const [k, i] of Object.entries(st.placed || {})) if (slots.includes(k) && Number.isInteger(i) && order.tray[i] && !used.has(i)) { used.add(i); f.placed[k] = i; }
+    f.hints = Math.max(0, st.hints | 0);
+    f.won = !!st.won && runLine(order, Object.fromEntries(Object.entries(f.placed).map(([k, i]) => [k, order.tray[i]]))).outcome === "win";
   }
+  if (step === "oven") { if (TEMPS.includes(st.temp)) f.temp = st.temp; f.stage = Math.min(2, Math.max(-1, st.stage | 0)); }
   if (step === "shape") {
     if (SHAPES.includes(st.tin)) f.tin = st.tin;
     if (SHAPES.includes(st.cutter)) f.cutter = st.cutter;
@@ -1152,95 +1143,27 @@ function restoreState(step, order, st) {
   return f;
 }
 function goStep(step) {
-  stopTimer();
-  round.step = step; round.st = freshState(step, turn().order, round.st); round.misses = 0;
-  render(); saveRound(); startTimer();
+  stopTimer(); resetMix();
+  round.step = step; round.st = freshState(step, turn().order); round.misses = 0;
+  render(); saveRound();
 }
 const BATTER = { cherry: "#f2b9b0", blueberry: "#c6c8ee" }, BATTER_PLAIN = "#f5dc9a";
-const batterColour = o => { const f = o.lines.find(l => BATTER[l.ing]); return f ? BATTER[f.ing] : BATTER_PLAIN; };
+const batterColour = o => BATTER[o.fruit] || BATTER_PLAIN;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const showCounts = t => t.player.grown || round.misses >= 3;
-const piecesWord = o => o.kind === "cookies" ? SHAPE_PLURAL[o.shape] : o.kind === "pancakes" ? "pancakes" : "cases";
+const piecesWord = o => o.kind === "cookies" ? SHAPE_PLURAL[o.shape] : "cases";
 
 function updateActions() {
-  const o = turn().order, st = round.st;
+  const o = turn().order, st = round.st, mix = round.step === "mix";
   $("bake").textContent = {
-    measure: "Mix it! ▶", stir: "Done stirring ▶", knead: "Done kneading ▶",
+    mix: !st.won ? "GO ▶" : o.kind === "cake" ? "Into the tin ▶" : o.kind === "cookies" ? "Onto the tray ▶" : "Into the cases ▶",
     shape: o.kind === "cake" ? "Pour it in ▶" : o.kind === "cookies" ? "Tray's ready ▶" : "Tin's ready ▶",
-    pour: "Pan's ready ▶", rise: st && st.stage >= 0 ? "Lift the towel ▶" : "Cover it up ▶", flip: "Onto the plate ▶",
-    oven: st && st.stage >= 0 ? "Take it out ▶" : "In it goes ▶",
+    oven: st.stage >= 0 ? "Take it out ▶" : "In it goes ▶",
   }[round.step];
-  $("skip").hidden = round.step !== "measure";
-  // Start again restarts the step, except once something is cooking or rising (or the pancakes are in the pan).
-  $("empty").hidden = (round.step === "oven" || round.step === "rise") && st.stage >= 0 || round.step === "flip";
-}
-function renderStep() {
-  if (round.step === "stir") renderStir();
-  else if (round.step === "knead") renderKnead();
-  else if (round.step === "shape") renderShape();
-  else if (round.step === "pour" || round.step === "flip") renderPan();
-  else if (round.step === "rise") renderRise();
-  else if (round.step === "oven") renderOven();
-}
-
-// Stir: swirl a finger round the bowl (each full circle is one stir) or tap Stir. The lumps go as you stir, and the
-// batter is smooth at the card's number. Stirring more is fine.
-const LUMP_AT = [[90, 92], [152, 96], [120, 156], [80, 142], [162, 150], [118, 78], [98, 120], [146, 126], [132, 182], [70, 110]];
-function renderStir() {
-  const o = turn().order, box = $("step");
-  box.innerHTML = `<p class="step-title">Stir the batter</p>
-    <svg class="stirbowl" viewBox="0 0 240 248" role="img" aria-label="The mixing bowl, seen from above. Swirl round it to stir.">
-      <ellipse cx="120" cy="132" rx="114" ry="112" fill="#2a1d16" opacity=".15"/>
-      ${feltG(`<circle cx="120" cy="124" r="112" fill="#e1d3b4"/>`)}
-      <circle cx="120" cy="124" r="100" fill="#f3ead6"/><circle cx="120" cy="124" r="104" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" stroke-dasharray="4 3"/>
-      <circle cx="120" cy="124" r="86" fill="${batterColour(o)}"/>
-      <g class="spoonspin"><g class="spoon" transform="rotate(-60 120 124)">
-        <path class="swirl" d="M120 74 A50 50 0 0 1 170 124 M120 154 A30 30 0 0 1 90 124" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="6" stroke-linecap="round"/>
-        <g class="lumps"></g>
-        ${feltG(`<rect x="176" y="118" width="96" height="12" rx="6" fill="#b07a4a"/><ellipse cx="166" cy="124" rx="24" ry="15" fill="#c48b56"/>`)}
-        <ellipse cx="166" cy="124" rx="16" ry="9" fill="#000" opacity=".12"/>
-      </g></g>
-    </svg>
-    <div class="beads" role="img"></div>
-    <button class="btn" id="stir-btn">🥄 Stir</button>
-    <p class="tip">Swirl your finger round the bowl, or tap Stir.</p>`;
-  const svg = box.querySelector(".stirbowl");
-  let last = null, acc = 0;
-  const ang = e => { const r = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height * 124 / 248), e.clientX - (r.left + r.width / 2)); };
-  svg.onpointerdown = e => { svg.setPointerCapture(e.pointerId); last = ang(e); acc = 0; };
-  svg.onpointermove = e => {
-    if (last === null) return;
-    const a = ang(e); let d = a - last;
-    if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
-    last = a; acc += d;
-    svg.querySelector(".spoon").setAttribute("transform", `rotate(${(a * 180 / Math.PI).toFixed(1)} 120 124)`);
-    if (Math.abs(acc) >= 2 * Math.PI) { acc -= Math.sign(acc) * 2 * Math.PI; stir(); }
-  };
-  svg.onpointerup = svg.onpointercancel = () => { last = null; };
-  $("stir-btn").onclick = () => {
-    const sp = svg.querySelector(".spoonspin");
-    sp.classList.remove("spin"); void sp.getBBox(); if (!calm()) sp.classList.add("spin");
-    stir();
-  };
-  updateStir();
-}
-function updateStir() {
-  const t = turn(), o = t.order, n = round.st.n, target = stepTarget(o, "stir"), box = $("step");
-  const left = Math.max(0, Math.round(LUMP_AT.length * (1 - n / target))), ings = Object.keys(needs(o));
-  box.querySelector(".lumps").innerHTML = LUMP_AT.slice(0, left).map(([x, y], i) => `<g transform="translate(${x - 12} ${y - 12}) scale(.6)">${ING_ART[ings[i % ings.length]]}</g>`).join("");
-  showBeads(t, n, "stir", "stirs");
-}
-// A bead for each stir or push, in fives; the number too for grown-ups (and kids from the third try).
-function showBeads(t, n, one, many) {
-  const beads = $("step").querySelector(".beads");
-  let h = "";
-  for (let i = 0; i < n; i += 5) h += `<span class="five">${"<i class=bead></i>".repeat(Math.min(5, n - i))}</span>`;
-  beads.innerHTML = h + (showCounts(t) ? `<b class="count2">${n}</b>` : "");
-  beads.setAttribute("aria-label", n ? (showCounts(t) ? `${n} ${n === 1 ? one : many} so far` : `Beads, one for each ${one}`) : `No ${many} yet`);
-}
-function stir() {
-  round.st.n = Math.min(40, round.st.n + 1);
-  blip("add"); updateStir(); saveRound();
+  $("skip").hidden = $("hint").hidden = !mix || st.won;
+  $("empty").textContent = mix ? "Clear" : "Start again";
+  // Start again restarts the step, except once a mix is right or something is in the oven.
+  $("empty").hidden = mix ? st.won : round.step === "oven" && st.stage >= 0;
 }
 
 // Shape: the cake tin, the cookie cutter, or the cupcake cases.
@@ -1285,92 +1208,6 @@ function renderShape() {
   if (focused) { const f = box.querySelector(`[data-f="${focused}"]`) || box.querySelector(".dough"); if (f) f.focus(); }
 }
 
-// Knead (Stage B2, bread): push the dough on the floured board. Each push is one; the flour dusting goes as you knead,
-// and it's smooth at the card's number. Kneading more is fine.
-const DUST_AT = [[70, 52], [118, 40], [168, 54], [92, 76], [146, 78], [60, 70], [182, 72], [124, 62], [104, 50], [150, 46]];
-function renderKnead() {
-  const o = turn().order, box = $("step");
-  box.innerHTML = `<p class="step-title">Knead the dough</p>
-    <button class="knead" id="knead-btn" aria-label="The dough: tap to push it"><svg viewBox="0 0 240 120" aria-hidden="true">
-      ${feltG(`<rect x="8" y="70" width="224" height="42" rx="12" fill="#b07a4a"/>`)}<rect x="16" y="76" width="208" height="30" rx="8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="4 3"/>
-      <g class="ball">${feltG(`<path d="M40 90 Q40 26 120 26 Q200 26 200 90 Z" fill="${batterColour(o)}"/>`)}<g class="dust"></g>
-      <path d="M78 58 q12 -8 24 0 M138 58 q12 -8 24 0" fill="none" stroke="#8a5a35" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/></g>
-    </svg></button>
-    <div class="beads" role="img"></div>
-    <p class="tip">Tap the dough to push it.</p>`;
-  $("knead-btn").onclick = () => {
-    const ball = box.querySelector(".ball");
-    ball.classList.remove("push"); void ball.getBBox(); if (!calm()) ball.classList.add("push");
-    round.st.n = Math.min(40, round.st.n + 1); blip("add"); updateKnead(); saveRound();
-  };
-  updateKnead();
-}
-function updateKnead() {
-  const t = turn(), n = round.st.n, target = stepTarget(t.order, "knead"), box = $("step");
-  const left = Math.max(0, Math.round(DUST_AT.length * (1 - n / target)));
-  box.querySelector(".dust").innerHTML = DUST_AT.slice(0, left).map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="#fffaf0" opacity=".85"/>`).join("");
-  showBeads(t, n, "push", "pushes");
-}
-
-// Rise (Stage B2, bread): cover the bowl with the tea towel and watch the dough rise under it, lifting the towel. Lifting
-// it early just says wait; once it has doubled, lift the towel and it goes to the oven.
-const RISE_STAGES = [{ h: 30, say: "Shh… it's resting." }, { h: 50, say: "It's rising…" }, { h: 74, say: "It's doubled in size! Lift the towel." }];
-function renderRise() {
-  const o = turn().order, st = round.st, s = RISE_STAGES[Math.max(0, st.stage)], top = 112 - s.h;
-  // The towel drapes over the dough and hangs down over the bowl's rim; it lifts as the dough rises.
-  const towel = st.stage < 0 ? "" : (() => {
-    const y = Math.min(102, top + 14), c = 2 * (top - 6) - y, c2 = c + 22;
-    return feltG(`<path d="M18 138 L30 ${y} Q120 ${c} 210 ${y} L222 138 Q196 130 170 140 Q144 130 120 140 Q96 130 70 140 Q44 130 18 138 Z" fill="#c62b3c"/>`) +
-      `<path d="M28 ${y + 12} Q120 ${c + 12} 212 ${y + 12} M24 ${y + 24} Q120 ${c2} 216 ${y + 24}" fill="none" stroke="#fff" stroke-width="3"/>`;
-  })();
-  $("step").innerHTML = `<p class="step-title">Leave it to rise</p>
-    <svg class="risebowl" viewBox="0 0 240 200" role="img" aria-label="${st.stage < 0 ? "The dough in a bowl" : "The bowl under a tea towel. " + s.say}">
-      <ellipse cx="120" cy="190" rx="96" ry="7" fill="#2a1d16" opacity=".15"/>
-      <path class="dome" d="M46 112 Q46 ${top} 120 ${top} Q194 ${top} 194 112 Z" fill="${batterColour(o)}" stroke="#c99a52" stroke-width="2"/>
-      ${feltG(`<path d="M28 100 H212 Q208 188 120 188 Q32 188 28 100 Z" fill="#5d8fb0"/>`)}
-      <path d="M38 108 H202 Q196 178 120 178 Q44 178 38 108 Z" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="4 3"/>
-      ${towel}
-    </svg>
-    ${st.stage < 0 ? `<p class="tip">Cover it with the tea towel and give it time to rise.</p>` : `<p class="stage" aria-live="polite">${s.say}</p>`}`;
-}
-
-// The pan (Stage B2, pancakes). Pour: tap a spot on the griddle to pour a pancake in the card's shape, tap it again to
-// scoop it back. Flip: the pancakes sizzle, bubbles come up on each in turn, and a bubbly one flips when tapped.
-// Flipping before the bubbles just says wait.
-const PANCAKE_GOLD = "#d9a352";
-const pancakeSVG = (s, fill, bubbles) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path ${shapeAt(s, .86)} fill="${fill}" stroke="#c99a52" stroke-width="4"/>` +
-  (bubbles ? `<g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5"><circle cx="40" cy="44" r="4"/><circle cx="58" cy="38" r="3"/><circle cx="56" cy="58" r="4.5"/><circle cx="42" cy="62" r="2.5"/></g>` : "") + "</svg>";
-function renderPan() {
-  const t = turn(), o = t.order, st = round.st, box = $("step"), focused = document.activeElement && document.activeElement.dataset.f;
-  const raw = batterColour(o);
-  if (round.step === "pour") {
-    const n = st.spots.filter(Boolean).length;
-    box.innerHTML = `<p class="step-title">Pour the pancakes</p><div class="pan"><div class="spots" role="group" aria-label="The pan: tap a spot to pour a pancake">` +
-      st.spots.map((f, i) => `<button data-f="s${i}" aria-pressed="${f}" aria-label="${f ? `A ${o.shape} pancake: tap to scoop it back` : "An empty spot: tap to pour a pancake"}">${f ? pancakeSVG(o.shape, raw) : ""}</button>`).join("") + "</div></div>" +
-      (showCounts(t) ? `<p class="count2">In the pan: ${n}</p>` : `<p class="tip">Tap the pan to pour a pancake. Tap it again to scoop it back.</p>`);
-    box.querySelectorAll(".spots button").forEach((b, i) => b.onclick = () => { st.spots[i] = !st.spots[i]; blip(st.spots[i] ? "add" : "take"); renderPan(); saveRound(); });
-  } else {
-    const left = st.flipped.filter(f => !f).length;
-    box.innerHTML = `<p class="step-title">Wait for bubbles, then flip</p><div class="pan"><div class="spots" role="group" aria-label="The pan: tap a bubbly pancake to flip it">` +
-      Array.from({ length: PAN_SPOTS }, (_, i) => {
-        const k = st.at.indexOf(i);
-        if (k < 0) return `<button disabled aria-hidden="true" tabindex="-1"></button>`;
-        const done = st.flipped[k], bub = k < st.bubbles;
-        return `<button data-f="s${i}" class="${done ? "flipped" : ""}" aria-label="${done ? "A golden pancake, flipped" : bub ? "A bubbly pancake: tap to flip it" : "A pancake, sizzling"}">${pancakeSVG(o.shape, done ? PANCAKE_GOLD : raw, bub && !done)}</button>`;
-      }).join("") + "</div></div>" +
-      `<p class="stage" aria-live="polite">${!left ? "All golden! Onto the plate." : st.bubbles > st.flipped.filter(Boolean).length ? "Bubbles! Tap a bubbly pancake to flip it." : "Sizzle… wait for the bubbles."}</p>`;
-    box.querySelectorAll(".spots button[data-f]").forEach(b => b.onclick = () => {
-      const k = st.at.indexOf(+b.dataset.f.slice(1));
-      if (st.flipped[k]) return say("That one's done. It's golden on both sides!");
-      if (k >= st.bubbles) return say("Not yet! Wait for the bubbles, then flip it.");
-      st.flipped[k] = true; blip("add"); renderPan(); saveRound();
-      const nb = box.querySelector(`[data-f="${b.dataset.f}"]`); if (nb && !calm()) nb.classList.add("flip");
-      say(st.flipped.every(Boolean) ? "All flipped and golden! Onto the plate." : "Flip! Golden on the bottom.");
-    });
-  }
-  if (focused) { const f = box.querySelector(`[data-f="${focused}"]`); if (f) f.focus(); }
-}
-
 // Mind the oven: turn the dial to the card's number, in it goes, and watch it rise through the window:
 // pale, rising, golden. Taking it out early just says wait; it stays golden and never burns.
 const OVEN_STAGES = [{ fill: "#f6e6bf", h: 10, say: "Pale and wobbly…" }, { fill: "#ecc77e", h: 18, say: "Rising…" }, { fill: "#d49a45", h: 26, say: "Golden brown! Take it out." }];
@@ -1388,27 +1225,16 @@ function renderOven() {
     $("temp-down").onclick = () => turnDial(-20); $("temp-up").onclick = () => turnDial(20);
   }
 }
-// One timer for the steps that wait: the oven (pale, rising, golden), the dough rising, and the pancakes' bubbles.
+// The oven's timer: pale, rising, golden.
 function startTimer() {
   stopTimer();
-  const st = round && round.st;
-  if (!st) return;
-  const step = round.step;
-  const waiting = step === "oven" || step === "rise" ? st.stage >= 0 && st.stage < 2 : step === "flip" ? st.bubbles < st.at.length : false;
-  if (waiting) stepTimer = setInterval(tick, step === "flip" ? 1300 : 1800);
+  if (round && round.step === "oven" && round.st.stage >= 0 && round.st.stage < 2) stepTimer = setInterval(tick, 1800);
 }
 function tick() {
-  const st = round && round.st, step = round && round.step;
-  if (step === "flip") {
-    if (st.bubbles >= st.at.length) return stopTimer();
-    st.bubbles++; renderPan(); saveRound();
-    if (st.bubbles === 1) { blip("ding"); say("Bubbles! Tap that pancake to flip it."); }
-    if (st.bubbles >= st.at.length) stopTimer();
-    return;
-  }
-  if ((step !== "oven" && step !== "rise") || st.stage >= 2) return stopTimer();
-  st.stage++; renderStep(); updateActions(); saveRound();
-  if (st.stage === 2) { blip("ding"); say(step === "oven" ? "Golden brown! Take it out." : "It's doubled in size! Lift the towel."); stopTimer(); }
+  const st = round && round.st;
+  if (!st || round.step !== "oven" || st.stage >= 2) return stopTimer();
+  st.stage++; renderOven(); updateActions(); saveRound();
+  if (st.stage === 2) { blip("ding"); say("Golden brown! Take it out."); stopTimer(); }
 }
 function takeOut() {
   const st = round.st;
@@ -1416,67 +1242,41 @@ function takeOut() {
   stopTimer(); baked();
 }
 
-// The big button does the step: check the bowl, finish stirring, the tin is ready, the oven.
+// The big button does the step: GO, the tray is ready, the oven.
 function act() {
   const t = turn(), o = t.order, st = round.st;
-  if (round.step === "measure") return bake();
+  if (round.step === "mix") {
+    if (!st.won) return runMix();
+    goStep("shape"); return say(o.kind === "cake" ? "Pick the tin and pour." : o.kind === "cookies" ? "Pick the cutter, then tap the dough." : "Fill the cases.");
+  }
   if (round.step === "oven" && st.stage >= 0) return takeOut();
-  const ovenSay = () => t.player.grown && typeof o.steps.temp === "object" ? "Ready for the oven. Work out the number on the card, then turn the dial." : "Ready for the oven. Turn the dial to the number on the card.";
-  if (round.step === "rise") {
-    if (st.stage < 0) { st.stage = 0; blip("add"); renderRise(); updateActions(); saveRound(); startTimer(); return say("Under the tea towel it goes. Watch it rise!"); }
-    if (st.stage < 2) return say(st.stage === 0 ? "It's only just started. Let's give it a little longer!" : "It's rising nicely. Nearly there, wait a little longer!");
-    goStep("oven"); return say(`Look how big it's got! ${ovenSay()}`);
-  }
-  if (round.step === "flip") {
-    const left = st.flipped.filter(f => !f).length;
-    if (!left) { stopTimer(); return baked(); }
-    return say(st.bubbles > st.flipped.length - left ? `Flip them all first: ${left} still to flip. Tap a bubbly one.` : "Wait for the bubbles, then tap each pancake to flip it.");
-  }
-  const value = round.step === "stir" || round.step === "knead" ? st.n : round.step === "oven" ? st.temp : round.step === "pour" ? st.spots.filter(Boolean).length
-    : o.kind === "cake" ? { tin: st.tin } : o.kind === "cookies" ? { cookies: st.cookies } : { cases: st.holes.filter(Boolean).length };
+  const value = round.step === "oven" ? st.temp : o.kind === "cake" ? { tin: st.tin } : o.kind === "cookies" ? { cookies: st.cookies } : { cases: st.holes.filter(Boolean).length };
   const res = checkStep(o, round.step, value);
-  if (res.ok) {
-    if (round.step === "stir") { goStep(stepsFor(o)[2]); say(o.kind === "cake" ? "Lovely and smooth! Now pick the tin." : o.kind === "cookies" ? "Lovely! It's a dough now. Pick the cutter." : o.kind === "pancakes" ? "Lovely and smooth! Now pour the pancakes into the pan." : "Lovely and smooth! Now fill the cases."); }
-    else if (round.step === "knead") { goStep("rise"); say("Lovely and stretchy! Now cover it with the tea towel and let it rise."); }
-    else if (round.step === "pour") { goStep("flip"); say("Sizzle! Wait for the bubbles, then tap each pancake to flip it."); }
-    else if (round.step === "shape") { goStep("oven"); say(ovenSay()); }
-    else { st.stage = 0; blip("add"); renderOven(); updateActions(); saveRound(); startTimer(); say("In it goes! Watch it through the window."); }
-    return;
-  }
-  round.misses++; blip("hmm"); saveRound(); renderStep(); say(stepHint(t, res, value));
+  if (!res.ok) { round.misses++; blip("hmm"); saveRound(); render(); return say(stepHint(t, res, value)); }
+  if (round.step === "shape") { goStep("oven"); return say("Ready for the oven. Turn the dial to the number on the card."); }
+  st.stage = 0; blip("add"); renderOven(); updateActions(); saveRound(); startTimer(); say("In it goes! Watch it through the window.");
 }
 function stepHint(t, res, value) {
-  const o = t.order, step = round.step, key = STEP_KEY[step];
-  if (step === "shape" && o.kind === "cake") return !value.tin ? "Tap a tin first." : `That's the ${value.tin} tin. The card says the ${o.shape} tin!`;
-  if (step === "shape" && o.kind === "cookies" && !value.cookies.length) return "Pick a cutter, then tap the dough to cut the cookies.";
+  const o = t.order, step = round.step;
+  if (step === "oven") return `Hmm, check the dial. It needs to go ${res.under ? "up" : "down"}.${round.misses > 1 ? ` The card says ${o.temp}.` : ""}`;
+  if (o.kind === "cake") return !value.tin ? "Tap a tin first." : `That's the ${value.tin} tin. The card says the ${o.shape} tin!`;
+  if (o.kind === "cookies" && !value.cookies.length) return "Pick a cutter, then tap the dough to cut the cookies.";
   if (res.wrong) return `Some of those aren't ${SHAPE_PLURAL[o.shape]}. Tap them to squash them back into the dough, then use the ${o.shape} cutter.`;
-  const nudge = step === "stir" ? "Still a bit lumpy. Keep stirring!"
-    : step === "knead" ? "The dough's still a bit sticky. Keep kneading!"
-    : step === "oven" ? `Hmm, check the dial. I think it needs to go ${res.under ? "up" : "down"}.`
-    : res.under ? `Nearly! I think we need more ${piecesWord(o)}.`
-    : o.kind === "cookies" ? "A few extra! Tap a cookie to squash it back into the dough."
-    : o.kind === "pancakes" ? "A few too many! Tap a pancake to scoop it back into the jug." : "A few too many cases. Tap a case to take it out.";
+  const nudge = res.under ? `Nearly! I think we need more ${piecesWord(o)}.` : o.kind === "cookies" ? "A few extra! Tap a cookie to squash it back into the dough." : "A few too many cases. Tap a case to take it out.";
   if (round.misses < 2) return nudge;
-  if (round.misses === 2) return `${nudge} ${explainStep(o, key)}`;
-  const have = step === "stir" ? `That's ${value} ${value === 1 ? "stir" : "stirs"} so far.` : step === "knead" ? `That's ${value} ${value === 1 ? "push" : "pushes"} so far.`
-    : step === "oven" ? `The dial says ${value}.` : step === "pour" ? `There ${value === 1 ? "is 1" : `are ${value}`} in the pan.`
-    : o.kind === "cookies" ? `There are ${value.cookies.length} on the tray.` : `There are ${value.cases} in the tin.`;
-  return `${explainStep(o, key)} ${have}`;
+  return `${nudge} The card says ${o.pieces}.` + (round.misses > 2 ? o.kind === "cookies" ? ` There are ${value.cookies.length} on the tray.` : ` There are ${value.cases} in the tin.` : "");
 }
 $("bake").onclick = act;
-$("empty").onclick = () => {
-  if (round.step === "measure") startBowl(); else round.st = freshState(round.step, turn().order);
-  render(); say(""); saveRound();
-};
+$("empty").onclick = () => { resetMix(); round.st = freshState(round.step, turn().order); render(); say(""); saveRound(); };
 // Another order: this one goes back on the list and comes round again later; the baker gets the next one.
 $("skip").onclick = () => {
   const t = turn(), lv = t.player.grown ? "grown" : "kid", used = round.turns.map(x => x.order.id);
   const list = ORDERS[lv];
   let i = progress.next[lv] % list.length;
   for (let n = 0; used.includes(list[i].id) && n < list.length; n++) i = (i + 1) % list.length;
-  if (used.includes(list[i].id)) return say("That's every card there is right now!");
+  if (used.includes(list[i].id)) return say("That's every order there is right now!");
   t.order = list[i]; progress.next[lv] = (i + 1) % list.length; write(BAKERY_KEY, progress);
-  startTurn(); say("Here's a different card.");
+  startTurn(); say("Here's a different order.");
 };
 
 // Players pop-up: how many, and each player's name, Kid or Grown-up and companion. It saves to the shared setup,
@@ -1526,10 +1326,10 @@ $("start-players").onclick = openPlayers;
 function showStart() {
   players = loadPlayers();
   $("start-text").textContent = players.length > 1
-    ? "Take turns: each baker follows a recipe card."
-    : "Follow the recipe card, then press Bake!";
+    ? "Take turns: each baker sets up the Mixing Machine for an order, then bakes it."
+    : "Set up the Mixing Machine for each order, press GO, then bake it.";
   $("start-text").textContent += " Every bake comes out plain and goes into the Family Pantry, ready to decorate in the Sprinkle Studio.";
-  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up cards (long chains and tricky scaling)" : "kid cards (adding up and simple rules, up to 20)"}</li>`).join("");
+  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (longer lines and tricky machines)" : "kid orders (2 to 4 machines, up to 20 scoops)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
 $("start-go").onclick = () => { $("start").hidden = true; newRound(); };
