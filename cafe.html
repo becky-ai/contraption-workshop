@@ -193,8 +193,9 @@
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="all-title">
     <h2 id="all-title">Every order is served!</h2>
     <div class="tickets" id="all-tickets"></div>
-    <p>The whole café remembered every order! The tickets wait at Munchamajig Deliveries, in the order the customers came in: roll each treat to its customer, first come, first served.</p>
-    <a class="btn go link" href="munchamajig.html">Deliver them ▶</a>
+    <p>The whole café remembered every order! Now they need packing at The Parcel Room. Or go straight to Munchamajig Deliveries and roll each treat to its customer, first come, first served.</p>
+    <a class="btn go link" href="parcels.html">Pack them ▶</a>
+    <a class="btn link" href="munchamajig.html">Deliver them now ▶</a>
     <button class="btn" id="all-go">New customers</button>
   </div>
 </div>
@@ -843,7 +844,7 @@ function served(i) {
   const last = round.at === round.customers.length - 1;
   $("done-title").textContent = "Yum, thank you!";
   $("served").innerHTML = companionSVG(c.companion) + `<svg class="plate" viewBox="0 0 100 100">${designSVG(it.design, false)}</svg>`;
-  $("done-text").textContent = `${it.name} is exactly what the ${comp} wanted. Well done, ${p.name}! The order ticket goes to Munchamajig Deliveries.`;
+  $("done-text").textContent = `${it.name} is exactly what the ${comp} wanted. Well done, ${p.name}! The order ticket is ready to pack and deliver.`;
   const nextP = !last && serverOf(round.at + 1);
   $("done-go").textContent = last ? "All served ▶" : players.length === 1 || nextP === p ? "Next customer ▶" : `Pass to ${nextP.name} ▶`;
   say("");

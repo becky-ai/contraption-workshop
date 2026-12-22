@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Parcel Room</title>
+<meta name="description" content="A papercraft packing room where the family packs falling parcels into boxes, minding the eggs.">
+<meta name="theme-color" content="#e6dcc3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Parcels">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233f6047'/%3E%3Crect x='10' y='20' width='44' height='34' rx='3' fill='%23c99a62'/%3E%3Crect x='27' y='20' width='10' height='34' fill='%23ead2a6'/%3E%3Cpath d='M10 20 L4 10 H26 L32 20 L38 10 H60 L54 20Z' fill='%23d9ad77'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper:#e6dcc3; --card:#f3ead6; --ink:#2a1d16; --navy:#1d2747; --felt:#3a7d8a; --wood:#8a5a35; --wood-light:#b07a4a; --wood-edge:#6b4426;
+    --go:#f0a92c; --go-dark:#b67a12; --reset:#5d6a8f; --reset-dark:#424c6b; --moss:#3f6047; --kraft:#c99a62; --kraft-dark:#8f6236;
+    --w:5; --h:5; --c:min(66px, calc((100vw - 72px) / var(--w)));
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--paper); color: var(--ink); font: 18px/1.35 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 100vh;
+  }
+  button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 4px solid var(--navy); outline-offset: 2px; }
+  header { width: min(100%, 1000px); display: flex; align-items: center; gap: 10px; }
+  header h1 { margin: 0; font-size: clamp(22px, 4.6vw, 34px); flex: 1; color: var(--moss); line-height: 1.1; }
+  header h1 .nw { white-space: nowrap; }
+  @media (max-width: 460px) { header { gap: 8px; } header h1 { font-size: 20px; } header .top { padding: 0 8px; font-size: 16px; flex-shrink: 0; } }
+  @media (max-width: 380px) { header h1 { font-size: 17px; } }
+  .top { min-height: 48px; min-width: 48px; padding: 0 12px; font-weight: bold; border-radius: 12px; background: var(--wood); color: var(--card);
+         border: 3px solid var(--wood-edge); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .ico { width: 26px; height: 26px; display: block; }
+
+  /* The packing room: a striped awning, whose box it is, the order and its rules, then the box and the bench. */
+  .shop { width: min(100%, 1000px); background: #f7f0df; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 0 rgba(0,0,0,.18); }
+  .awning { height: 34px; background:
+      radial-gradient(circle at 18px 0, transparent 17px, #f7f0df 18px) 0 18px / 36px 18px repeat-x,
+      repeating-linear-gradient(90deg, var(--moss) 0 36px, #e8c48d 36px 72px); }
+  .room { padding: 6px 12px 14px; display: grid; gap: 10px; }
+  .turnrow { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; align-items: center; }
+  #turn { margin: 0; font-weight: bold; color: var(--navy); font-size: 20px; }
+  #load { display: flex; gap: 6px; align-items: center; }
+  #load .slot { position: relative; width: 44px; height: 40px; border: 2px dashed var(--kraft-dark); border-radius: 6px; display: grid; place-items: center; }
+  #load .slot.in { background: var(--kraft); border-style: solid; }
+  #load .slot.now { border-color: #b67a12; border-style: solid; background: #fff3d2; }
+  #load .slot svg { width: 32px; height: 32px; display: block; }
+  #load .slot.wait svg { opacity: .55; }
+  #load .slot b { position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--moss); color: #fff; font-size: 13px; line-height: 20px; text-align: center; }
+  .order { display: flex; align-items: center; gap: 10px; justify-content: center; }
+  .order svg { width: 70px; height: 70px; flex: none; display: block; }
+  .order .treat { width: 48px; height: 48px; }
+  #goal { margin: 0; font-weight: bold; color: var(--navy); background: #fff; border-radius: 14px; padding: 8px 14px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  #rules { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .rule { display: flex; align-items: center; gap: 6px; background: #fffbe9; border: 2px dashed var(--wood); border-radius: 10px; padding: 4px 10px 4px 6px; font-size: 16px; font-weight: bold; color: var(--navy); }
+  .rule svg { width: 34px; height: 34px; flex: none; }
+  .bench { display: grid; gap: 12px; justify-items: center; }
+  @media (min-width: 760px) { .bench { grid-template-columns: auto minmax(0, 1fr); align-items: center; } }
+
+  /* The box, seen from the front: two open flaps, then the spaces. */
+  .boxwrap { padding: 26px 14px 0; position: relative; }
+  .flap { position: absolute; top: 6px; width: 70px; height: 24px; background: #d9ad77; border: 3px solid var(--kraft-dark); }
+  .flap.l { left: 4px; transform: skewX(35deg); } .flap.r { right: 4px; transform: skewX(-35deg); }
+  #box { position: relative; width: calc(var(--c) * var(--w) + 12px); height: calc(var(--c) * var(--h) + 6px); border: 6px solid var(--kraft-dark); border-top: 0; border-radius: 0 0 8px 8px;
+         background: #efd9b4; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #spaces { position: absolute; inset: 0; background-image: linear-gradient(#dcbf90 2px, transparent 2px), linear-gradient(90deg, #dcbf90 2px, transparent 2px); background-size: var(--c) var(--c); }
+  .piece { position: absolute; width: calc(var(--c) * var(--pw)); height: calc(var(--c) * var(--ph)); left: calc(var(--c) * var(--x)); top: calc(var(--c) * var(--y)); pointer-events: none; }
+  .piece svg, #float svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .piece.land { opacity: .45; }
+  .piece.hint { opacity: .7; animation: glow 1s ease-in-out infinite alternate; }
+  .piece.lift { animation: glow 1s ease-in-out infinite alternate; z-index: 1; }
+  @keyframes glow { to { filter: drop-shadow(0 0 7px #e07b00) brightness(1.12); } }
+  .piece.bad { z-index: 2; animation: wobble .45s ease-in-out 2; }
+  .piece.bad svg { filter: drop-shadow(0 0 5px #b3261e); }
+  @keyframes wobble { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+  .col { position: absolute; top: 0; bottom: 0; width: var(--c); left: calc(var(--c) * var(--x)); background: none; border: 0; padding: 0; touch-action: none; z-index: 3; }
+  #lid { position: absolute; inset: 0 -6px -6px; background: var(--kraft); border: 4px solid var(--kraft-dark); border-radius: 0 0 8px 8px; z-index: 4; display: grid; place-items: center; transform-origin: top; }
+  #lid.shutting { animation: shut .45s ease-in; }
+  #lid[hidden] { display: none; }
+  #lid::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 34px; margin-left: -17px; background: #ead2a6; }
+  @keyframes shut { from { transform: scaleY(0); } }
+  .label { position: relative; background: #fffbe9; border: 2px dashed var(--wood); border-radius: 10px; padding: 8px 14px; text-align: center; font-weight: bold; color: var(--navy); transform: rotate(-3deg); max-width: 88%; line-height: 1.2; }
+  .label .pics { display: flex; justify-content: center; align-items: center; gap: 4px; }
+  .label .companion { width: 78px; height: 78px; display: block; }
+  .label .treat { width: 50px; height: 50px; display: block; }
+
+  .side { display: grid; gap: 12px; width: 100%; }
+  #tray { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; min-height: 110px; background: var(--wood-light); border: 4px solid var(--wood-edge); border-radius: 14px; padding: 10px; }
+  .tile { min-width: 64px; min-height: 64px; padding: 8px; border-radius: 12px; border: 3px solid transparent; background: rgba(255,248,230,.3); display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .tile.sel { background: #fff8e6; border-color: var(--go); box-shadow: 0 0 0 3px var(--navy); }
+  .tile.glow { animation: glow 1s ease-in-out infinite alternate; background: #fff8e6; border-color: #e07b00; }
+  .tile svg { display: block; overflow: visible; pointer-events: none; }
+  .empty { margin: 0; color: #fff; font-weight: bold; text-align: center; background: var(--wood-edge); border-radius: 10px; padding: 6px 14px; }
+  #float { position: fixed; z-index: 9; pointer-events: none; opacity: .9; }
+  #msg { margin: 0; min-height: 3.4em; display: grid; place-items: center; text-align: center; font-weight: bold; color: var(--navy); background: #fff8e8; border-radius: 12px; padding: 8px 14px; }
+  #msg.win { background: #d5ead2; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .btn { min-height: 54px; padding: 0 14px; border-radius: 14px; font-weight: bold; font-size: 18px; border: 3px solid var(--reset-dark); background: var(--reset); color: #fff; }
+  .btn.go { background: var(--go); border-color: var(--go-dark); color: var(--navy); }
+  .btn[hidden], a.btn.link[hidden] { display: none; }
+  a.btn.link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  @media (max-width: 759px) {
+    :root { --c:min(56px, calc((100vw - 72px) / var(--w))); }
+    .room { padding: 4px 6px 10px; gap: 8px; } #turn { font-size: 18px; }
+    .boxwrap { padding: 26px 8px 0; } .rule { font-size: 14px; } .rule svg { width: 28px; height: 28px; }
+    .order svg { width: 56px; height: 56px; } .order .treat { width: 40px; height: 40px; } #goal { font-size: 16px; padding: 6px 10px; }
+    #tray { gap: 6px; padding: 6px; } .tile { padding: 5px; min-width: 56px; min-height: 56px; } .btn { min-height: 50px; padding: 0 13px; font-size: 17px; }
+  }
+
+  .overlay { position: fixed; inset: 0; background: rgba(20,24,50,.7); display: flex; align-items: center; justify-content: center;
+             padding: max(12px, env(safe-area-inset-top)) 12px 12px; overflow: auto; z-index: 10; }
+  .overlay[hidden] { display: none; }
+  .pop-card { background: var(--card); color: var(--navy); border-radius: 18px; padding: 20px; width: min(100%, 560px); max-height: 100%; overflow: auto;
+              display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center; }
+  .pop-card h2, .pop-card p { margin: 0; }
+  .pop-card ol { text-align: left; margin: 0; padding-left: 24px; align-self: stretch; }
+  .pop-card ol li { padding: 4px 0; }
+  .pop-card small { opacity: .85; }
+  .opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; align-self: stretch; text-align: left; }
+  .opt small { display: block; font-size: 14px; }
+  .opt button { min-height: 48px; min-width: 64px; border-radius: 12px; border: 3px solid var(--wood-edge); background: #fff; color: var(--navy); font-weight: bold; }
+  .opt button[aria-pressed="true"] { background: var(--felt); color: #fff; }
+  .count, .picks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .count { flex-wrap: nowrap; } #players .opt { flex-wrap: wrap; }
+  .count button, .picks button { min-height: 48px; min-width: 48px; padding: 0 10px; border-radius: 12px; border: 3px solid var(--wood-edge); background: #fff; color: var(--navy); font-weight: bold; }
+  .count button[aria-pressed="true"], .picks button[aria-pressed="true"] { background: var(--felt); color: #fff; }
+  .picks button.comp { padding: 2px; width: 56px; height: 56px; }
+  .picks button.comp svg { width: 100%; height: 100%; display: block; }
+  .picks button.comp[aria-pressed="true"] { background: #bfe3ea; outline: 3px solid var(--felt); }
+  .pl-rows { align-self: stretch; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .prow { display: flex; flex-direction: column; gap: 8px; border-top: 2px dashed #d9cdb3; padding-top: 10px; }
+  .prow input { min-height: 48px; font: inherit; padding: 0 10px; border-radius: 10px; border: 2px solid var(--wood-edge); width: 100%; }
+
+  /* The van: the boxes hop in one by one, then it trundles along (the road and trees slide past, the wheels turn). */
+  #van { width: 100%; }
+  #van > svg { width: 100%; display: block; border-radius: 12px; background: #cfe6ea; }
+  .vbox { animation: hop .6s cubic-bezier(.3, 1.2, .5, 1) backwards; animation-delay: calc(var(--n) * .5s + .2s); }
+  @keyframes hop { from { transform: translate(-150px, 40px); opacity: 0; } 55% { transform: translate(-40px, -46px); opacity: 1; } }
+  .past { animation: past 1.2s linear 5 backwards; animation-delay: var(--go-at); }
+  @keyframes past { to { transform: translateX(-80px); } }
+  .trees { animation: trees 6s ease-in-out backwards; animation-delay: var(--go-at); }
+  @keyframes trees { from { transform: translateX(300px); } }
+  .wheel { transform-box: fill-box; transform-origin: center; animation: spin 1.2s linear 5; animation-delay: var(--go-at); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .vanbody { animation: trundle .4s ease-in-out 15; animation-delay: var(--go-at); }
+  @keyframes trundle { 50% { transform: translateY(-2.5px); } }
+
+  .companion .bod { transform-origin: 60px 110px; }
+  .companion .lid { transform-box: fill-box; transform-origin: 50% 50%; }
+  .companion.blink .lid { animation: blink .18s ease-in-out; }
+  @keyframes blink { 50% { transform: scaleY(.1); } }
+  .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+  .calm .piece.hint, .calm .piece.lift, .calm .tile.glow { outline: 4px dashed #e07b00; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .piece.hint, .piece.lift, .tile.glow { outline: 4px dashed #e07b00; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="cw-felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.2" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.2"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-opacity=".3"/></filter>
+</defs></svg>
+<header>
+  <a class="top" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
+  <h1><span class="nw">The Parcel</span> <span class="nw">Room</span></h1>
+  <button class="top" id="players-btn">Players</button>
+  <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#8a5a35"/></svg></button>
+</header>
+
+<main class="shop">
+  <div class="awning" aria-hidden="true"></div>
+  <div class="room">
+    <div class="turnrow"><p id="turn"></p><div id="load" role="img"></div></div>
+    <div class="order" id="order"></div>
+    <div id="rules"></div>
+    <div class="bench">
+      <div class="boxwrap"><span class="flap l"></span><span class="flap r"></span>
+        <div id="box"><div id="spaces"></div><div id="pieces"></div><div id="cols"></div><div id="lid" hidden></div></div>
+      </div>
+      <div class="side">
+        <div id="tray" role="group" aria-label="Parcels to pack"></div>
+        <p id="msg" aria-live="polite"></p>
+        <div class="actions">
+          <button class="btn" id="turnit">Turn it ↻</button>
+          <button class="btn go" id="close">Close the lid ▶</button>
+          <button class="btn" id="hint">Hint</button>
+          <button class="btn" id="again">Empty box</button>
+          <button class="btn" id="swap">Different box</button>
+          <button class="btn go" id="next" hidden></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="start" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <h2 id="start-title">The Parcel Room is open!</h2>
+    <p id="start-text"></p>
+    <ol id="start-list"></ol>
+    <button class="btn go" id="start-go">Start packing ▶</button>
+    <button class="btn" id="start-players">Change players</button>
+    <small>Players are shared with the other games.</small>
+  </div>
+</div>
+<div class="overlay" id="loaded" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="van-title">
+    <h2 id="van-title">The van is loaded!</h2>
+    <div id="van" aria-hidden="true"></div>
+    <p id="van-text"></p>
+    <a class="btn go link" id="deliver" href="munchamajig.html">Deliver them ▶</a>
+    <button class="btn" id="more">Pack more boxes</button>
+  </div>
+</div>
+<div class="overlay" id="players" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="pl-title">
+    <h2 id="pl-title">Players</h2>
+    <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
+    <div id="pl-rows" class="pl-rows"></div>
+    <button class="btn go" id="pl-ok">Done</button>
+  </div>
+</div>
+<div class="overlay" id="grownups" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="gu-title">
+    <h2 id="gu-title">Grown-ups</h2>
+    <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
+    <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
+    <p style="text-align:left"><small>Everyone packs a box of their own, in turns from the ⭐ player, then the van is loaded (one player packs two boxes). Parcels fall straight down, so the order they go in matters. Kid boxes are smaller, have eggs and then heavy parcels, and nothing needs turning. Grown-up boxes are bigger, use all four rules, and most parcels can be turned. The rules are checked when the lid closes, and every try is free. Hints start with a nudge, then show a parcel and where it goes. Different box swaps to another one, and the one you left comes back later. Orders served in The Riddle Café are packed first. Munchamajig Deliveries delivers them whether they've been packed or not.</small></p>
+    <button class="btn go" id="gu-ok">Done</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---- Pictures: a copy of the Bakery's companion and Family Pantry drawings (each game file is self-contained). ----
+const COMPANION_ART = {
+  guineapig: [
+    ["<ellipse cx=\"27\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(-25 27 44)\" fill=\"#e7a99f\"/>", true],
+    ["<ellipse cx=\"93\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(25 93 44)\" fill=\"#e7a99f\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"70\" rx=\"45\" ry=\"38\" fill=\"#c9874a\"/>", true],
+    ["<path d=\"M44 34 Q60 28 76 34 Q72 70 82 104 Q60 112 38 104 Q48 70 44 34 Z\" fill=\"#f7ecda\"/>", true],
+    ["<ellipse cx=\"44\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
+    ["<ellipse cx=\"76\" cy=\"106\" rx=\"10\" ry=\"6\" fill=\"#efc0ae\"/>", true],
+    ["<circle cx=\"40\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"80\" cy=\"64\" r=\"5.5\" fill=\"#2a1d16\"/>", false, "eye"],
+    ["<circle cx=\"41.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"81.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+    ["<ellipse cx=\"60\" cy=\"80\" rx=\"6\" ry=\"4\" fill=\"#d9807a\"/>", false],
+    ["<path d=\"M60 84 q-4 6 -10 4 M60 84 q4 6 10 4\" fill=\"none\" stroke=\"#7a4a2e\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"32\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"88\" cy=\"78\" r=\"6\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
+  ],
+  unicorn: [
+    ["<path d=\"M78 30 Q104 34 102 62 Q108 80 96 100 Q86 84 88 66 Q86 46 74 40 Z\" fill=\"#b48be8\"/>", true],
+    ["<path d=\"M74 34 Q96 40 94 64 Q98 82 86 96 Q80 78 82 62 Q80 46 70 42 Z\" fill=\"#f28dc0\"/>", true],
+    ["<path d=\"M36 40 L30 16 L50 32 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M84 40 L90 16 L70 32 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M36 34 L33 23 L43 31 Z M84 34 L87 23 L77 31 Z\" fill=\"#f6b8d6\"/>", false],
+    ["<path d=\"M60 28 C86 28 92 52 88 74 C86 92 78 108 60 108 C42 108 34 92 32 74 C28 52 34 28 60 28 Z\" fill=\"#fbf7ff\"/>", true],
+    ["<path d=\"M50 30 L60 2 L70 30 Z\" fill=\"#f2c14e\"/>", true],
+    ["<path d=\"M53 22 L66 18 M55 14 L64 11\" stroke=\"#c9922a\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M44 26 Q58 20 74 30 Q62 32 56 44 Q50 34 44 26 Z\" fill=\"#7fc8f0\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"92\" rx=\"21\" ry=\"14\" fill=\"#f6d6e8\"/>", true],
+    ["<ellipse cx=\"53\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/><ellipse cx=\"67\" cy=\"92\" rx=\"2.6\" ry=\"3.4\" fill=\"#c27aa0\"/>", false],
+    ["<circle cx=\"46\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/><circle cx=\"74\" cy=\"64\" r=\"5.5\" fill=\"#2b2140\"/>", false, "eye"],
+    ["<circle cx=\"47.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"75.8\" cy=\"62.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+    ["<path d=\"M41 58 l-4 -3 M43 56 l-2 -4\" stroke=\"#2b2140\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<path d=\"M18 22 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z\" fill=\"#f2c14e\"/>", false],
+    ["<circle cx=\"38\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/><circle cx=\"82\" cy=\"78\" r=\"5\" fill=\"#f2a0c4\" opacity=\".5\"/>", false],
+  ],
+  robot: [
+    ["<path d=\"M60 34 V16\" stroke=\"#5f7f96\" stroke-width=\"5\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"60\" cy=\"13\" r=\"7\" fill=\"#f0a92c\"/>", true],
+    ["<rect x=\"12\" y=\"56\" width=\"12\" height=\"24\" rx=\"4\" fill=\"#5f7f96\"/>", true],
+    ["<rect x=\"96\" y=\"56\" width=\"12\" height=\"24\" rx=\"4\" fill=\"#5f7f96\"/>", true],
+    ["<rect x=\"20\" y=\"32\" width=\"80\" height=\"70\" rx=\"16\" fill=\"#8fb6cc\"/>", true],
+    ["<rect x=\"30\" y=\"44\" width=\"60\" height=\"42\" rx=\"10\" fill=\"#24354f\"/>", true],
+    ["<circle cx=\"46\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/><circle cx=\"74\" cy=\"62\" r=\"7\" fill=\"#7fe3ff\"/>", false, "eye"],
+    ["<circle cx=\"48\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/><circle cx=\"76\" cy=\"60\" r=\"2.2\" fill=\"#fff\"/>", false, "eye"],
+    ["<path d=\"M48 75 Q60 83 72 75\" fill=\"none\" stroke=\"#7fe3ff\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>", false],
+    ["<rect x=\"38\" y=\"104\" width=\"44\" height=\"12\" rx=\"5\" fill=\"#5f7f96\"/>", true],
+    ["<circle cx=\"30\" cy=\"94\" r=\"3\" fill=\"#f28dc0\"/><circle cx=\"90\" cy=\"94\" r=\"3\" fill=\"#f0a92c\"/>", false],
+  ],
+  fox: [
+    ["<path d=\"M22 50 L26 10 L52 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M98 50 L94 10 L68 36 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M27 22 L26 12 L36 21 Z M93 22 L94 12 L84 21 Z\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M30 34 L31 24 L44 36 Z M90 34 L89 24 L76 36 Z\" fill=\"#f7d9b8\"/>", false],
+    ["<path d=\"M60 108 C40 102 14 80 16 56 C18 40 34 32 60 32 C86 32 102 40 104 56 C106 80 80 102 60 108 Z\" fill=\"#e8792f\"/>", true],
+    ["<path d=\"M60 108 C46 104 24 86 20 66 C34 72 48 74 60 86 C72 74 86 72 100 66 C96 86 74 104 60 108 Z\" fill=\"#fbf3e6\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"96\" rx=\"6.5\" ry=\"5\" fill=\"#3b2a22\"/>", false],
+    ["<path d=\"M40 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<path d=\"M68 62 q6 -6 12 0\" fill=\"none\" stroke=\"#3b2a22\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false, "eye"],
+    ["<circle cx=\"34\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/><circle cx=\"86\" cy=\"80\" r=\"5\" fill=\"#f2a0a0\" opacity=\".45\"/>", false],
+  ],
+  puppy: [
+    ["<path d=\"M60 26 C88 26 98 44 96 66 C94 92 80 108 60 108 C40 108 26 92 24 66 C22 44 32 26 60 26 Z\" fill=\"#e3b57c\"/>", true],
+    ["<ellipse cx=\"44\" cy=\"60\" rx=\"13\" ry=\"12\" fill=\"#c58a52\"/>", false],
+    ["<path d=\"M30 32 C14 30 6 52 12 74 C16 86 26 84 30 72 C34 58 38 44 30 32 Z\" fill=\"#7e5132\"/>", true],
+    ["<path d=\"M90 32 C106 30 114 52 108 74 C104 86 94 84 90 72 C86 58 82 44 90 32 Z\" fill=\"#7e5132\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"88\" rx=\"22\" ry=\"16\" fill=\"#f7e8d2\"/>", true],
+    ["<path d=\"M54 98 Q60 112 66 98 Z\" fill=\"#f08a9c\"/>", true],
+    ["<ellipse cx=\"60\" cy=\"82\" rx=\"8\" ry=\"5.5\" fill=\"#2a1d16\"/>", false],
+    ["<path d=\"M60 87 v5 M60 92 q-6 4 -10 0 M60 92 q6 4 10 0\" fill=\"none\" stroke=\"#2a1d16\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>", false],
+    ["<circle cx=\"45\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/><circle cx=\"75\" cy=\"60\" r=\"5.5\" fill=\"#2a1d16\"/>", false, "eye"],
+    ["<circle cx=\"46.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"76.8\" cy=\"58.2\" r=\"1.8\" fill=\"#fff\"/>", false, "eye"],
+  ],
+  cat: [
+    ["<path d=\"M22 56 L24 14 L54 36 Z\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M98 56 L96 14 L66 36 Z\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M30 40 L30 26 L44 36 Z M90 40 L90 26 L76 36 Z\" fill=\"#f2b8c6\"/>", false],
+    ["<ellipse cx=\"60\" cy=\"70\" rx=\"44\" ry=\"38\" fill=\"#9aa3b5\"/>", true],
+    ["<path d=\"M52 34 l2 12 M60 32 v14 M68 34 l-2 12\" stroke=\"#6f788c\" stroke-width=\"4\" stroke-linecap=\"round\"/>", false],
+    ["<ellipse cx=\"60\" cy=\"90\" rx=\"20\" ry=\"13\" fill=\"#eef0f5\"/>", true],
+    ["<ellipse cx=\"43\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/><ellipse cx=\"77\" cy=\"66\" rx=\"7\" ry=\"8\" fill=\"#b7d77a\"/>", false, "eye"],
+    ["<ellipse cx=\"43\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/><ellipse cx=\"77\" cy=\"67\" rx=\"2.6\" ry=\"6\" fill=\"#222\"/>", false, "eye"],
+    ["<path d=\"M55 82 h10 l-5 6 z\" fill=\"#e88aa0\"/>", false],
+    ["<path d=\"M60 88 q-5 6 -10 3 M60 88 q5 6 10 3\" fill=\"none\" stroke=\"#555d6e\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", false],
+    ["<path d=\"M36 86 h-22 M36 92 l-20 5 M84 86 h22 M84 92 l20 5\" stroke=\"#555d6e\" stroke-width=\"2\" stroke-linecap=\"round\"/>", false],
+  ],
+};
+
+function companionSVG(key, label) {
+  const layers = COMPANION_ART[key];
+  if (!layers) return "";
+  let body = "", inEyes = false;
+  for (const [el, felt, eye] of layers) {
+    if (eye && !inEyes) body += `<g class="eyes"><g class="lid">`;
+    else if (!eye && inEyes) body += `</g></g>`;
+    inEyes = !!eye;
+    if (!felt) { body += el; continue; }
+    body += `<g filter="url(#cw-felt)">${el}</g>` +   // the felt piece, then its running stitch just inside the edge
+      `<g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 3" transform="translate(60 60) scale(.93) translate(-60 -60)">${el.replace('fill="', 'data-f="')}</g>`;
+  }
+  const a = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
+  if (inEyes) body += `</g></g>`;
+  return `<svg class="companion" viewBox="-6 -6 132 132" ${a}><g class="bod">${body}</g></svg>`;
+}
+
+// Family Pantry designs: a copy of the studio's drawing, as in Munchamajig.
+const PANTRY_KEY = "contraption-workshop.pantry";
+function loadPantry() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PANTRY_KEY));
+    if (p && Array.isArray(p.treats)) return { treats: p.treats, bowls: Array.isArray(p.bowls) ? p.bowls : [] };
+  } catch { /* nothing saved */ }
+  return { treats: [], bowls: [] };
+}
+function pantryItem(kind, id) {
+  if (!id) return null;
+  const p = loadPantry();
+  return (kind === "bowl" ? p.bowls : p.treats).find(t => t && t.id === id) || null;
+}
+const PD_SHAPES = {
+  round: "M50 8 A42 42 0 1 1 49.9 8 Z",
+  star: "M50 6 L61 37 L94 38 L68 58 L77 90 L50 71 L23 90 L32 58 L6 38 L39 37 Z",
+  heart: "M50 90 C10 60 6 30 26 16 C40 8 50 18 50 28 C50 18 60 8 74 16 C94 30 90 60 50 90 Z",
+  flower: "M50 8 C62 8 66 20 62 30 C74 24 90 30 90 44 C90 56 78 60 70 58 C80 66 80 82 66 86 C56 88 52 80 50 74 C48 80 44 88 34 86 C20 82 20 66 30 58 C22 60 10 56 10 44 C10 30 26 24 38 30 C34 20 38 8 50 8 Z"
+};
+// Side-view bowls: y = the rim, x1–x2 = the opening, b = the lowest point.
+const PD_BOWLS = {
+  deep: { d: "M12 34 L88 34 C88 70 74 90 50 90 C26 90 12 70 12 34Z", y: 34, x1: 12, x2: 88, b: 90 },
+  wide: { d: "M5 42 L95 42 C93 68 76 84 50 84 C24 84 7 68 5 42Z", y: 42, x1: 5, x2: 95, b: 84 },
+  tall: { d: "M20 20 L80 20 C79 58 74 84 66 90 L34 90 C26 84 21 58 20 20Z", y: 20, x1: 20, x2: 80, b: 90 },
+  stand: { d: "M10 28 L90 28 C90 52 72 62 54 62 L54 78 L72 88 L72 92 L28 92 L28 88 L46 78 L46 62 C28 62 10 52 10 28Z", y: 28, x1: 10, x2: 90, b: 92 }
+};
+const PD_STICKERS = {
+  star: "M0-9 L2.6-3 L9-2.8 L4-1 L5.5 7 L0 3.5 L-5.5 7 L-4-1 L-9-2.8 L-2.6-3Z",
+  heart: "M0 8 C-12-1 -8-9 -3-8 C-1-7.5 0-6 0-5 C0-6 1-7.5 3-8 C8-9 12-1 0 8Z",
+  dot: "M0-7 A7 7 0 1 1 -0.1-7Z",
+  sparkle: "M0-10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0-10Z",
+  leaf: "M-8 8 C-8-4 0-9 8-8 C9 0 4 8 -8 8Z",
+  flower: "M0-9 A4 4 0 1 1 0 -1 A4 4 0 1 1 8 0 A4 4 0 1 1 0 1 A4 4 0 1 1 -8 0 A4 4 0 1 1 0-1Z",
+  bolt: "M3-10 L-6 1 L-1 1 L-3 10 L6-2 L1-2Z",
+  cloud: "M-7 5 A4 4 0 0 1 -6-3 A5 5 0 0 1 3-5 A5 5 0 0 1 8 2 A3 3 0 0 1 6 5Z",
+  sun: "M0-9 L2-5 L6-6 L5-2 L9 0 L5 2 L6 6 L2 5 L0 9 L-2 5 L-6 6 L-5 2 L-9 0 L-5-2 L-6-6 L-2-5Z",
+  moon: "M3-9 A9 9 0 1 0 9 4 A7 7 0 0 1 3-9Z",
+  swirl: "M0 0 C0-3 4-3 4 0 C4 5 -3 6 -6 2 C-9-3 -4-9 2-8 C8-7 10 0 8 5",
+  crown: "M-8 6 L-9-5 L-4 0 L0-7 L4 0 L9-5 L8 6Z"
+};
+// Sprinkles (play-test feedback): little felt rods at fixed spots [x, y, tilt], the same in every game. With rainbow on
+// they take these six felt colours in turn; otherwise the pattern colour (and the second colour, every other rod).
+const PD_SPRINKLES = [[35,21,150],[12,77,15],[51,11,90],[55,88,150],[56,41,45],[18,34,150],[23,57,150],[24,16,165],[44,34,135],[86,38,45],[75,67,45],[46,59,15],[72,21,105],[50,75,15],[79,87,105],[69,34,135],[91,77,60],[37,87,75],[15,46,120],[67,91,150],[66,51,135],[63,70,105],[8,21,15],[88,60,15],[27,76,45],[9,90,150],[83,13,75],[33,47,30],[60,20,165],[89,25,75],[11,8,45],[10,60,105],[25,88,120],[80,49,0]];
+const PD_RAINBOW = ["#c9483f", "#e0803a", "#f0c24a", "#3a9e57", "#3d6fb5", "#e07aa6"];
+const pdColour = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";   // designs come from storage: only plain colours go into markup
+const pdNum = (v, lo, hi, def) => Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : def;
+let pdUid = 0;
+// One design as SVG markup on a 100×100 grid (a treat face-on, or a bowl from the side).
+function designSVG(d, bowl) {
+  const shape = bowl ? (PD_BOWLS[d.shape] || PD_BOWLS.deep) : { d: PD_SHAPES[d.shape] || PD_SHAPES.round };
+  const cid = "pd" + (++pdUid), base = pdColour(d.base) || "#f0c24a", pc = pdColour(d.patColor) || "#c9483f", pc2 = pdColour(d.patColor2);
+  let s = `<defs><clipPath id="${cid}"><path d="${shape.d}"/></clipPath></defs>` +
+    `<path d="${shape.d}" fill="rgba(0,0,0,.25)" transform="translate(0 3)"/><g clip-path="url(#${cid})"><rect width="100" height="100" fill="${base}"/>`;
+  if (d.pattern === "stripes") {
+    for (let x = -10; x < 110; x += 20) s += `<rect x="${x}" y="0" width="10" height="100" fill="${pc}"/>`;
+    if (pc2) for (let x = 0; x < 110; x += 20) s += `<rect x="${x}" y="0" width="10" height="100" fill="${pc2}"/>`;
+  } else if (d.pattern === "spots") {
+    for (let y = 14, n = 0; y < 100; y += 24) for (let x = (y / 24 | 0) % 2 ? 26 : 14; x < 100; x += 24, n++) s += `<circle cx="${x}" cy="${y}" r="6" fill="${pc2 && n % 2 ? pc2 : pc}"/>`;
+  } else if (d.pattern === "zigzag") {
+    for (let y = 14, row = 0; y < 100; y += 22, row++) {
+      let p = "M-10 " + y;
+      for (let x = -10, up = true; x <= 110; x += 10, up = !up) p += " L" + (x + 10) + " " + (y + (up ? -7 : 7));
+      s += `<path d="${p}" fill="none" stroke="${pc2 && row % 2 ? pc2 : pc}" stroke-width="5" stroke-linejoin="round"/>`;
+    }
+  } else if (d.pattern === "sprinkles") {
+    PD_SPRINKLES.forEach(([x, y, a], n) => { s += `<rect x="${x - 4}" y="${y - 1.4}" width="8" height="2.8" rx="1.4" fill="${d.rainbow ? PD_RAINBOW[n % 6] : pc2 && n % 2 ? pc2 : pc}" transform="rotate(${a} ${x} ${y})"/>`; });
+  }
+  s += `</g><path d="${shape.d}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-dasharray="4 3"/>`;
+  if (bowl) {   // the rim: a felt band across the top, with frills, dashes or dots
+    const rc = pdColour(d.rimColor) || "#f0c24a", y = shape.y, x1 = shape.x1 - 3, x2 = shape.x2 + 3, edge = `stroke="#1d2747" stroke-opacity=".35" stroke-width="1"`;
+    if (d.rim === "frill") for (let x = x1 + 4; x <= x2 - 3; x += 9) s += `<circle cx="${x}" cy="${y}" r="6" fill="${rc}" ${edge}/>`;
+    s += `<rect x="${x1}" y="${y - 5}" width="${x2 - x1}" height="10" rx="5" fill="${rc}" ${edge}/>`;
+    if (d.rim === "dashes") for (let x = x1 + 8; x < x2 - 6; x += 12) s += `<rect x="${x}" y="${y - 1.5}" width="6" height="3" rx="1.5" fill="#1d2747" fill-opacity=".55"/>`;
+    if (d.rim === "dots") for (let x = x1 + 9; x < x2 - 5; x += 10) s += `<circle cx="${x}" cy="${y}" r="2.2" fill="#1d2747" fill-opacity=".55"/>`;
+  }
+  // Stickers: array order is stacking order; with mirror on, each has a drawn-only twin on the other side.
+  const sts = (Array.isArray(d.stickers) ? d.stickers : []).filter(t => t && PD_STICKERS[t.k]).slice(0, 12);
+  sts.forEach(t => {
+    const x = pdNum(t.x, 0, 100, 50), y = pdNum(t.y, 0, 100, 50), sc = pdNum(t.s || 1.3, 0.6, 3, 1.3), r = pdNum(t.r || 0, -360, 360, 0);
+    const tc = pdColour(t.c);   // a sticker's own colour (play-test feedback); none = white. Swirl is a line, so it takes the colour on its line.
+    const path = `<path d="${PD_STICKERS[t.k]}" fill="${t.k === "swirl" ? "none" : tc || "#fff"}" stroke="${t.k === "swirl" && tc ? tc : "#1d2747"}" stroke-width="${t.k === "swirl" && tc ? 2.4 : 1.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<g transform="translate(${x} ${y}) scale(${sc}) rotate(${r})">${path}</g>`;
+    if (d.mirror && Math.abs(x - 50) > 3) s += `<g transform="translate(${100 - x} ${y}) scale(${-sc} ${sc}) rotate(${r})">${path}</g>`;
+  });
+  return s;
+}
+</script>
+
+<script id="sim">
+"use strict";
+// ---- The packing rules: pure, no page needed ----
+// A parcel is { shape: rows of "#" and ".", kind: plain | eggs | heavy | hot | cold, up: true if it can't be turned }.
+// A placed parcel is { i, rot, x, y }: x and y are its top-left space, y counting down from the top of the box.
+function cellsOf(shape, rot) {
+  let c = shape.flatMap((row, y) => [...row].flatMap((ch, x) => ch === "#" ? [[x, y]] : [])), h = shape.length;
+  for (let k = 0; k < rot; k++) { c = c.map(([x, y]) => [h - 1 - y, x]); h = Math.max(...c.map(q => q[1])) + 1; }
+  return c;
+}
+const sizeOf = cells => [Math.max(...cells.map(c => c[0])) + 1, Math.max(...cells.map(c => c[1])) + 1];
+// grid[y][x] is the parcel's number, or -1 for an empty space.
+function gridOf(p, placed) {
+  const g = Array.from({ length: p.h }, () => Array(p.w).fill(-1));
+  for (const q of placed) for (const [x, y] of cellsOf(p.parcels[q.i].shape, q.rot)) g[q.y + y][q.x + x] = q.i;
+  return g;
+}
+// Let go of a parcel above the box: it falls straight down until something stops it. null = it sticks out of the top.
+function drop(p, placed, i, rot, x) {
+  const g = gridOf(p, placed), cells = cellsOf(p.parcels[i].shape, rot), [w, h] = sizeOf(cells);
+  if (x < 0 || x + w > p.w) return null;
+  const free = y => cells.every(([a, b]) => y + b < p.h && (y + b < 0 || g[y + b][x + a] < 0));
+  let y = -h; while (free(y + 1)) y++;
+  return y < 0 ? null : { i, rot, x, y };
+}
+// Every broken rule: { rule, i, j } where i is the parcel that's unhappy and j the one upsetting it.
+function broken(p, placed) {
+  const g = gridOf(p, placed), out = [], seen = new Set(), kind = i => p.parcels[i].kind;
+  const add = (rule, i, j) => { const k = rule + i + "," + j; if (!seen.has(k)) { seen.add(k); out.push({ rule, i, j }); } };
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+    const i = g[y][x]; if (i < 0) continue;
+    if (kind(i) === "eggs" && y > 0 && g[y - 1][x] >= 0 && g[y - 1][x] !== i) add("eggs", i, g[y - 1][x]);
+    for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+      const j = g[b] && g[b][a]; if (j >= 0 && kind(i) === "hot" && kind(j) === "cold") add("cold", j, i);
+    }
+  }
+  for (const q of placed) if (kind(q.i) === "heavy" && q.y + sizeOf(cellsOf(p.parcels[q.i].shape, q.rot))[1] < p.h) add("heavy", q.i, -1);
+  return out;
+}
+// The ways round a parcel can go, leaving out ones that look the same.
+function rotsOf(p, i) {
+  if (!p.turn || p.parcels[i].up) return [0];
+  const seen = new Set();
+  return [0, 1, 2, 3].filter(r => { const k = cellsOf(p.parcels[i].shape, r).map(String).sort().join(";"); return !seen.has(k) && seen.add(k); });
+}
+// Every way to pack all the parcels from here by dropping them in, each as an order of drops. ruleFree ignores the rules.
+function solveAll(p, start = [], { ruleFree = false, limit = Infinity } = {}) {
+  const area = p.parcels.reduce((n, q) => n + cellsOf(q.shape, 0).length, 0), spare = p.w * p.h - area, seen = new Set(), out = [];
+  const type = p.parcels.map(q => q.shape.join("/") + q.kind + !!q.up), first = type.map(t => type.indexOf(t));
+  const ok = placed => {
+    if (!ruleFree && broken(p, placed).length) return false;
+    const g = gridOf(p, placed); let holes = 0;   // a space with a parcel over it can't be filled any more
+    for (let x = 0; x < p.w; x++) { let over = false; for (let y = 0; y < p.h; y++) if (g[y][x] >= 0) over = true; else if (over) holes++; }
+    return holes <= spare;
+  };
+  (function walk(placed) {
+    if (out.length >= limit) return;
+    const key = gridOf(p, placed).flat().map(i => i < 0 ? "." : String.fromCharCode(97 + first[i])).join("") + placed.map(q => first[q.i]).sort().join();
+    if (seen.has(key)) return; seen.add(key);
+    if (placed.length === p.parcels.length) { out.push(placed); return; }
+    const tried = new Set();
+    p.parcels.forEach((q, i) => {
+      if (tried.has(first[i]) || placed.some(a => a.i === i)) return; tried.add(first[i]);
+      for (const rot of rotsOf(p, i)) for (let x = 0; x < p.w; x++) {
+        const d = drop(p, placed, i, rot, x), next = d && [...placed, d];
+        if (d && ok(next)) walk(next);
+      }
+    });
+  })(start);
+  return out;
+}
+const pc = (shape, kind = "plain", up = false) => ({ shape: shape.split("/"), kind, up });
+// The boxes, easiest first. turn: parcels can be turned (grown-ups). answers: every way to pack it, each as drops in order
+// [parcel, rot, x]; checkParcels() proves the list is complete. Kid boxes: eggs only, then eggs and heavy, then bigger ones.
+const PUZZLES = {
+  kid: [
+    { name: "The breakfast box", w: 4, h: 4, turn: false, parcels: [pc("##/.#/.#"), pc("#./#./##"), pc("##", "eggs"), pc("##/.#"), pc("#./##")],
+      answers: [[[1,0,0],[0,0,0],[4,0,2],[3,0,2],[2,0,2]],[[1,0,2],[0,0,2],[4,0,0],[3,0,0],[2,0,0]]] },
+    { name: "The picnic box", w: 4, h: 4, turn: false, parcels: [pc("##/#./#."), pc("####"), pc("##"), pc("##/##", "eggs"), pc("#/#")],
+      answers: [[[1,0,0],[2,0,0],[3,0,0],[4,0,3],[0,0,2]],[[1,0,0],[2,0,2],[3,0,2],[4,0,1],[0,0,0]]] },
+    { name: "The garden box", w: 4, h: 4, turn: false, parcels: [pc("#./##"), pc("####"), pc("##", "eggs"), pc("##/.#"), pc("##/##")],
+      answers: [[[1,0,0],[0,0,0],[3,0,0],[4,0,2],[2,0,2]],[[1,0,0],[0,0,2],[3,0,2],[4,0,0],[2,0,0]]] },
+    { name: "The seaside box", w: 4, h: 4, turn: false, parcels: [pc("#./##", "eggs"), pc("#/#/#"), pc("#/#"), pc("##/##"), pc(".#/##")],
+      answers: [[[3,0,0],[0,0,0],[4,0,2],[1,0,2],[2,0,3]],[[3,0,2],[0,0,2],[4,0,0],[1,0,0],[2,0,1]],[[3,0,2],[2,0,3],[4,0,0],[0,0,1],[1,0,0]]] },
+    { name: "The birthday box", w: 4, h: 4, turn: false, parcels: [pc("###"), pc(".#/##"), pc("###/#.."), pc("#/#"), pc("##/#.", "eggs")],
+      answers: [[[0,0,1],[2,0,0],[1,0,0],[3,0,3],[4,0,2]],[[0,0,1],[2,0,0],[1,0,1],[3,0,3],[4,0,0]],[[0,0,1],[2,0,0],[1,0,2],[3,0,0],[4,0,1]]] },
+    { name: "The camping box", w: 4, h: 4, turn: false, parcels: [pc("###", "eggs"), pc("###/..#"), pc("##"), pc("##/#."), pc("###", "heavy")],
+      answers: [[[4,0,0],[1,0,1],[2,0,2],[3,0,0],[0,0,0]],[[4,0,0],[1,0,1],[2,0,2],[3,0,0],[0,0,1]]] },
+    { name: "The tea party box", w: 4, h: 4, turn: false, parcels: [pc("###", "heavy"), pc("##", "eggs"), pc("#./##/#."), pc("#/#/#"), pc("##/.#")],
+      answers: [[[0,0,0],[3,0,0],[4,0,2],[2,0,1],[1,0,2]],[[0,0,1],[2,0,0],[3,0,3],[4,0,1],[1,0,0]],[[0,0,1],[2,0,0],[3,0,3],[4,0,1],[1,0,1]]] },
+    { name: "The rainy day box", w: 4, h: 4, turn: false, parcels: [pc("#/#"), pc("#/#/#"), pc("##/#.", "eggs"), pc("##/#.", "heavy"), pc(".#./###")],
+      answers: [[[4,0,1],[0,0,2],[1,0,3],[3,0,0],[2,0,0]],[[4,0,1],[1,0,3],[3,0,0],[0,0,0],[2,0,1]]] },
+    { name: "The treehouse box", w: 4, h: 4, turn: false, parcels: [pc("##/##", "heavy"), pc("#/#/#/#"), pc("##/.#"), pc("#/#"), pc("##", "eggs")],
+      answers: [[[0,0,0],[1,0,3],[2,0,1],[3,0,0],[4,0,1]],[[0,0,1],[1,0,0],[2,0,2],[3,0,1],[4,0,2]]] },
+    { name: "The farmyard box", w: 4, h: 4, turn: false, parcels: [pc("##"), pc("##", "heavy"), pc("#./##"), pc("##/##", "eggs"), pc(".#/##/.#")],
+      answers: [[[1,0,0],[0,0,0],[2,0,2],[3,0,0],[4,0,2]],[[1,0,2],[0,0,2],[2,0,0],[3,0,2],[4,0,0]],[[1,0,2],[2,0,0],[0,0,1],[3,0,0],[4,0,2]]] },
+    { name: "The bedtime box", w: 5, h: 4, turn: false, parcels: [pc("#.#/###", "heavy"), pc("##/.#", "eggs"), pc("##"), pc("###/.#."), pc("#./##"), pc("###")],
+      answers: [[[0,0,0],[2,0,3],[3,0,0],[4,0,3],[1,0,3],[5,0,0]],[[0,0,2],[2,0,0],[3,0,2],[4,0,0],[1,0,0],[5,0,2]]] },
+    { name: "The snow day box", w: 5, h: 4, turn: false, parcels: [pc("##", "eggs"), pc("#/#"), pc("##/#./#."), pc("##/.#", "heavy"), pc("###"), pc(".#../####")],
+      answers: [[[1,0,4],[4,0,0],[3,0,2],[5,0,1],[0,0,3],[2,0,0]],[[5,0,0],[3,0,3],[1,0,4],[4,0,1],[0,0,2],[2,0,0]]] },
+    { name: "The dressing-up box", w: 5, h: 4, turn: false, parcels: [pc("##/##", "eggs"), pc("#../#../###", "heavy"), pc("###"), pc("##"), pc("##/#."), pc(".#/##")],
+      answers: [[[1,0,0],[5,0,3],[3,0,2],[0,0,3],[4,0,1],[2,0,0]],[[1,0,2],[3,0,3],[0,0,3],[5,0,0],[4,0,0],[2,0,0]]] },
+    { name: "The holiday box", w: 5, h: 4, turn: false, parcels: [pc("#./##"), pc("###", "eggs"), pc("##/##"), pc("#/#", "heavy"), pc("##/##/.#"), pc("###")],
+      answers: [[[0,0,0],[2,0,2],[3,0,4],[4,0,0],[5,0,2],[1,0,2]],[[0,0,0],[2,0,3],[3,0,2],[4,0,0],[5,0,2],[1,0,2]],[[0,0,3],[2,0,0],[3,0,2],[4,0,3],[5,0,0],[1,0,0]],[[0,0,3],[2,0,1],[3,0,0],[4,0,3],[5,0,0],[1,0,0]]] },
+    { name: "The big surprise box", w: 5, h: 4, turn: false, parcels: [pc("###"), pc("##/.#", "eggs"), pc("##/##"), pc("#./##", "heavy"), pc("##"), pc("####")],
+      answers: [[[0,0,2],[3,0,0],[5,0,1],[2,0,0],[4,0,2],[1,0,3]],[[0,0,2],[3,0,0],[5,0,1],[2,0,3],[4,0,0],[1,0,1]],[[2,0,0],[3,0,2],[4,0,3],[5,0,0],[0,0,0],[1,0,3]],[[2,0,3],[3,0,0],[4,0,1],[5,0,0],[0,0,0],[1,0,3]]] },
+  ],
+  grown: [
+    { name: "The market box", w: 5, h: 5, turn: true, parcels: [pc(".#/.#/##/.#"), pc("##./###", "eggs"), pc("#/#/#/#", "eggs"), pc("#./##/.#"), pc("##/#./#."), pc("###", "heavy")],
+      answers: [[[5,0,2],[2,0,4],[3,1,0],[4,1,1],[0,2,0],[1,2,1]]] },
+    { name: "The lighthouse box", w: 5, h: 5, turn: true, parcels: [pc(".##/###", "eggs"), pc("##/##", "hot"), pc("###", "cold"), pc("##./###"), pc(".#./###", "heavy"), pc("###/#..")],
+      answers: [[[1,0,3],[5,3,0],[4,3,1],[0,3,0],[3,2,2],[2,0,2]],[[2,1,0],[3,0,1],[0,3,0],[4,3,3],[5,3,2],[1,0,3]],[[4,0,0],[3,2,2],[2,1,4],[5,0,0],[0,3,2],[1,0,0]]] },
+    { name: "The allotment box", w: 5, h: 5, turn: true, parcels: [pc("##/##"), pc("#/#/#", "eggs"), pc("###/..#", "heavy"), pc("###/.##"), pc("#./##/.#"), pc("#/#/#/#/#", "eggs")],
+      answers: [[[0,0,0],[1,0,0],[2,1,2],[4,0,1],[3,0,1],[5,0,4]],[[0,0,1],[1,0,1],[2,1,3],[4,0,2],[3,0,2],[5,0,0]]] },
+    { name: "The bakery box", w: 5, h: 5, turn: true, parcels: [pc("####", "eggs"), pc(".#/##/#.", "cold"), pc("##/#./##", "cold"), pc("#./##", "hot"), pc("###/#.."), pc("##/##")],
+      answers: [[[2,3,2],[1,0,3],[5,0,0],[4,2,0],[3,0,0],[0,0,1]]] },
+    { name: "The ferry box", w: 5, h: 5, turn: true, parcels: [pc("##/.#"), pc("###/#..", "eggs"), pc(".##/##."), pc("#../#../###", "eggs"), pc("##/##"), pc("###/##.", "heavy")],
+      answers: [[[4,0,0],[5,2,2],[2,1,1],[0,0,2],[1,1,3],[3,1,0]]] },
+    { name: "The bookshop box", w: 5, h: 5, turn: true, parcels: [pc("##/##"), pc(".#/##"), pc(".#./###", "hot"), pc("..#/###", "eggs"), pc("..#/..#/###", "heavy"), pc("#./#./#./##", "cold")],
+      answers: [[[1,0,1],[2,1,0],[4,3,1],[0,0,0],[5,2,3],[3,2,2]],[[4,0,1],[2,1,0],[1,3,1],[0,0,0],[5,2,3],[3,2,2]]] },
+    { name: "The orchard box", w: 5, h: 5, turn: true, parcels: [pc(".#./###", "eggs"), pc("###/##."), pc("##/##", "heavy"), pc("##/.#", "eggs"), pc("#./##/#./#."), pc("#../###")],
+      answers: [[[2,0,1],[4,0,0],[5,3,3],[1,1,2],[0,2,0],[3,0,3]]] },
+    { name: "The night train box", w: 5, h: 5, turn: true, parcels: [pc(".#./###", "cold"), pc("##/#./##", "hot"), pc(".#/##/##", "cold"), pc("..#/###"), pc(".#/##"), pc("#/#/#/#")],
+      answers: [[[0,0,0],[2,3,2],[3,1,1],[4,1,3],[1,1,2],[5,0,0]],[[1,3,0],[3,3,2],[4,3,0],[2,1,0],[5,0,4],[0,2,2]]] },
+    { name: "The toolshed box", w: 5, h: 5, turn: true, parcels: [pc("##/##", "heavy"), pc("#/#/#"), pc("####"), pc(".#./.#./###", "hot"), pc(".##/###", "cold"), pc(".#/.#/##", "eggs")],
+      answers: [[[0,0,0],[3,0,2],[1,0,2],[2,1,4],[4,1,0],[5,3,1]]] },
+    { name: "The windmill box", w: 5, h: 5, turn: true, parcels: [pc("##/#./#.", "heavy"), pc("#/#/#", "eggs"), pc("###/##."), pc("...#/####", "eggs"), pc("##/.#/##"), pc(".#/##")],
+      answers: [[[0,3,0],[1,0,0],[2,3,3],[5,1,1],[4,3,2],[3,2,1]]] },
+    { name: "The mountain hut box", w: 5, h: 5, turn: true, parcels: [pc("##/##", "hot"), pc("..#/###", "cold"), pc("#./##/.#", "heavy"), pc("###/.#./.#.", "eggs"), pc("###"), pc("###/.#.")],
+      answers: [[[1,0,2],[2,1,0],[4,1,0],[5,0,2],[0,0,3],[3,0,0]]] },
+    { name: "The harbour box", w: 5, h: 5, turn: true, parcels: [pc("###", "hot"), pc("..#/###", "eggs"), pc("##/.#/.#/.#"), pc("#../###/.#.", "heavy"), pc("#/#/#/#", "cold"), pc(".#/##/.#")],
+      answers: [[[4,1,0],[2,2,0],[0,1,1],[3,2,2],[5,2,2],[1,3,3]]] },
+    { name: "The observatory box", w: 6, h: 5, turn: true, parcels: [pc("##/.#", "eggs"), pc("#/#/#", "cold", true), pc(".##/##."), pc("##/##"), pc("#####", "cold"), pc(".#/##/##", "hot", true), pc("#../##./.##", "heavy")],
+      answers: [[[1,0,1],[4,1,0],[5,0,4],[6,1,2],[2,1,1],[0,0,2],[3,0,4]]] },
+    { name: "The clock tower box", w: 6, h: 5, turn: true, parcels: [pc(".#/##/##", "cold", true), pc(".#./##./.##", "heavy"), pc(".#/##/#.", "cold"), pc("#/#/#"), pc("####", "eggs"), pc(".#./###"), pc("###/#..", "hot", true)],
+      answers: [[[0,0,4],[2,0,4],[3,1,1],[1,1,0],[5,3,2],[6,0,0],[4,0,0]],[[0,0,4],[2,0,4],[3,1,1],[1,1,0],[5,3,2],[6,0,0],[4,0,1]]] },
+    { name: "The midsummer box", w: 6, h: 5, turn: true, parcels: [pc("##./.##"), pc("##/.#"), pc("##/##", "cold", true), pc("##/.#/.#/.#", "cold", true), pc("##/#./##", "eggs"), pc("###/.#.", "heavy"), pc("###/..#", "hot")],
+      answers: [[[5,2,3],[0,1,3],[3,0,4],[6,2,0],[1,1,1],[2,0,2],[4,0,0]],[[5,2,3],[0,1,3],[3,0,4],[6,2,0],[1,1,1],[2,0,2],[4,2,0]]] },
+    { name: "The grand tour box", w: 6, h: 5, turn: true, parcels: [pc(".#/##/#.", "heavy"), pc("#../###", "hot", true), pc("#./##/#."), pc("#../###"), pc("###/##.", "cold", true), pc("#./#./##", "eggs"), pc("##/##", "cold")],
+      answers: [[[1,0,0],[0,1,2],[2,2,0],[6,0,4],[4,0,2],[3,2,3],[5,1,0]],[[1,0,1],[0,1,3],[2,0,2],[3,1,0],[4,0,0],[6,0,4],[5,1,3]]] },
+  ],
+};
+for (const p of [...PUZZLES.kid, ...PUZZLES.grown]) p.answers = p.answers.map(a => a.map(([i, rot, x]) => ({ i, rot, x })));
+// The same box the other way round, left to right, for when it comes back.
+function mirror(p) {
+  return { ...p, parcels: p.parcels.map(q => ({ ...q, shape: q.shape.map(r => [...r].reverse().join("")) })),
+    answers: p.answers.map(a => a.map(d => ({ i: d.i, rot: (4 - d.rot) % 4, x: p.w - d.x - sizeOf(cellsOf(p.parcels[d.i].shape, d.rot))[0] }))) };
+}
+// Play an answer's drops. Returns the placed parcels, or null if one doesn't fit.
+const play = (p, ans) => ans.reduce((pl, d) => { const q = pl && drop(p, pl, d.i, d.rot, d.x); return q ? [...pl, q] : null; }, []);
+const spotsOf = (p, q) => q.i + ":" + cellsOf(p.parcels[q.i].shape, q.rot).map(([x, y]) => (x + q.x) + "," + (y + q.y)).sort().join(" ");
+// One step from here towards one finished box (goal: its drops, in order): { drop }, or { lift: i } for a parcel in the way.
+function stepTo(p, placed, goal) {
+  const want = new Set(goal.map(q => spotsOf(p, q))), wrong = placed.filter(q => !want.has(spotsOf(p, q)));
+  if (wrong.length) return { lift: wrong[wrong.length - 1].i };
+  const q = goal.find(g => !placed.some(a => a.i === g.i)); if (!q) return null;
+  const d = drop(p, placed, q.i, q.rot, q.x); if (d && d.y === q.y) return { drop: d };
+  const under = cellsOf(p.parcels[q.i].shape, q.rot).map(([x, y]) => [x + q.x, y + q.y]);   // something's already over its spot
+  return { lift: placed.find(a => cellsOf(p.parcels[a.i].shape, a.rot).some(([x, y]) => under.some(([u, v]) => u === x + a.x && v > y + a.y))).i };
+}
+// What to do next: a step towards the answer that needs the fewest steps from here, so every hint gets closer.
+function nextMove(p, placed) {
+  const count = goal => { let pl = placed, n = 0; for (let m; (m = stepTo(p, pl, goal)); n++) { const o = m.drop ? [] : liftOut(p, pl, m.lift); pl = m.drop ? [...pl, m.drop] : pl.filter(q => !o.includes(q.i)); } return n; };
+  const goals = p.answers.map(a => play(p, a)), steps = goals.map(count);
+  return stepTo(p, placed, goals[steps.indexOf(Math.min(...steps))]);
+}
+// Taking a parcel out also takes out whatever sits above it. Returns the numbers that come out, that parcel first.
+function liftOut(p, placed, i) {
+  const g = gridOf(p, placed), out = [i];
+  for (let n = 0; n < out.length; n++) for (let x = 0; x < p.w; x++) {
+    let under = false; for (let y = p.h - 1; y >= 0; y--) { const j = g[y][x]; if (j === out[n]) under = true; else if (under && j >= 0 && !out.includes(j)) out.push(j); }
+  }
+  return out;
+}
+// The first hint: a nudge about the trickiest rule in this box.
+function nudge(p) {
+  const n = k => p.parcels.filter(q => q.kind === k).length, ups = p.parcels.filter(q => q.up).length, area = p.parcels.reduce((s, q) => s + cellsOf(q.shape, 0).length, 0);
+  if (ups) return ups > 1 ? `Start by thinking about the ${ups} parcels that can't be turned. How far apart can they go?` : "Start by thinking about the parcel that can't be turned. Where could it fit?";
+  if (n("hot")) return `Which parcels could keep the hot pie away from the cold ${n("cold") > 1 ? "ones" : "one"}?`;
+  if (!p.turn) return n("heavy") ? "The heavy parcel goes right at the bottom. Save the eggs for the end!" : "Save the eggs for the end! Which parcels fill the bottom corners?";
+  if (area === p.w * p.h) return `The box is exactly full, so ${n("eggs") > 1 ? "both sets of eggs" : "the eggs"} must reach the very top.`;
+  return "The heavy parcel goes along the bottom. What could fit beside it?";
+}
+// Headless check: the stored answers are all of the answers, the rules matter, the mirrored box works too, and hints lead to
+// an answer from any muddle. Kid boxes have only eggs and heavy parcels, no turning, and 2 or more answers. Empty = all good.
+// It takes about a minute for every box, so from and to can check just some of them.
+function checkParcels(from = 0, to = Infinity) {
+  const out = [], all = [...PUZZLES.kid, ...PUZZLES.grown], names = all.map(p => p.name);
+  let seed = 5; const rnd = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  if (new Set(names).size < names.length) out.push("two boxes share a name");
+  all.slice(from, to).forEach(p => {
+    const say = t => out.push(`${p.name}: ${t}`), kid = PUZZLES.kid.includes(p), same = p.parcels.map(q => (p.turn ? [0, 1, 2, 3] : [0]).map(r => cellsOf(q.shape, r).map(String).sort().join(" ")).sort()[0] + q.kind);
+    if (new Set(same).size < same.length) say("two parcels are the same");
+    if (kid && (p.turn || p.w > 5 || p.h > 4 || p.answers.length < 2 || p.parcels.some(q => q.up || !["plain", "eggs", "heavy"].includes(q.kind)))) say("not a kid box");
+    if (!kid && (!p.turn || p.parcels.length < 6 || !p.parcels.some(q => q.kind !== "plain"))) say("not a grown-up box");
+    const key = (q, pl) => pl.map(d => spotsOf(q, d)).sort().join("|"), found = solveAll(p).map(pl => key(p, pl)).sort(), mine = p.answers.map(a => play(p, a));
+    if (mine.some(pl => !pl || pl.length !== p.parcels.length || broken(p, pl).length)) return say("an answer doesn't work");
+    if (found.join() !== mine.map(pl => key(p, pl)).sort().join()) say(`${found.length} answers found, ${mine.length} stored`);
+    if (solveAll(p, [], { ruleFree: true, limit: found.length + 1 }).length <= found.length) say("the rules don't matter");
+    for (const q of [p, mirror(p)]) {
+      if (q.answers.map(a => play(q, a)).some(pl => !pl || broken(q, pl).length)) say("a mirrored answer doesn't work");
+      for (let go = 0; go < 30; go++) {
+        let pl = [], n = 0;
+        for (let k = go ? rnd(q.parcels.length + 1) : 0; k--;) { const i = rnd(q.parcels.length), rs = rotsOf(q, i), d = !pl.some(o => o.i === i) && drop(q, pl, i, rs[rnd(rs.length)], rnd(q.w)); if (d) pl.push(d); }
+        for (let m; n++ < 60 && (m = nextMove(q, pl));) if (m.drop) pl = [...pl, m.drop]; else { const o = liftOut(q, pl, m.lift); pl = pl.filter(d => !o.includes(d.i)); }
+        if (pl.length < q.parcels.length || broken(q, pl).length) { say("hints don't lead to an answer"); go = 99; }
+      }
+    }
+  });
+  return out;
+}
+if (typeof module !== "undefined") module.exports = { PUZZLES, checkParcels, cellsOf, drop, broken, solveAll, play, mirror, nextMove, liftOut, nudge };
+</script>
+
+<script>
+"use strict";
+// ---- The Parcel Room (Stage G4) ----
+const SETUP_KEY = "contraption-workshop.players", SETTINGS_KEY = "contraption-workshop.settings", CAFE_KEY = "contraption-workshop.cafe", PARCEL_KEY = "contraption-workshop.parcels";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode: just don't remember */ } }
+
+const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "robot", fox: "fox", puppy: "puppy", cat: "cat" };
+const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // Munchamajig's defaults
+
+// ---- Players, settings and sound (the same as the café's) ----
+function loadPlayers() {
+  const s = read(SETUP_KEY) || {}, count = [1, 2, 3, 4].includes(s.count) ? s.count : 2;
+  const ids = [1, 2, 3, 4].slice(0, count).map(i => "p" + i);
+  const first = ids.includes(s.first) ? s.first : "p1";
+  const order = ids.slice(ids.indexOf(first)).concat(ids.slice(0, ids.indexOf(first)));
+  return order.map(id => {
+    const p = (s.players && s.players[id]) || {};
+    return {
+      id, star: id === first,
+      name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 16) : `Player ${id.slice(1)}`,
+      companion: COMPANION_NAMES[p.companion] ? p.companion : DEFAULT_COMPANION[id],
+      grown: typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4",
+    };
+  });
+}
+const settings = Object.assign({ sound: false, calm: false }, read(SETTINGS_KEY) || {});
+settings.sound = settings.sound === true; settings.calm = settings.calm === true;
+function applySettings() { document.documentElement.classList.toggle("calm", settings.calm); }
+applySettings();
+const calm = () => settings.calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
+let audio = null;
+function blip(kind) {
+  if (!settings.sound) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const notes = { thud: [[165, 0.07]], hmm: [[330, 0.08], [294, 0.1]], ding: [[784, 0.1], [1047, 0.1], [1319, 0.25]], win: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.25]] }[kind];
+    let t = audio.currentTime;
+    for (const [freq, len] of notes) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + len + 0.02); t += len;
+    }
+  } catch { /* no audio: stay quiet */ }
+}
+// ---- Parcel pictures ----
+const ICON = {   // each drawn around 0,0 in a 44-wide space
+  eggs: `<path d="M-19 4 H19 L15 17 H-15Z" fill="#8a9a72" stroke="#55633f" stroke-width="2"/><g fill="#fffaf0" stroke="#b08a5a" stroke-width="1.6"><path d="M-17 4 q0 -15 6 -15 q6 0 6 15z M5 4 q0 -15 6 -15 q6 0 6 15z M-6 4 q0 -18 6 -18 q6 0 6 18z"/></g>`,
+  heavy: `<path d="M-8 -7 V-12 a8 7 0 0 1 16 0 V-7" fill="none" stroke="#20283a" stroke-width="4.5"/><path d="M-13 -7 H13 L19 17 H-19Z" fill="#39435c" stroke="#20283a" stroke-width="2"/><path d="M-9 5 H9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+  hot: `<path d="M-9 -5 q-4 -5 0 -9 t0 -7 M1 -5 q-4 -5 0 -9 t0 -7 M11 -5 q-4 -5 0 -9 t0 -7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-20 4 Q0 -8 20 4Z" fill="#e8b25c" stroke="#7a3d1b" stroke-width="2"/><path d="M-20 4 H20 L14 17 H-14Z" fill="#fff3dc" stroke="#7a3d1b" stroke-width="2"/>`,
+  cold: `<g stroke="#17456b" stroke-width="3.4" stroke-linecap="round" fill="none">${[0, 60, 120].map(a => `<path transform="rotate(${a})" d="M0 -18 V18 M-5 -15 L0 -10 L5 -15 M-5 15 L0 10 L5 15"/>`).join("")}</g>`,
+  up: `<path d="M-9 14 V-6 M9 14 V-6 M-15 0 L-9 -8 L-3 0 M3 0 L9 -8 L15 0 M-16 18 H16" fill="none" stroke="#3b2413" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const TINT = { eggs: "#f2cf63", heavy: "#9aa5bd", hot: "#d9654a", cold: "#a9d6ec" }, KRAFT = ["#c99763", "#b7835a", "#d6ab78", "#bf9a78"];
+const NAME = { plain: "Plain parcel", eggs: "Eggs", heavy: "Heavy parcel", hot: "Hot pie", cold: "Cold parcel" };
+// The outline of a parcel, pulled in by d, with soft corners (60 units to a space).
+function outline(cells, d) {
+  const has = new Set(cells.map(String)), next = {};
+  for (const [x, y] of cells) for (const [dx, dy, a, b] of [[0, -1, [x, y], [x + 1, y]], [1, 0, [x + 1, y], [x + 1, y + 1]], [0, 1, [x + 1, y + 1], [x, y + 1]], [-1, 0, [x, y + 1], [x, y]]])
+    if (!has.has([x + dx, y + dy].join())) (next[a] = next[a] || []).push(b);
+  const from = Object.keys(next)[0], pts = [from.split(",").map(Number)];
+  for (let at = from; ;) { const to = next[at].shift(); at = String(to); if (at === from) break; pts.push(to); }
+  const n = pts.length, dir = (a, b) => [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])];
+  const corners = pts.map((q, k) => ({ q, a: dir(pts[(k + n - 1) % n], q), b: dir(q, pts[(k + 1) % n]) })).filter(c => String(c.a) !== String(c.b));
+  return corners.map(({ q, a, b }, k) => {
+    const X = q[0] * 60 + d * (-a[1] - b[1]), Y = q[1] * 60 + d * (a[0] + b[0]), r = 8;
+    return `${k ? "L" : "M"}${X - a[0] * r} ${Y - a[1] * r}Q${X} ${Y} ${X + b[0] * r} ${Y + b[1] * r}`;
+  }).join("") + "Z";
+}
+function parcelSVG(p, i, rot, px) {
+  const q = p.parcels[i], cells = cellsOf(q.shape, rot), [w, h] = sizeOf(cells);
+  const mid = [cells.reduce((s, c) => s + c[0], 0) / cells.length, cells.reduce((s, c) => s + c[1], 0) / cells.length];
+  const near = cells.slice().sort((a, b) => Math.hypot(a[0] - mid[0], a[1] - mid[1]) - Math.hypot(b[0] - mid[0], b[1] - mid[1]));
+  const pics = [...(q.kind === "plain" ? [] : [q.kind]), ...(q.up ? ["up"] : [])];
+  return `<svg viewBox="0 0 ${w * 60} ${h * 60}"${px ? ` width="${w * px}" height="${h * px}"` : ""} aria-hidden="true">
+    <path d="${outline(cells, 2.5)}" fill="${TINT[q.kind] || KRAFT[i % KRAFT.length]}" stroke="#5d3f28" stroke-width="3"/>
+    <path d="${outline(cells, 8)}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="5 5"/>
+    ${pics.map((k, n) => `<g transform="translate(${near[n][0] * 60 + 30} ${near[n][1] * 60 + 30})">${ICON[k]}</g>`).join("")}</svg>`;
+}
+const treatSVG = d => `<svg class="treat" viewBox="0 0 100 100" aria-hidden="true">${designSVG(d, false)}</svg>`;
+
+// ---- Saved state: { kid: { done, skip }, grown: { done, skip }, round } ----
+// done: boxes packed, oldest first, as { n: name, m: mirrored }. skip: names swapped away and not packed since.
+const store = Object.assign({}, read(PARCEL_KEY) || {});
+for (const k of ["kid", "grown"]) {
+  const s = store[k] || {}, known = n => PUZZLES[k].some(p => p.name === n);
+  store[k] = { done: Array.isArray(s.done) ? s.done.filter(d => d && known(d.n)) : [], skip: Array.isArray(s.skip) ? s.skip.filter(known) : [] };
+}
+// The next box for a level: one nobody has seen (they get harder as they go), then one that was swapped away, then the
+// one packed longest ago, the other way round (mirrored). used: names already in this round.
+function chooseBox(level, used) {
+  const s = store[level], free = n => !used.includes(n), fresh = PUZZLES[level].find(p => free(p.name) && !s.skip.includes(p.name) && !s.done.some(d => d.n === p.name));
+  if (fresh) return { pz: fresh.name, m: false };
+  const skipped = s.skip.find(free); if (skipped) return { pz: skipped, m: false };
+  const old = s.done.find(d => free(d.n)); return { pz: old.n, m: !old.m };
+}
+
+// ---- The round (chosen by the user): everyone packs a box of their own, in turns from the ⭐ player, then the van is loaded. ----
+// round: { boxes: [{ level, pz, m, companion, ticket, treat, name }], at }. The box being packed: placed (drops, in order),
+// rots, hints and shut. Orders from The Riddle Café (its tickets) are packed first; the ticket is marked packed, and stays
+// for Munchamajig Deliveries, which doesn't mind either way.
+let players = [], round = null, placed = [], rots = [], hints = 0, shut = false, sel = null, bad = new Set(), tip = null, land = null, drag = null, skipClick = false;
+const boxCount = () => players.length === 1 ? 2 : players.length;
+const sig = () => players.map(p => p.id + (p.grown ? "g" : "k")).join();
+const packerOf = i => players[i % players.length];
+const cur = () => round.boxes[round.at];
+let made = null, madeKey = "";
+function P() {   // the puzzle on the bench
+  const b = cur(), key = b.pz + b.m;
+  if (key !== madeKey) { const p = PUZZLES[b.level].find(q => q.name === b.pz); made = b.m ? mirror(p) : p; madeKey = key; }
+  return made;
+}
+function tickets() {
+  const c = read(CAFE_KEY);
+  return c && Array.isArray(c.tickets) ? c.tickets.filter(t => t && t.id && t.treat && typeof t.treat === "object" && COMPANION_NAMES[t.companion]) : [];
+}
+// Who each box is for: orders waiting from the café, oldest first, then any companion. Boxes already shut stay as they are.
+function address() {
+  const all = tickets(), open = round.boxes.filter((_, i) => i > round.at || (i === round.at && !shut));
+  for (const b of open) if (b.ticket && !all.some(t => t.id === b.ticket && !t.packed)) b.ticket = b.treat = b.name = null;
+  const free = all.filter(t => !t.packed && !round.boxes.some(b => b.ticket === t.id));
+  for (const b of open) if (!b.ticket && free.length) { const t = free.shift(); Object.assign(b, { ticket: t.id, companion: t.companion, treat: t.treat, name: String(t.name || "A treat").slice(0, 24) }); }
+  for (const b of open) if (!b.companion) {
+    const left = Object.keys(COMPANION_NAMES).filter(k => !round.boxes.some(o => o.companion === k));
+    b.companion = left[Math.floor(Math.random() * left.length)];
+  }
+}
+function newRound() {
+  round = { boxes: [], at: 0 }; shut = false;
+  for (let i = 0; i < boxCount(); i++) { const level = packerOf(i).grown ? "grown" : "kid"; round.boxes.push({ level, ...chooseBox(level, round.boxes.map(b => b.pz)), companion: null, ticket: null, treat: null, name: null }); }
+  address(); openBox();
+}
+function openBox() {
+  placed = []; rots = P().parcels.map(() => 0); sel = null; hints = 0; shut = false; touched();
+  say(P().turn ? "Tap a parcel, then tap where to drop it. Tap it again to turn it. You can drag too." : "Tap a parcel, then tap where to drop it. You can drag too.");
+  save(); render();
+}
+function save() {
+  store.round = round && { v: 1, who: sig(), boxes: round.boxes, at: round.at, placed: placed.map(q => [q.i, q.rot, q.x]), rots, hints, shut };
+  write(PARCEL_KEY, store);
+}
+// Carrying on where you left off: the same players pick up the saved round, with the box as it was.
+function resumeRound() {
+  const s = store.round, n = boxCount();
+  if (!s || s.v !== 1 || s.who !== sig() || !Array.isArray(s.boxes) || s.boxes.length !== n || !(Number.isInteger(s.at) && s.at >= 0 && s.at < n)) return false;
+  if (!s.boxes.every((b, i) => b && b.level === (packerOf(i).grown ? "grown" : "kid") && PUZZLES[b.level].some(p => p.name === b.pz) && COMPANION_NAMES[b.companion])) return false;
+  round = { boxes: s.boxes.map(b => ({ level: b.level, pz: b.pz, m: !!b.m, companion: b.companion, ticket: b.ticket || null, treat: b.treat && typeof b.treat === "object" ? b.treat : null, name: b.name ? String(b.name).slice(0, 24) : null })), at: s.at };
+  const p = P(), num = p.parcels.length, ok = Array.isArray(s.placed) && s.placed.every((q, k, a) => Array.isArray(q) && p.parcels[q[0]] && [0, 1, 2, 3].includes(q[1]) && Number.isInteger(q[2]) && a.findIndex(o => o[0] === q[0]) === k);
+  placed = ok && play(p, s.placed.map(([i, rot, x]) => ({ i, rot, x }))) || [];
+  rots = Array.isArray(s.rots) && s.rots.length === num && s.rots.every(r => [0, 1, 2, 3].includes(r)) ? s.rots : p.parcels.map(() => 0);
+  hints = Math.max(0, s.hints | 0); shut = !!s.shut && placed.length === num && !broken(p, placed).length;
+  sel = null; touched(); address();
+  say(shut ? wellDone() : placed.length ? "Here's your box, just as you left it." : "Tap a parcel, then tap where to drop it. You can drag too.", shut);
+  save(); render(); return true;
+}
+const wellDone = () => `Packed with care, ${packerOf(round.at).name}! It's ready to go to the ${COMPANION_NAMES[cur().companion]}.`;
+
+function label(i) { const q = P().parcels[i]; return `${NAME[q.kind]}, ${cellsOf(q.shape, 0).length} spaces${q.up ? ", this way up" : ""}`; }
+function say(t, win) { $("msg").textContent = t; $("msg").classList.toggle("win", !!win); }
+function touched() { bad = new Set(); tip = null; land = null; }
+function render(fell) {
+  const p = P(), b = cur(), who = packerOf(round.at), n = round.boxes.length, comp = COMPANION_NAMES[b.companion];
+  const key = document.activeElement && document.activeElement.dataset.key, root = document.documentElement.style;
+  root.setProperty("--w", p.w); root.setProperty("--h", p.h);
+  $("turn").textContent = `${players.length > 1 && who.star ? "⭐ " : ""}${players.length > 1 ? `${who.name}'s box` : `${who.name}, box ${round.at + 1}`}: ${p.name}`;
+  $("load").innerHTML = round.boxes.map((x, i) => `<span class="slot ${i < round.at || (i === round.at && shut) ? "in" : i === round.at ? "now" : "wait"}">${companionSVG(x.companion)}${i < round.at || (i === round.at && shut) ? "<b>✓</b>" : ""}</span>`).join("");
+  $("load").setAttribute("aria-label", `Box ${round.at + 1} of ${n} for the van`);
+  const area = p.parcels.reduce((s, q) => s + cellsOf(q.shape, 0).length, 0), spare = p.w * p.h - area;
+  const room = spare ? `There'll be ${spare} empty space${spare > 1 ? "s" : ""}.` : "They fill it right up!";
+  $("order").innerHTML = companionSVG(b.companion, `The ${comp}`) + (b.treat ? treatSVG(b.treat) : "") +
+    `<p id="goal">${b.treat ? `${esc(b.name)} for the ${comp}! Pack these ${p.parcels.length} parcels to go with it.` : `A box for the ${comp}. Please pack all ${p.parcels.length} parcels.`} ${room}</p>`;
+  const has = k => p.parcels.some(q => q.kind === k), pic = k => `<svg viewBox="-24 -24 48 48" aria-hidden="true">${k === "hot" ? `<rect x="-23" y="-23" width="46" height="46" rx="8" fill="${TINT.hot}"/>` : ""}${ICON[k]}</svg>`, card = (k, t) => `<span class="rule">${k.map(pic).join("")}${t}</span>`;
+  $("rules").innerHTML = (has("eggs") ? card(["eggs"], "Nothing on top of eggs") : "") + (has("heavy") ? card(["heavy"], "Heavy goes on the bottom") : "") +
+    (has("hot") ? card(["hot", "cold"], "Hot and cold can't touch") : "") + (p.parcels.some(q => q.up) ? card(["up"], "This way up: no turning") : "");
+  const piece = (q, cls) => { const [w, h] = sizeOf(cellsOf(p.parcels[q.i].shape, q.rot)); return `<div class="piece ${cls}" data-i="${q.i}" style="--x:${q.x};--y:${q.y};--pw:${w};--ph:${h}">${parcelSVG(p, q.i, q.rot)}</div>`; };
+  $("pieces").innerHTML = placed.map(q => piece(q, (bad.has(q.i) ? "bad" : "") + (tip && tip.lift === q.i ? " lift" : ""))).join("") + (land ? piece(land, "land") : "") + (tip && tip.drop ? piece(tip.drop, "hint") : "");
+  $("cols").innerHTML = shut ? "" : Array.from({ length: p.w }, (_, x) => `<button class="col" data-key="col${x}" style="--x:${x}" aria-label="Column ${x + 1}: ${sel === null ? "take out the top parcel" : "drop it here"}"></button>`).join("");
+  $("lid").hidden = !shut; if (!shut) $("lid").classList.remove("shutting");
+  if (shut) $("lid").innerHTML = `<div class="label"><div class="pics">${companionSVG(b.companion)}${b.treat ? treatSVG(b.treat) : ""}</div>To the ${comp}<br>With care</div>`;
+  const left = p.parcels.map((_, i) => i).filter(i => !placed.some(q => q.i === i) && !(drag && drag.on && drag.i === i));
+  $("tray").innerHTML = left.map(i => `<button class="tile${sel === i ? " sel" : ""}${tip && tip.drop && tip.drop.i === i ? " glow" : ""}" data-key="tile${i}" data-i="${i}" aria-pressed="${sel === i}" aria-label="${label(i)}">${parcelSVG(p, i, rots[i], innerWidth < 760 ? 25 : 34)}</button>`).join("") ||
+    `<p class="empty">${shut ? "All packed!" : "Every parcel is in. Close the lid!"}</p>`;
+  $("turnit").hidden = !p.turn || shut; $("close").hidden = $("hint").hidden = $("again").hidden = $("swap").hidden = shut;
+  const last = round.at === n - 1;
+  $("next").hidden = !shut; $("next").textContent = last ? "Load the van ▶" : players.length > 1 ? `Pass to ${packerOf(round.at + 1).name} ▶` : "Next box ▶";
+  if (fell && !calm()) {
+    const el = $("pieces").querySelector(`[data-i="${fell.i}"]`), far = (fell.y + 1) * colWidth();
+    el.animate([{ transform: `translateY(${-far}px)`, easing: "ease-in" }, { transform: "none", offset: .75, easing: "ease-out" }, { transform: "translateY(-5px)", offset: .88 }, { transform: "none" }], 180 + 60 * fell.y + 120);
+  }
+  if (key) { const b = document.querySelector(`[data-key="${key}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+const colWidth = () => $("spaces").getBoundingClientRect().width / P().w;
+// The left-hand column for parcel i when its middle is held over screen position cx.
+function leftFor(i, cx) {
+  const w = sizeOf(cellsOf(P().parcels[i].shape, rots[i]))[0], at0 = (cx - $("spaces").getBoundingClientRect().left) / colWidth();
+  return Math.max(0, Math.min(P().w - w, Math.round(at0 - w / 2)));
+}
+function parcelAt(cx, cy) {
+  const r = $("spaces").getBoundingClientRect(), x = Math.floor((cx - r.left) / colWidth()), y = Math.floor((cy - r.top) / colWidth()), row = gridOf(P(), placed)[y];
+  return row && row[x] >= 0 ? row[x] : null;
+}
+function putIn(i, x) {
+  const d = drop(P(), placed, i, rots[i], x); touched();
+  if (!d) { sel = i; say("That would stick out of the top, so the lid won't close. Try another spot."); return render(); }
+  placed.push(d); sel = null; save(); blip("thud");
+  say(placed.length === P().parcels.length ? "Every parcel is in. Ready to close the lid?" : "In it goes! Tap a parcel in the box to take it out."); render(d);
+}
+function takeOut(i) {
+  const out = liftOut(P(), placed, i); placed = placed.filter(q => !out.includes(q.i)); touched(); sel = null; save();
+  say(out.length > 1 ? "Out it comes, and so does what was on top of it." : "Out it comes."); render();
+}
+function turn(i) {
+  if (P().parcels[i].up) say("This one has to stay this way up, so it can't be turned.");
+  else { rots[i] = (rots[i] + 1) % 4; touched(); save(); say("Turned! Tap where to drop it."); }
+  render();
+}
+$("turnit").onclick = () => sel === null ? say("Tap a parcel first, then turn it.") : turn(sel);
+$("tray").onclick = e => {
+  const b = e.target.closest(".tile"); if (!b || skipClick || shut) return;
+  const i = +b.dataset.i;
+  if (sel === i) { if (P().turn) return turn(i); sel = null; } else { sel = i; const keep = tip; touched(); tip = keep && keep.drop && keep.drop.i === i ? keep : null; say(P().turn && !P().parcels[i].up ? "Tap where to drop it, or tap it again to turn it." : "Now tap where to drop it."); }
+  render();
+};
+$("box").onclick = e => {
+  const c = e.target.closest(".col"); if (!c || skipClick || shut) return;
+  const byKey = e.detail === 0, r = c.getBoundingClientRect(), cx = byKey ? r.left + r.width / 2 : e.clientX;
+  if (sel !== null) return putIn(sel, leftFor(sel, cx));
+  const x = Math.round((r.left - $("spaces").getBoundingClientRect().left) / r.width), i = byKey ? gridOf(P(), placed).map(w => w[x]).find(v => v >= 0) : parcelAt(e.clientX, e.clientY);
+  if (i !== null && i !== undefined) takeOut(i); else say("Tap a parcel first, then tap where to drop it.");
+};
+// Dragging, from the tray or from the box. The parcel is held by its middle, and a pale copy shows where it will land.
+document.addEventListener("pointerdown", e => {
+  skipClick = false; if (shut || drag || !e.isPrimary || e.button > 0) return;
+  const t = e.target.closest(".tile"), inBox = !t && e.target.closest(".col"), i = t ? +t.dataset.i : inBox && sel === null ? parcelAt(e.clientX, e.clientY) : null;
+  if (i === null || i === false) return;
+  drag = { i, id: e.pointerId, x: e.clientX, y: e.clientY, on: false, box: !t };
+});
+const overBox = e => { const r = $("box").getBoundingClientRect(), m = 40; return e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - 2 * m && e.clientY < r.bottom + m / 2; };
+document.addEventListener("pointermove", e => {
+  if (drag && e.pointerId === drag.id) {
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return;
+      drag.on = true; if (drag.box) takeOut(drag.i); touched(); sel = null;
+      const [w, h] = sizeOf(cellsOf(P().parcels[drag.i].shape, rots[drag.i])), c = colWidth(), f = document.createElement("div");
+      f.id = "float"; f.style.width = w * c + "px"; f.style.height = h * c + "px"; f.innerHTML = parcelSVG(P(), drag.i, rots[drag.i]); document.body.append(f); drag.el = f; drag.half = [w * c / 2, h * c / 2];
+      render();
+    }
+    drag.el.style.left = e.clientX - drag.half[0] + "px"; drag.el.style.top = e.clientY - drag.half[1] + "px";
+    return preview(overBox(e) ? drop(P(), placed, drag.i, rots[drag.i], leftFor(drag.i, e.clientX)) : null);
+  }
+  if (!drag && sel !== null && !shut && e.pointerType === "mouse") preview(e.target.closest && e.target.closest(".col") ? drop(P(), placed, sel, rots[sel], leftFor(sel, e.clientX)) : null);
+});
+function preview(d) {   // only the pale copy changes, so the buttons under the pointer stay put
+  if (JSON.stringify(d) === JSON.stringify(land)) return; land = d;
+  const old = $("pieces").querySelector(".land"); if (old) old.remove();
+  if (!d) return;
+  const [w, h] = sizeOf(cellsOf(P().parcels[d.i].shape, d.rot));
+  $("pieces").insertAdjacentHTML("beforeend", `<div class="piece land" style="--x:${d.x};--y:${d.y};--pw:${w};--ph:${h}">${parcelSVG(P(), d.i, d.rot)}</div>`);
+}
+function endDrag(e, dropIt) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const g = drag; drag = null; if (!g.on) return;
+  g.el.remove(); skipClick = true; setTimeout(() => { skipClick = false; }, 60);
+  if (dropIt && overBox(e)) putIn(g.i, leftFor(g.i, e.clientX)); else { touched(); say("Back on the bench."); render(); }
+}
+document.addEventListener("pointerup", e => endDrag(e, true));
+document.addEventListener("pointercancel", e => endDrag(e, false));
+$("close").onclick = () => {
+  const p = P(), left = p.parcels.length - placed.length; touched(); sel = null;
+  if (left) { say(left === 1 ? "One parcel still needs a space." : `${left} parcels still need a space.`); return render(); }
+  const b = broken(p, placed);
+  if (b.length) {
+    b.forEach(q => { bad.add(q.i); if (q.rule === "cold") bad.add(q.j); });
+    const n = b[0], on = n.j >= 0 && p.parcels[n.j].kind;
+    say(n.rule === "eggs" ? `Careful, the eggs have ${on === "plain" ? "a parcel" : on === "eggs" ? "more eggs" : on === "hot" ? "a hot pie" : `a ${on} parcel`} on top!` : n.rule === "heavy" ? "The heavy parcel isn't on the bottom of the box." : "The hot pie is touching something cold. It'll melt!");
+    blip("hmm"); return render();
+  }
+  const c = cur(), s = store[c.level];
+  shut = true; s.done = s.done.filter(d => d.n !== c.pz).concat({ n: c.pz, m: c.m }); s.skip = s.skip.filter(x => x !== c.pz);
+  if (c.ticket) { const cafe = read(CAFE_KEY), t = cafe && Array.isArray(cafe.tickets) && cafe.tickets.find(t => t && t.id === c.ticket); if (t) { t.packed = true; write(CAFE_KEY, cafe); } }
+  save(); blip("ding"); say(wellDone(), true); render(); $("lid").classList.add("shutting"); $("next").focus({ preventScroll: true });
+};
+$("hint").onclick = () => {
+  touched(); sel = null;
+  if (hints++ === 0) say(nudge(P()));
+  else {
+    tip = nextMove(P(), placed);
+    if (!tip) say("It all looks good. Close the lid!");
+    else if (tip.drop) { rots[tip.drop.i] = tip.drop.rot; say("Try the glowing parcel in the glowing spot."); }
+    else say("Try taking the glowing parcel out.");
+  }
+  save(); render();
+};
+$("again").onclick = openBox;
+// Different box: another one at the same level. The one left behind comes back later.
+$("swap").onclick = () => {
+  const b = cur(), s = store[b.level], next = chooseBox(b.level, round.boxes.map(x => x.pz)), d = s.done.findIndex(x => x.n === b.pz);
+  if (d >= 0) s.done.push(s.done.splice(d, 1)[0]); else s.skip = s.skip.filter(x => x !== b.pz).concat(b.pz);
+  Object.assign(b, next); openBox(); say("Here's a different box. The other one will come back later.");
+};
+$("next").onclick = () => {
+  if (round.at === round.boxes.length - 1) return showVan();
+  round.at++; openBox(); scrollTo(0, 0); $("tray").querySelector("button").focus({ preventScroll: true });
+};
+
+// ---- Loading the van ----
+function vanSVG(boxes) {
+  const n = boxes.length, size = n > 3 ? 58 : 66, gap = 5, x0 = 40 + (258 - n * size - (n - 1) * gap) / 2, y = 164 - size;
+  const at = (svg, x, y, w) => svg.replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${w}" `);
+  const tree = (x, s) => `<g transform="translate(${x} 176) scale(${s})"><rect x="-4" y="-22" width="8" height="24" fill="#8a5a35"/><path d="M0 -86 L26 -20 H-26Z" fill="#5f8f5b"/><path d="M0 -76 L18 -26 H-18Z" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="4 4"/></g>`;
+  const wheel = x => `<g class="wheel"><circle cx="${x}" cy="190" r="23" fill="#2b2f3d"/><circle cx="${x}" cy="190" r="11" fill="#f3ead6"/><path d="M${x} 180 V200 M${x - 10} 190 H${x + 10}" stroke="#8a5a35" stroke-width="3"/></g>`;
+  return `<svg viewBox="0 0 440 230" style="--go-at:${n * .5 + .5}s"><g class="trees">${tree(24, .8)}${tree(420, 1)}${tree(330, .6)}</g>
+    <rect y="176" width="440" height="54" fill="#b3a58e"/><g class="past">${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${i * 80 + 10}" y="216" width="42" height="5" rx="2" fill="#f7efdd"/>`).join("")}</g>
+    <g class="vanbody"><path d="M306 78 H352 Q362 78 368 88 L388 126 Q404 128 404 144 V188 H306Z" fill="#3f6047" stroke="#2a4331" stroke-width="4"/>
+      <path d="M322 92 H350 L368 126 H322Z" fill="#dff0f4" stroke="#2a4331" stroke-width="3"/><circle cx="397" cy="156" r="6" fill="#f0c24a"/>
+      <rect x="30" y="62" width="278" height="126" rx="8" fill="#3f6047" stroke="#2a4331" stroke-width="4"/><rect x="40" y="86" width="258" height="80" fill="#e2cda3"/>
+      <rect x="37" y="68" width="264" height="114" rx="5" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2" stroke-dasharray="6 5"/><rect x="40" y="164" width="258" height="5" fill="#8a5a35"/>
+      ${boxes.map((b, i) => { const x = x0 + i * (size + gap); return `<g class="vbox" style="--n:${i}"><rect x="${x}" y="${y}" width="${size}" height="${size}" rx="3" fill="#c99a62" stroke="#8f6236" stroke-width="3"/><path d="M${x + size / 2} ${y} V${y + size}" stroke="#ead2a6" stroke-width="9"/><rect x="${x + 7}" y="${y + 7}" width="${size - 14}" height="${size - 14}" rx="5" fill="#fffbe9"/>${at(companionSVG(b.companion), x + 9, y + 9, size - 18)}</g>`; }).join("")}
+      ${wheel(96)}${wheel(346)}</g></svg>`;
+}
+function showVan() {
+  const boxes = round.boxes, names = boxes.map(b => "the " + COMPANION_NAMES[b.companion]), orders = boxes.some(b => b.ticket);
+  $("van").innerHTML = vanSVG(boxes);
+  $("van-text").textContent = `Off it goes, with boxes for ${names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0]}. ` + (players.length > 1 ? "Lovely packing, everyone!" : `Lovely packing, ${players[0].name}!`);
+  $("deliver").textContent = orders ? "Deliver them ▶" : "Munchamajig Deliveries ▶";
+  store.round = null; write(PARCEL_KEY, store);
+  $("loaded").hidden = false; blip("win"); $("deliver").focus({ preventScroll: true });
+}
+$("more").onclick = () => { $("loaded").hidden = true; newRound(); };
+
+// ---- Players pop-up (the same as the café's): saves to the shared setup, keeping every other field. ----
+let draft = null;
+function openPlayers() {
+  const s = read(SETUP_KEY);
+  draft = s && typeof s === "object" ? JSON.parse(JSON.stringify(s)) : { count: 2, first: "p1", players: {} };
+  if (!draft.players || typeof draft.players !== "object") draft.players = {};
+  if (![1, 2, 3, 4].includes(draft.count)) draft.count = 2;
+  renderPlayers(); $("start").hidden = true; $("players").hidden = false; $("pl-ok").focus();
+}
+function pressBtn(text, on, label, onclick) {
+  const b = document.createElement("button"); b.innerHTML = text; b.setAttribute("aria-pressed", on);
+  if (label) b.setAttribute("aria-label", label); b.onclick = onclick; return b;
+}
+function renderPlayers() {
+  const c = $("pl-count"); c.textContent = "";
+  for (const n of [1, 2, 3, 4]) c.appendChild(pressBtn(n, draft.count === n, n + (n === 1 ? " player" : " players"), () => { draft.count = n; renderPlayers(); }));
+  const rows = $("pl-rows"); rows.textContent = "";
+  for (let i = 1; i <= draft.count; i++) {
+    const id = "p" + i, p = draft.players[id] = Object.assign({ name: "" }, draft.players[id]);
+    if (typeof p.grown !== "boolean") p.grown = i >= 3;
+    if (!COMPANION_NAMES[p.companion]) p.companion = DEFAULT_COMPANION[id];
+    const row = document.createElement("div"); row.className = "prow";
+    const inp = document.createElement("input"); inp.value = p.name || ""; inp.placeholder = `Player ${i}'s name`; inp.maxLength = 16;
+    inp.setAttribute("aria-label", `Player ${i}'s name`); inp.oninput = () => { p.name = inp.value; };
+    const level = document.createElement("div"); level.className = "picks"; level.setAttribute("role", "group"); level.setAttribute("aria-label", `Player ${i}: Kid or Grown-up`);
+    level.append(pressBtn("Kid", !p.grown, null, () => { p.grown = false; renderPlayers(); }), pressBtn("Grown-up", p.grown, null, () => { p.grown = true; renderPlayers(); }));
+    const comps = document.createElement("div"); comps.className = "picks"; comps.setAttribute("role", "group"); comps.setAttribute("aria-label", `Player ${i}'s companion`);
+    for (const k of Object.keys(COMPANION_NAMES)) {
+      const b = pressBtn(companionSVG(k), p.companion === k, COMPANION_NAMES[k], () => { p.companion = k; renderPlayers(); });
+      b.className = "comp"; comps.appendChild(b);
+    }
+    row.append(inp, level, comps); rows.appendChild(row);
+  }
+}
+$("pl-ok").onclick = () => {
+  for (const p of Object.values(draft.players)) if (p && typeof p.name === "string") p.name = p.name.trim();
+  if (!["p1", "p2", "p3", "p4"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
+  const before = round && sig(); write(SETUP_KEY, draft); $("players").hidden = true; players = loadPlayers();
+  if (before === sig()) { if (shut) say(wellDone(), true); render(); } else newRound();   // only a name or companion changed: keep packing
+};
+$("players-btn").onclick = openPlayers;
+$("start-players").onclick = openPlayers;
+
+function showStart() {
+  players = loadPlayers();
+  $("start-text").textContent = (players.length > 1 ? "Everyone packs a box, taking turns. " : "Pack two boxes. ") + "Parcels fall straight down, so think about what goes in first! Then the van is loaded and off it goes.";
+  $("start-list").innerHTML = players.map(p => `<li>${p.star && players.length > 1 ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "a grown-up box (more rules, and parcels can be turned)" : "a kid box (mind the eggs!)"}</li>`).join("");
+  $("start").hidden = false; $("start-go").focus();
+}
+$("start-go").onclick = () => { $("start").hidden = true; newRound(); };
+function closePlayers() { $("players").hidden = true; if (round) $("players-btn").focus(); else showStart(); }
+
+function showGrownups() {
+  for (const [k, id, label] of [["sound", "opt-sound", "Sound"], ["calm", "opt-calm", "Calmer motion"]]) {
+    const b = $(id); b.textContent = settings[k] ? "On" : "Off"; b.setAttribute("aria-pressed", settings[k]); b.setAttribute("aria-label", label + ", " + (settings[k] ? "on" : "off"));
+  }
+  $("grownups").hidden = false; $("gu-ok").focus();
+}
+function saveSettings() { write(SETTINGS_KEY, Object.assign(read(SETTINGS_KEY) || {}, settings)); }
+$("grownups-btn").onclick = showGrownups;
+$("gu-ok").onclick = () => { $("grownups").hidden = true; $("grownups-btn").focus(); };
+$("opt-sound").onclick = () => { settings.sound = !settings.sound; saveSettings(); showGrownups(); };
+$("opt-calm").onclick = () => { settings.calm = !settings.calm; saveSettings(); applySettings(); showGrownups(); };
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  $("grownups").hidden = true;
+  if (!$("players").hidden) closePlayers();
+});
+// Blinking: each companion blinks on its own clock (like Munchamajig's), unless motion is calmed.
+setInterval(() => {
+  if (calm() || document.hidden) return;
+  document.querySelectorAll(".order .companion, .label .companion, #van .companion").forEach(c => {
+    if (Math.random() < 0.18) { c.classList.add("blink"); setTimeout(() => c.classList.remove("blink"), 200); }
+  });
+}, 1000);
+addEventListener("pageshow", e => { if (e.persisted) location.reload(); });   // back from another shop: pick up any new orders
+
+// Opening: with players already set up, go straight in and carry on; only a first visit shows the start screen.
+players = loadPlayers();
+if (!read(SETUP_KEY)) showStart();
+else if (!resumeRound()) newRound();
+</script>
+</body>
+</html>

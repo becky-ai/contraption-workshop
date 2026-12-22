@@ -1,6 +1,6 @@
 # NEXT
 
-**Next: Stage G4, build The Parcel Room** (the mock-up, `parcel-mockup.html`, is ready for the family to try; the questions are under G3 below). Stages G1 (the Mixing Machine) and G2 (the café quick fix) are done.
+**Next:** all three Stage G shops are done (G1 the Mixing Machine, G2 the café quick fix, G4 The Parcel Room). The next big step is **Stage 8, the weekly family challenge** (it needs a check-in first), or one of the small ideas under G4 below.
 
 ## Making the other shops as good as Deliveries (Stage G; order chosen by the user, reasons in PLAN.md)
 **G1: the Mixing Machine in the Bakery. DONE.**
@@ -35,7 +35,7 @@
 - **Tested:** Playwright at 1280×800 (mixed), iPhone 13 (one grown-up), 360×740 (kids) and 820×1180 with reduced motion (four players): whole rounds with reloads, wrong picks, Peek and help. Buttons at least 48px, no sideways scroll, no errors.
 - **Proposed (user may tweak):** 9 and 12 treats; **Peek now comes after one wrong pick for grown-ups too** (it was two), as their orders are harder to remember; the cloth's look and "No peeking! The treats are covered while the fox orders."; never comparing with "plain" or with a stripy treat's colour.
 
-**G3: The Parcel Room mock-up. DONE.** `parcel-mockup.html`, not linked from the street yet.
+**G3: The Parcel Room mock-up. DONE.** (`parcel-mockup.html`, removed in G4 now the shop is built; it's in git before that.)
 - **Play:** a box seen from the front, and a bench of odd-shaped parcels. Tap a parcel then a spot (or drag it) and it **falls straight down**, so the packing order matters. Tap a parcel in the box to take it out, along with whatever is above it. Close the lid ▶ checks the rules; the parcel that's unhappy wobbles. Hints: a nudge first, then a glowing parcel and spot, or a parcel to take out.
 - **Rules tried:** nothing on top of eggs; heavy goes on the bottom; hot and cold can't touch side to side (corners are fine); "this way up" parcels can't be turned. Grown-ups can turn parcels; kids don't need to.
 - **Puzzles:** kid (4×4, 5 parcels, eggs only, 2 answers) and three grown-up: eggs and heavy (5×5, 6 parcels, 1 answer), hot and cold (5×5, 6 parcels, 1 answer), everything (6×5, 7 parcels, 2 answers). Without the rules they could be packed 4, 12, 78 and 62 ways.
@@ -43,11 +43,21 @@
 - **Checks:** `checkParcels()` `[]`: the stored answers are all of the answers, the rules matter, and hints lead to an answer.
 - **Tested:** Playwright at 1280×800, 820×1180 with reduced motion, 360×740 and iPhone 13: every puzzle solved, a broken rule put right using hints only, dragging in and out, turning, keyboard, a parcel sticking out of the top. Buttons at least 48px, no sideways scroll, no errors.
 - **Proposed (user may tweak):** all wording and puzzles; parcel colours by kind (yellow eggs, grey heavy, red hot, blue cold, brown plain); rules are only checked when the lid closes, not while packing.
-- **Questions for the user (before G4):** was it fun, and how hard was it; keep parcels falling, or place them anywhere; which rules to keep or add; can kids turn parcels; how a relay works; where the shop sits in the story and on the street.
 
-**G4: The Parcel Room (next).** Suggested model: Opus.
-- Start prompt: "Read CLAUDE.md, PLAN.md and NEXT.md. Do stage G4: ask the Parcel Room questions in one batch (unless they're answered), then build it as a new shop with puzzles for both levels, test, update NEXT.md, commit and push to main."
-
+**G4: The Parcel Room. DONE.** `parcels.html`, the 4th shop on the street.
+- **Chosen by the user:** parcels keep falling, at the mock-up's difficulty; kids have eggs and heavy parcels with no turning; everyone packs **a box each, then the van is loaded**; it sits between the café and Deliveries (**4 · Pack**, Deliveries is now 5) and packs waiting café orders.
+- **Play:** as in the mock-up, in turns from the ⭐ player, each at their own level. A lid shuts with a label on, then "Pass to …". After the last box the van drives along with every box on board. One player packs two boxes. **Different box** swaps to another; the one left behind comes back later.
+- **Boxes:** 15 kid (5 eggs only, 5 with a heavy parcel, 5 bigger ones; 2–6 answers each) and 16 grown-up (6 or 7 parcels, 1–3 answers each), easiest first. Once all are packed, the oldest comes back mirrored.
+- **Café orders:** the oldest unpacked ticket is the next box: its treat and companion are on the order and the label. Shutting the lid marks the ticket `packed`; it stays for Deliveries, which works the same either way. The street says "2 orders to pack"; the café's last pop-up offers **Pack them ▶** and **Deliver them now ▶**. With no orders, a box goes to any companion.
+- **Fixed from the mock-up:** hints could go round in circles (take a parcel out, put it straight back). Each hint now takes the shortest way to an answer.
+- **Code (`parcels.html`):** `<script id="sim">` has the pure rules, `PUZZLES`, `mirror(p)`, `stepTo()` / `nextMove()`, `nudge(p)` and `checkParcels(from, to)`. Page: `chooseBox(level, used)`, `address()` (who each box is for), `P()` (the box on the bench), `showVan()`. Saved in `contraption-workshop.parcels` = `{ kid: { done, skip }, grown: { done, skip }, round }`.
+- **Checks:** `checkParcels()` `[]` for all 31 boxes: the stored answers are all of the answers, the rules matter, mirrored boxes work, kid limits, and hints reach an answer from 30 random muddles each way round. It takes under a minute; `checkParcels(0, 15)` does just the kid ones.
+```
+node -e 'const h=require("fs").readFileSync("parcels.html","utf8");const m={exports:{}};new Function("module",h.match(/<script id="sim">([\s\S]*?)<\/script>/)[1])(m);console.log(m.exports.checkParcels())'
+```
+- **Tested:** Playwright at 1280×800 (3 players), 820×1180 with reduced motion (4), 360×740 (1) and iPhone 13 (2): whole rounds to the van, tapping, dragging, hints, swapping, reloads mid-box and after the lid. Also the layout of every box both ways round, every rule message, repeats, broken saves, orders arriving mid-round, the keyboard, and café to Parcel Room. Buttons at least 48px, no sideways scroll, no errors.
+- **Proposed (user may tweak):** all wording, box names and puzzles; two boxes for one player; the green and brown-paper shop front and van; the rules checked only when the lid shuts; the five shops stand side by side from 1140px wide (stacked below that).
+- **Next small step ideas (ask first):** make a box for someone else, with a share code (like Make a mix); a new rule for grown-ups.
 
 **Bread and Pancakes (Stage B2; since replaced by the Mixing Machine):** the Bakery now bakes bread (knead the dough, leave it to rise under a tea towel, then the oven) and cooks pancakes (stir, pour them into the pan, wait for bubbles, then flip each one; no oven), with 3 new cards of each at both levels. All the stages planned so far are done; the next stages are G1–G3 above .
 
