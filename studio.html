@@ -17,6 +17,8 @@
   button.go { background:var(--go); color:#1d2747; box-shadow:0 3px 0 var(--go-dark); }
   button:focus-visible, .sw:focus-visible { outline:4px solid #1d2747; outline-offset:2px; }
   a.back { display:inline-flex; align-items:center; min-height:48px; padding:8px 16px; border-radius:14px; background:var(--card); color:var(--card-ink); text-decoration:none; font-weight:bold; box-shadow:0 3px 0 rgba(0,0,0,.25); }
+  a.onward { display:inline-flex; align-items:center; min-height:48px; padding:8px 16px; border-radius:14px; background:var(--go); color:#1d2747; text-decoration:none; font-weight:bold; box-shadow:0 3px 0 var(--go-dark); }
+  a.onward[hidden] { display:none; }
   main { display:flex; flex-wrap:wrap; gap:14px; width:100%; max-width:980px; justify-content:center; }
   .panel { background:var(--card); color:var(--card-ink); border-radius:16px; padding:14px; box-shadow:0 3px 0 rgba(0,0,0,.2); }
   .stage { flex:1 1 320px; max-width:440px; display:flex; flex-direction:column; align-items:center; gap:10px; }
@@ -60,8 +62,9 @@
     <div id="msg" role="status" aria-live="polite"></div>
     <input type="text" id="name" maxlength="20" placeholder="Name your treat" aria-label="Name">
     <div class="row">
-      <button class="go" id="save">Save to the Family Pantry</button>
+      <button class="go" id="save">Save</button>
       <button id="fresh">New treat</button>
+      <a class="onward" id="onward" href="cafe.html" hidden>Serve it at The Riddle Café ▶</a>
     </div>
   </section>
   <section class="panel tools">
@@ -93,11 +96,11 @@
   </section>
 </main>
 <section class="panel" id="pantry">
-  <h2>The Family Pantry</h2>
+  <h2>On our shelves</h2>
   <p class="small" id="empty">Nothing here yet. Design a treat or a bowl and save it!</p>
-  <h3 id="nh">Ready to decorate</h3><div id="nlist"></div>
-  <h3 id="th">Treats</h3><div id="list"></div>
-  <h3 id="bh">Bowls</h3><div id="blist"></div>
+  <h3 id="nh">Fresh from the Bakery, ready to decorate</h3><div id="nlist"></div>
+  <h3 id="th">Treats for The Riddle Café</h3><div id="list"></div>
+  <h3 id="bh">Bowls for Munchamajig Deliveries</h3><div id="blist"></div>
 </section>
 <script>
 "use strict";
@@ -301,7 +304,7 @@ function renderMore() {
 }
 function say(t) { $("msg").textContent = t; }
 function show(d) { drawTreat($("canvas"), d, sel); }
-function refresh() { if (sel !== null && !design.stickers[sel]) sel = null; show(design); renderTools(); renderMore(); }
+function refresh() { $("onward").hidden = true; if (sel !== null && !design.stickers[sel]) sel = null; show(design); renderTools(); renderMore(); }
 function setMode(m) { mode = m; sel = null; design = freshDesign(); $("name").value = ""; say(""); setModeUi(); }
 function setModeUi() {
   const m = mode;
@@ -360,11 +363,13 @@ $("save").addEventListener("click", () => {
   design.name = $("name").value.trim() || "My " + word;
   if (!design.id) design.id = newId();
   const i = list.findIndex(t => t.id === design.id);
-  if (i < 0 && list.length >= PANTRY_CAP) { say("The pantry is full! Delete a " + word + " first."); return; }
+  if (i < 0 && list.length >= PANTRY_CAP) { say("The shelves are full! Delete a " + word + " first."); return; }
   const copy = JSON.parse(JSON.stringify(design));
   delete copy.blank; delete design.blank;   // a plain bake from the Bakery counts as decorated once it's saved
   if (i >= 0) list[i] = copy; else list.push(copy);
-  say(savePantry(p) ? "Saved to the Family Pantry!" : "Couldn't save on this device (private mode?).");
+  const saved = savePantry(p);
+  say(!saved ? "Couldn't save on this device (private mode?)." : mode === "bowl" ? "Saved! Pick it under Players in Munchamajig Deliveries." : "Saved! It's ready for the café's display case.");
+  $("onward").hidden = !saved || mode === "bowl";
   renderPantry();
 });
 function renderPantry() {

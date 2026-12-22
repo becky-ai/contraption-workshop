@@ -966,6 +966,9 @@ function showVan() {
   const boxes = round.boxes, names = boxes.map(b => "the " + COMPANION_NAMES[b.companion]), orders = boxes.some(b => b.ticket);
   $("van").innerHTML = vanSVG(boxes);
   $("van-text").textContent = `Off it goes, with boxes for ${names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0]}. ` + (players.length > 1 ? "Lovely packing, everyone!" : `Lovely packing, ${players[0].name}!`);
+  const more = tickets().filter(t => !t.packed).length;   // café orders that didn't fit in this round
+  if (orders) $("van-text").textContent += " Next, Munchamajig Deliveries rolls the café's treats into their bowls.";
+  if (more) $("van-text").textContent += ` ${more} more café ${more === 1 ? "order is" : "orders are"} waiting for a box.`;
   $("deliver").textContent = orders ? "Deliver them ▶" : "Munchamajig Deliveries ▶";
   store.round = null; write(PARCEL_KEY, store);
   $("loaded").hidden = false; blip("win"); $("deliver").focus({ preventScroll: true });

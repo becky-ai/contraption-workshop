@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Whisk &amp; Co. Bakery</title>
-<meta name="description" content="A papercraft bakery where the family builds a mixing machine for each order, then bakes cakes, bread, cookies and cupcakes. Make your own mixing puzzles and share them.">
+<meta name="description" content="A papercraft bakery where the family builds a mixing machine for each mix, then bakes cakes, bread, cookies and cupcakes. Make your own mixing puzzles and share them.">
 <meta name="theme-color" content="#f6d9b8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -233,7 +233,7 @@
   <div class="display" id="display" role="img"></div>
   <div class="mix" id="mix"><p class="goal" id="goal"></p><p class="rule" id="rule"></p><div class="line" id="line"></div></div>
   <div class="counter">
-    <div class="card" id="card" aria-label="The order" hidden></div>
+    <div class="card" id="card" aria-label="The mix" hidden></div>
     <div class="step" id="step" hidden></div>
     <p class="msg" id="msg" aria-live="polite"></p>
     <div class="mtray" id="mtray" role="group" aria-label="Machines"></div>
@@ -241,7 +241,7 @@
       <button class="btn go" id="bake">GO ▶</button>
       <button class="btn" id="empty">Clear</button>
       <button class="btn" id="hint">Hint</button>
-      <button class="btn" id="skip">Another order</button>
+      <button class="btn" id="skip">Another mix</button>
       <button class="btn" id="make-btn">Make a mix</button>
     </div>
   </div>
@@ -271,7 +271,7 @@
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="del-title">
     <h2 id="del-title">Every bake is done!</h2>
     <div class="tray" id="del-tray"></div>
-    <p>The whole bakery did it together. They're on the shelf in the Family Pantry, ready to decorate in the Sprinkle Studio.</p>
+    <p>The whole bakery did it together. Next stop: the Sprinkle Studio, where they're waiting to be decorated for the café.</p>
     <a class="btn go link" id="del-studio" href="studio.html?decorate">Decorate them ▶</a>
     <button class="btn" id="del-go">More baking</button>
   </div>
@@ -287,7 +287,7 @@
 <div class="overlay" id="make" hidden>
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="mk-title">
     <h2 id="mk-title">Make a mix</h2>
-    <p>Line up some machines. What comes out is the order for someone else to solve!</p>
+    <p>Line up some machines. What comes out is the mix for someone else to solve!</p>
     <div id="mk-body" class="mk-body"></div>
     <p class="msg" id="mk-msg" role="status"></p>
     <div class="actions">
@@ -333,7 +333,7 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>Each order is a mixing puzzle: pick the machines, press GO and get exactly the scoops ordered. Kid orders use 2 to 4 machines that double, add and take away, up to 20. Grown-up orders have longer lines, halving, two doughs on one line, and a splitter. GO is free, and Hint helps as often as you like. Then the dough goes into the tin, cases or tray, and the oven. <b>Make a mix</b> is for building your own puzzle: whatever comes out of your line is the order. Pass it to someone here, or send its code or link. Names are never in a code.</small></p>
+    <p style="text-align:left;margin:0"><small>Each mix is a puzzle: pick the machines, press GO and get exactly the scoops it needs. Kid mixes use 2 to 4 machines that double, add and take away, up to 20. Grown-up mixes have longer lines, halving, two doughs on one line, and a splitter. GO is free, and Hint helps as often as you like. Then the dough goes into the tin, cases or tray, and the oven. <b>Make a mix</b> is for building your own puzzle: whatever comes out of your line is what the next baker has to make. Pass it to someone here, or send its code or link. Names are never in a code.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
@@ -508,7 +508,7 @@ function missText(p, r) {
 // Hints: first a way to think about it, then a space and the machine that goes in it, from the answer nearest to what's
 // already on the line (a puzzle can have more than one answer).
 function nudgeText(p) {
-  if (p.cols.includes("split")) return "Work backwards: how much could each lane start with, to finish on its order? Both lanes get the same.";
+  if (p.cols.includes("split")) return "Work backwards: how much could each lane start with, to finish on its number? Both lanes get the same.";
   if (p.starts.length > 1) return `The doughs start ${Math.abs(p.starts[1] - p.starts[0])} apart and finish ${Math.abs(p.goals[1] - p.goals[0])} apart. Adding and taking away don't change the gap.`;
   return p.cols.length > 3 || !p.tray.includes("x2") || !p.tray.some(op => op[0] === "+") ? `Work backwards from ${p.goals[0]}. What could go into the last machine?` : "The order matters. Should \"Double\" go before the adding, or after it?";
 }
@@ -1104,7 +1104,7 @@ function renderMix() {
       b.onclick = () => tapSlot(k); add(i, l, "").appendChild(b);
     }
   });
-  p.goals.forEach((g, l) => add(p.cols.length, p.goals.length > 1 ? l : null, `<div class="morder${st.won ? " ok" : ""}" data-order="${l}">Order<b>${g}</b>scoops</div>`));
+  p.goals.forEach((g, l) => add(p.cols.length, p.goals.length > 1 ? l : null, `<div class="morder${st.won ? " ok" : ""}" data-order="${l}">Make<b>${g}</b>scoops</div>`));
   const tray = $("mtray"); tray.textContent = "";
   p.tray.forEach((op, i) => {
     const used = Object.values(st.placed).includes(i), b = document.createElement("button");
@@ -1277,10 +1277,10 @@ function baked() {
   $("done-batch").classList.toggle("loaf", o.kind === "bread");
   $("done-text").textContent = `Well done, ${t.player.name}! ` +
     (many ? `${many} ${o.kind === "cookies" ? o.shape + " cookies" : "cupcakes"} on the cooling rack. ` : "") +
-    (saved ? (many ? "One goes" : "It goes") + " on the shelf, plain and ready to decorate in the Sprinkle Studio." : `The pantry is full, so ${many ? "none went" : "this one wasn't saved"}. Delete one in the Sprinkle Studio to make room.`);
+    (saved ? (many ? "One goes" : "It goes") + " to the Sprinkle Studio, plain and ready to decorate." : `The Sprinkle Studio's shelves are full, so ${many ? "none went" : "this one wasn't saved"}. Delete a treat there to make room.`);
   $("done-studio").hidden = players.length > 1 && !round.home;
   const nextP = !last && round.turns[round.at + 1].player;
-  $("done-go").textContent = round.home ? "Back to the orders ▶" : players.length === 1 ? "Next order ▶" : last ? "All baked ▶" : `Pass to ${nextP.name} ▶`;
+  $("done-go").textContent = round.home ? "Back to the other mixes ▶" : players.length === 1 ? "Next mix ▶" : last ? "All baked ▶" : `Pass to ${nextP.name} ▶`;
   say(""); $("done").hidden = false; $("done-go").focus();
 }
 $("done-go").onclick = () => {
@@ -1342,7 +1342,7 @@ function updateActions() {
   }[round.step];
   $("skip").hidden = $("hint").hidden = !mix || st.won;
   $("make-btn").hidden = !mix || st.won || !!round.home;
-  $("skip").textContent = round.home ? "Back to the orders" : "Another order";
+  $("skip").textContent = round.home ? "Back to the other mixes" : "Another mix";
   $("empty").textContent = mix ? "Clear" : "Start again";
   // Start again restarts the step, except once a mix is right or something is in the oven.
   $("empty").hidden = mix ? st.won : round.step === "oven" && st.stage >= 0;
@@ -1464,9 +1464,9 @@ $("skip").onclick = () => {
   const list = ORDERS[lv];
   let i = progress.next[lv] % list.length;
   for (let n = 0; used.includes(list[i].id) && n < list.length; n++) i = (i + 1) % list.length;
-  if (used.includes(list[i].id)) return say("That's every order there is right now!");
+  if (used.includes(list[i].id)) return say("That's every mix there is right now!");
   t.order = list[i]; progress.next[lv] = (i + 1) % list.length; write(BAKERY_KEY, progress);
-  startTurn(); say("Here's a different order.");
+  startTurn(); say("Here's a different mix.");
 };
 
 // ---- Make a mix: build a puzzle, check it, then pass it on or share its code ----
@@ -1499,7 +1499,7 @@ function renderMake() {
     mix.starts.map((v, i) => `<div class="mk-row dough1"><span class="lbl">${two ? (i ? "Second dough" : "First dough") : "Dough"}</span><span class="picks"><button data-mk="less${i}" aria-label="One scoop fewer">−</button></span>` +
       `<span class="num">${v}</span><span class="picks"><button data-mk="more${i}" aria-label="One scoop more">+</button></span></div>`).join("") +
     `<div class="mk-line" role="group" aria-label="Your line">${blob(mix.starts)}${line || `<span class="empty">Tap a machine below to put it on the line.</span>`}</div>` +
-    `<p class="tip">${stuck ? esc(missText(lineOf(mix), r)) : mix.line.length ? `The order will be ${r.steps[r.steps.length - 1].vals.join(" and ")}. Tap a machine to take it off.` : "Use 2 to 5 machines."}</p>` +
+    `<p class="tip">${stuck ? esc(missText(lineOf(mix), r)) : mix.line.length ? `The mix will be ${r.steps[r.steps.length - 1].vals.join(" and ")}. Tap a machine to take it off.` : "Use 2 to 5 machines."}</p>` +
     (mix.spares.length ? `<div class="mk-row" role="group" aria-label="Spare machines"><span class="lbl">Spares</span>${mix.spares.map((op, i) => tile(op, "spare" + i, `Spare ${opWord(op)}: tap to take it away`)).join("")}</div>` : "") +
     `<div class="mk-row"><span class="lbl">Add to</span><span class="picks">${press("to-line", mkTo === "line", "The line")}${press("to-spares", mkTo === "spares", "Spares")}</span></div>` +
     (mkTo === "spares" ? `<p class="tip">Spares aren't needed. They're there to puzzle the solver!</p>` : "") +
@@ -1630,10 +1630,10 @@ $("start-players").onclick = openPlayers;
 function showStart() {
   players = loadPlayers();
   $("start-text").textContent = players.length > 1
-    ? "Take turns: each baker sets up the Mixing Machine for an order, then bakes it."
-    : "Set up the Mixing Machine for each order, press GO, then bake it.";
-  $("start-text").textContent += " Every bake comes out plain and goes into the Family Pantry, ready to decorate in the Sprinkle Studio.";
-  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (longer lines and tricky machines)" : "kid orders (2 to 4 machines, up to 20 scoops)"}</li>`).join("");
+    ? "Take turns: each baker sets up the Mixing Machine for a mix, then bakes it."
+    : "Set up the Mixing Machine for each mix, press GO, then bake it.";
+  $("start-text").textContent += " Every bake comes out plain and goes to the Sprinkle Studio to be decorated.";
+  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up mixes (longer lines and tricky machines)" : "kid mixes (2 to 4 machines, up to 20 scoops)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
 $("start-go").onclick = () => { $("start").hidden = true; newRound(); openPending(); };

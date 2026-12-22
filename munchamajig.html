@@ -406,7 +406,7 @@
     box-shadow: 0 4px 0 var(--go-dark), 0 8px 16px rgba(0,0,0,0.3);
     animation: sweep 0.5s ease-out;
   }
-  .banner small { display: block; font-size: 0.55em; font-weight: normal; }
+  .banner small { display: block; font-size: 0.55em; font-weight: normal; padding: 0 5%; }
   @keyframes sweep { from { transform: translateX(-110%) rotate(-2deg); } }
   #celebrate-buttons { display: flex; justify-content: center; gap: 10px; }
   #celebrate-buttons[hidden] { display: none; }
@@ -3680,7 +3680,7 @@ function celebrate() {
   // "🐹 Ana and 🦄 Sam got the treat to the bowl" (chosen by the user). Names are typed in, so set as text.
   const tk = deliveryTicket();   // an order from The Riddle Café: delivered, so the ticket is used up (at the end, below)
   cel.querySelector("small").textContent = workshop ? wsWinLine()
-    : tk ? `Delivered to the ${COMPANIONS[tk.companion].name.toLowerCase()}! ${teamNames()} got ${tk.name} to the bowl`
+    : tk ? `Delivered to the ${COMPANIONS[tk.companion].name.toLowerCase()}! ${teamNames()} got ${tk.name} to the bowl${ticketsAfter().length ? "" : ". All delivered!"}`
     : `${teamNames()} got the treat to the bowl`;
   cel.hidden = false;
   bowlMood("cheer");

@@ -183,7 +183,7 @@
 </div>
 <div class="overlay" id="done" hidden>
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="done-title">
-    <h2 id="done-title">Yum, thank you!</h2>
+    <h2 id="done-title">That's the one!</h2>
     <div class="served" id="served" aria-hidden="true"></div>
     <p id="done-text"></p>
     <button class="btn go" id="done-go"></button>
@@ -191,9 +191,9 @@
 </div>
 <div class="overlay" id="allserved" hidden>
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="all-title">
-    <h2 id="all-title">Every order is served!</h2>
+    <h2 id="all-title">Every order is ready!</h2>
     <div class="tickets" id="all-tickets"></div>
-    <p>The whole café remembered every order! Now they need packing at The Parcel Room. Or go straight to Munchamajig Deliveries and roll each treat to its customer, first come, first served.</p>
+    <p>You remembered them all! The customers are waiting at home by their bowls. Box up their treats at The Parcel Room, or deliver them right away.</p>
     <a class="btn go link" href="parcels.html">Pack them ▶</a>
     <a class="btn link" href="munchamajig.html">Deliver them now ▶</a>
     <button class="btn" id="all-go">New customers</button>
@@ -842,11 +842,11 @@ function served(i) {
   blip("ding"); mood("cheer");
   $("case").querySelector(`[data-i="${i}"]`).classList.add("yes");
   const last = round.at === round.customers.length - 1;
-  $("done-title").textContent = "Yum, thank you!";
+  $("done-title").textContent = "That's the one!";
   $("served").innerHTML = companionSVG(c.companion) + `<svg class="plate" viewBox="0 0 100 100">${designSVG(it.design, false)}</svg>`;
-  $("done-text").textContent = `${it.name} is exactly what the ${comp} wanted. Well done, ${p.name}! The order ticket is ready to pack and deliver.`;
+  $("done-text").textContent = `${it.name} is exactly what the ${comp} wanted. Well done, ${p.name}! Now it can be packed up and delivered to their bowl.`;
   const nextP = !last && serverOf(round.at + 1);
-  $("done-go").textContent = last ? "All served ▶" : players.length === 1 || nextP === p ? "Next customer ▶" : `Pass to ${nextP.name} ▶`;
+  $("done-go").textContent = last ? "All done ▶" : players.length === 1 || nextP === p ? "Next customer ▶" : `Pass to ${nextP.name} ▶`;
   say("");
   setTimeout(() => { $("done").hidden = false; $("done-go").focus(); }, calm() ? 0 : 700);
 }
@@ -909,7 +909,7 @@ $("start-players").onclick = openPlayers;
 function showStart() {
   players = loadPlayers();
   $("start-text").textContent = `${queueSize()} customers come in one at a time with picky orders. Remember each one! Then serve them in the order they came in` +
-    (players.length > 1 ? ", taking turns." : ".") + " Each order fits just one treat in the display case.";
+    (players.length > 1 ? ", taking turns." : ".") + " Each order fits just one treat in the display case, and it gets delivered to their bowl at home.";
   $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (the treats are covered, and the clues are trickier)" : "kid orders (two picture clues)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }

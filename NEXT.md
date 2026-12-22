@@ -2,6 +2,19 @@
 
 **Next:** all three Stage G shops are done (G1 the Mixing Machine, G2 the café quick fix, G4 The Parcel Room). The next big step is **Stage 8, the weekly family challenge** (it needs a check-in first), or one of the small ideas under G4 below.
 
+## Story check (done; asked for by the user)
+- **Why:** the "Family Pantry" didn't fit a street of shops, so every hand-off from shop to shop was read through and played.
+- **Fixed (wording and one link; no rules, puzzles or saves changed):**
+  - **Family Pantry** is gone from the screen. Bakes go "to the Sprinkle Studio". The Studio's list is **On our shelves**: "Fresh from the Bakery, ready to decorate", "Treats for The Riddle Café", "Bowls for Munchamajig Deliveries". The code and `localStorage` key keep the old name, so nothing saved is lost.
+  - **Studio to Café:** saving a treat now shows **Serve it at The Riddle Café ▶** (the Studio was the only shop with no way on). Saving a bowl says where to pick it.
+  - **Bakery "orders" are now "mixes"** ("Another mix", "Next mix"): the bakes aren't for anyone yet, and the café is where orders start.
+  - **Café:** customers no longer say "Yum, thank you!" before their treat is packed and delivered. It's "That's the one!", then "Every order is ready!", and they wait at home by their bowls.
+  - **Parcel Room:** the van pop-up says Deliveries is next, and how many café orders still need a box (a round can pack fewer than the café served).
+  - **Deliveries:** the last order's win line ends "All delivered!". A long win line no longer runs off the ends of the banner.
+- **Tested:** Playwright at 1280×800 (2 players), 360×740 (1) and 820×1180 (4), all with reduced motion: the Bakery's pop-ups to the Studio, then Studio, café, Parcel Room and the Deliveries win line. The Bakery's bakes and the Deliveries win were triggered from code, and the parcels placed from hints. No errors, no sideways scroll. `checkLevels()` `[]`, `checkParcels(0, 15)` `[]`.
+- **Proposed (user may tweak):** all of the wording above.
+- **Still open (ask first):** the café treat isn't one of the parcels (you pack other parcels "to go with it"); Deliveries doesn't mind if an order was never packed; after the last delivery nothing leads back to the Bakery except the home button.
+
 ## Making the other shops as good as Deliveries (Stage G; order chosen by the user, reasons in PLAN.md)
 **G1: the Mixing Machine in the Bakery. DONE.**
 - **Chosen by the user after trying the mock-up:** the difficulty is fine; one or several answers are both fine; it **replaces the recipe cards**; after the mix the dough goes **in the trays and is baked**.
