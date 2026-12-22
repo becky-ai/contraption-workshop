@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Whisk &amp; Co. Bakery</title>
-<meta name="description" content="A papercraft bakery where the family builds a mixing machine for each order, then bakes cakes, cookies and cupcakes.">
+<meta name="description" content="A papercraft bakery where the family builds a mixing machine for each order, then bakes cakes, bread, cookies and cupcakes. Make your own mixing puzzles and share them.">
 <meta name="theme-color" content="#f6d9b8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,7 +44,7 @@
   .display .row { display: flex; gap: 8px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
   .display .slot svg { width: 64px; height: 64px; display: block; }
   .display .slot.next { width: 76px; height: 76px; border: 3px dashed var(--wood); border-radius: 14px; display: flex; align-items: center; justify-content: center;
-                        text-align: center; color: var(--navy); font-size: 13px; font-weight: bold; padding: 2px; margin-bottom: 2px; }
+                        text-align: center; color: var(--navy); font-size: 12px; line-height: 1.15; font-weight: bold; padding: 0; margin-bottom: 2px; }
   .display .plank { width: min(100%, 560px); height: 12px; background: var(--wood-light); border-radius: 6px 6px 0 0; box-shadow: 0 3px 0 var(--wood-edge); }
   .counter { background: var(--wood); border-top: 10px solid var(--wood-light); padding: 12px; display: grid; gap: 12px; grid-template-columns: 1fr; }
   @media (min-width: 760px) { .counter { grid-template-columns: minmax(240px, 320px) 1fr; } .actions { grid-column: 1 / -1; } }
@@ -188,6 +188,29 @@
   .batch { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 320px; }
   .batch:empty { display: none; }
   .batch svg { width: 34px; height: 34px; }
+  .batch.loaf { align-items: flex-end; } .batch.loaf svg:first-child { width: 76px; height: 76px; }
+  /* Make a mix: the maker's line, spares and shelf, then the share card and Play a code (as in Munchamajig Deliveries). */
+  .mk-body { align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
+  .mk-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  .mk-row .lbl { font-weight: bold; } .mk-row.dough1 { flex-wrap: nowrap; gap: 4px; }
+  #mk-msg { position: sticky; bottom: 0; z-index: 6; align-self: stretch; box-shadow: 0 0 0 3px #e1d3b4; }
+  .mk-row .num { min-width: 2.2em; font-size: 24px; font-weight: bold; text-align: center; font-variant-numeric: tabular-nums; }
+  .mk-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; background: #fbe9d4; border: 3px solid #e1d3b4; border-radius: 14px; padding: 8px 4px; min-height: 106px; }
+  .mk-line .blob { background: #f5dc9a; border: 3px solid #b98d4e; border-radius: 50%; min-width: 46px; height: 46px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 17px; line-height: 1; text-align: center; }
+  .mk-line .blob.two { border-radius: 16px; height: 58px; }
+  .mk-line .blob.end { background: #d9efd2; border-color: #6ba35e; } .mk-line .blob.bad { background: #fbdcd5; border-color: #c9483f; }
+  .mk-line .empty { padding: 0 10px; color: #6b5a40; }
+  .mktile { width: 58px; height: 80px; padding: 3px; border-radius: 12px; border: 3px solid #d9c9a5; background: #fff; flex: none; }
+  .mk-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; background: var(--wood-edge); border-radius: 12px; padding: 8px 4px; }
+  .mk-shelf .mktile { background: var(--card); }
+  .picks button.pic { padding: 4px 8px; min-width: 64px; display: flex; flex-direction: column; align-items: center; font-size: 14px; } .picks button.pic svg { width: 34px; height: 34px; }
+  .pick-row { display: flex; flex-direction: column; gap: 6px; font-weight: bold; } .pick-row[hidden] { display: none; }
+  .picks { justify-content: center; } .prow .picks { justify-content: flex-start; }
+  .pick-row button { display: flex; align-items: center; gap: 6px; } .pick-row .companion { width: 36px; height: 36px; }
+  .share { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border: 2px dashed #d9cdb3; border-radius: 12px; }
+  .share output { font-size: 26px; font-weight: bold; letter-spacing: .06em; user-select: all; word-break: break-all; }
+  #cc-input { font: inherit; font-size: 24px; min-height: 56px; width: 100%; padding: 0 12px; text-align: center; letter-spacing: .06em; text-transform: uppercase; border: 3px solid var(--wood-edge); border-radius: 10px; color: var(--navy); background: #fff; }
+  #cc-error, #sh-copied { min-height: 1.2em; font-weight: bold; opacity: 1; word-break: break-word; }
   .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   .companion .bod { transform-origin: 60px 110px; }
@@ -219,6 +242,7 @@
       <button class="btn" id="empty">Clear</button>
       <button class="btn" id="hint">Hint</button>
       <button class="btn" id="skip">Another order</button>
+      <button class="btn" id="make-btn">Make a mix</button>
     </div>
   </div>
 </main>
@@ -260,12 +284,56 @@
     <button class="btn go" id="pl-ok">Done</button>
   </div>
 </div>
+<div class="overlay" id="make" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="mk-title">
+    <h2 id="mk-title">Make a mix</h2>
+    <p>Line up some machines. What comes out is the order for someone else to solve!</p>
+    <div id="mk-body" class="mk-body"></div>
+    <p class="msg" id="mk-msg" role="status"></p>
+    <div class="actions">
+      <button class="btn go" id="mk-check">Check ✓</button>
+      <button class="btn" id="mk-code">Play a code</button>
+      <button class="btn" id="mk-close">Close</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="share" hidden>
+  <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+    <h2 id="sh-title"></h2>
+    <p id="sh-text"></p>
+    <div class="pick-row" id="sh-maker-row"><span>Made by</span><div class="picks" id="sh-maker"></div></div>
+    <div class="pick-row" id="sh-solver-row"><span>Who solves it?</span><div class="picks" id="sh-solver"></div></div>
+    <div class="share">
+      <span>Share code <small>(to play it on another device)</small></span>
+      <output id="sh-code"></output>
+      <button class="btn" id="sh-copy">Copy link</button>
+      <small id="sh-copied" role="status"></small>
+    </div>
+    <div class="actions">
+      <button class="btn go" id="sh-pass"></button>
+      <button class="btn" id="sh-keep">Keep building</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="code" hidden>
+  <form class="pop-card" role="dialog" aria-modal="true" aria-labelledby="cc-title">
+    <h2 id="cc-title">Play a code</h2>
+    <label for="cc-input" id="cc-label">Type the share code someone gave you</label>
+    <input id="cc-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="M242-035Y">
+    <small id="cc-error" role="status"></small>
+    <div class="pick-row" id="cc-solver-row"><span>Who solves it?</span><div class="picks" id="cc-solver"></div></div>
+    <div class="actions">
+      <button type="submit" class="btn go" id="cc-ok">Play ▶</button>
+      <button type="button" class="btn" id="cc-cancel">Cancel</button>
+    </div>
+  </form>
+</div>
 <div class="overlay" id="grownups" hidden>
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="gu-title">
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>Each order is a mixing puzzle: pick the machines, press GO and get exactly the scoops ordered. Kid orders use 2 to 4 machines that double, add and take away, up to 20. Grown-up orders have longer lines, halving, two doughs on one line, and a splitter. GO is free, and Hint helps as often as you like. Then the dough goes into the tin, cases or tray, and the oven.</small></p>
+    <p style="text-align:left;margin:0"><small>Each order is a mixing puzzle: pick the machines, press GO and get exactly the scoops ordered. Kid orders use 2 to 4 machines that double, add and take away, up to 20. Grown-up orders have longer lines, halving, two doughs on one line, and a splitter. GO is free, and Hint helps as often as you like. Then the dough goes into the tin, cases or tray, and the oven. <b>Make a mix</b> is for building your own puzzle: whatever comes out of your line is the order. Pass it to someone here, or send its code or link. Names are never in a code.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
@@ -288,6 +356,8 @@ const KID_ORDERS = [
     starts: [3], goals: [16], max: 20, cols: ["slot", "slot"], tray: ["x2", "+4", "+5"] },
   { id: "km3", name: "Flower shortbread", shape: "flower", kind: "cookies", pieces: 5, temp: 160,
     starts: [7], goals: [15], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2"] },
+  { id: "km17", name: "Farmhouse loaf", shape: "round", kind: "bread", temp: 200,
+    starts: [3], goals: [14], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+4", "+5"] },
   { id: "km4", name: "Blueberry cake", shape: "round", kind: "cake", fruit: "blueberry", temp: 180,
     starts: [4], goals: [16], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2", "+4"] },
   { id: "km5", name: "Cherry star cookies", shape: "star", kind: "cookies", fruit: "cherry", pieces: 6, temp: 180,
@@ -296,6 +366,8 @@ const KID_ORDERS = [
     starts: [2, 4], goals: [6, 10], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2"] },
   { id: "km7", name: "Heart sponge cake", shape: "heart", kind: "cake", temp: 180,
     starts: [4], goals: [19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+3", "+4"] },
+  { id: "km18", name: "Star bread", shape: "star", kind: "bread", temp: 180,
+    starts: [3], goals: [17], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+4", "+5"] },
   { id: "km8", name: "Flower muffins", shape: "flower", kind: "cupcakes", fruit: "blueberry", pieces: 9, temp: 200,
     starts: [6], goals: [16], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+3", "+5", "-2"] },
   { id: "km9", name: "Sugar star cookies", shape: "star", kind: "cookies", pieces: 8, temp: 160,
@@ -306,6 +378,8 @@ const KID_ORDERS = [
     starts: [5, 7], goals: [15, 19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+2", "+3", "+4"] },
   { id: "km12", name: "Fudge cupcakes", shape: "flower", kind: "cupcakes", pieces: 7, temp: 180,
     starts: [4], goals: [15], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+2", "+4", "-1", "-3"] },
+  { id: "km19", name: "Cherry bun loaf", shape: "heart", kind: "bread", fruit: "cherry", temp: 180,
+    starts: [3, 5], goals: [11, 15], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+3", "+4"] },
   { id: "km13", name: "Giant crumble", shape: "round", kind: "cake", fruit: "blueberry", temp: 200,
     starts: [2, 4], goals: [15, 19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+2", "+3", "+4"] },
   { id: "km14", name: "Party star cookies", shape: "star", kind: "cookies", fruit: "cherry", pieces: 10, temp: 180,
@@ -323,6 +397,8 @@ const GROWN_ORDERS = [
     starts: [3, 5], goals: [6, 14], max: 30, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "x2", "/2", "+4", "-4", "-5"] },
   { id: "gm3", name: "Berry flower cookies", shape: "flower", kind: "cookies", fruit: "blueberry", pieces: 6, temp: 180,
     starts: [6], goals: [17, 12], max: 30, cols: ["slot", "slot", "split", "lanes", "lanes"], tray: ["x2", "x2", "x3", "/2", "+1", "+2"] },
+  { id: "gm19", name: "Plaited loaf", shape: "star", kind: "bread", temp: 200,
+    starts: [7], goals: [23], max: 30, cols: ["slot", "slot", { fixed: "/2" }, "slot", "slot"], tray: ["x2", "x3", "+1", "+4", "-1", "-5"] },
   { id: "gm4", name: "Star tart", shape: "star", kind: "cake", fruit: "cherry", temp: 160,
     starts: [3], goals: [29], max: 30, cols: ["slot", "slot", "slot", "slot", "slot"], tray: ["x2", "x3", "+2", "+4", "-2", "-3"] },
   { id: "gm5", name: "Sunday crumble", shape: "round", kind: "cake", fruit: "blueberry", temp: 200,
@@ -333,6 +409,8 @@ const GROWN_ORDERS = [
     starts: [4], goals: [17], max: 30, cols: ["slot", "slot", { fixed: "/2" }, "slot", "slot"], tray: ["x2", "x2", "x3", "/2", "+3", "+4", "-1"] },
   { id: "gm8", name: "Big berry pie", shape: "round", kind: "cake", fruit: "blueberry", temp: 200,
     starts: [6, 10], goals: [14, 20], max: 30, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "x3", "/2", "+1", "+2", "-1", "-3"] },
+  { id: "gm20", name: "Heart tea loaf", shape: "heart", kind: "bread", fruit: "cherry", temp: 180,
+    starts: [4, 7], goals: [10, 19], max: 30, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "x3", "/2", "+2", "+5", "-3"] },
   { id: "gm9", name: "Party cupcakes", shape: "flower", kind: "cupcakes", fruit: "blueberry", pieces: 9, temp: 180,
     starts: [5], goals: [6, 12], max: 30, cols: ["slot", "slot", "split", "lanes", "lanes"], tray: ["x2", "x3", "/2", "+1", "+2", "-4"] },
   { id: "gm10", name: "Midnight muffins", shape: "round", kind: "cupcakes", fruit: "blueberry", pieces: 7, temp: 180,
@@ -343,6 +421,8 @@ const GROWN_ORDERS = [
     starts: [5], goals: [8, 3], max: 30, cols: ["slot", { fixed: "/2" }, "split", "lanes", "lanes"], tray: ["x2", "x2", "+2", "+3", "+5", "-4"] },
   { id: "gm13", name: "Garden cake", shape: "flower", kind: "cake", temp: 180,
     starts: [7], goals: [16], max: 40, cols: ["slot", "slot", { fixed: "/2" }, "slot", "slot"], tray: ["x2", "/2", "+3", "+4", "-1", "-3", "-4"] },
+  { id: "gm21", name: "Loaf for a crowd", shape: "flower", kind: "bread", fruit: "blueberry", temp: 220,
+    starts: [4], goals: [25, 10], max: 40, cols: ["slot", "slot", "split", "lanes", "lanes"], tray: ["x2", "x3", "+4", "+5", "-1", "-2", "-3"] },
   { id: "gm14", name: "Long-way biscuits", shape: "round", kind: "cookies", pieces: 9, temp: 160,
     starts: [8, 10], goals: [15, 17], max: 40, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "/2", "+5", "-1", "-2", "-3", "-5"] },
   { id: "gm15", name: "Love heart cookies", shape: "heart", kind: "cookies", fruit: "cherry", pieces: 7, temp: 180,
@@ -430,7 +510,7 @@ function missText(p, r) {
 function nudgeText(p) {
   if (p.cols.includes("split")) return "Work backwards: how much could each lane start with, to finish on its order? Both lanes get the same.";
   if (p.starts.length > 1) return `The doughs start ${Math.abs(p.starts[1] - p.starts[0])} apart and finish ${Math.abs(p.goals[1] - p.goals[0])} apart. Adding and taking away don't change the gap.`;
-  return p.cols.length > 3 ? `Work backwards from ${p.goals[0]}. What could go into the last machine?` : "The order matters. Should \"Double\" go before the adding, or after it?";
+  return p.cols.length > 3 || !p.tray.includes("x2") || !p.tray.some(op => op[0] === "+") ? `Work backwards from ${p.goals[0]}. What could go into the last machine?` : "The order matters. Should \"Double\" go before the adding, or after it?";
 }
 function nextMachine(p, placed) {
   const same = s => Object.keys(s).filter(k => s[k] === placed[k]).length;
@@ -445,24 +525,92 @@ function blankTreat(order) {
            pattern: "plain", patColor: "#c9483f", patColor2: "", mirror: false, stickers: [], blank: true, bake: KINDS[order.kind] ? order.kind : "cake" };
 }
 // ---- Trays and baking (chosen by the user: after the mix, straight into the trays and the oven) ----
-// shape: cake, the right tin; cookies, the right cutter, order.pieces times; cupcakes, order.pieces paper cases. Then the oven,
+// shape: cake and bread, the right tin (a loaf tin for bread); cookies, the right cutter, order.pieces times; cupcakes, order.pieces paper cases. Then the oven,
 // at order.temp. Nothing can fail and nothing burns.
-const KINDS = { cake: { noun: "cake", icon: "🎂" }, cookies: { noun: "cookies", icon: "🍪" }, cupcakes: { noun: "cupcakes", icon: "🧁" } };
+const KINDS = { cake: { noun: "cake", icon: "🎂", tin: "tin" }, bread: { noun: "bread", icon: "🍞", tin: "loaf tin" }, cookies: { noun: "cookies", icon: "🍪" }, cupcakes: { noun: "cupcakes", icon: "🧁" } };
+const tinOf = o => KINDS[o.kind].tin;   // cakes and bread go in one tin in the order's shape
 const STEPS = ["mix", "shape", "oven"];
 const TEMPS = [140, 160, 180, 200, 220];
 const SHAPE_PLURAL = { round: "rounds", star: "stars", heart: "hearts", flower: "flowers" };
 function stepText(order, step) {
   if (step === "mix") return `Mix the dough: ${order.goals.join(" and ")} scoops`;
   if (step === "oven") return `Oven to ${order.temp}`;
-  return order.kind === "cake" ? `Use the ${order.shape} tin` : order.kind === "cookies" ? `Cut ${order.pieces} ${SHAPE_PLURAL[order.shape]}` : `Fill ${order.pieces} cases`;
+  return tinOf(order) ? `Use the ${order.shape} ${tinOf(order)}` : order.kind === "cookies" ? `Cut ${order.pieces} ${SHAPE_PLURAL[order.shape]}` : `Fill ${order.pieces} cases`;
 }
-// Checks a step. shape: cake { tin }, cookies { cookies: [shape] }, cupcakes { cases: n }. oven: the dial.
+// Checks a step. shape: cake and bread { tin }, cookies { cookies: [shape] }, cupcakes { cases: n }. oven: the dial.
 // Returns { ok, under, over, wrong }.
 function checkStep(order, step, value) {
   if (step === "oven") return { ok: value === order.temp, under: value < order.temp, over: value > order.temp };
-  if (order.kind === "cake") return { ok: value.tin === order.shape, wrong: !!value.tin && value.tin !== order.shape };
+  if (tinOf(order)) return { ok: value.tin === order.shape, wrong: !!value.tin && value.tin !== order.shape };
   const wrong = order.kind === "cookies" && value.cookies.some(c => c !== order.shape), n = order.kind === "cookies" ? value.cookies.length : value.cases;
   return { ok: !wrong && n === order.pieces, wrong, under: n < order.pieces, over: n > order.pieces };
+}
+// ---- Home-made mixes: a puzzle someone makes, with a share code ----
+// The maker builds the answer, and what comes out of it is the order. A mix: { kind, shape, starts: [1 or 2 doughs],
+// line: [op] (the answer, 2 to 5), spares: [op] (up to 3, to puzzle the solver) }.
+const MIX_OPS = ["x2", "x3", "/2", "+1", "+2", "+3", "+4", "+5", "-1", "-2", "-3", "-4", "-5"];
+const MIX_KINDS = ["cake", "bread", "cookies", "cupcakes"];   // both lists' order is part of the share code: only add to the end
+const MIX_LINE = 5, MIX_SPARES = 3, MIX_START = 20, MIX_MAX = 40;
+const RATINGS = ["easy", "medium", "tricky"];
+const lineOf = m => ({ starts: m.starts, goals: m.starts, max: MIX_MAX, cols: m.line.map(() => "slot"), tray: m.line });
+const runMine = m => runLine(lineOf(m), Object.fromEntries(m.line.map((op, i) => [i, op])));
+// Returns { ok: true, order, rating, need } or { ok: false, reason: "few" | "same" | "stuck" | "free", text }.
+// The rating comes from the fewest machines that work: 1 or 2 easy, 3 medium, 4 or 5 tricky; one step harder with two doughs.
+function checkMix(m) {
+  if (m.line.length < 2) return { ok: false, reason: "few", text: "Put at least 2 machines on the line." };
+  if (m.starts.length > 1 && m.starts[0] === m.starts[1]) return { ok: false, reason: "same", text: "The two doughs are the same size. Change one of them." };
+  const r = runMine(m);
+  if (r.outcome === "stuck") return { ok: false, reason: "stuck", text: missText(lineOf(m), r) };
+  const goals = r.steps[r.steps.length - 1].vals;
+  if (goals.every((g, i) => g === m.starts[i])) return { ok: false, reason: "free", text: "The dough comes out the same size as it went in, so there's nothing to solve! Change a machine." };
+  const big = Math.max(...r.steps.flatMap(s => s.vals));
+  const order = { id: "home", name: "Home-made " + KINDS[m.kind].noun, shape: m.shape, kind: m.kind, temp: 180, starts: m.starts.slice(), goals,
+    max: big <= 20 ? 20 : MIX_MAX, cols: m.line.map(() => "slot"),
+    tray: m.line.concat(m.spares).sort((a, b) => MIX_OPS.indexOf(a) - MIX_OPS.indexOf(b)) };   // sorted, so the shelf doesn't give the answer away
+  if (!tinOf(m)) order.pieces = 6;
+  const need = Math.min(...solveAll(order).map(a => Object.keys(a).length));
+  return { ok: true, order, need, rating: RATINGS[Math.min(2, (need <= 2 ? 0 : need === 3 ? 1 : 2) + (m.starts.length > 1 ? 1 : 0))] };
+}
+// Share codes, like the ones in Munchamajig Deliveries but starting with M: a character each for the bake, the doughs, the
+// number of spaces and every machine, then a check character. Crockford base 32, in groups of 4. No names are ever in a code.
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const checkChar = body => B32[[...body].reduce((t, c, i) => t + B32.indexOf(c) * (2 * i + 1), 0) % 32];
+function encodeMix(m) {
+  const n = [MIX_KINDS.indexOf(m.kind) * 8 + SHAPES.indexOf(m.shape) * 2 + (m.starts.length - 1), ...m.starts, m.line.length, ...m.line.concat(m.spares).map(op => MIX_OPS.indexOf(op))];
+  const body = "M" + n.map(v => B32[v]).join("");
+  return (body + checkChar(body)).match(/.{1,4}/g).join("-");
+}
+// The mix in a code, or null if it isn't a code for a mix that works.
+function decodeMix(code) {
+  const s = String(code || "").toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  if (s.length < 7 || s[0] !== "M" || [...s].some(c => !B32.includes(c)) || checkChar(s.slice(0, -1)) !== s[s.length - 1]) return null;
+  const n = [...s.slice(1, -1)].map(c => B32.indexOf(c)), head = n.shift();
+  const starts = n.splice(0, (head & 1) + 1), spaces = n.shift(), ops = n.map(i => MIX_OPS[i]);
+  if (starts.some(v => v < 1 || v > MIX_START) || !(spaces >= 2 && spaces <= MIX_LINE) || ops.length < spaces || ops.length > spaces + MIX_SPARES || ops.some(op => !op)) return null;
+  const m = { kind: MIX_KINDS[head >> 3], shape: SHAPES[(head >> 1) & 3], starts, line: ops.slice(0, spaces), spares: ops.slice(spaces) };
+  return checkMix(m).ok ? m : null;
+}
+const MIX_SAMPLES = [
+  { rating: "easy", kind: "cake", shape: "star", starts: [4], line: ["x2", "+1"], spares: ["+3"] },
+  { rating: "medium", kind: "bread", shape: "heart", starts: [2, 5], line: ["x3", "+4"], spares: [] },
+  { rating: "tricky", kind: "cupcakes", shape: "flower", starts: [7], line: ["+5", "/2", "x3", "-1", "x2"], spares: ["+3"] },
+];
+function checkMixes(problems) {
+  for (const m of MIX_SAMPLES) {
+    const bad = t => problems.push(`home-made sample ${m.rating}: ${t}`), r = checkMix(m), { rating, ...mix } = m, code = encodeMix(mix);
+    if (!r.ok) { bad(r.text); continue; }
+    if (r.rating !== rating) bad(`rated ${r.rating}`);
+    if (JSON.stringify(decodeMix(code)) !== JSON.stringify(mix)) bad("the share code doesn't come back the same");
+    if (!decodeMix(code.toLowerCase().replace(/-/g, " "))) bad("a lower-case code with spaces didn't open");
+    const plain = code.replace(/-/g, "");
+    for (let i = 0; i < plain.length; i++) for (const c of B32) if (c !== plain[i] && decodeMix(plain.slice(0, i) + c + plain.slice(i + 1))) bad("a code with a typo still opened");
+    const line = {};
+    for (let i = 0, h; i < 9 && (h = nextMachine(r.order, line)); i++) if (h.op) line[h.slot] = h.op; else delete line[h.slot];
+    if (runLine(r.order, line).outcome !== "win") bad("the hints don't reach the answer");
+  }
+  if (decodeMix("hello") || decodeMix("")) problems.push("home-made: 'hello' opened as a code");
+  for (const [reason, starts, line] of [["few", [4], ["x2"]], ["same", [4, 4], ["x2", "+1"]], ["stuck", [3], ["/2", "+1"]], ["free", [4], ["+1", "-1"]]])
+    if (checkMix({ kind: "cake", shape: "round", starts, line, spares: [] }).reason !== reason) problems.push(`home-made: '${reason}' not reported`);
 }
 // Headless check of every order. Returns a list of problems (empty = all good).
 function checkOrders() {
@@ -475,7 +623,7 @@ function checkOrders() {
     if (!KINDS[o.kind]) bad("needs a kind");
     if (o.fruit && !BLANK_COLOURS[o.fruit]) bad("unknown fruit");
     if (!TEMPS.includes(o.temp)) bad("the oven can't be set to that");
-    if (o.kind === "cake" ? "pieces" in o : !(Number.isInteger(o.pieces) && o.pieces >= 3 && o.pieces <= 12)) bad("needs 3 to 12 pieces (none for a cake)");
+    if (o.kind in KINDS && tinOf(o) ? "pieces" in o : !(Number.isInteger(o.pieces) && o.pieces >= 3 && o.pieces <= 12)) bad("needs 3 to 12 pieces (none for a cake or bread)");
     // The puzzle.
     const split = o.cols.indexOf("split");
     if (o.cols.length > 5) bad("the line is too long for a phone");
@@ -495,11 +643,12 @@ function checkOrders() {
     if (runLine(o, line).outcome !== "win") bad("the hints don't reach the answer");
     // The trays and the oven.
     const other = SHAPES.find(x => x !== o.shape), val = k => o.kind === "cookies" ? { cookies: Array(k).fill(o.shape) } : { cases: k };
-    if (o.kind === "cake" ? !checkStep(o, "shape", { tin: o.shape }).ok || checkStep(o, "shape", { tin: other }).ok
+    if (tinOf(o) ? !checkStep(o, "shape", { tin: o.shape }).ok || checkStep(o, "shape", { tin: other }).ok
       : !checkStep(o, "shape", val(o.pieces)).ok || checkStep(o, "shape", val(o.pieces - 1)).ok || checkStep(o, "shape", val(o.pieces + 1)).ok) bad("the tray check is wrong");
     if (o.kind === "cookies" && checkStep(o, "shape", { cookies: Array(o.pieces - 1).fill(o.shape).concat(other) }).ok) bad("a wrong cutter passes");
     if (!checkStep(o, "oven", o.temp).ok || checkStep(o, "oven", o.temp + 20).ok) bad("the oven check is wrong");
   }
+  checkMixes(problems);
   return problems;
 }
 // Which order each baker gets, in play order: the next ones on each level's list (it wraps round), never the same
@@ -783,6 +932,13 @@ function startTurn() { stopTimer(); resetMix(); round.step = "mix"; round.st = f
 // Carrying on where you left off (one place for players, chosen by the user): the round in progress is saved, and a
 // reload with the same players (same order and Kid/Grown-up) picks it up again, machines and all.
 function saveRound() {
+  // What's baking, for the sign on the Bakery's shop front on the street.
+  progress.now = { name: turn().order.name, at: round.made.length > round.at ? "baked" : round.step === "oven" && round.st.stage >= 0 ? "oven" : "counter" };
+  if (round.home) {   // a home-made mix is saved beside the round, which waits where it was
+    if (round.made.length) delete progress.home;
+    else progress.home = { ...round.home, solver: turn().player.id, misses: round.misses, step: round.step, st: round.st };
+    write(BAKERY_KEY, progress); return;
+  }
   progress.round = round && {
     who: round.turns.map(t => t.player.id + (t.player.grown ? "g" : "k")), orders: round.turns.map(t => t.order.id),
     at: round.at, made: round.made.length, misses: round.misses, count: round.count, step: round.step, st: round.st,
@@ -810,6 +966,25 @@ function resumeRound() {
   return true;
 }
 const turn = () => round.turns[round.at];
+
+// A home-made mix is a round of its own: one player solves and bakes it, then the round it interrupted carries on.
+// home: { code, maker } (maker: a player's id, or null for a mix from a share code).
+function startHome(code, maker, solver) {
+  const m = decodeMix(code), player = players.find(p => p.id === solver) || players[0];
+  round = { count: 0, turns: [{ player, order: checkMix(m).order }], at: 0, made: [], home: { code, maker } };
+  startTurn();
+}
+function resumeHome() {
+  const s = progress.home, m = s && decodeMix(s.code), player = m && players.find(p => p.id === s.solver);
+  if (!player) return false;
+  round = { count: 0, turns: [{ player, order: checkMix(m).order }], at: 0, made: [], misses: Math.max(0, s.misses | 0), home: { code: s.code, maker: s.maker || null } };
+  round.step = STEPS.includes(s.step) ? s.step : "mix";
+  round.st = restoreState(round.step, turn().order, s.st);
+  if (round.st.won) showWon();
+  render(); say(""); saveRound(); startTimer();
+  return true;
+}
+function leaveHome() { stopTimer(); resetMix(); delete progress.home; write(BAKERY_KEY, progress); if (!resumeRound()) newRound(); }
 
 // What comes out of the oven: a plain treat in the card's shape, ready to decorate in the Sprinkle Studio.
 // The oven on the "baked!" pop-up: original felt-and-card drawing, cream with two knobs, a window and a tea towel on the door.
@@ -860,7 +1035,9 @@ function saveBlank(order) {
 
 function render() {
   const t = turn(), o = t.order, mix = round.step === "mix";
-  $("turn").textContent = `${players.length > 1 ? `${t.player.star ? "⭐ " : ""}${t.player.name}'s turn (${round.at + 1} of ${round.turns.length}): ` : ""}${o.name}`;
+  const maker = round.home && players.find(p => p.id === round.home.maker && p !== t.player);
+  $("turn").textContent = round.home ? `${players.length > 1 ? t.player.name + "'s turn: " : ""}${maker ? maker.name + "'s mix" : "a home-made mix"} (${RATING_WORDS[checkMix(decodeMix(round.home.code)).rating]})`
+    : `${players.length > 1 ? `${t.player.star ? "⭐ " : ""}${t.player.name}'s turn (${round.at + 1} of ${round.turns.length}): ` : ""}${o.name}`;
   $("display").hidden = $("card").hidden = $("step").hidden = mix;
   $("mix").hidden = $("mtray").hidden = !mix;
   updateActions();
@@ -1054,7 +1231,7 @@ async function runMix() {
   else vals.forEach((v, l) => $("line").querySelector(`[data-order="${l}"]`).classList.add(v === p.goals[l] ? "ok" : "no"));
   if (r.outcome !== "win") { blip("hmm"); return say(missText(p, r)); }
   round.st.won = true; blip("win"); updateActions(); saveRound(); confetti();
-  say(`Perfect mix! ${p.kind === "cake" ? "Now for the tin." : p.kind === "cookies" ? "Now cut the cookies." : "Now fill the cases."}`);
+  say(`Perfect mix! ${tinOf(p) ? `Now for the ${tinOf(p)}.` : p.kind === "cookies" ? "Now cut the cookies." : "Now fill the cases."}`);
 }
 function confetti() {
   if (calm()) return;
@@ -1071,7 +1248,7 @@ $("hint").onclick = () => {
   round.st.hints++; saveRound();
   if (round.st.hints === 1) return say(nudgeText(p));
   stopRun(); sel = null; glow = h.slot; renderMix();
-  say(`Try "${opWord(h.op)}" in the glowing space.`);
+  say(h.op ? `Try "${opWord(h.op)}" in the glowing space.` : "Try leaving the glowing space empty.");
 };
 let lastWidth = innerWidth;
 addEventListener("resize", () => {
@@ -1084,10 +1261,10 @@ function say(text) { $("msg").textContent = text; }
 
 function baked() {
   const t = turn();
-  if (!progress.baked.includes(t.order.id)) { progress.baked.push(t.order.id); write(BAKERY_KEY, progress); }
+  if (!round.home && !progress.baked.includes(t.order.id)) { progress.baked.push(t.order.id); write(BAKERY_KEY, progress); }
   const saved = saveBlank(t.order);
   // The Decorate links open this bake (and, at the end of a relay, the round's first) in the Sprinkle Studio.
-  if (saved) { $("done-studio").href = "studio.html?decorate=" + saved; if (!round.made.length || !roundFirstBlank) roundFirstBlank = saved; }
+  if (saved) { $("done-studio").href = "studio.html?decorate=" + saved; if (!round.home && (!round.made.length || !roundFirstBlank)) roundFirstBlank = saved; }
   round.made.push(t); saveRound();
   blip("ding");
   const last = round.at === round.turns.length - 1;
@@ -1095,17 +1272,20 @@ function baked() {
   $("done-title").textContent = `${o.name}, baked!`;
   $("oven").innerHTML = OVEN_SVG + treatSVG(o) + "<i class=steam></i>".repeat(3);
   const many = o.pieces || 0, base = blankTreat(o).base;
-  $("done-batch").innerHTML = many ? Array.from({ length: many }, () => o.kind === "cookies" ? cookieSVG(o.shape, base) : cupcakeSVG(base)).join("") : "";
+  $("done-batch").innerHTML = many ? Array.from({ length: many }, () => o.kind === "cookies" ? cookieSVG(o.shape, base) : cupcakeSVG(base)).join("")
+    : o.kind === "bread" ? loafSVG(o.shape, batterColour(o)) + sliceSVG(o.shape, batterColour(o)).repeat(3) : "";
+  $("done-batch").classList.toggle("loaf", o.kind === "bread");
   $("done-text").textContent = `Well done, ${t.player.name}! ` +
     (many ? `${many} ${o.kind === "cookies" ? o.shape + " cookies" : "cupcakes"} on the cooling rack. ` : "") +
     (saved ? (many ? "One goes" : "It goes") + " on the shelf, plain and ready to decorate in the Sprinkle Studio." : `The pantry is full, so ${many ? "none went" : "this one wasn't saved"}. Delete one in the Sprinkle Studio to make room.`);
-  $("done-studio").hidden = players.length > 1;
+  $("done-studio").hidden = players.length > 1 && !round.home;
   const nextP = !last && round.turns[round.at + 1].player;
-  $("done-go").textContent = players.length === 1 ? "Next order ▶" : last ? "All baked ▶" : `Pass to ${nextP.name} ▶`;
+  $("done-go").textContent = round.home ? "Back to the orders ▶" : players.length === 1 ? "Next order ▶" : last ? "All baked ▶" : `Pass to ${nextP.name} ▶`;
   say(""); $("done").hidden = false; $("done-go").focus();
 }
 $("done-go").onclick = () => {
   $("done").hidden = true;
+  if (round.home) return leaveHome();
   if (round.at < round.turns.length - 1) { round.at++; startTurn(); return; }
   if (players.length === 1) { newRound(); return; }
   // Everyone's done: the tray of bakes, each with who baked it.
@@ -1121,7 +1301,7 @@ let stepTimer = null;
 function stopTimer() { clearInterval(stepTimer); stepTimer = null; }
 function freshState(step, order) {
   if (step === "mix") return { placed: {}, hints: 0, won: false };
-  if (step === "shape") return order.kind === "cake" ? { tin: null } : order.kind === "cookies" ? { cutter: null, cookies: [] } : { holes: Array(12).fill(false) };
+  if (step === "shape") return tinOf(order) ? { tin: null } : order.kind === "cookies" ? { cutter: null, cookies: [] } : { holes: Array(12).fill(false) };
   return { temp: 140, stage: -1 };
 }
 function restoreState(step, order, st) {
@@ -1156,11 +1336,13 @@ const piecesWord = o => o.kind === "cookies" ? SHAPE_PLURAL[o.shape] : "cases";
 function updateActions() {
   const o = turn().order, st = round.st, mix = round.step === "mix";
   $("bake").textContent = {
-    mix: !st.won ? "GO ▶" : o.kind === "cake" ? "Into the tin ▶" : o.kind === "cookies" ? "Onto the tray ▶" : "Into the cases ▶",
-    shape: o.kind === "cake" ? "Pour it in ▶" : o.kind === "cookies" ? "Tray's ready ▶" : "Tin's ready ▶",
+    mix: !st.won ? "GO ▶" : tinOf(o) ? "Into the tin ▶" : o.kind === "cookies" ? "Onto the tray ▶" : "Into the cases ▶",
+    shape: o.kind === "cake" ? "Pour it in ▶" : tinOf(o) ? "Tuck it in ▶" : o.kind === "cookies" ? "Tray's ready ▶" : "Tin's ready ▶",
     oven: st.stage >= 0 ? "Take it out ▶" : "In it goes ▶",
   }[round.step];
   $("skip").hidden = $("hint").hidden = !mix || st.won;
+  $("make-btn").hidden = !mix || st.won || !!round.home;
+  $("skip").textContent = round.home ? "Back to the orders" : "Another order";
   $("empty").textContent = mix ? "Clear" : "Start again";
   // Start again restarts the step, except once a mix is right or something is in the oven.
   $("empty").hidden = mix ? st.won : round.step === "oven" && st.stage >= 0;
@@ -1173,15 +1355,22 @@ function tinSVG(s, fill) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><path ${shapeAt(s, .9)} fill="${metal}" stroke="${metalEdge}" stroke-width="5"/>` +
     `<path ${shapeAt(s, .68)} fill="${fill || "#5f6673"}"/></svg>`;
 }
+// Loaf tins: long tins whose ends are the shape, so every slice is a star, a heart... (six outlines, back to front).
+const longSVG = (s, side, edge, front) => `<svg viewBox="0 0 100 100" aria-hidden="true">` + [5, 4, 3, 2, 1, 0].map(i =>
+  `<g transform="translate(${1 + i * 6.5} ${31 - i * 5.5}) scale(.66)"><path d="${PD_SHAPES[s]}" fill="${i ? side : front}" stroke="${edge}" stroke-width="${i && i < 5 ? 1.5 : 5}" stroke-linejoin="round"/></g>`).join("");
+const loafTinSVG = (s, fill) => longSVG(s, metal, metalEdge, metal) + `<g transform="translate(1 31) scale(.66)"><path ${shapeAt(s, .72)} fill="${fill || "#5f6673"}"/></g></svg>`;
+const loafSVG = (s, fill) => longSVG(s, "#c98f4a", "#8a5a35", fill) + "</svg>";
+const sliceSVG = (s, fill) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path ${shapeAt(s, .9)} fill="${fill}" stroke="#a86f35" stroke-width="7" stroke-linejoin="round"/></svg>`;
 const cutterSVG = s => `<svg viewBox="0 0 100 100" aria-hidden="true"><path ${shapeAt(s, .82)} fill="none" stroke="${metalEdge}" stroke-width="9" stroke-linejoin="round"/><path ${shapeAt(s, .82)} fill="none" stroke="#d7dbe2" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const cookieSVG = (s, fill) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path ${shapeAt(s, .9)} fill="${fill}" stroke="#c99a52" stroke-width="4"/><circle cx="40" cy="45" r="3" fill="#c99a52"/><circle cx="60" cy="58" r="3" fill="#c99a52"/></svg>`;
 const caseTop = fill => `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="#f7f0e0"/><circle cx="30" cy="30" r="25" fill="none" stroke="#e0b6c8" stroke-width="5" stroke-dasharray="3 3"/><circle cx="30" cy="30" r="17" fill="${fill}"/><circle cx="25" cy="25" r="4" fill="#fff" opacity=".4"/></svg>`;
 const cupcakeSVG = fill => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 20 Q7 6 20 6 Q33 6 33 20Z" fill="${fill}"/><path d="M6 19 H34 L30 37 H10Z" fill="#f7f0e0" stroke="#e0b6c8" stroke-width="1.5"/><path d="M13 20 L14 37 M20 20 V37 M27 20 L26 37" stroke="#e0b6c8" stroke-width="1.5"/></svg>`;
 function renderShape() {
   const t = turn(), o = t.order, st = round.st, box = $("step"), focused = document.activeElement && document.activeElement.dataset.f;
-  if (o.kind === "cake") {
-    box.innerHTML = `<p class="step-title">Pick the tin and pour</p><div class="tins" role="group" aria-label="Cake tins">` +
-      SHAPES.map(s => `<button class="tin" data-f="tin-${s}" aria-pressed="${st.tin === s}" aria-label="The ${s} tin">${tinSVG(s, st.tin === s ? batterColour(o) : null)}<span>${cap(s)}</span></button>`).join("") + "</div>";
+  if (tinOf(o)) {
+    const loaf = o.kind === "bread", draw = loaf ? loafTinSVG : tinSVG;
+    box.innerHTML = `<p class="step-title">${loaf ? "Pick the loaf tin" : "Pick the tin and pour"}</p><div class="tins" role="group" aria-label="${loaf ? "Loaf" : "Cake"} tins">` +
+      SHAPES.map(s => `<button class="tin" data-f="tin-${s}" aria-pressed="${st.tin === s}" aria-label="The ${s} ${tinOf(o)}">${draw(s, st.tin === s ? batterColour(o) : null)}<span>${cap(s)}</span></button>`).join("") + "</div>";
     box.querySelectorAll(".tin").forEach((b, i) => b.onclick = () => { st.tin = SHAPES[i]; blip("add"); renderShape(); saveRound(); });
   } else if (o.kind === "cookies") {
     const n = st.cookies.length;
@@ -1247,10 +1436,10 @@ function act() {
   const t = turn(), o = t.order, st = round.st;
   if (round.step === "mix") {
     if (!st.won) return runMix();
-    goStep("shape"); return say(o.kind === "cake" ? "Pick the tin and pour." : o.kind === "cookies" ? "Pick the cutter, then tap the dough." : "Fill the cases.");
+    goStep("shape"); return say(o.kind === "cake" ? "Pick the tin and pour." : tinOf(o) ? "Pick the loaf tin and tuck the dough in." : o.kind === "cookies" ? "Pick the cutter, then tap the dough." : "Fill the cases.");
   }
   if (round.step === "oven" && st.stage >= 0) return takeOut();
-  const value = round.step === "oven" ? st.temp : o.kind === "cake" ? { tin: st.tin } : o.kind === "cookies" ? { cookies: st.cookies } : { cases: st.holes.filter(Boolean).length };
+  const value = round.step === "oven" ? st.temp : tinOf(o) ? { tin: st.tin } : o.kind === "cookies" ? { cookies: st.cookies } : { cases: st.holes.filter(Boolean).length };
   const res = checkStep(o, round.step, value);
   if (!res.ok) { round.misses++; blip("hmm"); saveRound(); render(); return say(stepHint(t, res, value)); }
   if (round.step === "shape") { goStep("oven"); return say("Ready for the oven. Turn the dial to the number on the card."); }
@@ -1259,7 +1448,7 @@ function act() {
 function stepHint(t, res, value) {
   const o = t.order, step = round.step;
   if (step === "oven") return `Hmm, check the dial. It needs to go ${res.under ? "up" : "down"}.${round.misses > 1 ? ` The card says ${o.temp}.` : ""}`;
-  if (o.kind === "cake") return !value.tin ? "Tap a tin first." : `That's the ${value.tin} tin. The card says the ${o.shape} tin!`;
+  if (tinOf(o)) return !value.tin ? "Tap a tin first." : `That's the ${value.tin} ${tinOf(o)}. The card says the ${o.shape} ${tinOf(o)}!`;
   if (o.kind === "cookies" && !value.cookies.length) return "Pick a cutter, then tap the dough to cut the cookies.";
   if (res.wrong) return `Some of those aren't ${SHAPE_PLURAL[o.shape]}. Tap them to squash them back into the dough, then use the ${o.shape} cutter.`;
   const nudge = res.under ? `Nearly! I think we need more ${piecesWord(o)}.` : o.kind === "cookies" ? "A few extra! Tap a cookie to squash it back into the dough." : "A few too many cases. Tap a case to take it out.";
@@ -1270,6 +1459,7 @@ $("bake").onclick = act;
 $("empty").onclick = () => { resetMix(); round.st = freshState(round.step, turn().order); render(); say(""); saveRound(); };
 // Another order: this one goes back on the list and comes round again later; the baker gets the next one.
 $("skip").onclick = () => {
+  if (round.home) return leaveHome();
   const t = turn(), lv = t.player.grown ? "grown" : "kid", used = round.turns.map(x => x.order.id);
   const list = ORDERS[lv];
   let i = progress.next[lv] % list.length;
@@ -1278,6 +1468,120 @@ $("skip").onclick = () => {
   t.order = list[i]; progress.next[lv] = (i + 1) % list.length; write(BAKERY_KEY, progress);
   startTurn(); say("Here's a different order.");
 };
+
+// ---- Make a mix: build a puzzle, check it, then pass it on or share its code ----
+const RATING_WORDS = { easy: "⭐ Easy", medium: "⭐⭐ Medium", tricky: "⭐⭐⭐ Tricky" };
+let mix = null, mkTo = "line", card = null;   // mix: the maker's puzzle (saved); mkTo: where the shelf's machines go; card: { code, maker, solver }
+function loadMix() {
+  const s = progress.make || {}, ops = (a, n) => (Array.isArray(a) ? a : []).filter(op => MIX_OPS.includes(op)).slice(0, n);
+  const starts = (Array.isArray(s.starts) ? s.starts : []).filter(v => Number.isInteger(v) && v >= 1 && v <= MIX_START).slice(0, 2);
+  return { kind: MIX_KINDS.includes(s.kind) ? s.kind : "cake", shape: SHAPES.includes(s.shape) ? s.shape : "star",
+           starts: starts.length ? starts : [4], line: ops(s.line, MIX_LINE), spares: ops(s.spares, MIX_SPARES) };
+}
+function openMake() {
+  if (busy) { stopRun(); renderMix(); say(""); }
+  mix = loadMix(); mkTo = "line"; mkSay(""); renderMake(); $("make").hidden = false; $("mk-check").focus();
+}
+function closeMake() { $("make").hidden = true; $("make-btn").focus(); }
+function mkSay(t) { $("mk-msg").textContent = t; }
+function mixChanged(sound) { progress.make = mix; write(BAKERY_KEY, progress); blip(sound || "add"); mkSay(""); renderMake(); }
+function renderMake() {
+  const key = document.activeElement && document.activeElement.dataset.mk, r = runMine(mix), stuck = r.outcome === "stuck", two = mix.starts.length > 1;
+  const blob = (vals, c = "") => `<span class="blob${vals.length > 1 ? " two" : ""} ${c}">${vals.join("<br>")}</span>`;
+  const tile = (op, k, label) => `<button class="mktile" data-mk="${k}" aria-label="${label}">${machSVG(op)}</button>`;
+  const press = (k, on, html, c = "") => `<button class="${c}" data-mk="${k}" aria-pressed="${on}">${html}</button>`;
+  // The line: the dough, then each machine with what comes out of it.
+  const line = mix.line.map((op, i) => {
+    const st = r.steps[i + 1], last = i === mix.line.length - 1;
+    return tile(op, "line" + i, `${opWord(op)}, machine ${i + 1}: tap to take it off`) + (st ? blob(st.vals, last ? "end" : "") : i === r.col ? blob(["✗"], "bad") : "");
+  }).join("");
+  $("mk-body").innerHTML = `<div class="mk-row picks">${press("d1", !two, "1 dough")}${press("d2", two, "2 doughs")}</div>` +
+    mix.starts.map((v, i) => `<div class="mk-row dough1"><span class="lbl">${two ? (i ? "Second dough" : "First dough") : "Dough"}</span><span class="picks"><button data-mk="less${i}" aria-label="One scoop fewer">−</button></span>` +
+      `<span class="num">${v}</span><span class="picks"><button data-mk="more${i}" aria-label="One scoop more">+</button></span></div>`).join("") +
+    `<div class="mk-line" role="group" aria-label="Your line">${blob(mix.starts)}${line || `<span class="empty">Tap a machine below to put it on the line.</span>`}</div>` +
+    `<p class="tip">${stuck ? esc(missText(lineOf(mix), r)) : mix.line.length ? `The order will be ${r.steps[r.steps.length - 1].vals.join(" and ")}. Tap a machine to take it off.` : "Use 2 to 5 machines."}</p>` +
+    (mix.spares.length ? `<div class="mk-row" role="group" aria-label="Spare machines"><span class="lbl">Spares</span>${mix.spares.map((op, i) => tile(op, "spare" + i, `Spare ${opWord(op)}: tap to take it away`)).join("")}</div>` : "") +
+    `<div class="mk-row"><span class="lbl">Add to</span><span class="picks">${press("to-line", mkTo === "line", "The line")}${press("to-spares", mkTo === "spares", "Spares")}</span></div>` +
+    (mkTo === "spares" ? `<p class="tip">Spares aren't needed. They're there to puzzle the solver!</p>` : "") +
+    `<div class="mk-shelf" role="group" aria-label="Machines">${MIX_OPS.map(op => tile(op, "op" + op, opWord(op))).join("")}</div>` +
+    `<div class="picks" role="group" aria-label="What to bake">${MIX_KINDS.map(k => press("kind-" + k, mix.kind === k, `<span aria-hidden="true">${KINDS[k].icon}</span>${cap(KINDS[k].noun)}`, "pic")).join("")}</div>` +
+    `<div class="picks" role="group" aria-label="Its shape">${SHAPES.map(s => press("shape-" + s, mix.shape === s, `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${PD_SHAPES[s]}" fill="#f0c24a" stroke="#b98d4e" stroke-width="4"/></svg>${cap(s)}`, "pic")).join("")}</div>`;
+  if (key) { const el = $("mk-body").querySelector(`[data-mk="${key}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+$("mk-body").onclick = e => {
+  const b = e.target.closest("[data-mk]"); if (!b) return;
+  const k = b.dataset.mk, n = +k.slice(-1);
+  if (k === "d1") { mix.starts = mix.starts.slice(0, 1); return mixChanged(); }
+  if (k === "d2") { if (mix.starts.length < 2) mix.starts.push(mix.starts[0] < MIX_START ? mix.starts[0] + 1 : mix.starts[0] - 1); return mixChanged(); }
+  if (k.startsWith("less") || k.startsWith("more")) { mix.starts[n] = Math.max(1, Math.min(MIX_START, mix.starts[n] + (k[0] === "m" ? 1 : -1))); return mixChanged(); }
+  if (k.startsWith("to-")) { mkTo = k.slice(3); return renderMake(); }
+  if (k.startsWith("kind-")) { mix.kind = k.slice(5); return mixChanged(); }
+  if (k.startsWith("shape-")) { mix.shape = k.slice(6); return mixChanged(); }
+  if (k.startsWith("op")) {
+    if (mix[mkTo].length >= (mkTo === "line" ? MIX_LINE : MIX_SPARES)) { blip("hmm"); return mkSay(mkTo === "line" ? "The line is full. Tap a machine on it to take it off." : "3 spares is plenty!"); }
+    mix[mkTo].push(k.slice(2)); return mixChanged();
+  }
+  mix[k.startsWith("line") ? "line" : "spares"].splice(n, 1); mixChanged("take");
+};
+function pickRow(el, chosen, onPick) {
+  el.textContent = "";
+  for (const p of players) el.appendChild(pressBtn((p.companion ? companionSVG(p.companion) : "") + esc(p.name), p.id === chosen, null, () => onPick(p.id))).type = "button";
+}
+const nextPlayer = id => players[(players.findIndex(p => p.id === id) + 1) % players.length].id;
+$("make-btn").onclick = openMake;
+$("mk-close").onclick = closeMake;
+$("mk-check").onclick = () => {
+  const r = checkMix(mix);
+  if (!r.ok) { blip("hmm"); return mkSay(r.text); }
+  const maker = turn().player.id;
+  card = { code: encodeMix(mix), rating: r.rating, need: r.need, maker, solver: nextPlayer(maker) };
+  blip("win"); $("sh-copied").textContent = ""; renderShare(); $("make").hidden = true; $("share").hidden = false; $("sh-pass").focus();
+};
+function renderShare() {
+  $("sh-title").textContent = `${RATING_WORDS[card.rating]} mix!`;
+  $("sh-text").textContent = `It needs ${card.need === 1 ? "1 machine" : card.need + " machines"}. All your machines go on the shelf, jumbled up, for whoever solves it.`;
+  $("sh-maker-row").hidden = $("sh-solver-row").hidden = players.length === 1;
+  pickRow($("sh-maker"), card.maker, id => { card.maker = id; if (card.solver === id) card.solver = nextPlayer(id); renderShare(); });
+  pickRow($("sh-solver"), card.solver, id => { card.solver = id; renderShare(); });
+  $("sh-code").textContent = card.code;
+  $("sh-pass").textContent = players.length > 1 ? `Pass it to ${players.find(p => p.id === card.solver).name} ▶` : "Try it ▶";
+}
+function keepBuilding() { $("share").hidden = true; $("make").hidden = false; $("mk-check").focus(); }
+$("sh-keep").onclick = keepBuilding;
+$("sh-pass").onclick = () => { $("share").hidden = true; startHome(card.code, card.maker, card.solver); $("bake").focus({ preventScroll: true }); };
+$("sh-copy").onclick = async () => {
+  const link = location.origin + location.pathname + "#mix-" + card.code;
+  try { await navigator.clipboard.writeText(link); $("sh-copied").textContent = "Link copied ✓"; }
+  catch { $("sh-copied").textContent = "Couldn't copy. The link is: " + link; }
+};
+// Play a code, or a link (bakery.html#mix-CODE), which opens this with the code filled in.
+let codeSolver = null;
+function openCode(code) {
+  if (busy) { stopRun(); renderMix(); say(""); }
+  $("make").hidden = true; $("cc-error").textContent = ""; $("cc-input").value = code || ""; $("cc-title").textContent = code ? "Someone sent you a mix!" : "Play a code";
+  $("cc-label").textContent = code ? "This is its share code. Ready to solve it?" : "Type the share code someone gave you";
+  if (!players.some(p => p.id === codeSolver)) codeSolver = turn().player.id;
+  $("cc-solver-row").hidden = players.length === 1;
+  const draw = () => pickRow($("cc-solver"), codeSolver, id => { codeSolver = id; draw(); });
+  draw(); $("code").hidden = false; $(code ? "cc-ok" : "cc-input").focus();
+}
+function closeCode() { $("code").hidden = true; $("bake").focus({ preventScroll: true }); }
+$("mk-code").onclick = () => openCode();
+$("cc-cancel").onclick = closeCode;
+$("code").querySelector("form").onsubmit = e => {
+  e.preventDefault();
+  const m = decodeMix($("cc-input").value);
+  if (!m) { blip("hmm"); $("cc-error").textContent = /^\s*1/.test($("cc-input").value) ? "Mixing codes start with M. This one might be for Munchamajig Deliveries." : "That code doesn't work. Check each letter and try again."; return; }
+  $("code").hidden = true; startHome(encodeMix(m), null, codeSolver); $("bake").focus({ preventScroll: true });
+};
+let pendingCode = null;
+function readLink() {
+  const h = /^#mix-([0-9A-Za-z-]+)$/.exec(location.hash); if (!h) return;
+  pendingCode = h[1];
+  try { history.replaceState(null, "", location.pathname + location.search); } catch { /* keep the hash */ }
+}
+function openPending() { if (pendingCode && round) { const c = pendingCode; pendingCode = null; openCode(c); } }
+addEventListener("hashchange", () => { readLink(); if ([...document.querySelectorAll(".overlay")].every(o => o.hidden)) openPending(); });
 
 // Players pop-up: how many, and each player's name, Kid or Grown-up and companion. It saves to the shared setup,
 // keeping every other saved field (theme, treat, bowl, who goes first) as it is.
@@ -1317,7 +1621,7 @@ $("pl-ok").onclick = () => {
   for (const p of Object.values(draft.players)) if (p && typeof p.name === "string") p.name = p.name.trim();
   if (!["p1", "p2", "p3", "p4"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
   write(SETUP_KEY, draft); $("players").hidden = true;
-  players = loadPlayers(); round = null; newRound();   // who's baking changed, so straight into a fresh round
+  players = loadPlayers(); round = null; delete progress.home; newRound(); openPending();   // who's baking changed, so straight into a fresh round
 };
 $("players-btn").onclick = openPlayers;
 $("start-players").onclick = openPlayers;
@@ -1332,7 +1636,7 @@ function showStart() {
   $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (longer lines and tricky machines)" : "kid orders (2 to 4 machines, up to 20 scoops)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
-$("start-go").onclick = () => { $("start").hidden = true; newRound(); };
+$("start-go").onclick = () => { $("start").hidden = true; newRound(); openPending(); };
 // Close the pop-up without changes: carry on with the round (or show the start screen if there isn't one yet).
 function closePlayers() { $("players").hidden = true; if (round) $("players-btn").focus(); else showStart(); }
 
@@ -1351,13 +1655,15 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   $("grownups").hidden = true;
   if (!$("players").hidden) closePlayers();
+  if (!$("code").hidden) closeCode(); else if (!$("share").hidden) keepBuilding(); else if (!$("make").hidden) closeMake();
 });
 
 // Opening the Bakery: with players already set up (on the street or in another game), go straight in and carry on
 // where you left off. Only a first visit, with nobody set up yet, shows the start screen.
 players = loadPlayers();
+readLink();
 if (!read(SETUP_KEY)) showStart();
-else if (!resumeRound()) newRound();
+else { if (!resumeHome() && !resumeRound()) newRound(); openPending(); }
 </script>
 </body>
 </html>

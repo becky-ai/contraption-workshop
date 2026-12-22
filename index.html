@@ -129,7 +129,7 @@
   <a class="game bakery" href="bakery.html">
     <b class="sign">Whisk &amp; Co. Bakery</b><span class="awning" aria-hidden="true"></span>
     <span class="window"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#d64d8a"/><path d="M10 30 H54 Q52 56 32 56 Q12 56 10 30 Z" fill="#f3ead6"/><rect x="8" y="27" width="48" height="6" rx="3" fill="#e1d3b4"/><circle cx="24" cy="22" r="6" fill="#c62b3c"/><circle cx="38" cy="20" r="6" fill="#3d5fb5"/><path d="M42 12 L50 8 L56 12 L50 18 Z" fill="#fffaf0"/></svg></span>
-    <span class="step">1 · Bake</span><span class="desc">Set up the Mixing Machine for each order, press GO, then bake cakes, cookies and cupcakes for the Family Pantry.</span><span class="go">Bake ▶</span>
+    <span class="step">1 · Bake</span><span class="orders" id="baking" hidden></span><span class="desc">Set up the Mixing Machine for each order, press GO, then bake cakes, bread, cookies and cupcakes for the Family Pantry.</span><span class="go">Bake ▶</span>
   </a>
   <span class="flow" aria-hidden="true">→</span>
   <a class="game studio" href="studio.html">
@@ -368,11 +368,17 @@ $("pl-ok").onclick = () => {
 };
 $("players-btn").onclick = openPlayers;
 who();
-// Orders served in The Riddle Café and waiting for Munchamajig Deliveries.
-(() => {
+// What's baking at the Bakery, and orders served in The Riddle Café and waiting for Munchamajig Deliveries.
+function signs() {
+  const b = read("contraption-workshop.bakery"), now = b && b.now, says = now && { counter: "On the counter", oven: "In the oven", baked: "Fresh from the oven" }[now.at];
+  $("baking").hidden = !(says && typeof now.name === "string");
+  if (!$("baking").hidden) $("baking").textContent = `${says}: ${now.name.slice(0, 40)}`;
   const c = read("contraption-workshop.cafe"), n = c && Array.isArray(c.tickets) ? c.tickets.length : 0;
-  if (n) { $("orders").textContent = `${n} ${n === 1 ? "order" : "orders"} to deliver`; $("orders").hidden = false; }
-})();
+  $("orders").hidden = !n;
+  if (n) $("orders").textContent = `${n} ${n === 1 ? "order" : "orders"} to deliver`;
+}
+signs();
+addEventListener("pageshow", e => { if (e.persisted) signs(); });   // back from a shop with the browser's Back button
 
 function showGrownups() {
   for (const [k, id, label] of [["sound", "opt-sound", "Sound"], ["calm", "opt-calm", "Calmer motion"]]) {
