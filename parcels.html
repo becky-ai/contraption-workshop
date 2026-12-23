@@ -798,6 +798,14 @@ const LOOK_BOXES = { christmas: { "The breakfast box": "The stocking box", "The 
   "The dressing-up box": "The elf hat box", "The holiday box": "The sleigh bell box", "The market box": "The Christmas market box", "The lighthouse box": "The North Star box", "The allotment box": "The sprouts box", "The bakery box": "The gingerbread box",
   "The ferry box": "The ice floe box", "The bookshop box": "The carol book box", "The orchard box": "The mistletoe box", "The night train box": "The toy train box", "The toolshed box": "The toymaker's box", "The windmill box": "The snow globe box",
   "The mountain hut box": "The log cabin box", "The harbour box": "The frozen harbour box", "The observatory box": "The northern lights box", "The midsummer box": "The midwinter box", "The grand tour box": "The round-the-world box" } };
+// The fragile parcel (kind "eggs" in the rules and saves) can be something else in a look: its picture, and its words for this room
+// only, as The Mixing Room has real eggs.
+const LOOK_FRAGILE = { christmas: {
+  icon: `<circle cy="-4" r="16" fill="#dff1f8" stroke="#5b87a0" stroke-width="2"/><path d="M-14 3 Q0 -3 14 3 Q9 12 0 12 Q-9 12 -14 3Z" fill="#fff"/><path d="M0 -16 L7 -6 H4 L9 3 H-9 L-4 -6 H-7Z" fill="#2f7a50"/><g fill="#fff"><circle cx="-10" cy="-8" r="1.6"/><circle cx="10" cy="-10" r="1.6"/><circle cx="11" cy="-1" r="1.4"/><circle cx="-7" cy="-14" r="1.3"/></g><path d="M-13 9 H13 L16 19 H-16Z" fill="#c9343b" stroke="#7d1f27" stroke-width="2"/>`,
+  words: [[/both sets of eggs/g, "both snow globes"], [/the eggs have/g, "the snow globe has"], [/more eggs/g, "another snow globe"], [/the eggs/g, "the snow globe"], [/top of eggs/g, "top of a snow globe"],
+    [/have eggs/g, "have a snow globe"], [/^Eggs/g, "Snow globe"], [/\beggs\b/g, "snow globes"]],
+} };
+if (LOOK_FRAGILE[lookKey]) { LOOK.words.push(...LOOK_FRAGILE[lookKey].words); lookText(document.body); }
 // A look's wrapping paper: a colour, its ribbon and a pattern (dots or stripes). Plain parcels only: the others' colours and pictures are the rules.
 const LOOK_WRAPS = { christmas: [["#c9343b", "#f7e6b8", "dots"], ["#2f7a50", "#e8b6b0", "stripes"], ["#7a4f9a", "#f0c24a", "dots"], ["#f1ead9", "#c9343b", "stripes"]] };
 let wrapUid = 0;
@@ -834,6 +842,7 @@ function outline(cells, d) {
     return `${k ? "L" : "M"}${X - a[0] * r} ${Y - a[1] * r}Q${X} ${Y} ${X + b[0] * r} ${Y + b[1] * r}`;
   }).join("") + "Z";
 }
+const iconOf = k => k === "eggs" && LOOK_FRAGILE[lookKey] ? LOOK_FRAGILE[lookKey].icon : ICON[k];
 function parcelSVG(p, i, rot, px) {
   const q = p.parcels[i], cells = cellsOf(q.shape, rot), [w, h] = sizeOf(cells);
   const mid = [cells.reduce((s, c) => s + c[0], 0) / cells.length, cells.reduce((s, c) => s + c[1], 0) / cells.length];
@@ -843,7 +852,7 @@ function parcelSVG(p, i, rot, px) {
   return `<svg viewBox="0 0 ${w * 60} ${h * 60}"${px ? ` width="${w * px}" height="${h * px}"` : ""} aria-hidden="true">
     <path d="${outline(cells, 2.5)}" fill="${wrap ? wrap[0] : TINT[q.kind] || KRAFT[i % KRAFT.length]}" stroke="#5d3f28" stroke-width="3"/>${wrap ? wrapping(wrap, outline(cells, 2.5), cells, q.up && near[1] || near[0]) : ""}
     <path d="${outline(cells, 8)}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="5 5"/>
-    ${pics.map((k, n) => `<g transform="translate(${near[n][0] * 60 + 30} ${near[n][1] * 60 + 30})">${ICON[k]}</g>`).join("")}</svg>`;
+    ${pics.map((k, n) => `<g transform="translate(${near[n][0] * 60 + 30} ${near[n][1] * 60 + 30})">${iconOf(k)}</g>`).join("")}</svg>`;
 }
 const treatSVG = d => `<svg class="treat" viewBox="0 0 100 100" aria-hidden="true">${designSVG(d, false)}</svg>`;
 
@@ -937,7 +946,7 @@ function render(fell) {
   const room = spare ? `There'll be ${spare} empty space${spare > 1 ? "s" : ""}.` : "They fill it right up!";
   $("order").innerHTML = companionSVG(b.companion, `The ${comp}`) + (b.treat ? treatSVG(b.treat) : "") +
     `<p id="goal">${b.treat ? `${esc(b.name)} for the ${comp}! Pack these ${p.parcels.length} parcels to go with it.` : `A box for the ${comp}. Please pack all ${p.parcels.length} parcels.`} ${room}</p>`;
-  const has = k => p.parcels.some(q => q.kind === k), pic = k => `<svg viewBox="-24 -24 48 48" aria-hidden="true">${k === "hot" ? `<rect x="-23" y="-23" width="46" height="46" rx="8" fill="${TINT.hot}"/>` : ""}${ICON[k]}</svg>`, card = (k, t) => `<span class="rule">${k.map(pic).join("")}${t}</span>`;
+  const has = k => p.parcels.some(q => q.kind === k), pic = k => `<svg viewBox="-24 -24 48 48" aria-hidden="true">${k === "hot" ? `<rect x="-23" y="-23" width="46" height="46" rx="8" fill="${TINT.hot}"/>` : ""}${iconOf(k)}</svg>`, card = (k, t) => `<span class="rule">${k.map(pic).join("")}${t}</span>`;
   $("rules").innerHTML = (has("eggs") ? card(["eggs"], "Nothing on top of eggs") : "") + (has("heavy") ? card(["heavy"], "Heavy goes on the bottom") : "") +
     (has("hot") ? card(["hot", "cold"], "Hot and cold can't touch") : "") + (p.parcels.some(q => q.up) ? card(["up"], "This way up: no turning") : "");
   const piece = (q, cls) => { const [w, h] = sizeOf(cellsOf(p.parcels[q.i].shape, q.rot)); return `<div class="piece ${cls}" data-i="${q.i}" style="--x:${q.x};--y:${q.y};--pw:${w};--ph:${h}">${parcelSVG(p, q.i, q.rot)}</div>`; };
