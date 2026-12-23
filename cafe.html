@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Order Room</title>
 <meta name="description" content="A papercraft order room where the family works out which treat each companion wants from their picky orders.">
-<meta name="theme-color" content="#f1e4cc">
+<meta name="theme-color" content="#bfdfe0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Order Room">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a4f3a'/%3E%3Cellipse cx='32' cy='50' rx='22' ry='5' fill='%23f3ead6'/%3E%3Cpath d='M18 24 H42 V38 Q42 48 30 48 Q18 48 18 38 Z' fill='%23f3ead6'/%3E%3Cpath d='M42 28 Q52 28 52 35 Q52 42 42 41' fill='none' stroke='%23f3ead6' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237fbfae'/%3E%3Cpath d='M0 13 H64' stroke='%23fff' stroke-width='4'/%3E%3Crect x='14' y='14' width='36' height='42' rx='3' fill='%23fffbe9'/%3E%3Crect x='28' y='6' width='8' height='18' rx='2' fill='%23d9a45b' stroke='%238a5a35' stroke-width='2'/%3E%3Cpath d='M22 40 L29 47 L43 32' fill='none' stroke='%233a7d8a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root {
-    --paper:#f1e4cc; --card:#f3ead6; --ink:#2a1d16; --navy:#1d2747; --felt:#3a7d8a; --wood:#8a5a35; --wood-light:#b07a4a; --wood-edge:#6b4426;
-    --go:#f0a92c; --go-dark:#b67a12; --reset:#5d6a8f; --reset-dark:#424c6b; --mint:#4f9e93; --mint-dark:#2f6f66; --cocoa:#8a4f3a;
+    --paper:#bfdfe0; --card:#f3ead6; --ink:#2a1d16; --navy:#1d2747; --felt:#3a7d8a; --wood:#8a5a35; --wood-light:#b07a4a; --wood-edge:#6b4426;
+    --go:#f0a92c; --go-dark:#b67a12; --reset:#5d6a8f; --reset-dark:#424c6b; --brick:#b5553f; --cream:#fbf3e0; --green:#24584f;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -25,7 +25,7 @@
   }
   button { font: inherit; cursor: pointer; }
   header { width: min(100%, 1000px); display: flex; align-items: center; gap: 10px; }
-  header h1 { margin: 0; font-size: clamp(22px, 4.6vw, 34px); flex: 1; color: var(--cocoa); }
+  header h1 { margin: 0; font-size: clamp(22px, 4.6vw, 34px); flex: 1; color: var(--green); }
   header h1 .nw { white-space: nowrap; }
   @media (max-width: 460px) { header { gap: 8px; } header h1 { font-size: 20px; line-height: 1.1; } header .top { padding: 0 8px; font-size: 16px; flex-shrink: 0; } }
   @media (max-width: 380px) { header h1 { font-size: 17px; } }
@@ -33,68 +33,94 @@
          border: 3px solid var(--wood-edge); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
   .ico { width: 26px; height: 26px; display: block; }
 
-  /* The café: a mint awning, the companion ordering (with the others waiting by the door), then the counter and display case. */
-  .shop { width: min(100%, 1000px); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 0 rgba(0,0,0,.18); background: #eaf2ef; }
-  .awning { height: 34px; background:
-      radial-gradient(circle at 18px 0, transparent 17px, #eaf2ef 18px) 0 18px / 36px 18px repeat-x,
-      repeating-linear-gradient(90deg, var(--mint) 0 36px, #f3ead6 36px 72px); }
-  .turn { text-align: center; font-weight: bold; color: var(--navy); padding: 6px 10px 0; min-height: 1.6em; }
-  .scene { display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding: 4px 12px 0; flex-wrap: wrap; min-height: 150px; }
-  .queue { display: flex; gap: 2px; align-items: flex-end; align-self: flex-end; }
-  .queue svg { width: 50px; height: 50px; display: block; }
-  /* Seated customers (the memory queue): a number for the order they came in, and a "?" for the order they gave. */
-  .seat { position: relative; margin: 0; }
-  .seat .num, .ticket .num { position: absolute; left: -2px; top: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--cocoa); color: #fff;
-                             font-size: 13px; display: grid; place-items: center; z-index: 1; }
-  .ticket { position: relative; }
-  .seat .q { position: absolute; right: -4px; top: -8px; background: #fff; border-radius: 10px; padding: 0 6px; font-weight: bold; color: var(--navy); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
-  .clue.secret .big { font-size: 40px; line-height: 46px; height: 46px; }
-  .cust svg { width: 124px; height: 124px; display: block; }
-  .bubble { position: relative; background: #fff; border-radius: 16px; padding: 10px 14px; max-width: 460px; box-shadow: 0 3px 0 rgba(0,0,0,.15); margin-bottom: 40px; }
-  .bubble::after { content: ""; position: absolute; left: -14px; bottom: 18px; border: 10px solid transparent; border-right: 16px solid #fff; border-left: 0; }
-  @media (max-width: 560px) {
-    .scene { gap: 4px; }
-    .cust svg { width: 96px; height: 96px; }
-    .bubble { margin-bottom: 8px; }
-    .bubble::after { left: 50%; bottom: auto; top: -14px; margin-left: -10px; border: 10px solid transparent; border-bottom: 16px solid #fff; border-top: 0; }
-    .queue { order: 3; width: 100%; justify-content: center; }
-    .queue svg { width: 40px; height: 40px; }
-  }
-  .bubble .say { font-weight: bold; color: var(--navy); margin: 0 0 6px; }
+  /* The Order Room (stage H2): order slips pegged on a line, the hatch where companions order, the shelves (with a blind),
+     and the belt to The Parcel Room. overflow: clip (not hidden) so the button can stick to the bottom of the screen. */
+  .oroom { width: min(100%, 1000px); border-radius: 16px; overflow: hidden; overflow: clip; border: 6px solid var(--brick);
+           background: #a5d8c9 radial-gradient(rgba(255,255,255,.35) 1.6px, transparent 2px) 0 0 / 20px 20px; }
+  .turn { text-align: center; font-weight: bold; color: var(--navy); background: var(--cream); padding: 7px 10px; }
+  .line { position: relative; min-height: 92px; display: flex; justify-content: center; gap: 18px; padding: 14px 8px 0; color: var(--navy); }
+  .line::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; border-top: 4px solid #fff; }
+  .line small { align-self: center; padding-top: 10px; font-size: 16px; text-align: center; }
+  .slip { position: relative; margin: 0; width: 66px; height: 74px; background: #fffbe9; border-radius: 4px; box-shadow: 0 3px 0 rgba(0,0,0,.18); display: grid; place-items: center; transform: rotate(-3deg); }
+  .slip:nth-child(even) { transform: rotate(3deg); }
+  .slip::before { content: ""; position: absolute; top: -8px; left: 28px; width: 11px; height: 24px; background: #d9a45b; border: 2px solid var(--wood); border-radius: 3px; z-index: 1; }
+  .slip svg { width: 48px; height: 48px; margin-top: 10px; display: block; }
+  .slip .mark { position: absolute; right: 4px; bottom: 0; }
+  .slip .num { left: 3px; top: 3px; }
+  .num { position: absolute; left: -2px; top: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; font-size: 13px; display: grid; place-items: center; z-index: 1; }
+  .slip.now { box-shadow: 0 0 0 4px var(--go); }
+  .slip.ok { background: #cdeac0; }
+  .front { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 10px 12px 14px; min-height: 202px; }
+  .hatch { flex: none; width: 210px; height: 178px; border: 9px solid var(--wood); border-bottom-width: 20px; border-radius: 12px 12px 5px 5px; overflow: hidden; position: relative; background: linear-gradient(#cfeaf5 62%, #86b56c 62%); }
+  .hatch::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 22px; background: repeating-linear-gradient(0deg, #8b91a8 0 5px, #6d7389 5px 8px); }
+  .hatch svg { position: absolute; left: 32px; bottom: -10px; width: 128px; height: 128px; }
+  .hatch.in svg { animation: come .5s cubic-bezier(.2, 1.3, .5, 1); }
+  @keyframes come { from { transform: translateX(150px); } }
+  .bubble { position: relative; background: #fff; color: var(--navy); border-radius: 16px; padding: 12px 14px; max-width: 480px; min-width: 0; min-height: 72px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 3px 0 rgba(0,0,0,.15); scroll-margin: 10px; }
+  .bubble::before { content: ""; position: absolute; left: -15px; top: 27px; border: 9px solid transparent; border-right: 16px solid #fff; border-left: 0; }
+  .say { font-weight: bold; margin: 0; }
   .clues { display: flex; gap: 8px; flex-wrap: wrap; }
-  .clue { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #f7f1e3; border: 2px solid #e2d6bb; border-radius: 12px; padding: 6px 8px;
-          min-width: 80px; font-size: 15px; font-weight: bold; color: var(--navy); }
+  .clues:not(:empty) { margin-top: 8px; }
+  .clue { display: flex; flex-direction: column; align-items: center; gap: 3px; background: #f7f1e3; border: 2px solid #e2d6bb; border-radius: 12px; padding: 5px 8px;
+          min-width: 78px; max-width: 136px; font-size: 15px; font-weight: bold; text-align: center; line-height: 1.15; }
   .clue svg { width: 46px; height: 46px; display: block; }
-  .counter { background: var(--wood); border-top: 10px solid var(--wood-light); padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-  .case { background: rgba(255,255,255,.22); border: 4px solid #e9f3f6; border-radius: 14px; padding: 10px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .case button { width: 100px; min-height: 112px; border-radius: 14px; border: 3px solid #e1d3b4; background: var(--card); color: var(--navy); padding: 4px;
-                 display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; line-height: 1.15; }
-  .case button svg { width: 66px; height: 66px; display: block; flex: none; }
-  .case button .tag { font-size: 11px; font-weight: normal; color: #7a6a4a; }
-  .case button:active { transform: translateY(2px); }
-  .case button.nope { opacity: .35; }
-  .case button.yes { border-color: var(--go); box-shadow: 0 0 0 4px rgba(240,169,44,.55); }
-  /* Stage G2: a striped cloth over the case while a grown-up's customer orders, and comparing clues (who, and = or ≠). */
-  .case.covered { padding: 0; overflow: hidden; }
-  .cloth { margin: 0; width: 100%; min-height: 124px; display: grid; place-items: center; padding: 14px; text-align: center; font-weight: bold; color: var(--navy);
-           background: repeating-linear-gradient(90deg, #f3ead6 0 26px, #cfe5df 26px 52px); border-bottom: 10px dashed #fff; }
-  .cloth span { background: #fffbe9; border-radius: 12px; padding: 8px 14px; }
+  /* Comparing clues (stage G2): who, and = or ≠. */
   .cmp { position: relative; display: block; width: 64px; }
   .cmp b { position: absolute; right: -8px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 20px; line-height: 1; }
   .clue svg.companion { width: 54px; height: 54px; }
-  .clue > span:last-child { max-width: 132px; text-align: center; line-height: 1.15; }
-  @media (max-width: 460px) { .case { gap: 6px; padding: 6px; } .case button { width: calc(33.3% - 4px); min-width: 88px; } }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  /* The shelves: treats stand on wooden planks, with a paper name label on the plank's edge. */
+  .shelves { position: relative; overflow: hidden; background: #7fbfae; border-top: 8px solid var(--wood); padding: 8px 10px 0; --plank: 40px; --art: 74px; }
+  .shelf { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; padding: 0 4px;
+           background: linear-gradient(var(--wood-light) 0 4px, var(--wood) 4px) 0 100% / 100% var(--plank) no-repeat; }
+  .shelf button { background: none; border: 0; border-radius: 10px 10px 0 0; padding: 4px 0 0; min-width: 48px; color: var(--navy); display: flex; flex-direction: column; align-items: center; }
+  .shelf button svg { width: var(--art); height: var(--art); display: block; flex: none; }
+  .shelf .name { height: var(--plank); display: flex; align-items: center; max-width: 100%; }
+  .shelf .name span { background: #fffbe9; border-radius: 4px; padding: 1px 6px; font-size: 13px; font-weight: bold; line-height: 1.12; overflow-wrap: anywhere; text-align: center;
+                      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); overflow: hidden; max-width: 140px; }
+  .shelf button:active svg { transform: translateY(2px); }
+  .shelf button.nope { opacity: .35; }
+  .shelf .gone { visibility: hidden; }
+  /* The blind: down at once (so nothing shows on the way), then rolls up. */
+  .blind { position: absolute; z-index: 2; inset: 0; background: repeating-linear-gradient(90deg, #f3ead6 0 34px, #f0a3bd 34px 68px); border-bottom: 12px solid var(--wood); display: grid; place-items: center; }
+  .blind span { background: var(--cream); color: var(--navy); border-radius: 12px; padding: 10px 16px; font-weight: bold; text-align: center; margin: 10px; }
+  .blind.up { transform: translateY(-101%); visibility: hidden; transition: transform .6s ease-in, visibility 0s .6s; }
+  /* The belt: a picked treat rides to The Parcel Room. */
+  .out { position: relative; height: 82px; overflow: hidden; }
+  .belt { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 26px; background: #4a4f63; border-top: 4px solid #2f3447; border-bottom: 8px solid #7d5635; }
+  .belt::before { content: ""; position: absolute; inset: 2px 0; background: repeating-linear-gradient(90deg, #8b91a8 0 5px, transparent 5px 24px); background-size: 24px 100%; }
+  .riding .belt::before { animation: belt .5s linear infinite; }
+  @keyframes belt { to { background-position-x: 24px; } }
+  .ride { position: absolute; z-index: 2; bottom: 24px; left: calc(100% - 170px); width: 54px; height: 54px; animation: ride 1.6s linear both; }
+  @keyframes ride { from { left: 8%; } to { left: calc(100% - 80px); } }
+  .to { position: absolute; right: 0; bottom: 0; z-index: 3; height: 76px; width: 104px; background: #f3cf8c; color: var(--navy); border: 6px solid var(--wood); border-bottom-width: 26px; border-right: 0; border-radius: 12px 0 0 0;
+        font-size: 14px; line-height: 1.1; font-weight: bold; display: grid; place-items: center; text-align: center; }
+  @media (max-width: 560px) {
+    .line { gap: 14px; }
+    .front { align-items: flex-start; gap: 12px; padding: 8px 6px 10px; min-height: 146px; }
+    .hatch { width: 112px; height: 128px; border-width: 6px; border-bottom-width: 13px; }
+    .hatch svg { width: 94px; height: 94px; left: 3px; bottom: -6px; }
+    .hatch::before { height: 14px; }
+    .bubble { padding: 8px; font-size: 16px; }
+    .clues { gap: 5px; }
+    .clue { min-width: 62px; max-width: 84px; padding: 4px 3px; font-size: 13px; }
+    .clue svg { width: 38px; height: 38px; } .clue svg.companion { width: 44px; height: 44px; } .cmp { width: 52px; }
+    .shelves { --plank: 48px; --art: 60px; --lines: 3; padding: 4px 4px 0; } .shelf { gap: 3px; padding: 0 2px; }
+    .shelf .name span { font-size: 12px; padding: 1px 4px; }
+    .out { height: 70px; } .to { height: 66px; }
+    .blind { align-items: start; }   /* its words stay clear of the button */
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 10px; background: var(--cream); }
+  /* While ordering, "Peg it up!" stays in reach on small screens (not on a phone held sideways, where it would cover the clues). */
+  @media (min-height: 561px) { .actions.stick { position: sticky; bottom: 0; z-index: 4; } }
   .btn { min-height: 56px; padding: 0 22px; border-radius: 14px; font-weight: bold; font-size: 20px; border: 3px solid var(--reset-dark); background: var(--reset); color: #fff; }
   .btn.go { background: var(--go); border-color: var(--go-dark); color: var(--navy); font-size: 22px; }
+  @media (max-width: 400px) { .btn, .btn.go { padding: 0 14px; font-size: 19px; } }
   a.btn.link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; background: var(--felt); border-color: #2c6672; }
   a.btn.link[hidden] { display: none; }
   a.btn.go.link { background: var(--go); border-color: var(--go-dark); color: var(--navy); }
-  .msg { margin: 0; text-align: center; font-weight: bold; color: var(--navy); background: #fff8e8; border-radius: 12px; padding: 10px 14px; }
-  .msg:empty { display: none; }
 
-  /* Order tickets for The Delivery Route: a dashed paper ticket with the treat and the companion. */
-  .ticket { display: flex; align-items: center; gap: 8px; background: #fffbe9; border: 2px dashed var(--wood); border-radius: 10px; padding: 6px 10px; color: var(--navy);
+  /* Order slips on the last pop-up (tickets in the code): a dashed paper slip with the treat and the companion. */
+  .ticket { position: relative; display: flex; align-items: center; gap: 8px; background: #fffbe9; border: 2px dashed var(--wood); border-radius: 10px; padding: 6px 10px; color: var(--navy);
             text-align: left; font-size: 15px; transform: rotate(-1.5deg); width: min(100%, 300px); }
   .ticket:nth-child(even) { transform: rotate(1.2deg); }
   .ticket svg { width: 46px; height: 46px; flex: none; display: block; }
@@ -127,11 +153,11 @@
   .pl-rows { align-self: stretch; display: flex; flex-direction: column; gap: 10px; text-align: left; }
   .prow { display: flex; flex-direction: column; gap: 8px; border-top: 2px dashed #d9cdb3; padding-top: 10px; }
   .prow input { min-height: 48px; font: inherit; padding: 0 10px; border-radius: 10px; border: 2px solid var(--wood-edge); width: 100%; }
-  /* The companion bobs when served, and blinks now and then. */
+  /* The companion bobs when their treat is picked, and blinks now and then. */
   .companion .bod { transform-origin: 60px 110px; }
-  .cust.cheer .bod { animation: cheer .5s ease-in-out 2; }
+  .hatch.cheer .bod { animation: cheer .5s ease-in-out 2; }
   @keyframes cheer { 50% { transform: translateY(-10px) scale(1.04, .97); } }
-  .cust.hmm .bod { animation: hmm .4s ease-in-out; }
+  .hatch.hmm .bod { animation: hmm .4s ease-in-out; }
   @keyframes hmm { 30% { transform: rotate(-5deg); } 70% { transform: rotate(5deg); } }
   .companion .lid { transform-box: fill-box; transform-origin: 50% 50%; }
   .companion.blink .lid { animation: blink .18s ease-in-out; }
@@ -151,23 +177,23 @@
   <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#8a5a35"/></svg></button>
 </header>
 
-<main class="shop">
-  <div class="awning" aria-hidden="true"></div>
+<main class="oroom">
   <div class="turn" id="turn"></div>
-  <div class="scene">
-    <div class="queue" id="queue"></div>
-    <div class="cust" id="cust"></div>
-    <div class="bubble" id="bubble"><p class="say" id="say"></p><div class="clues" id="clues"></div></div>
+  <div class="line" id="line"></div>
+  <div class="front">
+    <div class="hatch" id="hatch"></div>
+    <div class="bubble" id="bubble" aria-live="polite"><p class="say" id="say"></p><div class="clues" id="clues"></div></div>
   </div>
-  <div class="counter">
-    <div class="case" id="case" role="group" aria-label="The display case: tap a treat to serve it"></div>
-    <p class="msg" id="msg" aria-live="polite"></p>
-    <div class="actions">
-      <button class="btn go" id="next">Got it! Next customer ▶</button>
-      <button class="btn" id="peek">Peek 👀</button>
-      <button class="btn" id="skip">New customers</button>
-      <a class="btn link" id="deliver" href="munchamajig.html" hidden></a>
-    </div>
+  <div class="shelves">
+    <div id="shelves" role="group"></div>
+    <div class="blind up" id="blind"><span id="blind-text"></span></div>
+  </div>
+  <div class="out" id="out" aria-hidden="true"><i class="belt"></i><div id="ride"></div><div class="to">To The Parcel Room</div></div>
+  <div class="actions" id="actions">
+    <button class="btn go" id="next"></button>
+    <button class="btn" id="peek">Peek 👀</button>
+    <button class="btn" id="skip">New orders</button>
+    <a class="btn link" id="deliver" href="munchamajig.html" hidden></a>
   </div>
 </main>
 
@@ -193,10 +219,10 @@
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="all-title">
     <h2 id="all-title">Every order is ready!</h2>
     <div class="tickets" id="all-tickets"></div>
-    <p>You remembered them all! The customers are waiting at home by their bowls. Box up their treats at The Parcel Room, or deliver them right away.</p>
+    <p>You remembered them all! Everyone has gone home to wait by their bowls. Box up their treats at The Parcel Room, or deliver them right away.</p>
     <a class="btn go link" href="parcels.html">Pack them ▶</a>
     <a class="btn link" href="munchamajig.html">Deliver them now ▶</a>
-    <button class="btn" id="all-go">New customers</button>
+    <button class="btn" id="all-go">New orders</button>
   </div>
 </div>
 <div class="overlay" id="players" hidden>
@@ -212,7 +238,7 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>A queue of customers (any of the six companions, at least 3) comes in one at a time with orders. Each sits down and their order is hidden, then the players serve them in the order they came in, taking turns from the ⭐ player. Kid orders have two picture clues (never a "not") and 6 treats to choose from. Grown-up orders have two or three clues, some with "not" and some about an earlier customer ("the same shape as the fox's"), with 9 treats, or 12 when only grown-ups play, and the display case is covered while they order. Each clue fits several treats, and only one treat fits them all. Peek shows an order again after one wrong pick, and from the third wrong pick it stays showing. The display case shows the family's decorated treats from the Sprinkle Studio first, topped up with the factory's own. Each served order makes a ticket for The Delivery Route (up to 8 wait), delivered in the order the customers came in.</small></p>
+    <p style="text-align:left;margin:0"><small>Companions (any of the six, at least 3) come to the hatch one at a time with orders. Each order is pegged up face down, then the players pick the treats in the order the companions came, taking turns from the ⭐ player. Kid orders have two picture clues (never a "not") and 6 treats to choose from. Grown-up orders have two or three clues, some with "not" and some about an earlier order ("the same shape as the fox's"), with 9 treats, or 12 when only grown-ups play, and a blind covers the shelves while they order. Each clue fits several treats, and only one treat fits them all. Peek shows an order again after one wrong pick, and from the third wrong pick it stays showing. The shelves hold the family's decorated treats from the Sprinkle Studio first, topped up with the factory's own. Picked treats go to The Parcel Room and then along The Delivery Route (up to 8 orders wait), in the order the companions came.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
@@ -424,7 +450,7 @@ const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fo
 
 // ---- The riddles: pure functions, no page needed (checked by checkCafe()). ----
 const TICKETS_MAX = 8;
-// The display case (stage G2): kids' customers always choose from 6 treats, in plain sight. With grown-ups in the queue the
+// The display case (stage G2; the shelves on screen since H2): kids' customers always choose from 6 treats, in plain sight. With grown-ups in the queue the
 // case is bigger: 9 when kids are playing too, 12 for grown-ups only.
 const KID_CASE = 6;
 const caseSize = grown => !grown.includes(true) ? KID_CASE : grown.includes(false) ? 9 : 12;
@@ -697,13 +723,14 @@ function addTicket(player, companion, item) {
 function ticketHTML(t, n) {
   const comp = COMPANION_NAMES[t.companion];
   return `<div class="ticket">${n ? `<b class="num">${n}</b>` : ""}<svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(cleanDesign(t.treat || {}), false)}</svg>` +
-    (comp ? companionSVG(t.companion) : "") + `<div><b>Order for the ${comp || "companion"}</b><br>${esc(t.name || "A treat")} · to deliver</div></div>`;
+    (comp ? companionSVG(t.companion) : "") + `<div><b>Order for the ${comp || "companion"}</b><br>${esc(t.name || "A treat")} · ready to pack</div></div>`;
 }
 
 // ---- The round: a memory queue (play-test feedback, chosen by the user) ----
-// Customers (any of the six companions) come in one at a time and say their order, then sit down and the order is hidden.
-// Then the players serve them in the order they came in, taking turns from the ⭐ player: customer i is served by
+// Customers (any of the six companions) come to the hatch one at a time and say their order, which is pegged up face down.
+// Then the players pick their treats ("serve" in the code and saves) in the order they came in, taking turns from the ⭐ player: customer i is served by
 // players[i % players.length], and their order is a kid or grown-up one to match. One display case for the whole queue.
+// Stage H2: the case is now the shelves, a blind covers them, and a picked treat rides the belt away, leaving a gap.
 // Stage G2 (chosen by the user): the case is covered while a grown-up's customer orders, so the riddle can't be solved on the
 // spot, and their clues can compare with an earlier customer's treat. Kids' customers show their 6 treats all the time.
 // round: { items, kids: [indices], customers: [{ companion, clues, target }], phase: "order" | "serve", at, misses, nope: [indices], served }
@@ -718,14 +745,15 @@ const cust = () => round.customers[round.at];
 const nth = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
 const pantryNow = () => pantryTreats(read(PANTRY_KEY));
 const seed = () => (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-let peekUntil = 0, peekTimer = null;
+let peekUntil = 0, peekTimer = null, rideTimer = null, shown = "";   // rideTimer: set while a picked treat rides the belt
 
 function newRound() {
+  stopRide();
   const r = rngFrom(seed()), n = queueSize();
   const q = planQueue(pantryNow(), Array.from({ length: n }, (_, i) => serverOf(i).grown), r);
   const comps = shuffle(r, Object.keys(COMPANION_NAMES)).slice(0, n);
   round = { items: q.items, kids: q.kids, customers: q.orders.map((o, i) => ({ companion: comps[i], clues: o.clues, target: o.target })), phase: "order", at: 0, misses: 0, nope: [], served: 0 };
-  render(); say(""); saveRound();
+  render(); saveRound();
 }
 function saveRound() {
   cafe.round = round && { v: 3, who: sig(), items: round.items, kids: round.kids, customers: round.customers, phase: round.phase, at: round.at, misses: round.misses, nope: round.nope, served: round.served };
@@ -753,7 +781,7 @@ function resumeRound() {
       round.at++; round.misses = 0;
     } else round.nope = Array.isArray(s.nope) ? s.nope.filter(i => Number.isInteger(i) && i >= 0 && i < items.length && i !== cust().target) : [];
   }
-  render(); say(""); saveRound(); return true;
+  render(); saveRound(); return true;
 }
 
 // Is this customer's order showing? Always while ordering; when serving, while peeking or from the third wrong pick.
@@ -764,67 +792,90 @@ const viewNow = () => serverOf(round.at).grown ? round.items.map((_, i) => i) : 
 const whoOf = a => a.as === undefined ? "" : COMPANION_NAMES[round.customers[a.as].companion];
 const clueSay = a => a.as === undefined ? clueWord(a) : compareWord(a, whoOf(a), round.phase === "serve" && round.misses >= 3);
 const cluePic = a => a.as === undefined ? clueArt(a) : `<span class="cmp">${companionSVG(round.customers[a.as].companion)}<b>${a.not ? "≠" : "="}</b></span>`;
-function render() {
+// Treats already picked this round: they've gone to The Parcel Room, so there's a gap on the shelf.
+const goneNow = () => round.customers.slice(0, round.phase === "serve" ? round.served : 0).map(c => c.target);
+const phone = matchMedia("(max-width: 560px)");
+const perShelf = n => phone.matches ? (n === 12 ? 4 : 3) : n === 9 ? 5 : 6;
+phone.addEventListener("change", () => { if (round) renderShelves(); });
+// text: something for the companion to say instead of their usual line.
+function render(text) {
   const c = cust(), p = serverOf(round.at), comp = COMPANION_NAMES[c.companion], ordering = round.phase === "order", n = round.customers.length;
   $("turn").textContent = ordering
-    ? `Customer ${round.at + 1} of ${n} is ordering. Remember it!`
-    : (players.length > 1 ? `${p.star ? "⭐ " : ""}${p.name}'s turn: ` : `${p.name}, `) + `serve the ${comp}. They came in ${nth(round.at + 1)}.`;
-  $("cust").innerHTML = companionSVG(c.companion, ordering ? `The ${comp}, ordering` : `The ${comp}, waiting for their order`);
-  // The seats: customers who have ordered and sat down (while ordering), or who are still waiting (while serving), numbered.
-  const seated = round.customers.map((x, i) => ({ x, i })).filter(({ i }) => ordering ? i < round.at : i > round.at);
-  $("queue").innerHTML = seated.map(({ x, i }) => `<figure class="seat"><b class="num" aria-hidden="true">${i + 1}</b>${companionSVG(x.companion, `The ${COMPANION_NAMES[x.companion]}, ${nth(i + 1)} in the queue`)}<span class="q" aria-hidden="true">?</span></figure>`).join("");
-  const show = orderShowing(), grownOrder = p.grown;
-  $("say").textContent = ordering ? (grownOrder ? "I'd like a treat that's…" : "I'd like…") : show ? "Here's my order again:" : "Do you remember my order?";
-  $("clues").innerHTML = show ? c.clues.map(a => `<div class="clue">${cluePic(a)}<span>${esc(clueSay(a))}</span></div>`).join("")
-    : `<div class="clue secret" aria-hidden="true"><span class="big">?</span><span>remember</span></div>`;
-  $("bubble").setAttribute("aria-label", show ? `The ${comp} says: I'd like a treat that's ${c.clues.map(clueSay).join(", ")}.` : `The ${comp} asks: do you remember my order?`);
-  const box = $("case"); box.textContent = "";
-  const covered = ordering && p.grown;   // a grown-up's customer: no solving it on the spot
-  box.classList.toggle("covered", covered);
-  box.setAttribute("aria-label", covered ? "The display case, covered" : ordering ? "The display case" : "The display case: tap a treat to serve it");
-  if (covered) box.innerHTML = `<p class="cloth"><span>No peeking! The treats are covered while the ${comp} orders.</span></p>`;
-  else viewNow().forEach(i => {
-    const it = round.items[i], b = document.createElement("button");
-    b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(it.design, false)}</svg><span></span>` + (it.cafe ? `<span class="tag">factory</span>` : "");
-    b.querySelector("span").textContent = it.name;
-    b.setAttribute("aria-label", `${it.name}${it.cafe ? " (factory treat)" : ""}: ${describe(it.design)}`);
-    if (!ordering && round.nope.includes(i)) b.classList.add("nope");
-    b.dataset.i = i; b.onclick = () => serve(i);
-    box.appendChild(b);
-  });
+    ? `Order ${round.at + 1} of ${n}: the ${comp}. Remember it!`
+    : (players.length > 1 ? `${p.star ? "⭐ " : ""}${p.name}'s turn: ` : `${p.name}, `) + `pick the ${comp}'s treat. They ordered ${nth(round.at + 1)}.`;
+  // The slips: pegged up face down once each companion has ordered, ticked once their treat is picked.
+  const slips = round.customers.slice(0, ordering ? round.at : n);
+  $("line").innerHTML = slips.map((x, i) => {
+    const ok = !ordering && i < round.served, now = !ordering && i === round.at;
+    return `<figure class="slip${now ? " now" : ""}${ok ? " ok" : ""}"><b class="num" aria-hidden="true">${i + 1}</b>` +
+      companionSVG(x.companion, `Order ${i + 1}: the ${COMPANION_NAMES[x.companion]}${ok ? ", picked" : now ? ", picking now" : ""}`) + `<b class="mark" aria-hidden="true">${ok ? "✓" : "?"}</b></figure>`;
+  }).join("") || "<small>Order slips get pegged up here, face down.</small>";
+  // The companion only walks up to the hatch when it's somebody new, not each time the page is redrawn.
+  const key = round.phase + round.at + c.companion;
+  $("hatch").classList.remove("cheer", "hmm"); $("hatch").classList.toggle("in", key !== shown); shown = key;
+  $("hatch").innerHTML = companionSVG(c.companion, `The ${comp}, at the hatch`);
+  const picked = !ordering && round.served > round.at, show = !picked && orderShowing();
+  $("say").textContent = text || (ordering ? (p.grown ? "I'd like a treat that's…" : "I'd like…") : show ? "Here's my order again:" : "I'm back! Do you remember my order?");
+  $("clues").innerHTML = show ? c.clues.map(a => `<div class="clue">${cluePic(a)}<span>${esc(clueSay(a))}</span></div>`).join("") : "";
+  renderShelves();
+  $("actions").classList.toggle("stick", ordering);
   $("next").hidden = !ordering;
-  $("next").textContent = round.at < n - 1 ? "Got it! Next customer ▶" : "Got it! Time to serve ▶";
-  $("peek").hidden = ordering || round.misses < PEEK_FROM || round.misses >= 3;
+  $("next").textContent = round.at < n - 1 ? "Peg it up! Next order ▶" : "Peg it up! Start picking ▶";
+  $("peek").hidden = picked || ordering || round.misses < PEEK_FROM || round.misses >= 3;
   $("skip").hidden = ordering;
   deliverButton();
+}
+function renderShelves() {
+  const ordering = round.phase === "order", covered = ordering && serverOf(round.at).grown;   // a grown-up's order: no solving it on the spot
+  const box = $("shelves"), view = viewNow(), gone = goneNow(), per = perShelf(view.length);
+  box.textContent = "";
+  box.setAttribute("aria-label", covered ? "The shelves, behind the blind" : ordering ? "The shelves" : "The shelves: tap a treat to pick it");
+  $("blind-text").textContent = `No peeking! The blind is down while the ${COMPANION_NAMES[cust().companion]} orders.`;
+  $("blind").classList.toggle("up", !covered);
+  for (let from = 0; from < view.length; from += per) {
+    const row = document.createElement("div"); row.className = "shelf"; row.style.setProperty("--n", per);
+    for (const i of view.slice(from, from + per)) {
+      const it = round.items[i], b = document.createElement("button");
+      b.dataset.i = i;
+      if (covered) { b.className = "gone"; b.innerHTML = `<svg viewBox="0 0 100 100"></svg><span class="name"></span>`; row.appendChild(b); continue; }   // empty, so nothing shows behind the blind
+      b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(it.design, false)}</svg><span class="name"><span>${esc(it.name)}</span></span>`;
+      b.setAttribute("aria-label", `${it.name}${it.cafe ? " (factory treat)" : ""}: ${describe(it.design)}`);
+      if (gone.includes(i)) b.classList.add("gone");
+      else if (!ordering && round.nope.includes(i)) b.classList.add("nope");
+      b.onclick = () => serve(i);
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
 }
 function deliverButton() {
   const n = cafe.tickets.length, d = $("deliver");
   d.hidden = !n || round.phase === "order"; d.textContent = `Deliver ${n} ${n === 1 ? "order" : "orders"} ▶`;
 }
-function say(text) { $("msg").textContent = text; }
 function mood(cls) {
-  const c = $("cust"); c.classList.remove("cheer", "hmm");
+  const c = $("hatch"); c.classList.remove("in", "cheer", "hmm");
   if (calm()) return;
   void c.offsetWidth; c.classList.add(cls);
 }
 
-// Ordering: the next customer comes in (the last one's order hidden), then serving starts with the first.
+const focusShelf = () => { const b = $("shelves").querySelector("button:not(.gone)"); if (b) b.focus({ preventScroll: true }); };
+// Ordering: the slip is pegged up and the next companion comes to the hatch, then picking starts with the first.
 $("next").onclick = () => {
-  if (round.at < round.customers.length - 1) { round.at++; say(""); }
-  else { round.phase = "serve"; round.at = 0; round.misses = 0; round.nope = []; say("Everyone's sitting down. Who came in first?"); }
+  if (round.at < round.customers.length - 1) round.at++;
+  else { round.phase = "serve"; round.at = 0; round.misses = 0; round.nope = []; }
   render(); saveRound();
-  if (round.phase === "order") $("next").focus(); else $("case").querySelector("button").focus();
+  if (round.phase === "order") $("next").focus(); else focusShelf();
 };
 $("peek").onclick = () => {
   peekUntil = Date.now() + PEEK_MS; render();
-  clearTimeout(peekTimer); peekTimer = setTimeout(() => { peekUntil = 0; render(); }, PEEK_MS);
+  clearTimeout(peekTimer); peekTimer = setTimeout(() => { peekUntil = 0; if (!rideTimer) render(); }, PEEK_MS);
 };
 function serve(i) {
-  if (round.phase === "order") { say("Listen to every order first. Then we'll serve them!"); return; }
+  if (rideTimer) return;
+  if (round.phase === "order") { render("Let's hear every order first, then pick! I'd like…"); return; }
   const c = cust(), it = round.items[i];
   if (i === c.target) return served(i);
-  round.misses++; blip("hmm"); mood("hmm");
+  round.misses++; blip("hmm");
   const f = feat(it.design), a = c.clues.find(a => !holds(f, a));
   if (!round.nope.includes(i)) round.nope.push(i);
   const view = viewNow();
@@ -832,36 +883,47 @@ function serve(i) {
   // first clue from the third try, the first two from the fifth).
   const help = serverOf(round.at).grown ? (round.misses >= 5 ? 2 : round.misses >= 3 ? 1 : 0) : round.misses >= 3 ? 1 : 0;
   if (help) view.forEach(n => { if (n !== c.target && !round.nope.includes(n) && c.clues.slice(0, help).some(k => !holds(feat(round.items[n].design), k))) round.nope.push(n); });
-  render(); saveRound();
-  say(nudge(it.design, a, whoOf(a)) + (help && round.nope.length >= view.length - 1 ? " Only one left!" : "") + (round.misses === PEEK_FROM ? " Tap Peek to see my order again." : ""));
+  const left = view.filter(n => n !== c.target && !round.nope.includes(n) && !goneNow().includes(n)).length;
+  saveRound();
+  render(nudge(it.design, a, whoOf(a)) + (help && !left ? " Only one left!" : "") + (round.misses === PEEK_FROM ? " Tap Peek to see my order again." : ""));
+  mood("hmm");
+  $("bubble").scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
 }
+function stopRide() { clearTimeout(rideTimer); rideTimer = null; $("ride").textContent = ""; $("out").classList.remove("riding"); }
+// The right treat: it leaves the shelf and rides the belt to The Parcel Room. Then the next order: with a pop-up if it's
+// somebody else's turn, straight on if it isn't.
 function served(i) {
   const c = cust(), p = serverOf(round.at), it = round.items[i], comp = COMPANION_NAMES[c.companion];
-  addTicket(p, c.companion, it); deliverButton();
+  addTicket(p, c.companion, it);
   round.served = round.at + 1; peekUntil = 0; saveRound();
+  render("That's the one! I'll wait at home by my bowl.");
   blip("ding"); mood("cheer");
-  $("case").querySelector(`[data-i="${i}"]`).classList.add("yes");
-  const last = round.at === round.customers.length - 1;
-  $("done-title").textContent = "That's the one!";
-  $("served").innerHTML = companionSVG(c.companion) + `<svg class="plate" viewBox="0 0 100 100">${designSVG(it.design, false)}</svg>`;
-  $("done-text").textContent = `${it.name} is exactly what the ${comp} wanted. Well done, ${p.name}! Now it can be packed up and delivered to their bowl.`;
-  const nextP = !last && serverOf(round.at + 1);
-  $("done-go").textContent = last ? "All done ▶" : players.length === 1 || nextP === p ? "Next customer ▶" : `Pass to ${nextP.name} ▶`;
-  say("");
-  setTimeout(() => { $("done").hidden = false; $("done-go").focus(); }, calm() ? 0 : 700);
+  $("ride").innerHTML = `<div class="ride"><svg viewBox="0 0 100 100">${designSVG(it.design, false)}</svg></div>`;
+  $("out").classList.add("riding");
+  const nextP = round.at < round.customers.length - 1 ? serverOf(round.at + 1) : p;
+  const arrive = () => {
+    if (!$("players").hidden || !$("grownups").hidden) { rideTimer = setTimeout(arrive, 300); return; }   // wait for a pop-up to close
+    stopRide();
+    if (nextP === p) return nextOrder();
+    $("served").innerHTML = companionSVG(c.companion) + `<svg class="plate" viewBox="0 0 100 100">${designSVG(it.design, false)}</svg>`;
+    $("done-text").textContent = `${it.name} is exactly what the ${comp} wanted. Well done, ${p.name}! It's off to The Parcel Room.`;
+    $("done-go").textContent = `Pass to ${nextP.name} ▶`;
+    $("done").hidden = false; $("done-go").focus();
+  };
+  rideTimer = setTimeout(arrive, 1800);
 }
-$("done-go").onclick = () => {
-  $("done").hidden = true;
-  if (round.at < round.customers.length - 1) { round.at++; round.misses = 0; round.nope = []; render(); say(""); saveRound(); return; }
+function nextOrder() {
+  if (round.at < round.customers.length - 1) { round.at++; round.misses = 0; round.nope = []; render(); saveRound(); focusShelf(); return; }
   blip("win");
   const n = round.customers.length, mine = cafe.tickets.slice(-n);
   $("all-tickets").innerHTML = mine.map((t, k) => ticketHTML(t, k + 1)).join("");
   $("allserved").hidden = false; $("allserved").querySelector("a").focus();
   cafe.round = null; saveCafe();
-};
+}
+$("done-go").onclick = () => { $("done").hidden = true; nextOrder(); };
 $("all-go").onclick = () => { $("allserved").hidden = true; newRound(); };
-// New customers: a fresh queue (the tickets already made stay).
-$("skip").onclick = () => { newRound(); say("Here come some new customers."); };
+// New orders: a fresh queue (the tickets already made stay).
+$("skip").onclick = newRound;
 
 // ---- Players pop-up (the same as The Mixing Room's): saves to the shared setup, keeping every other field. ----
 let draft = null;
@@ -908,9 +970,9 @@ $("start-players").onclick = openPlayers;
 
 function showStart() {
   players = loadPlayers();
-  $("start-text").textContent = `${queueSize()} customers come in one at a time with picky orders. Remember each one! Then serve them in the order they came in` +
-    (players.length > 1 ? ", taking turns." : ".") + " Each order fits just one treat in the display case, and it gets delivered to their bowl at home.";
-  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (the treats are covered, and the clues are trickier)" : "kid orders (two picture clues)"}</li>`).join("");
+  $("start-text").textContent = `${queueSize()} companions come to the hatch, one at a time, with picky orders. Remember each one! Then pick their treats in the order they came` +
+    (players.length > 1 ? ", taking turns." : ".") + " Each order fits just one treat on the shelves, and it gets packed and delivered to their bowl at home.";
+  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up orders (a blind covers the shelves, and the clues are trickier)" : "kid orders (two picture clues)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
 $("start-go").onclick = () => { $("start").hidden = true; newRound(); };
@@ -936,7 +998,7 @@ document.addEventListener("keydown", e => {
 // Blinking: each companion here blinks on its own clock (like The Delivery Route's), unless motion is calmed.
 setInterval(() => {
   if (calm() || document.hidden) return;
-  document.querySelectorAll(".cust .companion, .queue .companion").forEach(c => {
+  document.querySelectorAll(".hatch .companion, .line .companion").forEach(c => {
     if (Math.random() < 0.18) { c.classList.add("blink"); setTimeout(() => c.classList.remove("blink"), 200); }
   });
 }, 1000);
