@@ -7,7 +7,7 @@ Munchamajig is a family series of **co-operative, no-score, no-fail** games that
 
 | Game | File | Skill | State |
 |---|---|---|---|
-| The Delivery Route (was Munchamajig Deliveries; contraptions) | `munchamajig.html` | Logic and planning | Built (the town look is stage H3) |
+| The Delivery Route (was Munchamajig Deliveries; contraptions) | `munchamajig.html` | Logic and planning | Built; since stage H3 the board is a felt town (houses, trees and ponds for walls) |
 | Sprinkle Studio (was Design Studio) | `studio.html` | Creativity | Built in stages S0–S4 (NEXT.md); pantry treats and bowls show in Munchamajig; plain bakes from The Mixing Room wait under "Needs decorating" |
 | Pattern weaver, Band in a box, Seek & find | - | Pattern logic, music and rhythm, careful looking | Ideas only (not chosen yet) |
 | The Order Room (was The Riddle Café) | `cafe.html` | Deduction (logic clues) | Built in stage S7 as a café (step 3, now Pick); **since stage H2 an order room**: companions order at a hatch, face-down slips are pegged on a line, treats are picked from shelves (a blind covers them for grown-up orders) and ride a belt to The Parcel Room, leaving a gap. The café words below (serve, customers, display case) live on in the code. Chosen by the user: **each player serves their own companion**, in turns from the ⭐ player; the **display case** holds 6 treats, the family's decorated pantry treats first, **topped up with the café's own**; **serving doesn't use a treat up**; each served order leaves an **order ticket** that the next Delivery Route level or relay uses (that treat, rolled into that companion's bowl, "Delivered to the fox!"). Kid orders have one picture clue that only one treat fits; grown-up orders have 2–3 clues (some with "not") about shape, colour, pattern and stickers. No fail: wrong picks get a gentle reason, and help fades out treats after a few tries. **Since play-test feedback (Stage F): a memory queue** of 3+ customers (any of the six companions) order, sit down, and are served in the order they came in; kid orders have 2 clues; The Delivery Route delivers in that order. |
@@ -72,7 +72,7 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 - A lively treat (rolls, curves through chutes, arcs off springs, a faint trail) and a bigger but gentle celebration
 - Parts that react as the treat passes, companions that blink, watch the treat and cheer, and a craft-table scene around the board
 - Visual only: the simulation and its checks don't change, and Calmer motion switches it all off
-- Board themes (chosen by the user): each player picks a felt theme on setup (Workshop, Rainbow, Mystical, Space, Robotic, Ocean, Jungle, Sweets); relay sections show their builder's theme, with themed walls
+- Board themes (chosen by the user): each player picks a felt theme on setup (Town, which was Workshop until stage H3, Rainbow, Mystical, Space, Robotic, Ocean, Jungle, Sweets); relay sections show their builder's theme, with themed walls
 
 **v4 – real machines (chosen by the user; stages M1–M3 in NEXT.md, all done)**
 - Parts redrawn as small papercraft machines with depth that physically handle the treat: it goes into the chute and out of its side, the spring squashes under it and fires it, and so on
