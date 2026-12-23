@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Riddle Café</title>
-<meta name="description" content="A papercraft café where the family works out which treat each companion wants from their picky orders.">
+<title>The Order Room</title>
+<meta name="description" content="A papercraft order room where the family works out which treat each companion wants from their picky orders.">
 <meta name="theme-color" content="#f1e4cc">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Café">
+<meta name="apple-mobile-web-app-title" content="Order Room">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a4f3a'/%3E%3Cellipse cx='32' cy='50' rx='22' ry='5' fill='%23f3ead6'/%3E%3Cpath d='M18 24 H42 V38 Q42 48 30 48 Q18 48 18 38 Z' fill='%23f3ead6'/%3E%3Cpath d='M42 28 Q52 28 52 35 Q52 42 42 41' fill='none' stroke='%23f3ead6' stroke-width='4'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -93,7 +93,7 @@
   .msg { margin: 0; text-align: center; font-weight: bold; color: var(--navy); background: #fff8e8; border-radius: 12px; padding: 10px 14px; }
   .msg:empty { display: none; }
 
-  /* Order tickets for Munchamajig Deliveries: a dashed paper ticket with the treat and the companion. */
+  /* Order tickets for The Delivery Route: a dashed paper ticket with the treat and the companion. */
   .ticket { display: flex; align-items: center; gap: 8px; background: #fffbe9; border: 2px dashed var(--wood); border-radius: 10px; padding: 6px 10px; color: var(--navy);
             text-align: left; font-size: 15px; transform: rotate(-1.5deg); width: min(100%, 300px); }
   .ticket:nth-child(even) { transform: rotate(1.2deg); }
@@ -145,8 +145,8 @@
   <filter id="cw-felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.2" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.2"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-opacity=".3"/></filter>
 </defs></svg>
 <header>
-  <a class="top" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
-  <h1><span class="nw">The Riddle</span> <span class="nw">Café</span></h1>
+  <a class="top" href="index.html" aria-label="Home: back to the factory"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
+  <h1><span class="nw">The Order</span> <span class="nw">Room</span></h1>
   <button class="top" id="players-btn">Players</button>
   <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#8a5a35"/></svg></button>
 </header>
@@ -173,12 +173,12 @@
 
 <div class="overlay" id="start" hidden>
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
-    <h2 id="start-title">The café is open!</h2>
+    <h2 id="start-title">The Order Room is open!</h2>
     <p id="start-text"></p>
     <ol id="start-list"></ol>
-    <button class="btn go" id="start-go">Open the café ▶</button>
+    <button class="btn go" id="start-go">Start the orders ▶</button>
     <button class="btn" id="start-players">Change players</button>
-    <small>Players are shared with the other games.</small>
+    <small>Players are shared with the other rooms.</small>
   </div>
 </div>
 <div class="overlay" id="done" hidden>
@@ -212,14 +212,14 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>A queue of customers (any of the six companions, at least 3) comes in one at a time with orders. Each sits down and their order is hidden, then the players serve them in the order they came in, taking turns from the ⭐ player. Kid orders have two picture clues (never a "not") and 6 treats to choose from. Grown-up orders have two or three clues, some with "not" and some about an earlier customer ("the same shape as the fox's"), with 9 treats, or 12 when only grown-ups play, and the display case is covered while they order. Each clue fits several treats, and only one treat fits them all. Peek shows an order again after one wrong pick, and from the third wrong pick it stays showing. The display case shows the family's decorated treats from the Sprinkle Studio first, topped up with the café's own. Each served order makes a ticket for Munchamajig Deliveries (up to 8 wait), delivered in the order the customers came in.</small></p>
+    <p style="text-align:left;margin:0"><small>A queue of customers (any of the six companions, at least 3) comes in one at a time with orders. Each sits down and their order is hidden, then the players serve them in the order they came in, taking turns from the ⭐ player. Kid orders have two picture clues (never a "not") and 6 treats to choose from. Grown-up orders have two or three clues, some with "not" and some about an earlier customer ("the same shape as the fox's"), with 9 treats, or 12 when only grown-ups play, and the display case is covered while they order. Each clue fits several treats, and only one treat fits them all. Peek shows an order again after one wrong pick, and from the third wrong pick it stays showing. The display case shows the family's decorated treats from the Sprinkle Studio first, topped up with the factory's own. Each served order makes a ticket for The Delivery Route (up to 8 wait), delivered in the order the customers came in.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
 
 <script>
 "use strict";
-// ---- Pictures: a copy of the Bakery's companion and Family Pantry drawings (each game file is self-contained). ----
+// ---- Pictures: a copy of The Mixing Room's companion and Family Pantry drawings (each game file is self-contained). ----
 const COMPANION_ART = {
   guineapig: [
     ["<ellipse cx=\"27\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(-25 27 44)\" fill=\"#e7a99f\"/>", true],
@@ -321,7 +321,7 @@ function companionSVG(key, label) {
   return `<svg class="companion" viewBox="-6 -6 132 132" ${a}><g class="bod">${body}</g></svg>`;
 }
 
-// Family Pantry designs: a copy of the studio's drawing, as in Munchamajig.
+// Family Pantry designs: a copy of the studio's drawing, as in The Delivery Route.
 const PANTRY_KEY = "contraption-workshop.pantry";
 function loadPantry() {
   try {
@@ -412,7 +412,7 @@ function designSVG(d, bowl) {
 
 <script>
 "use strict";
-// ---- The Riddle Café (Stage S7) ----
+// ---- The Order Room (once The Riddle Café, so the code and saves still say so; Stage S7) ----
 const SETUP_KEY = "contraption-workshop.players", SETTINGS_KEY = "contraption-workshop.settings", CAFE_KEY = "contraption-workshop.cafe";   // PANTRY_KEY is with the pictures
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -420,7 +420,7 @@ function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch
 function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode: just don't remember */ } }
 
 const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "robot", fox: "fox", puppy: "puppy", cat: "cat" };
-const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // Munchamajig's defaults
+const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // The Delivery Route's defaults
 
 // ---- The riddles: pure functions, no page needed (checked by checkCafe()). ----
 const TICKETS_MAX = 8;
@@ -602,7 +602,7 @@ function nudge(d, a, who) {
   return a.not ? `Hmm, that one hasn't got any stickers.` : `Ooh, that one has a sticker, and I said no stickers!`;
 }
 
-// Headless check (like the Bakery's checkOrders): lots of seeded orders for many pantries, at both levels.
+// Headless check (like The Mixing Room's checkOrders): lots of seeded orders for many pantries, at both levels.
 // Every queue: a full case, a different wanted treat for each customer, and each order with exactly one treat that fits all
 // its clues. Every clue fits two or more treats and none is spare; kid orders have exactly 2 clues, no "not" and no comparing.
 // A comparing clue is about an earlier customer, and true of what they ordered; most later grown-up orders have one.
@@ -645,7 +645,7 @@ function checkCafe() {
   return problems;
 }
 
-// ---- Players, settings and sound (the same as the Bakery's) ----
+// ---- Players, settings and sound (the same as The Mixing Room's) ----
 function loadPlayers() {
   const s = read(SETUP_KEY) || {}, count = [1, 2, 3, 4].includes(s.count) ? s.count : 2;
   const ids = [1, 2, 3, 4].slice(0, count).map(i => "p" + i);
@@ -684,7 +684,7 @@ function blip(kind) {
 }
 
 // ---- Saved state: { tickets: [{ id, who, companion, name, treat }], round } ----
-// Tickets are kept in the order the customers came in; Munchamajig Deliveries delivers the oldest first.
+// Tickets are kept in the order the customers came in; The Delivery Route delivers the oldest first.
 const cafe = Object.assign({ tickets: [] }, read(CAFE_KEY) || {});
 if (!Array.isArray(cafe.tickets)) cafe.tickets = [];
 const saveCafe = () => write(CAFE_KEY, cafe);
@@ -785,9 +785,9 @@ function render() {
   if (covered) box.innerHTML = `<p class="cloth"><span>No peeking! The treats are covered while the ${comp} orders.</span></p>`;
   else viewNow().forEach(i => {
     const it = round.items[i], b = document.createElement("button");
-    b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(it.design, false)}</svg><span></span>` + (it.cafe ? `<span class="tag">café</span>` : "");
+    b.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(it.design, false)}</svg><span></span>` + (it.cafe ? `<span class="tag">factory</span>` : "");
     b.querySelector("span").textContent = it.name;
-    b.setAttribute("aria-label", `${it.name}${it.cafe ? " (café)" : ""}: ${describe(it.design)}`);
+    b.setAttribute("aria-label", `${it.name}${it.cafe ? " (factory treat)" : ""}: ${describe(it.design)}`);
     if (!ordering && round.nope.includes(i)) b.classList.add("nope");
     b.dataset.i = i; b.onclick = () => serve(i);
     box.appendChild(b);
@@ -863,7 +863,7 @@ $("all-go").onclick = () => { $("allserved").hidden = true; newRound(); };
 // New customers: a fresh queue (the tickets already made stay).
 $("skip").onclick = () => { newRound(); say("Here come some new customers."); };
 
-// ---- Players pop-up (the same as the Bakery's): saves to the shared setup, keeping every other field. ----
+// ---- Players pop-up (the same as The Mixing Room's): saves to the shared setup, keeping every other field. ----
 let draft = null;
 function openPlayers() {
   const s = read(SETUP_KEY);
@@ -933,7 +933,7 @@ document.addEventListener("keydown", e => {
   if (!$("players").hidden) closePlayers();
 });
 
-// Blinking: each companion in the café blinks on its own clock (like Munchamajig's), unless motion is calmed.
+// Blinking: each companion here blinks on its own clock (like The Delivery Route's), unless motion is calmed.
 setInterval(() => {
   if (calm() || document.hidden) return;
   document.querySelectorAll(".cust .companion, .queue .companion").forEach(c => {

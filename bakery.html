@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Whisk &amp; Co. Bakery</title>
-<meta name="description" content="A papercraft bakery where the family builds a mixing machine for each mix, then bakes cakes, bread, cookies and cupcakes. Make your own mixing puzzles and share them.">
+<title>The Mixing Room</title>
+<meta name="description" content="A papercraft mixing room where the family builds a mixing machine for each mix, then bakes cakes, bread, cookies and cupcakes. Make your own mixing puzzles and share them.">
 <meta name="theme-color" content="#f6d9b8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bakery">
+<meta name="apple-mobile-web-app-title" content="Mixing Room">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d64d8a'/%3E%3Cpath d='M10 30 H54 Q52 56 32 56 Q12 56 10 30 Z' fill='%23f3ead6'/%3E%3Ccircle cx='24' cy='26' r='6' fill='%23c62b3c'/%3E%3Ccircle cx='38' cy='24' r='6' fill='%23c62b3c'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -26,7 +26,7 @@
   button { font: inherit; cursor: pointer; }
   header { width: min(100%, 1000px); display: flex; align-items: center; gap: 10px; }
   header h1 { margin: 0; font-size: clamp(22px, 4.6vw, 34px); flex: 1; color: var(--plum); }
-  /* On phones "Whisk & Co. Bakery" stacks neatly on two lines ("Whisk & Co." / "Bakery") beside the three buttons. */
+  /* On phones the title stacks neatly on two lines ("The Mixing" / "Room") beside the three buttons. */
   header h1 .nw { white-space: nowrap; }
   @media (max-width: 460px) { header { gap: 8px; } header h1 { font-size: 20px; line-height: 1.1; } header .top { padding: 0 8px; font-size: 16px; flex-shrink: 0; } }
   @media (max-width: 380px) { header h1 { font-size: 17px; } }
@@ -189,7 +189,7 @@
   .batch:empty { display: none; }
   .batch svg { width: 34px; height: 34px; }
   .batch.loaf { align-items: flex-end; } .batch.loaf svg:first-child { width: 76px; height: 76px; }
-  /* Make a mix: the maker's line, spares and shelf, then the share card and Play a code (as in Munchamajig Deliveries). */
+  /* Make a mix: the maker's line, spares and shelf, then the share card and Play a code (as in The Delivery Route). */
   .mk-body { align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
   .mk-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
   .mk-row .lbl { font-weight: bold; } .mk-row.dough1 { flex-wrap: nowrap; gap: 4px; }
@@ -221,8 +221,8 @@
   <filter id="cw-felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.2" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.2"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-opacity=".3"/></filter>
 </defs></svg>
 <header>
-  <a class="top" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
-  <h1><span class="nw">Whisk &amp; Co.</span> <span class="nw">Bakery</span></h1>
+  <a class="top" href="index.html" aria-label="Home: back to the factory"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
+  <h1><span class="nw">The Mixing</span> <span class="nw">Room</span></h1>
   <button class="top" id="players-btn">Players</button>
   <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#8a5a35"/></svg></button>
 </header>
@@ -249,12 +249,12 @@
 
 <div class="overlay" id="start" hidden>
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
-    <h2 id="start-title">The bakery is open!</h2>
+    <h2 id="start-title">The Mixing Room is open!</h2>
     <p id="start-text"></p>
     <ol id="start-list"></ol>
     <button class="btn go" id="start-go">Start baking ▶</button>
     <button class="btn" id="start-players">Change players</button>
-    <small>Players are shared with the other games.</small>
+    <small>Players are shared with the other rooms.</small>
   </div>
 </div>
 <div class="overlay" id="done" hidden>
@@ -271,7 +271,7 @@
   <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="del-title">
     <h2 id="del-title">Every bake is done!</h2>
     <div class="tray" id="del-tray"></div>
-    <p>The whole bakery did it together. Next stop: the Sprinkle Studio, where they're waiting to be decorated for the café.</p>
+    <p>The whole team did it together. Next stop: the Sprinkle Studio, where they're waiting to be decorated for The Order Room.</p>
     <a class="btn go link" id="del-studio" href="studio.html?decorate">Decorate them ▶</a>
     <button class="btn" id="del-go">More baking</button>
   </div>
@@ -571,7 +571,7 @@ function checkMix(m) {
   const need = Math.min(...solveAll(order).map(a => Object.keys(a).length));
   return { ok: true, order, need, rating: RATINGS[Math.min(2, (need <= 2 ? 0 : need === 3 ? 1 : 2) + (m.starts.length > 1 ? 1 : 0))] };
 }
-// Share codes, like the ones in Munchamajig Deliveries but starting with M: a character each for the bake, the doughs, the
+// Share codes, like the ones in The Delivery Route but starting with M: a character each for the bake, the doughs, the
 // number of spaces and every machine, then a check character. Crockford base 32, in groups of 4. No names are ever in a code.
 const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const checkChar = body => B32[[...body].reduce((t, c, i) => t + B32.indexOf(c) * (2 * i + 1), 0) % 32];
@@ -668,7 +668,7 @@ function pickOrders(levels, next) {
 <script>
 "use strict";
 // ---- Pictures ----
-// Companion drawings: a copy of Munchamajig's (each game file is self-contained).
+// Companion drawings: a copy of The Delivery Route's (each game file is self-contained).
 const COMPANION_ART = {
   guineapig: [
     ["<ellipse cx=\"27\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(-25 27 44)\" fill=\"#e7a99f\"/>", true],
@@ -770,7 +770,7 @@ function companionSVG(key, label) {
   return `<svg class="companion" viewBox="-6 -6 132 132" ${a}><g class="bod">${body}</g></svg>`;
 }
 
-// Family Pantry designs: a copy of the studio's drawing, as in Munchamajig.
+// Family Pantry designs: a copy of the studio's drawing, as in The Delivery Route.
 const PANTRY_KEY = "contraption-workshop.pantry";
 function loadPantry() {
   try {
@@ -862,7 +862,7 @@ function designSVG(d, bowl) {
 
 <script>
 "use strict";
-// ---- The bakery ----
+// ---- The Mixing Room (once the Bakery, so the code and saves still say so) ----
 const SETUP_KEY = "contraption-workshop.players", SETTINGS_KEY = "contraption-workshop.settings", BAKERY_KEY = "contraption-workshop.bakery";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -871,7 +871,7 @@ function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } c
 
 const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "robot", fox: "fox", puppy: "puppy", cat: "cat" };
 
-// Players from the shared setup (the hub or Munchamajig). Play starts with the ⭐ player and goes round.
+// Players from the shared setup (the factory or any room). Play starts with the ⭐ player and goes round.
 function loadPlayers() {
   const s = read(SETUP_KEY) || {}, count = [1, 2, 3, 4].includes(s.count) ? s.count : 2;
   const ids = [1, 2, 3, 4].slice(0, count).map(i => "p" + i);
@@ -932,7 +932,7 @@ function startTurn() { stopTimer(); resetMix(); round.step = "mix"; round.st = f
 // Carrying on where you left off (one place for players, chosen by the user): the round in progress is saved, and a
 // reload with the same players (same order and Kid/Grown-up) picks it up again, machines and all.
 function saveRound() {
-  // What's baking, for the sign on the Bakery's shop front on the street.
+  // What's baking, for the paper note on The Mixing Room in the factory (index.html).
   progress.now = { name: turn().order.name, at: round.made.length > round.at ? "baked" : round.step === "oven" && round.st.stage >= 0 ? "oven" : "counter" };
   if (round.home) {   // a home-made mix is saved beside the round, which waits where it was
     if (round.made.length) delete progress.home;
@@ -1571,7 +1571,7 @@ $("cc-cancel").onclick = closeCode;
 $("code").querySelector("form").onsubmit = e => {
   e.preventDefault();
   const m = decodeMix($("cc-input").value);
-  if (!m) { blip("hmm"); $("cc-error").textContent = /^\s*1/.test($("cc-input").value) ? "Mixing codes start with M. This one might be for Munchamajig Deliveries." : "That code doesn't work. Check each letter and try again."; return; }
+  if (!m) { blip("hmm"); $("cc-error").textContent = /^\s*1/.test($("cc-input").value) ? "Mixing codes start with M. This one might be for The Delivery Route." : "That code doesn't work. Check each letter and try again."; return; }
   $("code").hidden = true; startHome(encodeMix(m), null, codeSolver); $("bake").focus({ preventScroll: true });
 };
 let pendingCode = null;
@@ -1658,7 +1658,7 @@ document.addEventListener("keydown", e => {
   if (!$("code").hidden) closeCode(); else if (!$("share").hidden) keepBuilding(); else if (!$("make").hidden) closeMake();
 });
 
-// Opening the Bakery: with players already set up (on the street or in another game), go straight in and carry on
+// Opening The Mixing Room: with players already set up (in the factory or in another room), go straight in and carry on
 // where you left off. Only a first visit, with nobody set up yet, shows the start screen.
 players = loadPlayers();
 readLink();

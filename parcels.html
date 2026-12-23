@@ -162,7 +162,7 @@
   <filter id="cw-felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.2" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.2"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-opacity=".3"/></filter>
 </defs></svg>
 <header>
-  <a class="top" href="index.html" aria-label="Home: all the games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
+  <a class="top" href="index.html" aria-label="Home: back to the factory"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="#f3ead6"/></svg></a>
   <h1><span class="nw">The Parcel</span> <span class="nw">Room</span></h1>
   <button class="top" id="players-btn">Players</button>
   <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#8a5a35"/></svg></button>
@@ -201,7 +201,7 @@
     <ol id="start-list"></ol>
     <button class="btn go" id="start-go">Start packing ▶</button>
     <button class="btn" id="start-players">Change players</button>
-    <small>Players are shared with the other games.</small>
+    <small>Players are shared with the other rooms.</small>
   </div>
 </div>
 <div class="overlay" id="loaded" hidden>
@@ -226,14 +226,14 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left"><small>Everyone packs a box of their own, in turns from the ⭐ player, then the van is loaded (one player packs two boxes). Parcels fall straight down, so the order they go in matters. Kid boxes are smaller, have eggs and then heavy parcels, and nothing needs turning. Grown-up boxes are bigger, use all four rules, and most parcels can be turned. The rules are checked when the lid closes, and every try is free. Hints start with a nudge, then show a parcel and where it goes. Different box swaps to another one, and the one you left comes back later. Orders served in The Riddle Café are packed first. Munchamajig Deliveries delivers them whether they've been packed or not.</small></p>
+    <p style="text-align:left"><small>Everyone packs a box of their own, in turns from the ⭐ player, then the van is loaded (one player packs two boxes). Parcels fall straight down, so the order they go in matters. Kid boxes are smaller, have eggs and then heavy parcels, and nothing needs turning. Grown-up boxes are bigger, use all four rules, and most parcels can be turned. The rules are checked when the lid closes, and every try is free. Hints start with a nudge, then show a parcel and where it goes. Different box swaps to another one, and the one you left comes back later. Orders from The Order Room are packed first. The Delivery Route delivers them whether they've been packed or not.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
 
 <script>
 "use strict";
-// ---- Pictures: a copy of the Bakery's companion and Family Pantry drawings (each game file is self-contained). ----
+// ---- Pictures: a copy of The Mixing Room's companion and Family Pantry drawings (each game file is self-contained). ----
 const COMPANION_ART = {
   guineapig: [
     ["<ellipse cx=\"27\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(-25 27 44)\" fill=\"#e7a99f\"/>", true],
@@ -335,7 +335,7 @@ function companionSVG(key, label) {
   return `<svg class="companion" viewBox="-6 -6 132 132" ${a}><g class="bod">${body}</g></svg>`;
 }
 
-// Family Pantry designs: a copy of the studio's drawing, as in Munchamajig.
+// Family Pantry designs: a copy of the studio's drawing, as in The Delivery Route.
 const PANTRY_KEY = "contraption-workshop.pantry";
 function loadPantry() {
   try {
@@ -648,9 +648,9 @@ function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch
 function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode: just don't remember */ } }
 
 const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "robot", fox: "fox", puppy: "puppy", cat: "cat" };
-const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // Munchamajig's defaults
+const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // The Delivery Route's defaults
 
-// ---- Players, settings and sound (the same as the café's) ----
+// ---- Players, settings and sound (the same as The Order Room's) ----
 function loadPlayers() {
   const s = read(SETUP_KEY) || {}, count = [1, 2, 3, 4].includes(s.count) ? s.count : 2;
   const ids = [1, 2, 3, 4].slice(0, count).map(i => "p" + i);
@@ -741,8 +741,8 @@ function chooseBox(level, used) {
 
 // ---- The round (chosen by the user): everyone packs a box of their own, in turns from the ⭐ player, then the van is loaded. ----
 // round: { boxes: [{ level, pz, m, companion, ticket, treat, name }], at }. The box being packed: placed (drops, in order),
-// rots, hints and shut. Orders from The Riddle Café (its tickets) are packed first; the ticket is marked packed, and stays
-// for Munchamajig Deliveries, which doesn't mind either way.
+// rots, hints and shut. Orders from The Order Room (its tickets) are packed first; the ticket is marked packed, and stays
+// for The Delivery Route, which doesn't mind either way.
 let players = [], round = null, placed = [], rots = [], hints = 0, shut = false, sel = null, bad = new Set(), tip = null, land = null, drag = null, skipClick = false;
 const boxCount = () => players.length === 1 ? 2 : players.length;
 const sig = () => players.map(p => p.id + (p.grown ? "g" : "k")).join();
@@ -758,7 +758,7 @@ function tickets() {
   const c = read(CAFE_KEY);
   return c && Array.isArray(c.tickets) ? c.tickets.filter(t => t && t.id && t.treat && typeof t.treat === "object" && COMPANION_NAMES[t.companion]) : [];
 }
-// Who each box is for: orders waiting from the café, oldest first, then any companion. Boxes already shut stay as they are.
+// Who each box is for: orders waiting from The Order Room, oldest first, then any companion. Boxes already shut stay as they are.
 function address() {
   const all = tickets(), open = round.boxes.filter((_, i) => i > round.at || (i === round.at && !shut));
   for (const b of open) if (b.ticket && !all.some(t => t.id === b.ticket && !t.packed)) b.ticket = b.treat = b.name = null;
@@ -966,16 +966,16 @@ function showVan() {
   const boxes = round.boxes, names = boxes.map(b => "the " + COMPANION_NAMES[b.companion]), orders = boxes.some(b => b.ticket);
   $("van").innerHTML = vanSVG(boxes);
   $("van-text").textContent = `Off it goes, with boxes for ${names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0]}. ` + (players.length > 1 ? "Lovely packing, everyone!" : `Lovely packing, ${players[0].name}!`);
-  const more = tickets().filter(t => !t.packed).length;   // café orders that didn't fit in this round
-  if (orders) $("van-text").textContent += " Next, Munchamajig Deliveries rolls the café's treats into their bowls.";
-  if (more) $("van-text").textContent += ` ${more} more café ${more === 1 ? "order is" : "orders are"} waiting for a box.`;
-  $("deliver").textContent = orders ? "Deliver them ▶" : "Munchamajig Deliveries ▶";
+  const more = tickets().filter(t => !t.packed).length;   // orders that didn't fit in this round
+  if (orders) $("van-text").textContent += " Next, The Delivery Route: roll the treats downhill into their bowls.";
+  if (more) $("van-text").textContent += ` ${more} more ${more === 1 ? "order is" : "orders are"} waiting for a box.`;
+  $("deliver").textContent = orders ? "Deliver them ▶" : "The Delivery Route ▶";
   store.round = null; write(PARCEL_KEY, store);
   $("loaded").hidden = false; blip("win"); $("deliver").focus({ preventScroll: true });
 }
 $("more").onclick = () => { $("loaded").hidden = true; newRound(); };
 
-// ---- Players pop-up (the same as the café's): saves to the shared setup, keeping every other field. ----
+// ---- Players pop-up (the same as The Order Room's): saves to the shared setup, keeping every other field. ----
 let draft = null;
 function openPlayers() {
   const s = read(SETUP_KEY);
@@ -1043,14 +1043,14 @@ document.addEventListener("keydown", e => {
   $("grownups").hidden = true;
   if (!$("players").hidden) closePlayers();
 });
-// Blinking: each companion blinks on its own clock (like Munchamajig's), unless motion is calmed.
+// Blinking: each companion blinks on its own clock (like The Delivery Route's), unless motion is calmed.
 setInterval(() => {
   if (calm() || document.hidden) return;
   document.querySelectorAll(".order .companion, .label .companion, #van .companion").forEach(c => {
     if (Math.random() < 0.18) { c.classList.add("blink"); setTimeout(() => c.classList.remove("blink"), 200); }
   });
 }, 1000);
-addEventListener("pageshow", e => { if (e.persisted) location.reload(); });   // back from another shop: pick up any new orders
+addEventListener("pageshow", e => { if (e.persisted) location.reload(); });   // back from another room: pick up any new orders
 
 // Opening: with players already set up, go straight in and carry on; only a first visit shows the start screen.
 players = loadPlayers();

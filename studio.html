@@ -52,7 +52,7 @@
 </head>
 <body>
 <header>
-  <a class="back" href="index.html" aria-label="Back to the games">Home</a>
+  <a class="back" href="index.html" aria-label="Home: back to the factory">Home</a>
   <h1>Sprinkle Studio</h1>
 </header>
 <div class="row" id="modes" role="group" aria-label="What to design"></div>
@@ -64,7 +64,7 @@
     <div class="row">
       <button class="go" id="save">Save</button>
       <button id="fresh">New treat</button>
-      <a class="onward" id="onward" href="cafe.html" hidden>Serve it at The Riddle Café ▶</a>
+      <a class="onward" id="onward" href="cafe.html" hidden>Take it to The Order Room ▶</a>
     </div>
   </section>
   <section class="panel tools">
@@ -98,9 +98,9 @@
 <section class="panel" id="pantry">
   <h2>On our shelves</h2>
   <p class="small" id="empty">Nothing here yet. Design a treat or a bowl and save it!</p>
-  <h3 id="nh">Fresh from the Bakery, ready to decorate</h3><div id="nlist"></div>
-  <h3 id="th">Treats for The Riddle Café</h3><div id="list"></div>
-  <h3 id="bh">Bowls for Munchamajig Deliveries</h3><div id="blist"></div>
+  <h3 id="nh">Fresh from The Mixing Room, ready to decorate</h3><div id="nlist"></div>
+  <h3 id="th">Treats for The Order Room</h3><div id="list"></div>
+  <h3 id="bh">Bowls for The Delivery Route</h3><div id="blist"></div>
 </section>
 <script>
 "use strict";
@@ -365,17 +365,17 @@ $("save").addEventListener("click", () => {
   const i = list.findIndex(t => t.id === design.id);
   if (i < 0 && list.length >= PANTRY_CAP) { say("The shelves are full! Delete a " + word + " first."); return; }
   const copy = JSON.parse(JSON.stringify(design));
-  delete copy.blank; delete design.blank;   // a plain bake from the Bakery counts as decorated once it's saved
+  delete copy.blank; delete design.blank;   // a plain bake from The Mixing Room counts as decorated once it's saved
   if (i >= 0) list[i] = copy; else list.push(copy);
   const saved = savePantry(p);
-  say(!saved ? "Couldn't save on this device (private mode?)." : mode === "bowl" ? "Saved! Pick it under Players in Munchamajig Deliveries." : "Saved! It's ready for the café's display case.");
+  say(!saved ? "Couldn't save on this device (private mode?)." : mode === "bowl" ? "Saved! Pick it under Players in The Delivery Route." : "Saved! It's ready for The Order Room.");
   $("onward").hidden = !saved || mode === "bowl";
   renderPantry();
 });
 function renderPantry() {
   const p = loadPantry();
   $("empty").hidden = p.treats.length + p.bowls.length > 0;
-  // Plain bakes from the Bakery (blank: true) wait under "Needs decorating", above the other treats.
+  // Plain bakes from The Mixing Room (blank: true) wait under "Needs decorating", above the other treats.
   [["treat", $("nlist"), $("nh"), t => t.blank], ["treat", $("list"), $("th"), t => !t.blank], ["bowl", $("blist"), $("bh"), () => true]].forEach(([m, box, head, keep]) => {
     const items = listOf(p, m).filter(t => t && keep(t));
     box.textContent = "";
@@ -405,12 +405,12 @@ function renderPantry() {
   });
 }
 setMode("treat"); renderPantry();
-// studio.html?decorate=<id> (from the Bakery): open that plain bake; without a matching id, the newest one waiting.
+// studio.html?decorate=<id> (from The Mixing Room): open that plain bake; without a matching id, the newest one waiting.
 const wantDecorate = new URLSearchParams(location.search).get("decorate");
 if (wantDecorate !== null) {
   const items = [...$("nlist").querySelectorAll(".item")];
   const item = items.find(i => i.dataset.id === wantDecorate) || items[items.length - 1];
-  if (item) { item.querySelector("button").click(); say("Fresh from the Bakery: decorate it, then save!"); }
+  if (item) { item.querySelector("button").click(); say("Fresh from The Mixing Room: decorate it, then save!"); }
 }
 </script>
 </body>

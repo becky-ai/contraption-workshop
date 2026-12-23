@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Munchamajig</title>
-<meta name="description" content="Munchamajig: a street of papercraft family games where everyone plays together.">
-<meta name="theme-color" content="#c8a072">
+<meta name="description" content="Munchamajig: a little treat factory of papercraft family games where everyone plays together.">
+<meta name="theme-color" content="#bfdfe0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,96 +13,133 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a7d8a'/%3E%3Cpath d='M8 40 H56 Q55 60 32 60 Q9 60 8 40 Z' fill='%23d64d8a'/%3E%3Ccircle cx='32' cy='22' r='13' fill='%23e8a33d'/%3E%3Ccircle cx='27' cy='17' r='4' fill='%23ffd68a'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="touch-icon">
 <style>
-  :root { --paper:#c8a072; --card:#f3ead6; --ink:#2a1d16; --card-ink:#1d2747; --felt:#3a7d8a; --wall:#8a5a35; --wall-edge:#6b4426; --go:#f0a92c; --pink:#d64d8a; }
+  :root { --ink:#1d2747; --card:#f3ead6; --wood:#8a5a35; --wood-edge:#6b4426; --go:#f0a92c; --brick:#b5553f; --brick-dark:#8d3f2f; --cream:#fbf3e0; --felt:#3a7d8a; }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
-  body {
-    background: var(--paper); color: var(--ink); font: 18px/1.4 system-ui, sans-serif;
-    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 100vh;
+  body { background: #bfdfe0; color: var(--ink); font: 18px/1.35 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; overflow-x: hidden;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  button, a { font: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 4px solid #1d2747; outline-offset: 2px; }
+  .btn { min-height: 48px; padding: 0 16px; border-radius: 12px; border: 3px solid var(--wood-edge); background: #fff; color: var(--ink); font-weight: bold; }
+
+  /* The factory (stage H1, chosen by the user from a mock-up): Munchamajig is one factory with its front wall cut away.
+     Four rooms in the order the treats travel, and the town on the hill below. Wide screens: four in a row; upright
+     tablets: two by two; phones: one room to a floor, with the treats zigzagging down through the pipes. */
+  #home { width: min(100%, 1240px); margin: 0 auto; overflow-x: clip; }
+  .roof { position: relative; height: 128px; margin: 0 10px; }
+  .saw { position: absolute; left: 0; right: 0; bottom: 0; height: 58px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 58' preserveAspectRatio='none'%3E%3Cpath d='M0 58 V6 L110 46 V58Z' fill='%23d8745a'/%3E%3Cpath d='M0 6 L110 46' stroke='%23f3ead6' stroke-width='3' stroke-dasharray='7 6' transform='translate(0 7)'/%3E%3Cpath d='M0 6 V58' stroke='%238d3f2f' stroke-width='6'/%3E%3C/svg%3E") 0 100% / 110px 58px repeat-x; }
+  .chimney { position: absolute; bottom: 30px; width: 40px; height: 74px; background: repeating-linear-gradient(0deg, #e87aa6 0 14px, var(--cream) 14px 28px); border-radius: 6px 6px 0 0; border-top: 9px solid var(--brick-dark); }
+  .chimney.a { left: 7%; } .chimney.b { right: 7%; background: repeating-linear-gradient(0deg, #5fb3a6 0 14px, var(--cream) 14px 28px); height: 60px; }
+  .puff { position: absolute; left: 4px; top: -26px; width: 34px; height: 22px; border-radius: 20px; background: #fff; opacity: 0; animation: puff 6s linear infinite; }
+  .puff + .puff { animation-delay: -3s; }
+  @keyframes puff { 0% { transform: translate(0, 14px) scale(.4); opacity: 0; } 20% { opacity: .95; } 100% { transform: translate(34px, -46px) scale(1.3); opacity: 0; } }
+  .name { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--cream); border: 5px solid var(--wood-edge); border-radius: 14px; padding: 6px 26px 8px; text-align: center; box-shadow: 0 5px 0 rgba(0,0,0,.2); white-space: nowrap; }
+  .name h1 { margin: 0; font-size: 38px; line-height: 1.1; color: var(--brick-dark); }
+  .name p { margin: 0; font-size: 17px; font-weight: bold; }
+  .factory { position: relative; background: var(--brick); border-radius: 10px 10px 0 0; padding: 10px; box-shadow: inset 0 0 0 4px var(--brick-dark);
+    background-image: repeating-linear-gradient(0deg, transparent 0 14px, rgba(255,255,255,.14) 14px 16px); }
+  .rooms { display: grid; gap: 10px; grid-template-columns: repeat(4, 1fr); }
+  .room { position: relative; display: block; color: var(--ink); text-decoration: none; background-color: var(--w); overflow: hidden; border-radius: 4px; height: clamp(262px, calc(50vh - 128px), 360px);
+    background-image: radial-gradient(rgba(255,255,255,.3) 1.6px, transparent 2px); background-size: 20px 20px; box-shadow: inset 0 9px 0 rgba(0,0,0,.13); }
+  .mix { --w: #f0a3bd; } .studio { --w: #bdb0e6; } .orders { --w: #a5d8c9; } .pack { --w: #f3cf8c; }
+  .lab { position: absolute; z-index: 4; top: 18px; left: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sign { background: var(--cream); border: 3px solid var(--wood-edge); border-radius: 9px; padding: 5px 12px; font-size: 20px; line-height: 1.15; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+  .go { min-height: 48px; display: inline-flex; align-items: center; background: var(--go); border-radius: 12px; padding: 0 14px; font-weight: bold; box-shadow: 0 3px 0 rgba(0,0,0,.25); white-space: nowrap; }
+  .note { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #fffbe9; border: 2px dashed var(--wood); border-radius: 7px; padding: 1px 9px; font-size: 15px; font-weight: bold; transform: rotate(-1.5deg); }
+  .art { position: absolute; z-index: 1; bottom: 26px; left: 0; right: 0; height: calc(100% - 142px); }
+  .art > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .floor { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 26px; background: #4a4f63; border-top: 4px solid #2f3447; border-bottom: 8px solid #7d5635; }
+  .floor::before { content: ""; position: absolute; inset: 2px 0; background: repeating-linear-gradient(90deg, #8b91a8 0 5px, transparent 5px 24px); background-size: 24px 100%; animation: belt 1s linear infinite; }
+  .back .floor::before { animation-direction: reverse; }
+  @keyframes belt { to { background-position-x: 24px; } }
+  .door { position: absolute; z-index: 1; bottom: 26px; width: 15px; height: 62px; background: #5d3a2b; }
+  .door.l { left: 0; border-radius: 0 12px 0 0; } .door.r { right: 0; border-radius: 12px 0 0 0; }
+  .pipe { display: none; position: absolute; z-index: 3; top: 0; bottom: 68px; width: 46px; background: linear-gradient(90deg, rgba(255,255,255,.75), rgba(255,255,255,.2) 35%, rgba(255,255,255,.45)); border: 3px solid #fff; border-top: 0; border-bottom: 9px solid var(--go); }
+  .hole { display: none; position: absolute; z-index: 3; bottom: 0; width: 46px; height: 26px; background: #2b2f40; }
+  .pack .hole { display: block; right: 6px; }
+  .treat { position: absolute; z-index: 5; left: 0; top: 0; width: 42px; height: 42px; pointer-events: none; }
+  .treat svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .world { position: relative; }
+  /* Outside: the town on the hill below the factory. */
+  .town { position: relative; display: block; color: var(--ink); text-decoration: none; overflow: hidden; height: clamp(250px, calc(50vh - 140px), 360px); background: #7fb56a; border-radius: 0 0 14px 14px; }
+  .town > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); }
+  .town .lab { top: 14px; } .town .pipe { display: block; right: 16px; bottom: auto; height: 34px; }
+  .foot { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+  .foot p { margin: 0; text-align: center; }
+  .who svg { width: 30px; height: 30px; vertical-align: middle; }
+  .spin { transform-box: fill-box; transform-origin: center; animation: spin 5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .glow { animation: glow 2.4s ease-in-out infinite; } @keyframes glow { 50% { opacity: .55; } }
+  .shake { animation: shake .8s ease-in-out infinite; } @keyframes shake { 50% { transform: translateY(2px); } }
+  .fall { animation: fall 1.4s linear infinite; } @keyframes fall { from { transform: translateY(-6px); opacity: 1; } to { transform: translateY(24px); opacity: 0; } }
+  .hop .bod { transform-origin: 60px 110px; animation: hop .5s ease-in-out 2; } @keyframes hop { 50% { transform: translateY(-14px); } }
+  @media (min-width: 1000px) and (max-height: 780px) { .roof { height: 100px; } .name { bottom: 6px; } .chimney { height: 56px; } .chimney.b { height: 46px; } .room { height: 246px; } .lab { top: 13px; } .art { height: calc(100% - 132px); } .note { font-size: 14px; } }
+  /* Big screens and TVs: a bigger factory, with signs that read from across the room. */
+  @media (min-width: 1500px) and (min-height: 850px) {
+    #home { width: min(100%, 1640px); } .room { height: clamp(300px, calc(50vh - 122px), 460px); } .town { height: clamp(280px, calc(50vh - 152px), 430px); }
+    .sign { font-size: 27px; } .go { font-size: 23px; min-height: 58px; padding: 0 18px; } .note { font-size: 19px; } .art { height: calc(100% - 172px); }
+    .name h1 { font-size: 46px; } .name p { font-size: 20px; } .name { bottom: 8px; } .foot, .foot .btn { font-size: 22px; } .foot .btn { min-height: 56px; }
   }
-  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
-  h1 { margin: 0; font-size: clamp(22px, 5vw, 40px); }
-  button, .card-link { font: inherit; cursor: pointer; }
-  .top { min-height: 48px; padding: 0 14px; font-size: 18px; font-weight: bold; border-radius: 12px; background: var(--wall); color: var(--card); border: 3px solid var(--wall-edge); }
-  /* The street (asked for by the user): each game is a papercraft shop front with a sign board, a scalloped striped
-     awning, a window with the game's picture and a door-coloured button, all standing on one pavement, in the order
-     the treats travel. Side by side on wide screens (arrows on the pavement between shops); stacked on phones and
-     tablets in portrait, each shop on its own bit of pavement with ↓ between. */
-  .shelf {
-    display: grid; grid-template-columns: repeat(4, minmax(186px, 250px) auto) minmax(186px, 250px); column-gap: 6px; row-gap: 8px;
-    padding: 6px 10px 30px; align-items: stretch; justify-content: center; width: min(100%, 1440px);
-    background: linear-gradient(#6b4426, #6b4426) left calc(100% - 24px) / 100% 5px no-repeat,
-                repeating-linear-gradient(90deg, #b3a58e 0 58px, #a3947c 58px 60px) left bottom / 100% 24px no-repeat;
-    border-radius: 0 0 10px 10px;
+  /* Tablets held upright: two floors of two rooms. */
+  @media (max-width: 999px) and (min-width: 700px) {
+    .rooms { grid-template-columns: 1fr 1fr; } .pack { grid-area: 2 / 1; } .orders { grid-area: 2 / 2; }
+    .room { height: clamp(250px, calc((100vh - 560px) / 2), 330px); } .town { height: clamp(260px, 28vh, 350px); }
+    .lab { flex-flow: row wrap; align-items: center; justify-content: space-between; } .art { height: calc(100% - 100px); }
+    .studio .hole, .orders .pipe { display: block; right: 6px; } .orders .lab { right: 62px; } .orders .art { right: 56px; } .studio .door.r, .orders .door.r { display: none; }
+    .pack .hole { left: 6px; right: auto; }
+    .town > svg { transform: none; } .town .pipe { left: 16px; right: auto; } .town .lab { left: auto; right: 14px; justify-content: flex-end; }
   }
-  .flow { align-self: end; justify-self: center; margin-bottom: -24px; height: 24px; font-size: 26px; font-weight: bold; color: var(--wall-edge); line-height: 24px; }
-  @media (max-width: 1139px) {
-    .shelf { grid-template-columns: minmax(0, 420px); background: none; padding-bottom: 6px; }
-    .flow { align-self: center; margin: 0; height: auto; font-size: 34px; line-height: 1; transform: rotate(90deg); }
-    .game { min-height: 0; border-bottom: 18px solid #b3a58e; box-shadow: 0 -5px 0 #6b4426 inset, 0 5px 0 rgba(0,0,0,.2); }
+  /* Phones: one room to a floor, and the treat zigzags down. */
+  @media (max-width: 699px) {
+    .roof { height: 92px; } .chimney { height: 50px; width: 28px; } .chimney.b { height: 42px; } .chimney.a { left: 2%; } .chimney.b { right: 2%; } .saw { height: 44px; background-size: 84px 44px; }
+    .puff { width: 24px; height: 16px; top: -20px; }
+    .name { bottom: 8px; padding: 3px 14px 5px; } .name h1 { font-size: 27px; } .name p { font-size: 14px; }
+    .factory { padding: 7px; } .rooms { display: flex; flex-direction: column; gap: 6px; }
+    .room { height: 136px; box-shadow: inset 0 5px 0 rgba(0,0,0,.13); }
+    .lab { top: 12px; left: 10px; right: auto; width: 142px; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .sign { font-size: 15.5px; padding: 3px 7px; white-space: nowrap; } .go { padding: 0 9px; font-size: 16px; } .note { font-size: 14px; padding: 0 6px; }
+    .room.noted { height: 162px; } .mix.noted { height: 180px; }   /* a little taller, so the paper note (two lines for a bake) fits under the button */
+    .mix .note { white-space: normal; line-height: 1.2; }
+    .art { left: 146px; right: 4px; bottom: 20px; height: 104px; } .floor { height: 20px; border-top-width: 3px; border-bottom-width: 6px; }
+    .door { display: none; } .treat { width: 28px; height: 28px; }
+    .pipe, .hole { width: 32px; } .pipe { bottom: 50px; border-bottom-width: 6px; } .hole { height: 20px; }
+    .room:not(.mix) .pipe, .room .hole { display: block; }
+    .mix .hole, .orders .hole, .studio .pipe, .pack .pipe { right: 4px; left: auto; }
+    .studio .hole, .pack .hole, .orders .pipe { left: 4px; right: auto; }
+    .studio .lab, .pack .lab { right: auto; left: 40px; } .orders .lab { left: 40px; }
+    .art { left: 180px; right: 6px; } .studio .art, .pack .art { left: 176px; right: 38px; }
+    .mix .art { left: 150px; right: 38px; }
+    .town { height: 212px; } .town > svg { transform: none; } .town .pipe { left: 11px; right: auto; bottom: auto; height: 26px; }
+    .town .lab { left: 50px; right: 10px; top: 8px; width: auto; flex-flow: row wrap; justify-content: flex-end; align-items: center; }
+    .foot { font-size: 16px; }
   }
-  .game {
-    --wall-c: var(--felt); --stripe: var(--pink);
-    position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-    padding: 12px 14px 16px; min-height: 240px; text-decoration: none; color: #fff;
-    background: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.5px) 0 0 / 8px 8px, var(--wall-c);
-    border-radius: 10px 10px 0 0; border-top: 10px solid rgba(0,0,0,.22);
-  }
-  .game.bakery { --wall-c: #b03f70; --stripe: #e87aa6; }
-  .game.studio { --wall-c: #5f5396; --stripe: #f0a92c; }
-  .game.cafe { --wall-c: #8a4f3a; --stripe: #5fb3a6; }
-  .game.parcels { --wall-c: #3f6047; --stripe: #c99a62; }
-  .game.deliveries { --wall-c: #2c6672; --stripe: #f0a92c; }
-  .game:focus-visible { outline: 4px solid var(--go); outline-offset: 3px; }
-  .game .sign {
-    font-size: 24px; line-height: 1.15; background: var(--card); color: var(--card-ink); padding: 6px 14px; border-radius: 8px;
-    border: 3px solid #6b4426; box-shadow: 0 3px 0 rgba(0,0,0,.25); max-width: 100%;
-    min-height: calc(2.3em + 18px); display: flex; align-items: center; justify-content: center;   /* same height for one or two lines, so the awnings line up */
-  }
-  @media (max-width: 1139px) { .game .sign { min-height: 0; } }
-  @media (min-width: 1140px) and (max-width: 1259px) { .game .sign { font-size: 20px; padding: 6px 8px; } }   /* five shops in a row: narrower signs */
-  /* Awning: stripes in the shop's colour and cream, with a scalloped edge, overhanging the wall a little. */
-  .game .awning {
-    align-self: stretch; margin: 2px -20px 0; height: 40px;
-    background: repeating-linear-gradient(90deg, var(--stripe) 0 22px, #f7efdd 22px 44px);
-    -webkit-mask: radial-gradient(circle 11px at 11px 0, #000 98%, transparent 100%) 0 100% / 22px 11px repeat-x, linear-gradient(#000, #000) top / 100% calc(100% - 11px) no-repeat;
-    mask: radial-gradient(circle 11px at 11px 0, #000 98%, transparent 100%) 0 100% / 22px 11px repeat-x, linear-gradient(#000, #000) top / 100% calc(100% - 11px) no-repeat;
-    filter: drop-shadow(0 3px 0 rgba(0,0,0,.2));
-  }
-  .game .window { display: block; padding: 7px; background: #cfe6ea; border: 5px solid #f7efdd; border-radius: 12px; box-shadow: inset 0 0 0 2px rgba(0,0,0,.12), 0 3px 0 rgba(0,0,0,.2); }
-  .game .window svg { display: block; width: 84px; height: 84px; }
-  .game .step { background: var(--card); color: var(--card-ink); font-weight: bold; font-size: 16px; padding: 2px 12px; border-radius: 999px; }
-  .game .desc { font-size: 17px; }
-  /* Orders served in The Riddle Café, waiting to be delivered: a little paper ticket on the Deliveries shop. */
-  .game .orders { background: #fffbe9; color: var(--card-ink); border: 2px dashed #8a5a35; border-radius: 8px; padding: 2px 10px; font-weight: bold; font-size: 16px; transform: rotate(-2deg); }
-  .game .orders[hidden] { display: none; }
-  .note { margin: 0; text-align: center; font-size: 16px; opacity: .85; }
-  .go { margin-top: auto; background: var(--go); color: var(--card-ink); font-weight: bold; padding: 10px 24px; border-radius: 12px; min-height: 48px; display: inline-flex; align-items: center; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
-  /* Series name and tagline (chosen by the user): Munchamajig, "A street of papercraft games". */
-  .tagline { margin: -12px 0 0; text-align: center; font-size: 18px; font-weight: bold; font-style: italic; color: var(--wall-edge); }
-  .who { color: var(--ink); text-align: center; min-height: 1.4em; }
-  .overlay { position: fixed; inset: 0; padding-top: max(12px, env(safe-area-inset-top)) !important; background: rgba(20,24,50,.7); display: flex; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
+  @media (max-width: 385px) { .town .lab { left: 44px; right: 6px; gap: 5px; } .town .sign { font-size: 14.5px; } }
+
+  /* ---- Players and Grown-ups pop-ups ---- */
+  .overlay { position: fixed; z-index: 20; inset: 0; padding-top: max(12px, env(safe-area-inset-top)) !important; background: rgba(20,24,50,.7); display: flex; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
   .overlay[hidden] { display: none; }
-  .card { background: var(--card); color: var(--card-ink); border-radius: 16px; padding: 20px; width: min(100%, 520px); max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--card); color: var(--ink); border-radius: 16px; padding: 20px; width: min(100%, 520px); max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
   .card h2 { margin: 0; }
   .opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .opt small { display: block; font-size: 14px; opacity: .8; }
-  .card button { min-height: 48px; min-width: 64px; padding: 0 16px; border-radius: 12px; border: 3px solid var(--wall-edge); background: #fff; color: var(--card-ink); font-weight: bold; font-size: 18px; }
+  .card button { min-height: 48px; min-width: 64px; padding: 0 16px; border-radius: 12px; border: 3px solid var(--wood-edge); background: #fff; color: var(--ink); font-weight: bold; font-size: 18px; }
   .card button.main { background: var(--go); border-color: #c9861a; }
   .card button[aria-pressed="true"], .card button.on { background: var(--felt); color: #fff; }
   .count { display: flex; gap: 8px; }
   #players .opt { flex-wrap: wrap; }
 
   .prow { display: flex; flex-direction: column; gap: 6px; border-top: 2px dashed var(--line, #d9cdb3); padding-top: 10px; }
-  .prow input { min-height: 48px; font: inherit; padding: 0 10px; border-radius: 10px; border: 2px solid var(--wall-edge); width: 100%; }
+  .prow input { min-height: 48px; font: inherit; padding: 0 10px; border-radius: 10px; border: 2px solid var(--wood-edge); width: 100%; }
   .picks { display: flex; gap: 6px; flex-wrap: wrap; }
   .picks button { min-width: 48px; padding: 0 10px; font-size: 16px; }
   /* Companion picks (one place for players, chosen by the user): the felt drawing with its name under it. */
   .picks.comps { gap: 6px; }
   .picks button.comp { width: 68px; min-height: 76px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; line-height: 1.1; }
   .picks button.comp svg { width: 46px; height: 46px; display: block; }
-  .card .picks button.comp[aria-pressed="true"] { background: #bfe3ea; color: var(--card-ink); outline: 3px solid var(--felt); outline-offset: 1px; }
+  .card .picks button.comp[aria-pressed="true"] { background: #bfe3ea; color: var(--ink); outline: 3px solid var(--felt); outline-offset: 1px; }
   .phead { display: flex; align-items: center; gap: 8px; }
   .phead input { flex: 1; min-width: 0; }
   .card button.first { min-width: 48px; padding: 0; font-size: 26px; color: #c9861a; }
@@ -110,62 +147,60 @@
   .who svg.companion { width: 28px; height: 28px; vertical-align: middle; margin-right: 2px; }
   details ul { margin: 6px 0 0; padding-left: 20px; font-size: 16px; }
   summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: bold; }
-  .calm * { transition: none !important; animation: none !important; }
-
-  .ico { width: 24px; height: 24px; display: block; }
-  @media (min-width: 900px) { .ico { width: 30px; height: 30px; } }
+  .calm *, .calm *::before { animation: none !important; transition: none !important; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <filter id="cw-felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.45 1.2" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="t"/><feDisplacementMap in="t" in2="n" scale="2.2"/><feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-opacity=".3"/></filter>
 </defs></svg>
-<header>
-  <h1>Munchamajig</h1>
-  <button class="top" id="players-btn">Players</button>
-  <button class="top" id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#2c6672"/></svg></button>
-</header>
-<p class="tagline">A street of papercraft games</p>
-<p class="who" id="who"></p>
-<main class="shelf" aria-label="The shops on the street, in the order the treats travel">
-  <a class="game bakery" href="bakery.html">
-    <b class="sign">Whisk &amp; Co. Bakery</b><span class="awning" aria-hidden="true"></span>
-    <span class="window"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#d64d8a"/><path d="M10 30 H54 Q52 56 32 56 Q12 56 10 30 Z" fill="#f3ead6"/><rect x="8" y="27" width="48" height="6" rx="3" fill="#e1d3b4"/><circle cx="24" cy="22" r="6" fill="#c62b3c"/><circle cx="38" cy="20" r="6" fill="#3d5fb5"/><path d="M42 12 L50 8 L56 12 L50 18 Z" fill="#fffaf0"/></svg></span>
-    <span class="step">1 · Bake</span><span class="orders" id="baking" hidden></span><span class="desc">Set up the Mixing Machine, press GO, then bake plain cakes, bread, cookies and cupcakes for the Sprinkle Studio.</span><span class="go">Bake ▶</span>
-  </a>
-  <span class="flow" aria-hidden="true">→</span>
-  <a class="game studio" href="studio.html">
-    <b class="sign">Sprinkle Studio</b><span class="awning" aria-hidden="true"></span>
-    <span class="window"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#a8977a"/><path d="M14 46 L40 12 L50 20 L24 54 L12 56 Z" fill="#f3ead6"/><circle cx="46" cy="46" r="8" fill="#d64d8a"/></svg></span>
-    <span class="step">2 · Decorate</span><span class="desc">Decorate the plain bakes for the café, or design your own treats and bowls.</span><span class="go">Design ▶</span>
-  </a>
-  <span class="flow" aria-hidden="true">→</span>
-  <a class="game cafe" href="cafe.html">
-    <b class="sign">The Riddle Café</b><span class="awning" aria-hidden="true"></span>
-    <span class="window"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#8a5a35"/><ellipse cx="32" cy="50" rx="22" ry="5" fill="#f3ead6"/><path d="M18 24 H42 V38 Q42 48 30 48 Q18 48 18 38 Z" fill="#f3ead6"/><path d="M42 28 Q52 28 52 35 Q52 42 42 41" fill="none" stroke="#f3ead6" stroke-width="4"/><path d="M25 10 Q22 15 25 19 M32 8 Q29 14 32 19" fill="none" stroke="#f3ead6" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg></span>
-    <span class="step">3 · Serve</span><span class="desc">A queue of companions comes in with picky orders. Remember them all, then find each one the right treat.</span><span class="go">Serve ▶</span>
-  </a>
-  <span class="flow" aria-hidden="true">→</span>
-  <a class="game parcels" href="parcels.html">
-    <b class="sign">The Parcel Room</b><span class="awning" aria-hidden="true"></span>
-    <span class="window"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#3f6047"/><path d="M10 24 L4 13 H26 L32 24 L38 13 H60 L54 24 Z" fill="#d9ad77" stroke="#8f6236" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="24" width="44" height="30" rx="2" fill="#efd9b4" stroke="#8f6236" stroke-width="2"/><path d="M13 27 H25 V39 H37 V51 H13 Z" fill="#c99763"/><path d="M28 27 H51 V36 H40 V36 H28 Z" fill="#a9d6ec"/><path d="M40 39 H51 V51 H40 Z" fill="#f2cf63"/></svg></span>
-    <span class="step">4 · Pack</span><span class="orders" id="packing" hidden></span><span class="desc">Box up the café's orders as the parcels fall. Mind the eggs! Then load the van together.</span><span class="go">Pack ▶</span>
-  </a>
-  <span class="flow" aria-hidden="true">→</span>
-  <a class="game deliveries" href="munchamajig.html">
-    <b class="sign">Munchamajig Deliveries</b><span class="awning" aria-hidden="true"></span>
-    <span class="window"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2c6672"/><path d="M18 8 H46 L38 22 H26 Z" fill="#f0a92c"/><circle cx="32" cy="34" r="8" fill="#e8a33d"/><circle cx="29" cy="31" r="2.5" fill="#ffd68a"/><path d="M10 44 H54 Q53 60 32 60 Q11 60 10 44 Z" fill="#d64d8a"/></svg></span>
-    <span class="step">5 · Deliver</span><span class="orders" id="orders" hidden></span><span class="desc">Build a contraption together and roll each order into its companion’s bowl.</span><span class="go">Play ▶</span>
-  </a>
+<main id="home" aria-label="The factory: its rooms, in the order the treats travel">
+  <div class="roof"><div class="chimney a" aria-hidden="true"><i class="puff"></i><i class="puff"></i></div><div class="chimney b" aria-hidden="true"><i class="puff"></i><i class="puff"></i></div><div class="saw" aria-hidden="true"></div>
+    <div class="name"><h1>Munchamajig</h1><p>The little treat factory</p></div></div>
+  <div class="world" id="world"><div class="factory"><div class="rooms">
+    <a class="room mix" href="bakery.html"><span class="lab"><b class="sign">The Mixing Room</b><span class="go">1 · Mix ▶</span><span class="note" id="baking" hidden></span></span>
+      <span class="art"><svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <path d="M14 38 H72 L58 66 H28 Z" fill="#f3ead6" stroke="#6b4426" stroke-width="3"/><circle cx="30" cy="34" r="9" fill="#e8c98e"/><circle cx="46" cy="30" r="11" fill="#f1d9a6"/><circle cx="60" cy="35" r="8" fill="#e8c98e"/>
+        <rect x="16" y="64" width="96" height="72" rx="10" fill="#d64d8a" stroke="#8d2f5c" stroke-width="3"/><path d="M26 136 V150 M102 136 V150" stroke="#6b4426" stroke-width="8"/>
+        <g class="spin"><circle cx="46" cy="100" r="21" fill="#fbf3e0"/><path d="M46 81 V119 M27 100 H65 M33 87 L59 113 M59 87 L33 113" stroke="#f0a92c" stroke-width="5"/></g><circle cx="46" cy="100" r="6" fill="#8d2f5c"/>
+        <rect x="78" y="78" width="26" height="20" rx="4" fill="#fbf3e0"/><text x="91" y="94" text-anchor="middle" font-size="16" font-weight="bold" fill="#1d2747">×2</text><circle cx="85" cy="112" r="5" fill="#f0a92c"/><circle cx="99" cy="112" r="5" fill="#5fb3a6"/>
+        <path d="M112 88 H138" stroke="#8b91a8" stroke-width="13"/>
+        <rect x="136" y="46" width="90" height="104" rx="12" fill="#7a3f52" stroke="#532838" stroke-width="3"/><rect x="146" y="56" width="70" height="42" rx="8" fill="#3a1f25"/><rect class="glow" x="150" y="60" width="62" height="34" rx="6" fill="#f7a53a"/><path d="M164 90 Q164 70 181 70 Q198 70 198 90 Z" fill="#b8763a"/>
+        <path d="M152 150 V126 Q152 108 181 108 Q210 108 210 126 V150Z" fill="#2b1a20"/><circle class="pt" cx="181" cy="132" r=".1"/><path d="M176 46 V24" stroke="#532838" stroke-width="10"/>
+      </svg></span><i class="door r"></i><i class="hole"></i><i class="floor"></i></a>
+    <a class="room studio" href="studio.html"><span class="lab"><b class="sign">Sprinkle Studio</b><span class="go">2 · Decorate ▶</span></span>
+      <span class="art"><svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <path d="M8 62 H76 M8 98 H76" stroke="#8a5a35" stroke-width="6"/><g stroke="#1d2747" stroke-opacity=".3" stroke-width="2"><rect x="12" y="34" width="16" height="25" rx="4" fill="#c9483f"/><rect x="33" y="38" width="16" height="21" rx="4" fill="#f0c24a"/><rect x="54" y="32" width="16" height="27" rx="4" fill="#3a9e57"/><rect x="16" y="72" width="22" height="23" rx="4" fill="#3d6fb5"/><rect x="46" y="70" width="20" height="25" rx="4" fill="#e07aa6"/></g>
+        <path d="M88 150 V54 M152 150 V54" stroke="#5f5396" stroke-width="10"/><rect x="78" y="26" width="84" height="40" rx="12" fill="#7b67c4" stroke="#443a78" stroke-width="3"/><path d="M96 26 L88 6 H152 L144 26Z" fill="#fbf3e0" stroke="#443a78" stroke-width="3"/>
+        <g fill="#f0a92c"><circle cx="102" cy="46" r="6"/><circle cx="120" cy="46" r="6" fill="#e87aa6"/><circle cx="138" cy="46" r="6" fill="#5fb3a6"/></g><path d="M104 66 H136 L128 78 H112Z" fill="#443a78"/>
+        <g stroke-width="4" stroke-linecap="round" class="fall"><path d="M112 84 l4 4" stroke="#c9483f"/><path d="M126 82 l-3 5" stroke="#3d6fb5"/><path d="M119 94 l5 1" stroke="#f0a92c"/><path d="M110 100 l5 -2" stroke="#3a9e57"/><path d="M129 99 l2 5" stroke="#d64d8a"/></g><circle class="pt" cx="120" cy="132" r=".1"/>
+        <path d="M176 92 H232 M184 92 L178 150 M224 92 L230 150" stroke="#8a5a35" stroke-width="7"/><path d="M186 88 L192 60 H206 L210 88Z" fill="#5fb3a6"/><path d="M194 60 L188 30 M199 60 L200 24 M204 60 L214 34" stroke="#6b4426" stroke-width="4"/><path d="M185 34 l3 -13 6 11Z" fill="#d64d8a"/><path d="M196 26 l4 -15 5 14Z" fill="#3d6fb5"/><path d="M210 36 l8 -12 1 14Z" fill="#f0a92c"/>
+      </svg></span><i class="door l"></i><i class="door r"></i><i class="pipe"></i><i class="hole"></i><i class="floor"></i></a>
+    <a class="room orders" href="cafe.html"><span class="lab"><b class="sign">The Order Room</b><span class="go">3 · Pick ▶</span></span>
+      <span class="art"><svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <rect x="8" y="30" width="96" height="84" rx="8" fill="#cfeaf5" stroke="#8a5a35" stroke-width="7"/><rect x="12" y="84" width="88" height="26" fill="#86b56c"/><g id="hatch-fox"></g><rect x="11" y="33" width="90" height="13" fill="#7b8198"/><path d="M11 39 H101" stroke="#5f657c" stroke-width="2"/><rect x="1" y="109" width="110" height="12" rx="3" fill="#8a5a35"/>
+        <path d="M108 28 Q172 40 236 24" fill="none" stroke="#fff" stroke-width="3"/><g fill="#fffbe9" stroke="#8a5a35" stroke-width="1.5"><rect x="122" y="32" width="20" height="25" rx="2" transform="rotate(-4 132 44)"/><rect x="158" y="34" width="20" height="25" rx="2" transform="rotate(4 168 46)"/><rect x="194" y="31" width="20" height="25" rx="2" transform="rotate(-3 204 43)"/></g><g font-size="15" font-weight="bold" fill="#1d2747" text-anchor="middle"><text x="132" y="51">?</text><text x="168" y="53">?</text><text x="204" y="50">?</text></g>
+        <path d="M120 105 H232 M124 65 V150 M228 65 V150" stroke="#8a5a35" stroke-width="6"/><g id="shelf-art"></g><circle class="pt" cx="168" cy="132" r=".1"/>
+      </svg></span><i class="door l"></i><i class="door r"></i><i class="pipe"></i><i class="hole"></i><i class="floor"></i></a>
+    <a class="room pack back" href="parcels.html"><span class="lab"><b class="sign">The Parcel Room</b><span class="go">4 · Pack ▶</span><span class="note" id="packing" hidden></span></span>
+      <span class="art"><svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <g stroke="#8f6236" stroke-width="2.5"><rect x="8" y="104" width="54" height="46" rx="3" fill="#d9ad77"/><rect x="16" y="68" width="40" height="36" rx="3" fill="#e6c193"/></g><path d="M35 104 V150 M8 122 H62" stroke="#3f8f6a" stroke-width="5"/><path d="M36 68 V104" stroke="#d64d8a" stroke-width="5"/>
+        <path d="M84 150 V20 H172 V150" fill="none" stroke="#3f6047" stroke-width="9"/><rect x="104" y="14" width="48" height="24" rx="6" fill="#5c8a68" stroke="#2c4733" stroke-width="3"/><path d="M128 38 V58" stroke="#2c4733" stroke-width="4"/>
+        <g class="shake"><path d="M108 58 H148 V74 H132 V90 H108Z" fill="#a9d6f0" stroke="#4d7f9c" stroke-width="3" stroke-linejoin="round"/></g><circle class="pt" cx="128" cy="132" r=".1"/>
+        <rect x="186" y="60" width="44" height="50" rx="4" fill="#fbf3e0" stroke="#6b4426" stroke-width="3"/><ellipse cx="208" cy="80" rx="9" ry="11" fill="#fff" stroke="#c9a15a" stroke-width="2.5"/><path d="M194 101 H222" stroke="#c9483f" stroke-width="5"/>
+      </svg></span><i class="door l"></i><i class="pipe"></i><i class="hole"></i><i class="floor"></i></a>
+  </div></div>
+  <a class="town" href="munchamajig.html"><span class="lab"><b class="sign">The Delivery Route</b><span class="go">5 · Deliver ▶</span><span class="note" id="orders" hidden></span></span>
+    <svg id="town" viewBox="0 0 1250 240" aria-hidden="true"></svg><i class="pipe"></i></a></div>
+  <div class="foot"><p class="who" id="who"></p><button class="btn" id="players-btn">Players</button><button class="btn" id="grownups-btn">Grown-ups</button><p>Start in any room you like.</p></div>
 </main>
-<p class="note">Every game works on its own too, so start wherever you like.</p>
 
 <div class="overlay" id="players" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="pl-title">
     <h2 id="pl-title">Players</h2>
     <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
     <div id="pl-rows"></div>
-    <small>Every game uses these players, so Play goes straight in. Each game has its own Players button for changes. Board themes, treats and bowls are picked in Munchamajig Deliveries.</small>
+    <small>Every room uses these players, so each game goes straight in. Each room has its own Players button for changes. Board themes, treats and bowls are picked in The Delivery Route.</small>
     <button class="main" id="pl-ok">Done</button>
   </div>
 </div>
@@ -189,13 +224,13 @@
         <li><b>Wireless:</b> Chromecast (cast the tab), AirPlay Screen Mirroring, or Android Cast. Wireless can lag a little; try Calmer motion if it stutters.</li>
       </ul>
     </details>
-    <small>Solved levels can be cleared inside Munchamajig Deliveries (the cog there).</small>
+    <small>Solved levels can be cleared in The Delivery Route (the cog there).</small>
     <button class="main" id="gu-ok">Done</button>
   </div>
 </div>
 
 <script>
-// The hub shares players and settings with the games through the same localStorage keys.
+// The factory shares players and settings with the games through the same localStorage keys.
 const SETUP_KEY = "contraption-workshop.players", SETTINGS_KEY = "contraption-workshop.settings";
 function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
 function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
@@ -204,13 +239,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 
 const settings = Object.assign({ sound: false, calm: false }, read(SETTINGS_KEY) || {});
 settings.sound = settings.sound === true; settings.calm = settings.calm === true;
-function applySettings() { document.documentElement.classList.toggle("calm", settings.calm); }
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)"), isCalm = () => settings.calm || lessMotion.matches;
+function applySettings() { document.documentElement.classList.toggle("calm", isCalm()); }
 applySettings();
 
 let setup = read(SETUP_KEY);
 function who() {
   const n = setup && [1,2,3,4].includes(setup.count) ? setup.count : 0;
-  if (!n) { $("who").textContent = "Tap Players to say who's playing, or just pick a game!"; return; }
+  if (!n) { $("who").textContent = "Tap Players to say who's playing, or just pick a room!"; return; }
   const first = [1,2,3,4].slice(0, n).map(i => "p" + i).includes(setup.first) ? setup.first : "p1";
   const names = [1,2,3,4].slice(0, n).map(i => {
     const p = setup.players && setup.players[`p${i}`], name = p && p.name && p.name.trim() || `Player ${i}`;
@@ -219,7 +255,7 @@ function who() {
   $("who").innerHTML = "Playing today: " + names.join(", ");
 }
 
-// Companion drawings: a copy of Munchamajig's (each page is self-contained), for the Players pop-up.
+// Companion drawings: a copy of The Delivery Route's (each page is self-contained), for the Players pop-up.
 const COMPANION_ART = {
   guineapig: [
     ["<ellipse cx=\"27\" cy=\"44\" rx=\"11\" ry=\"8\" transform=\"rotate(-25 27 44)\" fill=\"#e7a99f\"/>", true],
@@ -322,9 +358,9 @@ function companionSVG(key, label) {
 }
 
 // Players (one place for players, chosen by the user): count, names, Kid or Grown-up, companion and who goes first.
-// Other saved fields (board theme, treat, bowl) are kept as they are; those are picked in Munchamajig Deliveries.
+// Other saved fields (board theme, treat, bowl) are kept as they are; those are picked in The Delivery Route.
 const COMPANION_NAMES = { guineapig: "Guinea pig", unicorn: "Unicorn", robot: "Robot", fox: "Fox", puppy: "Puppy", cat: "Cat" };
-const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // Munchamajig's defaults
+const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // The Delivery Route's defaults
 let draft = null;
 function openPlayers() {
   const base = setup && typeof setup === "object" ? setup : { count: 2, first: "p1", players: {} };
@@ -376,19 +412,125 @@ $("pl-ok").onclick = () => {
 };
 $("players-btn").onclick = openPlayers;
 who();
-// What's baking at the Bakery, and orders served in The Riddle Café: waiting for a box, and waiting for Munchamajig Deliveries.
-function signs() {
-  const b = read("contraption-workshop.bakery"), now = b && b.now, says = now && { counter: "On the counter", oven: "In the oven", baked: "Fresh from the oven" }[now.at];
-  $("baking").hidden = !(says && typeof now.name === "string");
-  if (!$("baking").hidden) $("baking").textContent = `${says}: ${now.name.slice(0, 40)}`;
-  const c = read("contraption-workshop.cafe"), all = c && Array.isArray(c.tickets) ? c.tickets : [], n = all.length, pack = all.filter(t => t && !t.packed).length;
-  $("packing").hidden = !pack;
-  if (pack) $("packing").textContent = `${pack} ${pack === 1 ? "order" : "orders"} to pack`;
-  $("orders").hidden = !n;
-  if (n) $("orders").textContent = `${n} ${n === 1 ? "order" : "orders"} to deliver`;
+
+// ---- The factory's drawings (copied from the mock-up) ----
+// A treat face-on, on a 100×100 grid: the few shapes and patterns the factory needs from the Sprinkle Studio's drawing.
+const PD_SHAPES = {
+  round: "M50 8 A42 42 0 1 1 49.9 8 Z",
+  star: "M50 6 L61 37 L94 38 L68 58 L77 90 L50 71 L23 90 L32 58 L6 38 L39 37 Z",
+  heart: "M50 90 C10 60 6 30 26 16 C40 8 50 18 50 28 C50 18 60 8 74 16 C94 30 90 60 50 90 Z",
+  flower: "M50 8 C62 8 66 20 62 30 C74 24 90 30 90 44 C90 56 78 60 70 58 C80 66 80 82 66 86 C56 88 52 80 50 74 C48 80 44 88 34 86 C20 82 20 66 30 58 C22 60 10 56 10 44 C10 30 26 24 38 30 C34 20 38 8 50 8 Z"
+};
+const PD_SPRINKLES = [[35,21,150],[12,77,15],[51,11,90],[55,88,150],[56,41,45],[18,34,150],[23,57,150],[24,16,165],[44,34,135],[86,38,45],[75,67,45],[46,59,15],[72,21,105],[50,75,15],[79,87,105],[69,34,135],[91,77,60],[37,87,75],[15,46,120],[67,91,150],[66,51,135],[63,70,105],[8,21,15],[88,60,15],[27,76,45],[9,90,150],[83,13,75],[33,47,30],[60,20,165],[89,25,75],[11,8,45],[10,60,105],[25,88,120],[80,49,0]];
+const PD_RAINBOW = ["#c9483f", "#e0803a", "#f0c24a", "#3a9e57", "#3d6fb5", "#e07aa6"];
+let pdUid = 0;
+function designSVG(d) {
+  const path = PD_SHAPES[d.shape], cid = "pd" + (++pdUid);
+  let s = `<defs><clipPath id="${cid}"><path d="${path}"/></clipPath></defs><path d="${path}" fill="rgba(0,0,0,.25)" transform="translate(0 3)"/><g clip-path="url(#${cid})"><rect width="100" height="100" fill="${d.base}"/>`;
+  if (d.pattern === "stripes") for (let x = -10; x < 110; x += 20) s += `<rect x="${x}" y="0" width="10" height="100" fill="${d.patColor}"/>`;
+  if (d.pattern === "spots") for (let y = 14; y < 100; y += 24) for (let x = (y / 24 | 0) % 2 ? 26 : 14; x < 100; x += 24) s += `<circle cx="${x}" cy="${y}" r="6" fill="${d.patColor}"/>`;
+  if (d.pattern === "sprinkles") PD_SPRINKLES.forEach(([x, y, a], n) => { s += `<rect x="${x - 4}" y="${y - 1.4}" width="8" height="2.8" rx="1.4" fill="${PD_RAINBOW[n % 6]}" transform="rotate(${a} ${x} ${y})"/>`; });
+  return s + `</g><path d="${path}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-dasharray="4 3"/>`;
 }
-signs();
-addEventListener("pageshow", e => { if (e.persisted) signs(); });   // back from a shop with the browser's Back button
+const svg = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${designSVG(d)}</svg>`;
+const place = (inner, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${inner}</svg>`;
+const pal = (k, x, y, s) => companionSVG(k).replace("<svg ", `<svg x="${x}" y="${y}" width="${s}" height="${s}" `);
+const D = (shape, base, pattern, patColor) => ({ shape, base, pattern, patColor });
+const TREATS = [D("heart", "#e07aa6", "sprinkles", "#fff"), D("star", "#3d6fb5", "spots", "#f0c24a")];
+$("hatch-fox").innerHTML = pal("fox", 24, 48, 64);
+$("shelf-art").innerHTML = [D("round", "#7b5aa6", "stripes", "#f0c24a"), D("flower", "#f0c24a", "plain"), D("heart", "#c9483f", "spots", "#f3ead6")].map((d, i) => place(designSVG(d), 130 + i * 32, 72, 30)).join("");
+
+// Things that stand in the way around town, each on a 100×100 plot. (Stage H3 uses the same ones as the walls of the route.)
+const stitch = d => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+const house = (wall, roof, door) => `<rect x="68" y="12" width="11" height="24" fill="#8a5a35"/><path d="M17 46 H83 V92 H17Z" fill="${wall}"/><path d="M8 50 L50 10 L92 50Z" fill="${roof}"/>${stitch("M18 46 L50 16 L82 46Z")}` +
+  `<path d="M42 92 V72 Q42 64 50 64 Q58 64 58 72 V92Z" fill="${door}"/><g fill="#fff3c4" stroke="#1d2747" stroke-opacity=".45" stroke-width="2"><rect x="23" y="58" width="14" height="14" rx="2"/><rect x="63" y="58" width="14" height="14" rx="2"/></g>`;
+const tree = (c, dark) => `<rect x="44" y="62" width="12" height="32" rx="3" fill="#8a5a35"/><path d="M50 8 C68 6 78 18 76 28 C92 34 90 60 72 64 C62 74 38 74 28 64 C10 60 8 34 24 28 C22 18 32 6 50 8Z" fill="${c}"/>${stitch("M50 14 C64 12 72 22 70 32 C84 38 82 56 68 58 C58 68 42 68 32 58 C18 56 16 38 30 32 C28 22 36 12 50 14Z")}<g fill="${dark}"><circle cx="36" cy="44" r="4.5"/><circle cx="62" cy="36" r="4.5"/><circle cx="56" cy="56" r="4.5"/></g>`;
+const pine = `<rect x="44" y="76" width="12" height="18" fill="#8a5a35"/><path d="M50 40 L84 80 H16Z M50 22 L78 58 H22Z M50 6 L70 36 H30Z" fill="#2f7a55"/>${stitch("M26 75 H74 M30 54 H70 M37 32 H63")}`;
+const pond = `<path d="M50 20 C78 16 94 36 90 56 C88 80 62 88 42 82 C16 82 6 62 12 44 C16 26 32 20 50 20Z" fill="#5fb0d6"/>${stitch("M50 27 C74 23 87 40 83 55 C80 73 60 80 43 75 C22 75 13 60 19 46 C23 32 36 27 50 27Z")}<ellipse cx="34" cy="62" rx="10" ry="6" fill="#4f9e5a"/><path d="M52 46 Q54 34 64 36 Q70 37 69 43 L75 45 L68 48 Q80 50 78 58 H54 Q48 54 52 46Z" fill="#f7c93e"/><circle cx="64" cy="41" r="1.8" fill="#1d2747"/>`;
+const TILES = { homes: [house("#f3ead6", "#c9483f", "#3d6fb5"), house("#f2b8c6", "#7b5aa6", "#f3ead6"), house("#bfe0ea", "#e0803a", "#c9483f"), house("#f5dc92", "#2b8a8a", "#7b5aa6")],
+  green: [tree("#3f9150", "#f0c24a"), tree("#5aa646", "#d64d4d"), pine, tree("#e58fb0", "#fff"), pond] };
+const GRASS = "#7fb56a";
+{ const put = (g, x, y, s) => place(g, x, y, s), [red, plum, orange, teal] = TILES.homes, [oak, apple, fir, blossom, duck] = TILES.green;
+  $("town").innerHTML = `<rect width="1250" height="240" fill="${GRASS}"/><path d="M0 60 Q180 20 380 70 T760 50 T1250 60 V240 H0Z" fill="#8cc077"/><path d="M0 200 Q200 150 420 200 T760 180 T1250 190 V240 H0Z" fill="#72a95e"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="road" d="M39 20 V108 Q39 126 57 126 H148 Q168 126 168 146 V176 Q168 200 192 200 H400 Q440 200 440 170 V120 Q440 96 470 96 H730 Q764 96 764 126 V146 Q764 176 794 176 H1260" stroke="#d9bf8c" stroke-width="42"/><path d="M39 20 V108 Q39 126 57 126 H148 Q168 126 168 146 V176 Q168 200 192 200 H400 Q440 200 440 170 V120 Q440 96 470 96 H730 Q764 96 764 126 V146 Q764 176 794 176 H1260" stroke="#f0ddb2" stroke-width="34"/></g>
+    ${put(red, 72, 42, 64)}${put(oak, 4, 150, 62)}${put(plum, 84, 152, 62)}${put(fir, 194, 76, 60)}${put(apple, 214, 122, 56)}${put(teal, 268, 86, 76)}${put(blossom, 340, 74, 56)}${put(orange, 480, 126, 82)}${put(oak, 566, 134, 70)}${put(duck, 634, 128, 84)}${put(red, 610, 6, 74)}${put(fir, 690, 4, 64)}${put(plum, 484, 2, 74)}${put(apple, 556, 4, 60)}${put(blossom, 690, 172, 62)}${put(teal, 790, 66, 82)}${put(oak, 872, 70, 72)}${put(plum, 1130, 60, 80)}${put(apple, 1050, 78, 66)}${put(fir, 1195, 20, 76)}
+    <g transform="translate(168 126)"><path d="M-20 -20 H20 V20" fill="none" stroke="#6b4426" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M-20 -20 H20 V20" fill="none" stroke="#f0a92c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <g transform="translate(246 200)"><rect x="-17" y="8" width="34" height="10" rx="4" fill="#3a7d8a"/><path d="M-10 8 L10 4 L-10 0 L10 -4" fill="none" stroke="#5f657c" stroke-width="4"/><rect x="-15" y="-11" width="30" height="7" rx="3" fill="#d64d8a"/></g>
+    ${put(tree("#3f9150", "#f0c24a"), 270, 172, 54)}<g id="del-pal"></g><path d="M334 194 H386 Q384 222 360 222 Q336 222 334 194Z" fill="#d64d8a"/><rect x="330" y="190" width="60" height="8" rx="4" fill="#f0c24a"/>
+    <g fill="none"><circle class="pt" cx="39" cy="126" r=".1"/><circle class="pt" cx="168" cy="126" r=".1"/><circle class="pt" cx="168" cy="200" r=".1"/><circle class="pt" cx="246" cy="186" r=".1"/><circle class="pt" cx="360" cy="188" r=".1"/></g>`;
+  // The town picture is cropped to fit, from the factory's side, so the route itself is always in view.
+  $("town").setAttribute("preserveAspectRatio", "xMinYMid slice"); }
+
+// ---- The paper notes, from the games' own saves: what's baking in The Mixing Room, and the orders picked in The Order Room
+// that still need a box or a delivery. The companion whose order goes next waits by the bowl in the town. ----
+function note(id, text) { const el = $(id); el.hidden = !text; el.textContent = text || ""; el.parentNode.parentNode.classList.toggle("noted", !!text); }
+function notes() {
+  const b = read("contraption-workshop.bakery"), now = b && b.now, says = now && { counter: "Mixing", oven: "In the oven", baked: "Just baked" }[now.at];
+  note("baking", says && typeof now.name === "string" && `${says}: ${now.name.slice(0, 40)}`);
+  const c = read("contraption-workshop.cafe"), all = (c && Array.isArray(c.tickets) ? c.tickets : []).filter(t => t && t.treat && typeof t.treat === "object" && COMPANION_NAMES[t.companion]);
+  const n = all.length, pack = all.filter(t => t.id && !t.packed).length, next = n ? all[0].companion : "fox", whose = `the ${COMPANION_NAMES[next].toLowerCase()}’s`;
+  note("packing", pack && `${pack} ${pack === 1 ? "order" : "orders"} to pack`);
+  note("orders", n && (n === 1 ? `To deliver: ${whose} order` : `${n} orders to deliver, ${whose} first`));
+  $("del-pal").innerHTML = pal(next, 330, 146, 60);
+}
+notes();
+// Back from a room with the browser's Back button: players, settings and notes may have changed.
+addEventListener("pageshow", e => {
+  if (!e.persisted) return;
+  const s = read(SETTINGS_KEY) || {}; settings.sound = s.sound === true; settings.calm = s.calm === true;
+  setup = read(SETUP_KEY); applySettings(); who(); notes(); ride();
+});
+
+// Treats riding through the factory. The route is measured from the rooms, so it fits both layouts.
+const BOX = `<svg viewBox="0 0 100 100"><rect x="8" y="20" width="84" height="76" rx="6" fill="#d9ad77" stroke="#8f6236" stroke-width="5"/><path d="M50 20 V96 M8 54 H92" stroke="#d64d8a" stroke-width="11"/><path d="M50 20 Q24 -8 24 14 Q28 24 50 20 Q72 24 76 14 Q76 -8 50 20Z" fill="#d64d8a"/></svg>`;
+const looks = d => ({ plain: svg({ ...d, base: "#e8c98e", pattern: "plain" }), done: svg(d),
+  slip: svg(d).replace("</svg>", `<g transform="rotate(8 80 20)"><rect x="60" y="-8" width="42" height="46" rx="4" fill="#fffbe9" stroke="#8a5a35" stroke-width="4"/><path d="M69 8 H93 M69 20 H87" stroke="#1d2747" stroke-width="5"/></g></svg>`), box: BOX });
+let route = [], total = 0;
+const riders = TREATS.map((d, i) => { const el = document.createElement("div"); el.className = "treat"; $("world").appendChild(el); return { el, looks: looks(d), look: "", off: i / TREATS.length }; });
+function measure() {
+  const f = $("world").getBoundingClientRect(), rooms = ["mix", "studio", "orders", "pack"].map(c => document.querySelector(".room." + c));
+  if (!f.width) return;
+  const phone = innerWidth < 700, wide = innerWidth >= 1000, size = phone ? 28 : 42, speed = phone ? 62 : 95;
+  const dirs = phone ? [1, -1, 1, -1] : wide ? [1, 1, 1, 1] : [1, 1, -1, -1], ptsOf = el => [...el.querySelectorAll(".pt")].map(p => { const q = p.getBoundingClientRect(); return { x: q.left - f.left, y: q.top - f.top }; });
+  route = []; let at = null, look = "plain";
+  const go = (x, y, dur, extra) => { if (at) { const d = Math.hypot(x - at.x, y - at.y); route.push({ x0: at.x, y0: at.y, x1: x, y1: y, dur: dur || d / speed * 1000, look, ...extra }); } at = { x, y }; };
+  const wait = (ms, extra) => route.push({ x0: at.x, y0: at.y, x1: at.x, y1: at.y, dur: ms, look, ...extra });
+  rooms.forEach((r, i) => {
+    const b = r.getBoundingClientRect(), belt = r.querySelector(".floor").getBoundingClientRect().top - f.top, y = belt - size / 2 + 2, mid = ptsOf(r)[0].x;
+    const L = b.left - f.left, R = b.right - f.left, lane = phone ? 20 : 29, inX = dirs[i] > 0 ? L + lane : R - lane, outX = dirs[i] > 0 ? R - lane : L + lane;
+    if (i === 0) { at = { x: mid, y }; wait(900); go(outX, y); return; }
+    if (phone || !wide && i === 2) go(inX, y, phone ? 700 : 1100, { ease: true }); else go(inX, y);
+    go(mid, y); wait(900); look = ["", "done", "slip", "box"][i]; wait(500); go(outX, y);
+  });
+  // Out of the factory and down the hill.
+  const p = ptsOf($("town")); look = "done";
+  go(at.x, p[0].y, 900, { ease: true }); go(p[1].x, p[1].y); go(p[2].x, p[2].y); go(p[3].x, p[3].y); wait(250);
+  go(p[4].x, p[4].y, 950, { hop: phone ? 42 : 62 }); route.push({ x0: at.x, y0: at.y, x1: at.x, y1: at.y + size * .4, dur: 500, look, fade: true }); wait(1500, { off: true });
+  total = route.reduce((s, q) => s + q.dur, 0);
+}
+let clock = 0, last = 0, moving = 0;
+function frame(t) {
+  moving = requestAnimationFrame(frame);
+  const dt = Math.min(60, t - last); last = t; if (!total) return;
+  clock += dt;
+  for (const r of riders) {
+    let k = (clock + r.off * total) % total, i = 0; while (i < route.length - 1 && k > route[i].dur) k -= route[i++].dur;
+    const s = route[i], u = Math.min(1, k / s.dur), v = s.ease ? u * u : u, x = s.x0 + (s.x1 - s.x0) * v, y = s.y0 + (s.y1 - s.y0) * v - (s.hop || 0) * 4 * u * (1 - u);
+    if (r.look !== s.look) { r.look = s.look; r.el.innerHTML = r.looks[s.look]; }
+    const half = r.el.offsetWidth / 2;
+    r.el.style.transform = `translate(${x - half}px, ${y - half}px)${s.hop ? ` rotate(${u * 180}deg)` : ""}`; r.el.style.opacity = s.off ? 0 : s.fade ? 1 - u : 1;
+    if (s.fade && r.seg !== i) { const c = $("town").querySelector("#del-pal").firstElementChild; c.classList.remove("hop"); void c.getBoundingClientRect(); c.classList.add("hop"); }
+    r.seg = i;
+  }
+}
+// Calmer motion (or the device's own reduced-motion setting): no treats ride, and nothing else moves.
+function ride() {
+  cancelAnimationFrame(moving); moving = 0;
+  for (const r of riders) r.el.hidden = isCalm();
+  if (!isCalm()) { last = performance.now(); moving = requestAnimationFrame(frame); }
+}
+new ResizeObserver(measure).observe($("world")); measure(); ride();
+lessMotion.addEventListener("change", () => { applySettings(); ride(); });
 
 function showGrownups() {
   for (const [k, id, label] of [["sound", "opt-sound", "Sound"], ["calm", "opt-calm", "Calmer motion"]]) {
@@ -399,7 +541,7 @@ function showGrownups() {
 $("grownups-btn").onclick = showGrownups;
 $("gu-ok").onclick = () => { $("grownups").hidden = true; $("grownups-btn").focus(); };
 $("opt-sound").onclick = () => { settings.sound = !settings.sound; write(SETTINGS_KEY, Object.assign(read(SETTINGS_KEY) || {}, settings)); showGrownups(); };
-$("opt-calm").onclick = () => { settings.calm = !settings.calm; write(SETTINGS_KEY, Object.assign(read(SETTINGS_KEY) || {}, settings)); applySettings(); showGrownups(); };
+$("opt-calm").onclick = () => { settings.calm = !settings.calm; write(SETTINGS_KEY, Object.assign(read(SETTINGS_KEY) || {}, settings)); applySettings(); ride(); showGrownups(); };
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") { $("players").hidden = true; $("grownups").hidden = true; }
 });
