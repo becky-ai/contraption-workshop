@@ -40,8 +40,10 @@
     --p1-dark: #9e2d60;
     --p2: #2499b5;
     --p2-dark: #146a80;
-    --p3: #3a9e57;         /* the grown-ups' shared tray (players 3 and 4) */
+    --p3: #3a9e57;         /* players 3 and 4 */
     --p3-dark: #22693a;
+    --p5: #8a63c9;
+    --p5-dark: #57388f;
     --cell: min(11vw, 8vh, 84px);
     --cellpx: max(48px, var(--cell));
   }
@@ -574,7 +576,7 @@
   .calm .confetti i { animation: none; top: var(--y); }
   .calm .banner { animation: none; }
   /* Grown-ups panel (⚙️ button by the title). */
-  /* Relay (2–4 players): exit holes, the hole the treat drops in from, Done, the handover card and the progress bar. */
+  /* Relay (2–5 players): exit holes, the hole the treat drops in from, Done, the handover card and the progress bar. */
   .cell.exit, .cell.dropper.from-above { border: none; background: transparent; }
   .cell.exit svg, .cell.dropper svg { width: 100%; height: 100%; display: block; }
   #controls #done { color: var(--card-ink); background: var(--go); box-shadow: 0 4px 0 var(--go-dark); }
@@ -931,7 +933,7 @@
 // Grid legend: '.' empty, '#' wall, 'D' dropper, 'B' bowl, '?' a bowl spot (pick-the-bowl levels), 'G' a door (locked until the treat has the key).
 // Parts are placed on empty cells: { x, y, part } with part 'chuteR' (→: in the top, out the right), 'chuteL' (←), 'spring',
 // 'trampR'/'trampL' (up 2, over 2), 'fanR'/'fanL' (wind 3 cells), 'beltR'/'beltL' (ride on top) or 'key' (the treat picks it up and carries it; doors unlock for it).
-// trays: the parts of the level (from the old 2-player split; 1 player gets them all in one tray). With 2–4 players
+// trays: the parts of the level (from the old 2-player split; 1 player gets them all in one tray). With 2–5 players
 // the game is a relay of sections instead (see SECTIONS below); these levels are also the kid final sections.
 const LEVELS = [
   {
@@ -1780,7 +1782,7 @@ function soloTray(level) {
 }
 function soloLevel(level) { return { ...level, trays: { p1: soloTray(level) } }; }
 
-// ---- Relay (2–4 players, chosen by the user): each player builds their own 8×6 section of one long contraption.
+// ---- Relay (2–5 players, chosen by the user): each player builds their own 8×6 section of one long contraption.
 // A middle section ends at an exit hole 'E' in the bottom row, which drops the treat into the next section's 'D'
 // (same column). The last section ends at the bowl. Kids get kid sections; big kids get ones in between (3 or 4 parts,
 // a tricky part, a spare in the tray); grown-ups get harder ones (5+ parts, tricky parts together, and decoy parts in
@@ -2305,9 +2307,9 @@ function checkSections(problems) {
       }
     }
   }
-  // Every mix of kids, big kids and grown-ups, for 2–4 players, can always build a relay: fresh, and with everything seen.
+  // Every mix of kids, big kids and grown-ups, for 2–5 players, can always build a relay: fresh, and with everything seen.
   const all = [...names];
-  for (let n = 2; n <= 4; n++) for (let mix = 0; mix < 3 ** n; mix++) {
+  for (let n = 2; n <= 5; n++) for (let mix = 0; mix < 3 ** n; mix++) {
     const roles = [...Array(n)].map((_, i) => ROLES[Math.floor(mix / 3 ** i) % 3]);
     for (let seed = 1; seed <= 12; seed++)
       for (const seen of [[], all]) {
@@ -2461,9 +2463,10 @@ const PLAYERS = {
   p1: { label: "Player 1", color: "var(--p1)", dark: "var(--p1-dark)" },
   p2: { label: "Player 2", color: "var(--p2)", dark: "var(--p2-dark)" },
   p3: { label: "Player 3", color: "var(--p3)", dark: "var(--p3-dark)" },
-  p4: { label: "Player 4", color: "var(--p3)", dark: "var(--p3-dark)" },   // shares the grown-ups' tray with Player 3
+  p4: { label: "Player 4", color: "var(--p3)", dark: "var(--p3-dark)" },   // the same green as Player 3
+  p5: { label: "Player 5", color: "var(--p5)", dark: "var(--p5-dark)" },
 };
-let playerCount = 2;   // 1–4, from the setup screen
+let playerCount = 2;   // 1–5, from the setup screen
 const COMPANIONS = {
   guineapig: { emoji: "🐹", name: "Guinea pig" },
   unicorn: { emoji: "🦄", name: "Unicorn" },
@@ -2598,7 +2601,7 @@ function applyTheme() {
   else st.removeProperty("--wall-deco");
 }
 const SETUP_KEY = "contraption-workshop.players";
-// Saved shape: { count: 2, first: "p1", players: { p1: { name, companion, grown, theme, treat, bowl }, p2: {...}, p3, p4 } }. Only ever in localStorage.
+// Saved shape: { count: 2, first: "p1", players: { p1: { name, companion, grown, theme, treat, bowl }, p2: {...}, p3, p4, p5 } }. Only ever in localStorage.
 function loadSetup() {
   try { return JSON.parse(localStorage.getItem(SETUP_KEY)); } catch { return null; }
 }
@@ -2606,7 +2609,7 @@ function saveSetup(setup) {
   try { localStorage.setItem(SETUP_KEY, JSON.stringify(setup)); } catch { /* private mode: just don't remember */ }
 }
 const levelOf = p => p.grown ? "grown" : p.big ? "big" : "kid";   // a player's level (the same as in The Mixing Room)
-function countOf(setup) { return setup && [1, 2, 3, 4].includes(setup.count) ? setup.count : 2; }
+function countOf(setup) { return setup && [1, 2, 3, 4, 5].includes(setup.count) ? setup.count : 2; }
 // Who goes first: the saved choice if it names a player in the game, else Player 1 (older saves have none).
 function firstPlayer(setup) {
   return setup && PLAYERS[setup.first] && +setup.first.slice(1) <= countOf(setup) ? setup.first : "p1";
@@ -2623,8 +2626,8 @@ function applySetup(setup) {
     PLAYERS[id].name = name;
     PLAYERS[id].companion = p && COMPANIONS[p.companion] ? p.companion : null;
     PLAYERS[id].label = comp ? `${comp.emoji} ${name}` : name;
-    // Kid or grown-up (relay sections). Players 1–2 start as kids and 3–4 as grown-ups; older saves have no choice yet.
-    PLAYERS[id].grown = p && typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4";
+    // Kid or grown-up (relay sections). Players 1–2 start as kids and 3–5 as grown-ups; older saves have no choice yet.
+    PLAYERS[id].grown = p && typeof p.grown === "boolean" ? p.grown : ["p3", "p4", "p5"].includes(id);
     PLAYERS[id].big = !!p && p.big === true;   // a big kid; it counts only when grown is false (see levelOf())
     PLAYERS[id].theme = themeOf(p && p.theme);   // older saves have no theme: the Workshop felt
     PLAYERS[id].treat = p && typeof p.treat === "string" ? p.treat : "";   // Family Pantry picks (stage S4): "" = the classic look
@@ -4122,7 +4125,7 @@ function reset() {
 // ---- When the treat doesn't reach the bowl: the ⭐ player's companion says where it stopped,
 // the cell glows, and after 3 misses on a level it suggests a part (chosen by the user). ----
 let misses = 0;
-const TRAY_COLOURS = { p1: "pink", p2: "blue", p3: "green", p4: "green" };
+const TRAY_COLOURS = { p1: "pink", p2: "blue", p3: "green", p4: "green", p5: "purple" };
 
 function stoppedMessage(result) {
   const first = relay ? PLAYERS[relay.order[relay.showing]] : Object.values(PLAYERS).find(p => p.first) || PLAYERS.p1;
@@ -4451,7 +4454,7 @@ function orderLine() {
     (after.length ? ` Next in the queue: the ${after.join(", then the ")}.` : ""));
 }
 
-// ---- Relay (2–4 players, chosen by the user): each player builds their own section in turn, tests it as often
+// ---- Relay (2–5 players, chosen by the user): each player builds their own section in turn, tests it as often
 // as they like, then passes it on. When every section is built, the whole relay runs, section by section. ----
 const RELAY_KEY = "contraption-workshop.relay";
 // Saved shape: { seen: ["Sugar Lane", ...] (oldest first), done: 3 }
@@ -4730,7 +4733,7 @@ function skipSection() {
   say("Here's a different street to try.");
 }
 
-// 1 player: the levels. 2–4 players: a relay. resume: carry on a saved relay (when the page opens).
+// 1 player: the levels. 2–5 players: a relay. resume: carry on a saved relay (when the page opens).
 function startGame(resume) {
   endWorkshop();
   const isRelay = playerCount >= 2;
@@ -5167,6 +5170,7 @@ function openSetup() {
     p2: { name: "", companion: "unicorn", grown: false },
     p3: { name: "", companion: "robot", grown: true },
     p4: { name: "", companion: "fox", grown: true },
+    p5: { name: "", companion: "puppy", grown: true },
   } };
   if (saved && saved.players) for (const id of Object.keys(draft.players)) Object.assign(draft.players[id], saved.players[id] || {});
   draft.first = firstPlayer(saved);
@@ -5191,7 +5195,7 @@ function getsText(d, count) {
 function buildSetup() {
   const countEl = document.getElementById("setup-count");
   countEl.innerHTML = "";
-  for (let n = 1; n <= 4; n++) {
+  for (let n = 1; n <= 5; n++) {
     const b = document.createElement("button");
     b.textContent = n;
     b.setAttribute("aria-label", n === 1 ? "1 player" : `${n} players`);

@@ -129,6 +129,8 @@
   .card button.main { background: var(--go); border-color: #c9861a; }
   .card button[aria-pressed="true"], .card button.on { background: var(--felt); color: #fff; }
   .count { display: flex; gap: 8px; }
+  .card .count button { min-width: 48px; }
+  @media (max-width: 420px) { .count { gap: 5px; } .card .count button { padding: 0; } }   /* five fit across a small phone */
   #players .opt { flex-wrap: wrap; }
 
   .prow { display: flex; flex-direction: column; gap: 6px; border-top: 2px dashed var(--line, #d9cdb3); padding-top: 10px; }
@@ -246,10 +248,10 @@ applySettings();
 
 let setup = read(SETUP_KEY);
 function who() {
-  const n = setup && [1,2,3,4].includes(setup.count) ? setup.count : 0;
+  const n = setup && [1,2,3,4,5].includes(setup.count) ? setup.count : 0;
   if (!n) { $("who").textContent = "Tap Players to say who's playing, or just pick a room!"; return; }
-  const first = [1,2,3,4].slice(0, n).map(i => "p" + i).includes(setup.first) ? setup.first : "p1";
-  const names = [1,2,3,4].slice(0, n).map(i => {
+  const first = [1,2,3,4,5].slice(0, n).map(i => "p" + i).includes(setup.first) ? setup.first : "p1";
+  const names = [1,2,3,4,5].slice(0, n).map(i => {
     const p = setup.players && setup.players[`p${i}`], name = p && p.name && p.name.trim() || `Player ${i}`;
     return (n > 1 && first === `p${i}` ? "⭐ " : "") + (p && COMPANION_ART[p.companion] ? companionSVG(p.companion) : "") + esc(name);
   });
@@ -361,18 +363,18 @@ function companionSVG(key, label) {
 // Players (one place for players, chosen by the user): count, names, level (Kid, Big kid or Grown-up), companion and who goes first.
 // Other saved fields (board theme, treat, bowl) are kept as they are; those are picked in The Delivery Route.
 const COMPANION_NAMES = { guineapig: "Guinea pig", unicorn: "Unicorn", robot: "Robot", fox: "Fox", puppy: "Puppy", cat: "Cat" };
-const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // The Delivery Route's defaults
+const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox", p5: "puppy" };   // The Delivery Route's defaults
 let draft = null;
 function openPlayers() {
   const base = setup && typeof setup === "object" ? setup : { count: 2, first: "p1", players: {} };
   draft = JSON.parse(JSON.stringify(base)); draft.players = draft.players || {};
-  if (![1,2,3,4].includes(draft.count)) draft.count = 2;
-  if (!["p1","p2","p3","p4"].includes(draft.first)) draft.first = "p1";
+  if (![1,2,3,4,5].includes(draft.count)) draft.count = 2;
+  if (!["p1","p2","p3","p4","p5"].includes(draft.first)) draft.first = "p1";
   renderPlayers(); $("players").hidden = false; $("pl-ok").focus();
 }
 function renderPlayers() {
   const c = $("pl-count"); c.textContent = "";
-  for (const n of [1,2,3,4]) {
+  for (const n of [1,2,3,4,5]) {
     const b = document.createElement("button"); b.textContent = n; b.className = draft.count === n ? "on" : "";
     b.setAttribute("aria-pressed", draft.count === n); b.setAttribute("aria-label", n + (n === 1 ? " player" : " players"));
     b.onclick = () => { draft.count = n; renderPlayers(); c.children[n - 1].focus(); }; c.appendChild(b);
@@ -380,7 +382,7 @@ function renderPlayers() {
   const rows = $("pl-rows"); rows.textContent = "";
   for (let i = 1; i <= draft.count; i++) {
     const id = "p" + i, p = draft.players[id] = Object.assign({ name: "" }, draft.players[id]);
-    if (typeof p.grown !== "boolean") p.grown = i >= 3;   // the games' default: Players 1–2 Kid, 3–4 Grown-up
+    if (typeof p.grown !== "boolean") p.grown = i >= 3;   // the games' default: Players 1–2 Kid, 3–5 Grown-up
     if (!COMPANION_NAMES[p.companion]) p.companion = DEFAULT_COMPANION[id];
     const row = document.createElement("div"); row.className = "prow";
     const head = document.createElement("div"); head.className = "phead";
@@ -410,7 +412,7 @@ function renderPlayers() {
 }
 $("pl-ok").onclick = () => {
   for (const p of Object.values(draft.players)) p.name = (p.name || "").trim();
-  if (!["p1","p2","p3","p4"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
+  if (!["p1","p2","p3","p4","p5"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
   setup = draft; write(SETUP_KEY, setup); who(); $("players").hidden = true; $("players-btn").focus();
 };
 $("players-btn").onclick = openPlayers;

@@ -446,7 +446,7 @@ function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch
 function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode: just don't remember */ } }
 
 const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "robot", fox: "fox", puppy: "puppy", cat: "cat" };
-const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // The Delivery Route's defaults
+const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox", p5: "puppy" };   // The Delivery Route's defaults
 
 // ---- The riddles: pure functions, no page needed (checked by checkCafe()). ----
 const TICKETS_MAX = 8;
@@ -638,7 +638,8 @@ function checkCafe() {
   const pantries = [[], [same], Array.from({ length: 10 }, (_, i) => Object.assign({}, same, { id: "s" + i })),
     Array.from({ length: 3 }, (_, i) => Object.assign(cafeTreat(r0), { cafe: false, id: "a" + i })),
     Array.from({ length: 12 }, (_, i) => Object.assign(cafeTreat(r0), { cafe: false, id: "b" + i }))];
-  const levels = [[false, false, false], [true, true, true], [false, true, false], [true, false, true, false]];
+  const levels = [[false, false, false], [true, true, true], [false, true, false], [true, false, true, false],
+    [false, false, false, false, false], [true, true, true, true, true], [false, false, true, true, true], [true, false, true, false, false]];
   pantries.forEach((pantry, pn) => levels.forEach((grown, ln) => {
     for (let seed = 1; seed <= 40; seed++) {
       const q = planQueue(pantry, grown, rngFrom(seed * 31 + pn * 7 + ln));
@@ -673,8 +674,8 @@ function checkCafe() {
 
 // ---- Players, settings and sound (the same as The Mixing Room's) ----
 function loadPlayers() {
-  const s = read(SETUP_KEY) || {}, count = [1, 2, 3, 4].includes(s.count) ? s.count : 2;
-  const ids = [1, 2, 3, 4].slice(0, count).map(i => "p" + i);
+  const s = read(SETUP_KEY) || {}, count = [1, 2, 3, 4, 5].includes(s.count) ? s.count : 2;
+  const ids = [1, 2, 3, 4, 5].slice(0, count).map(i => "p" + i);
   const first = ids.includes(s.first) ? s.first : "p1";
   const order = ids.slice(ids.indexOf(first)).concat(ids.slice(0, ids.indexOf(first)));
   return order.map(id => {
@@ -683,7 +684,7 @@ function loadPlayers() {
       id, star: id === first,
       name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 16) : `Player ${id.slice(1)}`,
       companion: COMPANION_NAMES[p.companion] ? p.companion : DEFAULT_COMPANION[id],
-      grown: typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4",
+      grown: typeof p.grown === "boolean" ? p.grown : ["p3", "p4", "p5"].includes(id),
     };
   });
 }
@@ -931,7 +932,7 @@ function openPlayers() {
   const s = read(SETUP_KEY);
   draft = s && typeof s === "object" ? JSON.parse(JSON.stringify(s)) : { count: 2, first: "p1", players: {} };
   if (!draft.players || typeof draft.players !== "object") draft.players = {};
-  if (![1, 2, 3, 4].includes(draft.count)) draft.count = 2;
+  if (![1, 2, 3, 4, 5].includes(draft.count)) draft.count = 2;
   renderPlayers(); $("start").hidden = true; $("players").hidden = false; $("pl-ok").focus();
 }
 function pressBtn(text, on, label, onclick) {
@@ -940,7 +941,7 @@ function pressBtn(text, on, label, onclick) {
 }
 function renderPlayers() {
   const c = $("pl-count"); c.textContent = "";
-  for (const n of [1, 2, 3, 4]) c.appendChild(pressBtn(n, draft.count === n, n + (n === 1 ? " player" : " players"), () => { draft.count = n; renderPlayers(); }));
+  for (const n of [1, 2, 3, 4, 5]) c.appendChild(pressBtn(n, draft.count === n, n + (n === 1 ? " player" : " players"), () => { draft.count = n; renderPlayers(); }));
   const rows = $("pl-rows"); rows.textContent = "";
   for (let i = 1; i <= draft.count; i++) {
     const id = "p" + i, p = draft.players[id] = Object.assign({ name: "" }, draft.players[id]);
@@ -961,7 +962,7 @@ function renderPlayers() {
 }
 $("pl-ok").onclick = () => {
   for (const p of Object.values(draft.players)) if (p && typeof p.name === "string") p.name = p.name.trim();
-  if (!["p1", "p2", "p3", "p4"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
+  if (!["p1", "p2", "p3", "p4", "p5"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
   write(SETUP_KEY, draft); $("players").hidden = true;
   players = loadPlayers(); round = null; newRound();   // who's playing changed, so straight into a fresh round
 };

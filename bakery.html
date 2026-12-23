@@ -911,8 +911,8 @@ const COMPANION_NAMES = { guineapig: "guinea pig", unicorn: "unicorn", robot: "r
 
 // Players from the shared setup (the factory or any room). Play starts with the ⭐ player and goes round.
 function loadPlayers() {
-  const s = read(SETUP_KEY) || {}, count = [1, 2, 3, 4].includes(s.count) ? s.count : 2;
-  const ids = [1, 2, 3, 4].slice(0, count).map(i => "p" + i);
+  const s = read(SETUP_KEY) || {}, count = [1, 2, 3, 4, 5].includes(s.count) ? s.count : 2;
+  const ids = [1, 2, 3, 4, 5].slice(0, count).map(i => "p" + i);
   const first = ids.includes(s.first) ? s.first : "p1";
   const order = ids.slice(ids.indexOf(first)).concat(ids.slice(0, ids.indexOf(first)));
   return order.map(id => {
@@ -921,7 +921,7 @@ function loadPlayers() {
       id, star: id === first,
       name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 16) : `Player ${id.slice(1)}`,
       companion: COMPANION_NAMES[p.companion] ? p.companion : null,
-      grown: typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4",
+      grown: typeof p.grown === "boolean" ? p.grown : ["p3", "p4", "p5"].includes(id),
       big: p.big === true,   // a big kid: The Mixing Room and The Delivery Route have this level, and it counts only when grown is false
     };
   });
@@ -1631,7 +1631,7 @@ function openPlayers() {
   const s = read(SETUP_KEY);
   draft = s && typeof s === "object" ? JSON.parse(JSON.stringify(s)) : { count: 2, first: "p1", players: {} };
   if (!draft.players || typeof draft.players !== "object") draft.players = {};
-  if (![1, 2, 3, 4].includes(draft.count)) draft.count = 2;
+  if (![1, 2, 3, 4, 5].includes(draft.count)) draft.count = 2;
   renderPlayers(); $("start").hidden = true; $("players").hidden = false; $("pl-ok").focus();
 }
 function pressBtn(text, on, label, onclick) {
@@ -1640,7 +1640,7 @@ function pressBtn(text, on, label, onclick) {
 }
 function renderPlayers() {
   const c = $("pl-count"); c.textContent = "";
-  for (const n of [1, 2, 3, 4]) c.appendChild(pressBtn(n, draft.count === n, n + (n === 1 ? " player" : " players"), () => { draft.count = n; renderPlayers(); }));
+  for (const n of [1, 2, 3, 4, 5]) c.appendChild(pressBtn(n, draft.count === n, n + (n === 1 ? " player" : " players"), () => { draft.count = n; renderPlayers(); }));
   const rows = $("pl-rows"); rows.textContent = "";
   for (let i = 1; i <= draft.count; i++) {
     const id = "p" + i, p = draft.players[id] = Object.assign({ name: "" }, draft.players[id]);
@@ -1661,7 +1661,7 @@ function renderPlayers() {
 }
 $("pl-ok").onclick = () => {
   for (const p of Object.values(draft.players)) if (p && typeof p.name === "string") p.name = p.name.trim();
-  if (!["p1", "p2", "p3", "p4"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
+  if (!["p1", "p2", "p3", "p4", "p5"].slice(0, draft.count).includes(draft.first)) draft.first = "p1";
   write(SETUP_KEY, draft); $("players").hidden = true;
   players = loadPlayers(); round = null; delete progress.home; newRound(); openPending();   // who's baking changed, so straight into a fresh round
 };

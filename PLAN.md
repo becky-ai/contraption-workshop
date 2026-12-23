@@ -23,24 +23,24 @@ Munchamajig is a family series of **co-operative, no-score, no-fail** games that
 **Sprinkle Studio** (for everyone, not only the youngest): free design of **treats** (what rolls down the chutes) and **bowls** (where the companions wait). Pick a shape, colours, a pattern and stickers; no goals, requests or levels. A "More tools" drawer adds mirror symmetry, two-colour patterns, sticker size and rotation and layers for older players. Designs are small JSON (drawn with SVG or canvas) and go onto the studio's shared shelves (the "Family Pantry" in the code), where anyone can copy a design and "add their touch". In The Delivery Route each player can then pick a pantry treat and bowl (visual only: the simulation and its checks don't change).
 
 ## Players (entered at first launch, never in the code)
-| Player | Age | Gets (relay, 2–4 players) | Flavour |
+| Player | Age | Gets (relay, 2–5 players) | Flavour |
 |---|---|---|---|
 | Youngest (6) | 6 | Kid sections (2–4 parts) | Loves unicorns and sparkle |
 | Middle (9) | 9 | Kid sections (the same difficulty: the youngest is good at puzzles) | Animals, dance and gymnastics; no unicorns; guinea pigs |
 | Grown-up 1 | adult | Grown-up sections: 5+ parts, tricky parts together, decoy parts | Crafts, family films |
 | Grown-up 2 | adult | Grown-up sections | Original space and building-brick flavour, but nothing from Star Wars or Lego themselves |
 
-Each player is marked Kid or Grown-up on the setup screen (Players 1–2 start as Kid, 3–4 as Grown-up), so a parent and one child can play as 2 players. Big kid is a level in between, used by The Mixing Room and The Delivery Route; the other rooms give big kids the kid level.
+Each player is marked Kid or Grown-up on the setup screen (Players 1–2 start as Kid, 3–5 as Grown-up), so a parent and one child can play as 2 players. Big kid is a level in between, used by The Mixing Room and The Delivery Route; the other rooms give big kids the kid level.
 
 Names and companions are typed or chosen on a setup screen and saved only in `localStorage`. The repo and live site contain no family names.
 
 ## Core rules
-- **Relay, taking turns (2–4 players; chosen by the user, replacing the shared board with separate trays).** Separate trays on one puzzle meant each player had to solve the whole puzzle before placing their first part. Now each player builds **their own 8×6 section** of one long contraption, one section on screen at a time. The treat drops out of a hole at the bottom of one section into the top of the next, and only reaches the bowl if every section works, so it's still team play. You can **Test** your own section as often as you like, then tap **Done ▶** to pass on. When every section is built, **the whole relay runs**, section by section. The ⭐ player goes first. Nobody gets a section they've just watched someone else solve.
+- **Relay, taking turns (2–5 players; chosen by the user, replacing the shared board with separate trays).** Separate trays on one puzzle meant each player had to solve the whole puzzle before placing their first part. Now each player builds **their own 8×6 section** of one long contraption, one section on screen at a time. The treat drops out of a hole at the bottom of one section into the top of the next, and only reaches the bowl if every section works, so it's still team play. You can **Test** your own section as often as you like, then tap **Done ▶** to pass on. When every section is built, **the whole relay runs**, section by section. The ⭐ player goes first. Nobody gets a section they've just watched someone else solve.
 - **GO is free and unlimited.** If the treat stops, the companion says something friendly ("Ooh, so close! It stopped by the fan").
 - **No losing.** Hints come in stages: a nudge, then a highlighted cell, then a ghost part. **Skip** is always available, and a skipped level stays open to come back to.
 - **Difficulty is per player, not per team.** Kids get kid sections; grown-ups get genuinely harder ones (more parts and longer routes, decoy parts, tricky parts together). Each player's section is doable on their own.
 - **Single-player:** you get every part of the level in one tray. Your companion still talks you through misses and hints (chosen by the user in stage 4, instead of the companion owning a second tray).
-- **2–4 players:** the relay (above). The old 3–4 player split (chutes / springs / grown-ups' shared tray) is gone.
+- **2–5 players:** the relay (above). The old 3–4 player split (chutes / springs / grown-ups' shared tray) is gone.
 - **Simulation is a deterministic grid, not a physics engine.** It's fair, replayable and easy to test. The treat moves one cell per tick, and each part changes its direction by a fixed rule.
 - **Sound is off by default.** Turn it on in ⚙️ Grown-ups.
 - **Tech:** one HTML file per game (`munchamajig.html`; `index.html` is the factory home screen) (the same approach as the spellings game) with no build step, no network calls and no tracking. Progress is saved in `localStorage`. Hosted on GitHub Pages.
@@ -55,7 +55,7 @@ Names and companions are typed or chosen on a setup screen and saved only in `lo
 - A headless check that the level's known solution reaches the bowl
 
 **v1 – family-tailored**
-- Setup screen: 1–4 players, names, and a companion each (guinea pig, unicorn, robot, fox, puppy…)
+- Setup screen: 1–5 players, names, and a companion each (guinea pig, unicorn, robot, fox, puppy…)
 - Per-player trays and difficulty (see the Players table above), plus dotted outlines for the youngest player
 - 8–10 levels across easy, medium and tricky, and more parts (trampoline, fan, conveyor, door/switch)
 - Hint stages, Skip, and progress saved in `localStorage`

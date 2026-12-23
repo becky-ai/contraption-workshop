@@ -2,6 +2,11 @@
 
 **Next: Stage 8, the weekly family challenge** (needs a check-in first), or one of the small ideas under G4 below, in a fresh session. The factory stages H1 (home screen), H2 (The Order Room) and H3 (The Delivery Route's town look) are all done.
 
+## A 5th player (done; asked for by the user)
+- **1 to 5 players** in every room and on the home screen. Everyone still takes a turn: a relay of 5 streets, 5 mixes, 5 orders and 5 boxes in the van. Older saves are unchanged.
+- **Proposed (user may tweak):** Player 5 is **purple** (`--p5`), starts with the **puppy** and as a **Grown-up** (like Players 3 and 4). Player 4 still shares Player 3's green. The van's boxes are smaller when there are 5, and the 1–5 buttons are closer together on small phones.
+- **Tested:** `checkLevels()` now covers every mix of levels for 5 players, and `checkCafe()` has four 5-player queues; both `[]`, and so is `checkOrders()`. Playwright at 360×740, 820×1180 and 1280×800 with 5 kids, 5 grown-ups and a mix: every room opens with 5 turns, and whole relays (with a reload) reach the bowl, with the known solutions put on the board by script. No sideways scroll, no errors.
+
 ## Big kid level in The Delivery Route (done; asked for by the user)
 - **Chosen by the user:** three levels here and in The Mixing Room only, not in the other rooms.
 - **1 player:** 15 new Big kid levels (Blueberry Bend to Rainbow's End) with their own place on their own map. **Relays:** 12 new Big kid middle streets; the 15 levels are also the final streets, like the kid ones.
