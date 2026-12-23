@@ -2,6 +2,19 @@
 
 **Next: Stage 8, the weekly family challenge** (needs a check-in first), or one of the small ideas under G4 below, in a fresh session. The factory stages H1 (home screen), H2 (The Order Room) and H3 (The Delivery Route's town look) are all done.
 
+## Themes: Santa's workshop (done; asked for by the user)
+- **Chosen by the user:** themed versions of the whole factory, Christmas first, more later. Look, names and treats change, but not the puzzles. A **Theme** button on the home screen. Santa, elves and dressed-up companions, with no new companions to pick. Every board becomes the snowy town while it's on; saved board themes aren't touched.
+- **Words:** "look" in the code, because `theme` already means a player's board theme. Saved in `contraption-workshop.look` (nothing saved, or an unknown look, is Everyday).
+- **How to add a theme:**
+  1. Add it to `LOOKS` in the block at the top of `index.html`, then copy that whole block over the same block in the other five files (it must be identical in all six). Everything except `name` and `about` is optional: `words` (swapped into anything written on the page, so no message needs changing), `titles`, `bar`, `lights`, `outfits` with `layers`, `people`, and `snow`.
+  2. Add colours under `[data-look="yourtheme"]` at the end of each file's `<style>`.
+  3. Optional extras, each in its own room: `LOOK_ORDERS` (mix names, `bakery.html`), `LOOK_BOXES` and `LOOK_WRAPS` (`parcels.html`), `LOOK_TREATS` (`cafe.html`), `LOOK_STICKERS` (`studio.html`; a new sticker's drawing also goes in every `PD_STICKERS`, and its name in `STICKER_NAMES`).
+  4. A theme without `snow` keeps the green town and players' own board themes. The home screen puts Santa and the elves in place only if `people` has `santa` and `elf`.
+- **Kept out of the puzzles:** trimmings on treats (bauble tops, icing) always go with the shape or colour, so they never give away or hide a clue. Only plain parcels get wrapping paper; eggs, heavy, hot and cold look the same as ever.
+- **Fixed on the way:** the fifth street of a 5-player relay had no grass colour.
+- **Tested:** all four games' checks `[]` in both themes, with every parcel box checked. Everyday screenshots at four sizes match the old ones exactly, apart from the home screen's row of buttons. Playwright, from picking the theme to the bowl through every room, with 5 players at 360×740, 3 at 820×1180, 2 and 3 at 1180×820 and 1 at 1920×1080 (with motion); known solutions put on the board by script. Also: switching mid-round keeps the round, a reload, the Back button, broken saves, and nothing moves with Calmer motion. No old room names left on screen, buttons at least 48px, no sideways scroll, no errors. Not tried on a real iPad or iPhone.
+- **Proposed (user may tweak):** all the names above and "The theme changes every room" wording; the Christmas mix and box names; who wears what (guinea pig a Santa hat, unicorn a red scarf, robot a green scarf, fox an elf hat, puppy antlers, cat a bell); the five stickers (holly, bell, snowflake, Christmas tree, candy cane), which stay on a treat after Christmas but are only offered with the theme; orders as letters ("Dear Santa, I'd like…"); a sleigh instead of the van; Santa on the win banner; falling snow on the home screen only; level and street names in The Sleigh Run stay as they are.
+
 ## A 5th player (done; asked for by the user)
 - **1 to 5 players** in every room and on the home screen. Everyone still takes a turn: a relay of 5 streets, 5 mixes, 5 orders and 5 boxes in the van. Older saves are unchanged.
 - **Proposed (user may tweak):** Player 5 is **purple** (`--p5`), starts with the **puppy** and as a **Grown-up** (like Players 3 and 4). Player 4 still shares Player 3's green. The van's boxes are smaller when there are 5, and the 1–5 buttons are closer together on small phones.

@@ -14,6 +14,90 @@
 <meta name="apple-mobile-web-app-title" content="Delivery Route">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237fb56a'/%3E%3Cpath d='M8 40 H56 Q55 60 32 60 Q9 60 8 40 Z' fill='%23d64d8a'/%3E%3Ccircle cx='32' cy='22' r='13' fill='%23e8a33d'/%3E%3Ccircle cx='27' cy='17' r='4' fill='%23ffd68a'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="touch-icon">
+<script>
+// ---- Looks: a theme for the whole factory (chosen by the user on the home screen). This block is the same in every file. ----
+// The look is saved on its own (LOOK_KEY); nothing saved, or a look that's gone, is Everyday. A look can have words (swapped into
+// everything on the page, whenever it's written), titles (the two-part room names in the headers), outfits (extra felt layers
+// for the companions), people (extra characters) and snow (snowy houses and trees). Anything it leaves out stays as it is.
+// Colours are CSS, under [data-look="..."] in each file. Rules, puzzles and saves never depend on the look.
+const LOOK_KEY = "contraption-workshop.look";
+const LOOKS = {
+  everyday: { name: "Everyday", about: "The little treat factory" },
+  christmas: {
+    name: "Santa's workshop", about: "Snow, fairy lights and Christmas treats", snow: true, bar: "#a32f38",
+    lights: ["#e0483f", "#f0c24a", "#3fa35f", "#4f8fd0"],
+    titles: { mix0: "The Gingerbread", mix1: "Kitchen", studio0: "Tinsel", orders0: "The Letter", pack0: "The Wrapping", run0: "The Sleigh", run1: "Run" },
+    words: [
+      [/The little treat factory/g, "Santa's workshop"], [/back to the factory/g, "back to Santa's workshop"], [/the factory's own/g, "the elves' own"], [/\(factory treat\)/g, "(elves' treat)"],
+      [/Mixing Room/g, "Gingerbread Kitchen"], [/Sprinkle Studio/g, "Tinsel Studio"], [/Order Room/g, "Letter Room"], [/Parcel Room/g, "Wrapping Room"], [/Delivery Route/g, "Sleigh Run"],
+      [/4 · Pack ▶/g, "4 · Wrap ▶"], [/\border to pack/g, "gift to wrap"], [/\borders to pack/g, "gifts to wrap"], [/\borders to deliver/g, "gifts to deliver"], [/^To deliver: (.*) order$/g, "To deliver: $1 gift"],
+      [/\b([Tt])he van\b/g, "$1he sleigh"], [/\bPlain parcel\b/g, "Present"], [/Lovely packing/g, "Lovely wrapping"],
+      // The Order Room: every order is a letter to Santa.
+      [/^Order slips get pegged up here/g, "Letters to Santa get pegged up here"], [/^Order (\d)/g, "Letter $1"], [/^I'd like/g, "Dear Santa, I'd like"], [/hear every order first/g, "hear every letter first"],
+      [/Here's my order again/g, "Here's my letter again"], [/remember my order\b/g, "remember my letter"], [/see my order again/g, "see my letter again"], [/Next order ▶/g, "Next letter ▶"],
+      [/Every order is ready/g, "Every letter is answered"], [/^New orders$/g, "New letters"], [/Start the orders/g, "Open the letters"], [/^Order for the/g, "Letter from the"],
+      [/with picky orders/g, "with picky letters to Santa"], [/Each order fits/g, "Each letter fits"], [/\b(kid|grown-up) orders\b/g, "$1 letters"], [/ready to pack/g, "ready to wrap"],
+    ],
+    outfits: {
+      guineapig: "santahat", unicorn: "redscarf", robot: "greenscarf", fox: "elfhat", puppy: "antlers", cat: "bell",
+    },
+    layers: {
+      santahat: [["<path d=\"M32 38 Q40 2 78 4 Q98 8 104 34 Q92 22 84 24 Q88 32 88 40 Z\" fill=\"#c9343b\"/>", true], ["<rect x=\"27\" y=\"32\" width=\"66\" height=\"14\" rx=\"7\" fill=\"#fbf7f0\"/>", true], ["<circle cx=\"104\" cy=\"36\" r=\"8\" fill=\"#fbf7f0\"/>", true]],
+      elfhat: [["<path d=\"M36 40 Q44 12 74 -2 Q74 14 84 40 Z\" fill=\"#2f8a56\"/>", true], ["<path d=\"M32 34 H88 L82 46 L74 38 L67 47 L60 38 L53 47 L46 38 L38 46 Z\" fill=\"#c9343b\"/>", true], ["<circle cx=\"75\" cy=\"-1\" r=\"5\" fill=\"#f0c24a\" stroke=\"#a8791f\" stroke-width=\"1.5\"/>", false]],
+      redscarf: [["<path d=\"M30 100 Q60 116 90 100 L93 113 Q60 129 27 113 Z\" fill=\"#c9343b\"/>", true], ["<path d=\"M72 108 L92 104 L96 125 L78 126 Z\" fill=\"#c9343b\"/>", true], ["<path d=\"M42 107 l-1 12 M56 110 v12 M80 118 l14 -2\" stroke=\"#fbf7f0\" stroke-width=\"4\"/>", false]],
+      greenscarf: [["<path d=\"M22 98 Q60 112 98 98 L100 112 Q60 126 20 112 Z\" fill=\"#2f8a56\"/>", true], ["<path d=\"M28 104 L46 107 L42 126 L24 125 Z\" fill=\"#2f8a56\"/>", true], ["<path d=\"M58 106 v13 M74 105 l1 13 M88 102 l2 12 M27 117 l16 2\" stroke=\"#f0c24a\" stroke-width=\"4\"/>", false]],
+      antlers: [["<g fill=\"none\" stroke=\"#8a5a35\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M46 30 Q40 16 34 -1 M41 17 Q32 14 24 6\"/><path d=\"M74 30 Q80 16 86 -1 M79 17 Q88 14 96 6\"/></g>", false], ["<path d=\"M60 34 L42 25 V43 Z M60 34 L78 25 V43 Z\" fill=\"#c9343b\"/>", true], ["<circle cx=\"60\" cy=\"34\" r=\"5.5\" fill=\"#f0c24a\"/>", false]],
+      bell: [["<path d=\"M26 98 Q60 116 94 98 L95 107 Q60 125 25 107 Z\" fill=\"#c9343b\"/>", true], ["<circle cx=\"60\" cy=\"117\" r=\"8.5\" fill=\"#f0c24a\" stroke=\"#a8791f\" stroke-width=\"1.6\"/><path d=\"M53 117 H67 M60 118 V124\" stroke=\"#a8791f\" stroke-width=\"2\"/>", false]],
+    },
+    people: {   // original felt characters, drawn like the companions but not ones to pick
+      santa: [
+        ["<ellipse cx=\"60\" cy=\"62\" rx=\"37\" ry=\"33\" fill=\"#e2ab84\"/>", true],
+        ["<path d=\"M22 54 Q18 116 60 120 Q102 116 98 54 Q93 80 76 77 Q60 72 44 77 Q27 80 22 54 Z\" fill=\"#fbf7f0\"/>", true],
+        ["<path d=\"M42 91 Q60 104 78 91 Q60 95 42 91 Z\" fill=\"#a8473f\"/>", false],
+        ["<path d=\"M60 78 Q46 71 34 83 Q46 95 60 86 Q74 95 86 83 Q74 71 60 78 Z\" fill=\"#ece4d6\"/>", true],
+        ["<circle cx=\"60\" cy=\"72\" r=\"7\" fill=\"#cf7f66\"/><circle cx=\"37\" cy=\"72\" r=\"6\" fill=\"#d9685f\" opacity=\".4\"/><circle cx=\"83\" cy=\"72\" r=\"6\" fill=\"#d9685f\" opacity=\".4\"/>", false],
+        ["<circle cx=\"47\" cy=\"60\" r=\"4.6\" fill=\"#2a1d16\"/><circle cx=\"73\" cy=\"60\" r=\"4.6\" fill=\"#2a1d16\"/><circle cx=\"48.6\" cy=\"58.4\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"74.6\" cy=\"58.4\" r=\"1.5\" fill=\"#fff\"/>", false, "eye"],
+        ["<path d=\"M22 42 Q30 -2 76 -1 Q102 4 110 40 Q98 24 90 26 Q96 34 97 44 Z\" fill=\"#c9343b\"/>", true],
+        ["<rect x=\"16\" y=\"36\" width=\"88\" height=\"16\" rx=\"8\" fill=\"#fbf7f0\"/>", true], ["<circle cx=\"110\" cy=\"42\" r=\"9\" fill=\"#fbf7f0\"/>", true],
+      ],
+      elf: [
+        ["<path d=\"M32 58 L2 48 Q8 74 32 78 Z\" fill=\"#a9704a\"/>", true], ["<path d=\"M88 58 L118 48 Q112 74 88 78 Z\" fill=\"#a9704a\"/>", true],
+        ["<ellipse cx=\"60\" cy=\"72\" rx=\"37\" ry=\"36\" fill=\"#b97c53\"/>", true],
+        ["<circle cx=\"46\" cy=\"70\" r=\"5.2\" fill=\"#2a1d16\"/><circle cx=\"74\" cy=\"70\" r=\"5.2\" fill=\"#2a1d16\"/><circle cx=\"47.8\" cy=\"68.2\" r=\"1.7\" fill=\"#fff\"/><circle cx=\"75.8\" cy=\"68.2\" r=\"1.7\" fill=\"#fff\"/>", false, "eye"],
+        ["<circle cx=\"60\" cy=\"79\" r=\"4.5\" fill=\"#8d5636\"/><path d=\"M46 88 Q60 100 74 88\" fill=\"none\" stroke=\"#5b3420\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"37\" cy=\"82\" r=\"5\" fill=\"#d9685f\" opacity=\".45\"/><circle cx=\"83\" cy=\"82\" r=\"5\" fill=\"#d9685f\" opacity=\".45\"/>", false],
+        ["<path d=\"M22 54 Q32 10 82 -4 Q80 18 98 54 Z\" fill=\"#2f8a56\"/>", true],
+        ["<path d=\"M18 44 H102 L94 62 L82 50 L71 63 L60 50 L49 63 L38 50 L26 62 Z\" fill=\"#c9343b\"/>", true],
+        ["<circle cx=\"83\" cy=\"-1\" r=\"5.5\" fill=\"#f0c24a\" stroke=\"#a8791f\" stroke-width=\"1.5\"/>", false],
+      ],
+    },
+  },
+};
+const savedLook = () => { try { const k = JSON.parse(localStorage.getItem(LOOK_KEY)); return Object.keys(LOOKS).includes(k) ? k : "everyday"; } catch { return "everyday"; } };
+const lookKey = savedLook(), LOOK = LOOKS[lookKey];
+document.documentElement.dataset.look = lookKey;
+if (LOOK.bar) document.querySelector('meta[name="theme-color"]').content = LOOK.bar;
+const lookPeople = LOOK.people || {}, outfitOf = key => LOOK.outfits && LOOK.layers[LOOK.outfits[key]] || [];
+const lookWords = s => (LOOK.words || []).reduce((t, [from, to]) => t.replace(from, to), s);
+// Words are swapped in everything on the page, now and whenever something new is written, before it's shown.
+function lookText(root) {
+  if (root.nodeType === 3) { const t = lookWords(root.data); if (t !== root.data) root.data = t; return; }
+  if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+  const label = root.getAttribute("aria-label");
+  if (label) { const t = lookWords(label); if (t !== label) root.setAttribute("aria-label", t); }
+  if (root.dataset && root.dataset.t && LOOK.titles[root.dataset.t]) root.textContent = LOOK.titles[root.dataset.t];
+  root.childNodes.forEach(lookText);
+}
+if (LOOK.words) {
+  document.title = lookWords(document.title);
+  new MutationObserver(list => { for (const m of list) if (m.type === "childList") m.addedNodes.forEach(lookText); else lookText(m.target); })
+    .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label"] });
+}
+// A string of fairy lights in the look's colours, for the CSS (var(--lights), 120 by 20 a repeat).
+if (LOOK.lights) document.documentElement.style.setProperty("--lights", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='20'><path d='M0 3 Q15 11 30 3 T60 3 T90 3 T120 3' fill='none' stroke='#2f4a3c' stroke-width='2'/>` +
+  LOOK.lights.map((c, i) => `<path d='M${i * 30 + 12} 7 h6 v3 q3 3 0 7 q-3 3 -6 0 q-3 -4 0 -7Z' fill='${c}' stroke='#1d2747' stroke-opacity='.35'/>`).join("") + `</svg>`)}")`);
+// Back from another page with the browser's Back button: the look may have changed since this page was drawn.
+addEventListener("pageshow", e => { if (e.persisted && savedLook() !== lookKey) location.reload(); });
+</script>
 <style>
   :root {
     /* Colour scheme E, "Night sky"; stage H3 (chosen by the user): the table is the grass around town. */
@@ -188,6 +272,15 @@
   [data-theme="workshop"] { --streak: #2f6f8a; --trail: #a8641a; --spark: #c2410c; --mark: #a34a08; }
   [data-theme="workshop"] .cell[data-wind]::after { color: #1f5a73; }
   :where([data-theme="workshop"]) .cell.spot { border-color: #a34a08; background: rgba(250, 238, 204, 0.85); color: #8a3d06; }
+  /* A snowy look (Santa's workshop): the same town in the snow. Paths stay sandy enough for the wind, sparks and hints to show. */
+  [data-look="christmas"] { --paper: #dbe8f0; }
+  [data-look="christmas"] body::before { background: #a32f38; }
+  [data-look="christmas"] body::after { content: ""; position: absolute; left: 0; right: 0; top: env(safe-area-inset-top); height: 20px; background: var(--lights) 0 0 / 120px 20px repeat-x; pointer-events: none; }
+  [data-look="christmas"] [data-theme="workshop"] .cell.wall { background: #7f9fb4; box-shadow: inset 0 -5px 0 #5f8199, 2px 4px 4px rgba(16, 38, 44, 0.3); }
+  [data-look="christmas"] [data-theme="workshop"] .cell.empty { background: rgba(250, 246, 236, 0.85); }
+  [data-look="christmas"] [data-theme="workshop"] .cell.bowl { background: radial-gradient(circle at 15% 17%, #e0483f 0 6%, transparent 6.5%), radial-gradient(circle at 86% 16%, #3fa35f 0 6%, transparent 6.5%), radial-gradient(circle at 12% 46%, #f0c24a 0 5%, transparent 5.5%), #eef5f9; box-shadow: inset 0 0 0 4px #c9343b, 2px 4px 4px rgba(16, 38, 44, 0.25); }
+  [data-look="christmas"] h1 .badge { background: linear-gradient(rgba(110, 22, 30, .7), rgba(110, 22, 30, .7)), var(--felt-texture), #8f2430; background-size: auto, 160px 160px, auto; box-shadow: 0 0 0 1px #5e151d, 1px 3px 4px rgba(42, 29, 22, 0.4); }
+  #celebrate .visitor svg { width: 1.7em; height: 1.7em; vertical-align: middle; margin: -.3em .2em -.2em 0; }   /* in line with the words, so the banner stays as short as ever and the bowl shows */
   /* Doors: closed ones are like walls (planks and a lock); the treat carrying a key unlocks them. */
   .cell.door { position: relative; border: 2px solid transparent; font-size: calc(var(--cellpx) * 0.42); perspective: calc(var(--cellpx) * 3); }
   /* Stage M3: a card door (corrugated, with a darker edge and a soft shadow) on two card hinges that stay put. */
@@ -802,7 +895,7 @@
   <div id="theme-scraps" aria-hidden="true"></div>
   <header>
     <a id="home-btn" href="index.html" aria-label="Home: back to the factory"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 L12 3 L21.5 12 H18.5 V20 H5.5 V12 Z" fill="#f3ead6"/><rect x="10" y="13" width="4" height="7" fill="#2c6672"/></svg></a>
-    <h1><span class="sr">The Delivery Route</span><span class="badge" aria-hidden="true"><span class="munch">The Delivery</span> <span class="route">Route</span></span></h1>
+    <h1><span class="sr">The Delivery Route</span><span class="badge" aria-hidden="true"><span class="munch" data-t="run0">The Delivery</span> <span class="route" data-t="run1">Route</span></span></h1>
     <button id="players-btn" hidden>Players</button>
     <button id="workshop-btn" hidden>Free build</button>
     <button id="grownups-btn" aria-label="Grown-ups settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#f3ead6"/><g fill="#f3ead6"><rect x="10" y="1.5" width="4" height="5" rx="1"/><rect x="10" y="17.5" width="4" height="5" rx="1"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="17.5" y="10" width="5" height="4" rx="1"/></g><circle cx="12" cy="12" r="3" fill="#2c6672"/></svg></button>
@@ -2525,6 +2618,7 @@ function themeTexture(key) {
 // Which theme the board shows: a relay section is its builder's (themed walls too); 1 player is Player 1's; the
 // workshop is the ⭐ player's, or the solver's while solving (walls stay card there, since they can be moved).
 function boardTheme() {
+  if (LOOK.snow) return { key: "workshop", walls: false };   // a snowy look puts every board in the town (chosen by the user); players keep their own picks for later
   if (workshop) return { key: PLAYERS[workshop.mode === "solve" && workshop.puzzle ? workshop.puzzle.solver : starId()].theme, walls: false };
   if (relay) return { key: PLAYERS[relay.order[relay.showing]].theme, walls: true };
   return { key: PLAYERS.p1.theme, walls: false };
@@ -2540,7 +2634,7 @@ function applyPageTheme(key) {
     if (t.pageInk) st.setProperty("--page-ink", t.pageInk); else st.removeProperty("--page-ink");
   } else for (const v of ["--page", "--page-pattern", "--page-ink"]) st.removeProperty(v);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = page || "#cfe6b8";
+  if (meta) meta.content = page || LOOK.bar || "#cfe6b8";
   const scene = page && THEME_SCENES[themeOf(key)];
   document.documentElement.classList.toggle("themed", !!scene);
   const holder = document.getElementById("theme-scraps");
@@ -2564,8 +2658,16 @@ const house = (wall, roof, door) => `<rect x="68" y="12" width="11" height="24" 
 const tree = (c, dark) => `<rect x="44" y="62" width="12" height="32" rx="3" fill="#8a5a35"/><path d="M50 8 C68 6 78 18 76 28 C92 34 90 60 72 64 C62 74 38 74 28 64 C10 60 8 34 24 28 C22 18 32 6 50 8Z" fill="${c}"/>${stitch("M50 14 C64 12 72 22 70 32 C84 38 82 56 68 58 C58 68 42 68 32 58 C18 56 16 38 30 32 C28 22 36 12 50 14Z")}<g fill="${dark}"><circle cx="36" cy="44" r="4.5"/><circle cx="62" cy="36" r="4.5"/><circle cx="56" cy="56" r="4.5"/></g>`;
 const pine = `<rect x="44" y="76" width="12" height="18" fill="#8a5a35"/><path d="M50 40 L84 80 H16Z M50 22 L78 58 H22Z M50 6 L70 36 H30Z" fill="#2f7a55"/>${stitch("M26 75 H74 M30 54 H70 M37 32 H63")}`;
 const pond = `<path d="M50 20 C78 16 94 36 90 56 C88 80 62 88 42 82 C16 82 6 62 12 44 C16 26 32 20 50 20Z" fill="#5fb0d6"/>${stitch("M50 27 C74 23 87 40 83 55 C80 73 60 80 43 75 C22 75 13 60 19 46 C23 32 36 27 50 27Z")}<ellipse cx="34" cy="62" rx="10" ry="6" fill="#4f9e5a"/><path d="M52 46 Q54 34 64 36 Q70 37 69 43 L75 45 L68 48 Q80 50 78 58 H54 Q48 54 52 46Z" fill="#f7c93e"/><circle cx="64" cy="41" r="1.8" fill="#1d2747"/>`;
-const TOWN_HOMES = [house("#f3ead6", "#c9483f", "#3d6fb5"), house("#f2b8c6", "#7b5aa6", "#f3ead6"), house("#bfe0ea", "#e0803a", "#c9483f"), house("#f5dc92", "#2b8a8a", "#7b5aa6")];
-const TOWN_GREEN = [tree("#3f9150", "#f0c24a"), tree("#5aa646", "#d64d4d"), pine, tree("#e58fb0", "#fff"), pond];
+// The same things in the snow, for looks with snow: white roofs and branches, fairy lights on the firs and a frozen pond.
+const snowHouse = (...a) => house(...a) + `<path d="M8 50 L50 9 L92 50 Q86 58 80 48 Q73 40 67 40 Q61 40 58 31 Q54 24 50 31 Q46 40 40 34 Q34 34 31 43 Q26 52 20 47 Q14 58 8 50Z" fill="#fff" stroke="#9db4c4" stroke-width="1.2"/><rect x="66" y="8" width="15" height="7" rx="3.5" fill="#fff"/><path d="M14 92 H86" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+const snowTree = (...a) => tree(...a) + `<path d="M24 32 Q20 16 34 12 Q50 -2 66 11 Q82 14 77 32 Q70 40 64 30 Q56 24 50 33 Q42 40 37 30 Q30 40 24 32Z" fill="#fff" stroke="#9db4c4" stroke-width="1.2"/><path d="M30 94 H70" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+const snowPine = () => pine + `<g fill="#fff" stroke="#9db4c4" stroke-width="1"><path d="M50 5 L63 26 Q56 32 50 25 Q44 32 37 26Z"/><path d="M29 46 Q34 54 40 47 L33 40Z M71 46 Q66 54 60 47 L67 40Z M23 70 Q29 79 36 71 L28 63Z M77 70 Q71 79 64 71 L72 63Z"/></g>` +
+  `<g stroke="#1d2747" stroke-opacity=".3"><circle cx="50" cy="38" r="4" fill="#f0c24a"/><circle cx="42" cy="55" r="4" fill="#e0483f"/><circle cx="60" cy="58" r="4" fill="#4f8fd0"/><circle cx="50" cy="73" r="4" fill="#f0c24a"/><circle cx="32" cy="75" r="4" fill="#4f8fd0"/><circle cx="69" cy="76" r="4" fill="#e0483f"/></g>`;
+const icePond = `<path d="M50 20 C78 16 94 36 90 56 C88 80 62 88 42 82 C16 82 6 62 12 44 C16 26 32 20 50 20Z" fill="#a9d6ec" stroke="#fff" stroke-width="6"/><path d="M26 44 Q46 32 66 42 M30 66 Q54 76 74 56 M58 28 L70 36" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` +
+  `<path d="M44 74 V56 Q44 42 54 42 Q64 42 64 56 V74 Q54 78 44 74Z" fill="#2b3350"/><path d="M48 73 V60 Q48 53 54 53 Q60 53 60 60 V73 Q54 76 48 73Z" fill="#fff"/><path d="M51 53 H57 L54 58Z" fill="#f0a92c"/><circle cx="51" cy="50" r="1.7" fill="#fff"/><circle cx="57" cy="50" r="1.7" fill="#fff"/><path d="M44 43 Q54 36 64 43 L62 46 Q54 41 46 46Z" fill="#c9343b"/><circle cx="54" cy="37" r="3.4" fill="#fff"/>`;
+const snowy = !!LOOK.snow, homeArt = snowy ? snowHouse : house, treeArt = snowy ? snowTree : tree;
+const TOWN_HOMES = [homeArt("#f3ead6", "#c9483f", "#3d6fb5"), homeArt("#f2b8c6", "#7b5aa6", "#f3ead6"), homeArt("#bfe0ea", "#e0803a", "#c9483f"), homeArt("#f5dc92", "#2b8a8a", "#7b5aa6")];
+const TOWN_GREEN = [treeArt("#3f9150", "#f0c24a"), treeArt("#5aa646", "#d64d4d"), snowy ? snowPine() : pine, snowy ? treeArt("#4f9466", "#e0483f") : tree("#e58fb0", "#fff"), snowy ? icePond : pond];
 const plotSVG = (art, cls = "") => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${art}</svg>`;
 const isTown = () => themeOf(boardTheme().key) === "workshop";
 // The same spot always gets the same picture; busy boards have more trees, so they stay calm to look at. The workshop's
@@ -2573,7 +2675,7 @@ const isTown = () => themeOf(boardTheme().key) === "workshop";
 function townWall(x, y) {
   const busy = !workshop && level.grid.join("").split("#").length > 20;
   const home = (x * 7 + y * 13 + x * y * 3) % 5 < (busy ? 2 : 3), set = home ? TOWN_HOMES : TOWN_GREEN, art = set[(x + y * 2) % set.length];
-  return { art, name: home ? "house" : art === pond ? "duck pond" : "tree" };
+  return { art, name: home ? "house" : art === pond ? "duck pond" : art === icePond ? "frozen pond" : "tree" };
 }
 // A garden gate: white pickets on two rails. Also the workshop's gate tile.
 const GATE = `<g fill="#fff" stroke="#8fa386" stroke-width="2.5" stroke-linejoin="round"><rect x="4" y="30" width="92" height="11"/><rect x="4" y="68" width="92" height="11"/>` +
@@ -2582,16 +2684,16 @@ document.documentElement.style.setProperty("--gate", svgURL(`<svg xmlns="http://
 // Relays: the road runs out of the bottom of one street and into the top of the next, further down the hill.
 const ROAD_ARROW = `<path d="M50 24 V70 M29 50 L50 71 L71 50" fill="none" stroke="#1d2747" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
 const ROAD = `<rect x="7" y="-6" width="86" height="112" fill="#c9a766"/><rect x="13" y="-6" width="74" height="112" fill="#f3e0b4"/><path d="M19 -4 V104 M81 -4 V104" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 5"/>${ROAD_ARROW}`;
-const STREET_GRASS = ["#7fb56a", "#75ab61", "#6ba159", "#629751"];   // a little deeper with each street down the hill
+const STREET_GRASS = snowy ? ["#a9c6d8", "#9fbed2", "#95b6cc", "#8baec6", "#81a6c0"] : ["#7fb56a", "#75ab61", "#6ba159", "#629751", "#598d49"];   // a little deeper with each street down the hill
 const TOWN_SCRAPS = [["left: 0.6vw; bottom: 5vh", 120, 0], ["left: 0.6vw; top: 20vh", 80, 1], ["left: 0.8vw; top: 46vh", 96, 2], ["right: 0.6vw; bottom: 5vh", 124, 3],
   ["right: 0.6vw; top: 22vh", 84, 4], ["right: 0.8vw; top: 48vh", 92, 5]];
 document.getElementById("scraps").innerHTML = TOWN_SCRAPS.map(([at, w, i]) =>
   `<svg style="${at}; width: min(${w}px, 5.8vw)" viewBox="0 0 100 100"><g filter="url(#cw-paper)">${[TOWN_HOMES[0], TOWN_GREEN[0], TOWN_GREEN[3], TOWN_HOMES[3], TOWN_GREEN[2], TOWN_HOMES[1]][i]}</g></svg>`).join("");
 function applyTheme() {
   const { key, walls } = boardTheme(), t = THEMES[themeOf(key)], st = board.style;
-  applyPageTheme(playerCount === 1 ? key : null);
+  applyPageTheme(playerCount === 1 && !LOOK.snow ? key : null);
   board.dataset.theme = themeOf(key);
-  st.setProperty("--felt", relay && isTown() ? STREET_GRASS[relay.showing] : t.felt);
+  st.setProperty("--felt", isTown() && (relay || snowy) ? STREET_GRASS[relay ? relay.showing : 0] : t.felt);
   st.setProperty("--theme-texture", themeTexture(key));
   const w = walls && t.wall;   // the town has no card walls to colour: buildBoard() draws them
   for (const [v, k] of [["--card-wall", "bg"], ["--card-wall-top", "top"], ["--card-wall-edge", "edge"]]) {
@@ -2729,10 +2831,10 @@ const COMPANION_ART = {
 };
 
 function companionSVG(key, label) {
-  const layers = COMPANION_ART[key];
+  const layers = COMPANION_ART[key] || lookPeople[key];
   if (!layers) return "";
   let body = "", inEyes = false;
-  for (const [el, felt, eye] of layers) {
+  for (const [el, felt, eye] of [...layers, ...outfitOf(key)]) {
     if (eye && !inEyes) body += `<g class="eyes"><g class="lid">`;
     else if (!eye && inEyes) body += `</g></g>`;
     inEyes = !!eye;
@@ -2858,7 +2960,13 @@ const PD_STICKERS = {
   sun: "M0-9 L2-5 L6-6 L5-2 L9 0 L5 2 L6 6 L2 5 L0 9 L-2 5 L-6 6 L-5 2 L-9 0 L-5-2 L-6-6 L-2-5Z",
   moon: "M3-9 A9 9 0 1 0 9 4 A7 7 0 0 1 3-9Z",
   swirl: "M0 0 C0-3 4-3 4 0 C4 5 -3 6 -6 2 C-9-3 -4-9 2-8 C8-7 10 0 8 5",
-  crown: "M-8 6 L-9-5 L-4 0 L0-7 L4 0 L9-5 L8 6Z"
+  crown: "M-8 6 L-9-5 L-4 0 L0-7 L4 0 L9-5 L8 6Z",
+  // Santa's workshop stickers: offered in the studio with that look, drawn whatever the look.
+  holly: "M0 2 Q-3 1 -4 -3 Q-6 0 -10 -5 Q-8 0 -10 3 Q-6 2 -4 6 Q-2 3 0 2 Q2 3 4 6 Q6 2 10 3 Q8 0 10 -5 Q6 0 4 -3 Q3 1 0 2Z M0 2 A3 3 0 1 1 -.1 2Z",
+  bell: "M-8 5 Q-5 3 -5 -2 Q-5 -8 0 -8 Q5 -8 5 -2 Q5 3 8 5Z M-2.5 5 A2.5 2.5 0 0 0 2.5 5 M0 -8 V-10",
+  snowflake: "M-1.0 -1.7 L-1.0 -4.0 L-3.4 -5.8 L-2.4 -7.4 L-1.0 -6.4 L-1.0 -10.0 L1.0 -10.0 L1.0 -6.4 L2.4 -7.4 L3.4 -5.8 L1.0 -4.0 L1.0 -1.7 L1.0 -1.7 L3.0 -2.9 L3.3 -5.8 L5.2 -5.8 L5.0 -4.1 L8.2 -5.9 L9.2 -4.1 L6.0 -2.3 L7.6 -1.6 L6.7 0.0 L4.0 -1.1 L2.0 0.0 L2.0 -0.0 L4.0 1.1 L6.7 -0.0 L7.6 1.6 L6.0 2.3 L9.2 4.1 L8.2 5.9 L5.0 4.1 L5.2 5.8 L3.3 5.8 L3.0 2.9 L1.0 1.7 L1.0 1.7 L1.0 4.0 L3.4 5.8 L2.4 7.4 L1.0 6.4 L1.0 10.0 L-1.0 10.0 L-1.0 6.4 L-2.4 7.4 L-3.4 5.8 L-1.0 4.0 L-1.0 1.7 L-1.0 1.7 L-3.0 2.9 L-3.3 5.8 L-5.2 5.8 L-5.0 4.1 L-8.2 5.9 L-9.2 4.1 L-6.0 2.3 L-7.6 1.6 L-6.7 -0.0 L-4.0 1.1 L-2.0 -0.0 L-2.0 0.0 L-4.0 -1.1 L-6.7 0.0 L-7.6 -1.6 L-6.0 -2.3 L-9.2 -4.1 L-8.2 -5.9 L-5.0 -4.1 L-5.2 -5.8 L-3.3 -5.8 L-3.0 -2.9 L-1.0 -1.7Z",
+  fir: "M0-10 L5-3 H2.5 L7 3 H3 L8 8 H1.5 V10 H-1.5 V8 H-8 L-3 3 H-7 L-2.5-3 H-5Z",
+  cane: "M-6 -3 A6 6 0 0 1 6 -3 V10 H2 V-3 A2 2 0 0 0 -2 -3 V-1 H-6Z M2 2 L6 0 M2 7 L6 5 M-1 -5 L-3 -8"
 };
 // Sprinkles (play-test feedback): little felt rods at fixed spots [x, y, tilt], the same in every game. With rainbow on
 // they take these six felt colours in turn; otherwise the pattern colour (and the second colour, every other rod).
@@ -2866,6 +2974,10 @@ const PD_SPRINKLES = [[35,21,150],[12,77,15],[51,11,90],[55,88,150],[56,41,45],[
 const PD_RAINBOW = ["#c9483f", "#e0803a", "#f0c24a", "#3a9e57", "#3d6fb5", "#e07aa6"];
 const pdColour = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";   // designs come from storage: only plain colours go into markup
 const pdNum = (v, lo, hi, def) => Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : def;
+// Trimmings on a look's own treats (design.trim): at the edge, and never a clue. cap: a decoration's hanger; ice: an iced edge; pudding: icing and a cherry.
+const PD_TRIMS = { cap: () => `<circle cx="50" cy="4.5" r="3.4" fill="none" stroke="#a8791f" stroke-width="2"/><rect x="42" y="7" width="16" height="9" rx="2" fill="#f0c24a" stroke="#a8791f" stroke-width="1.6"/>`,
+  ice: d => `<path d="${d}" transform="translate(6 6) scale(.88)" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`,
+  pudding: () => `<path d="M17 27 Q28 9 50 9 Q72 9 83 27 Q80 37 73 30 Q66 25 62 33 Q56 40 50 31 Q44 24 38 33 Q31 40 27 30 Q20 36 17 27Z" fill="#fff" stroke="#1d2747" stroke-opacity=".25" stroke-width="1.5"/><circle cx="50" cy="9" r="6" fill="#c9343b" stroke="#1d2747" stroke-opacity=".4" stroke-width="1.4"/>` };
 let pdUid = 0;
 // One design as SVG markup on a 100×100 grid (a treat face-on, or a bowl from the side).
 function designSVG(d, bowl) {
@@ -2888,6 +3000,7 @@ function designSVG(d, bowl) {
     PD_SPRINKLES.forEach(([x, y, a], n) => { s += `<rect x="${x - 4}" y="${y - 1.4}" width="8" height="2.8" rx="1.4" fill="${d.rainbow ? PD_RAINBOW[n % 6] : pc2 && n % 2 ? pc2 : pc}" transform="rotate(${a} ${x} ${y})"/>`; });
   }
   s += `</g><path d="${shape.d}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-dasharray="4 3"/>`;
+  if (!bowl && Object.keys(PD_TRIMS).includes(d.trim)) s += PD_TRIMS[d.trim](shape.d);
   if (bowl) {   // the rim: a felt band across the top, with frills, dashes or dots
     const rc = pdColour(d.rimColor) || "#f0c24a", y = shape.y, x1 = shape.x1 - 3, x2 = shape.x2 + 3, edge = `stroke="#1d2747" stroke-opacity=".35" stroke-width="1"`;
     if (d.rim === "frill") for (let x = x1 + 4; x <= x2 - 3; x += 9) s += `<circle cx="${x}" cy="${y}" r="6" fill="${rc}" ${edge}/>`;
@@ -2927,7 +3040,7 @@ function deliveryTicket() {
   const c = cafeTickets(), t = (c ? c.tickets : []).find(goodTicket);
   if (!t) return null;
   const who = relay ? relay.order[relay.order.length - 1] : Object.keys(PLAYERS).find(k => PLAYERS[k].first) || "p1";
-  return { id: t.id, who, companion: t.companion, name: String(t.name || "the treat").slice(0, 24), treat: t.treat };
+  return { id: t.id, who, companion: t.companion, name: String(t.name || "the treat").slice(0, 32), treat: t.treat };
 }
 // The customers whose orders wait after this one, in order ("then the cat, then the robot").
 function ticketsAfter() {
@@ -4058,7 +4171,7 @@ function celebrate() {
   }
   const last = levelIndex === soloLevels.length - 1;
   cel.innerHTML = `<div class="confetti">${confetti}</div>
-    <div class="banner" role="status">🎉 You did it! 🎉<small></small></div>`;
+    <div class="banner" role="status">${lookPeople.santa ? `<span class="visitor">${companionSVG("santa")}</span>` : ""}🎉 You did it! 🎉<small></small></div>`;
   // "🐹 Ana and 🦄 Sam got the treat to the bowl" (chosen by the user). Names are typed in, so set as text.
   const tk = deliveryTicket();   // an order from The Order Room: delivered, so the ticket is used up (at the end, below)
   cel.querySelector("small").textContent = workshop ? wsWinLine()
@@ -4142,6 +4255,7 @@ function stoppedMessage(result) {
   }
   const at = result.stoppedAt, d = DIRS[dir], town = isTown(), wall = town && result.reason === "wall" ? townWall(at.x + d[0], at.y + d[1]).name : "wall";
   if (wall === "duck pond") return `${who}Splash! It ended up in the duck pond. Could a part help it keep going?`;
+  if (wall === "frozen pond") return `${who}Wheee! It slid onto the frozen pond. Could a part help it keep going?`;
   const what = result.reason === "door" ? `the locked ${town ? "gate" : "door"}` : `the ${wall}`;
   const hit = result.reason === "edge"
     ? { top: "It reached the bottom of the board", bottom: "It bumped into the top of the board", side: "It bumped into the edge of the board" }[side]
@@ -5251,7 +5365,9 @@ function buildSetup() {
       comps.appendChild(b);
     }
     const themes = card.querySelector(".themes");
-    for (const [key, t] of Object.entries(THEMES)) {
+    if (LOOK.snow) {   // every board is the snowy town for now, so there's nothing to pick; the saved pick stays in the draft
+      card.querySelector(".themes-label").remove(); themes.outerHTML = `<p class="gets">Every board is in ${LOOK.name}, so your own board theme is having a rest. It'll be back with the Everyday theme.</p>`;
+    } else for (const [key, t] of Object.entries(THEMES)) {
       const b = document.createElement("button");
       b.innerHTML = `<span class="swatch" aria-hidden="true"></span>${t.name}`;
       b.querySelector(".swatch").style.setProperty("--sw", t.felt);

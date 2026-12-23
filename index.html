@@ -12,6 +12,90 @@
 <meta name="apple-mobile-web-app-title" content="Munchamajig">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a7d8a'/%3E%3Cpath d='M8 40 H56 Q55 60 32 60 Q9 60 8 40 Z' fill='%23d64d8a'/%3E%3Ccircle cx='32' cy='22' r='13' fill='%23e8a33d'/%3E%3Ccircle cx='27' cy='17' r='4' fill='%23ffd68a'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="touch-icon">
+<script>
+// ---- Looks: a theme for the whole factory (chosen by the user on the home screen). This block is the same in every file. ----
+// The look is saved on its own (LOOK_KEY); nothing saved, or a look that's gone, is Everyday. A look can have words (swapped into
+// everything on the page, whenever it's written), titles (the two-part room names in the headers), outfits (extra felt layers
+// for the companions), people (extra characters) and snow (snowy houses and trees). Anything it leaves out stays as it is.
+// Colours are CSS, under [data-look="..."] in each file. Rules, puzzles and saves never depend on the look.
+const LOOK_KEY = "contraption-workshop.look";
+const LOOKS = {
+  everyday: { name: "Everyday", about: "The little treat factory" },
+  christmas: {
+    name: "Santa's workshop", about: "Snow, fairy lights and Christmas treats", snow: true, bar: "#a32f38",
+    lights: ["#e0483f", "#f0c24a", "#3fa35f", "#4f8fd0"],
+    titles: { mix0: "The Gingerbread", mix1: "Kitchen", studio0: "Tinsel", orders0: "The Letter", pack0: "The Wrapping", run0: "The Sleigh", run1: "Run" },
+    words: [
+      [/The little treat factory/g, "Santa's workshop"], [/back to the factory/g, "back to Santa's workshop"], [/the factory's own/g, "the elves' own"], [/\(factory treat\)/g, "(elves' treat)"],
+      [/Mixing Room/g, "Gingerbread Kitchen"], [/Sprinkle Studio/g, "Tinsel Studio"], [/Order Room/g, "Letter Room"], [/Parcel Room/g, "Wrapping Room"], [/Delivery Route/g, "Sleigh Run"],
+      [/4 · Pack ▶/g, "4 · Wrap ▶"], [/\border to pack/g, "gift to wrap"], [/\borders to pack/g, "gifts to wrap"], [/\borders to deliver/g, "gifts to deliver"], [/^To deliver: (.*) order$/g, "To deliver: $1 gift"],
+      [/\b([Tt])he van\b/g, "$1he sleigh"], [/\bPlain parcel\b/g, "Present"], [/Lovely packing/g, "Lovely wrapping"],
+      // The Order Room: every order is a letter to Santa.
+      [/^Order slips get pegged up here/g, "Letters to Santa get pegged up here"], [/^Order (\d)/g, "Letter $1"], [/^I'd like/g, "Dear Santa, I'd like"], [/hear every order first/g, "hear every letter first"],
+      [/Here's my order again/g, "Here's my letter again"], [/remember my order\b/g, "remember my letter"], [/see my order again/g, "see my letter again"], [/Next order ▶/g, "Next letter ▶"],
+      [/Every order is ready/g, "Every letter is answered"], [/^New orders$/g, "New letters"], [/Start the orders/g, "Open the letters"], [/^Order for the/g, "Letter from the"],
+      [/with picky orders/g, "with picky letters to Santa"], [/Each order fits/g, "Each letter fits"], [/\b(kid|grown-up) orders\b/g, "$1 letters"], [/ready to pack/g, "ready to wrap"],
+    ],
+    outfits: {
+      guineapig: "santahat", unicorn: "redscarf", robot: "greenscarf", fox: "elfhat", puppy: "antlers", cat: "bell",
+    },
+    layers: {
+      santahat: [["<path d=\"M32 38 Q40 2 78 4 Q98 8 104 34 Q92 22 84 24 Q88 32 88 40 Z\" fill=\"#c9343b\"/>", true], ["<rect x=\"27\" y=\"32\" width=\"66\" height=\"14\" rx=\"7\" fill=\"#fbf7f0\"/>", true], ["<circle cx=\"104\" cy=\"36\" r=\"8\" fill=\"#fbf7f0\"/>", true]],
+      elfhat: [["<path d=\"M36 40 Q44 12 74 -2 Q74 14 84 40 Z\" fill=\"#2f8a56\"/>", true], ["<path d=\"M32 34 H88 L82 46 L74 38 L67 47 L60 38 L53 47 L46 38 L38 46 Z\" fill=\"#c9343b\"/>", true], ["<circle cx=\"75\" cy=\"-1\" r=\"5\" fill=\"#f0c24a\" stroke=\"#a8791f\" stroke-width=\"1.5\"/>", false]],
+      redscarf: [["<path d=\"M30 100 Q60 116 90 100 L93 113 Q60 129 27 113 Z\" fill=\"#c9343b\"/>", true], ["<path d=\"M72 108 L92 104 L96 125 L78 126 Z\" fill=\"#c9343b\"/>", true], ["<path d=\"M42 107 l-1 12 M56 110 v12 M80 118 l14 -2\" stroke=\"#fbf7f0\" stroke-width=\"4\"/>", false]],
+      greenscarf: [["<path d=\"M22 98 Q60 112 98 98 L100 112 Q60 126 20 112 Z\" fill=\"#2f8a56\"/>", true], ["<path d=\"M28 104 L46 107 L42 126 L24 125 Z\" fill=\"#2f8a56\"/>", true], ["<path d=\"M58 106 v13 M74 105 l1 13 M88 102 l2 12 M27 117 l16 2\" stroke=\"#f0c24a\" stroke-width=\"4\"/>", false]],
+      antlers: [["<g fill=\"none\" stroke=\"#8a5a35\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M46 30 Q40 16 34 -1 M41 17 Q32 14 24 6\"/><path d=\"M74 30 Q80 16 86 -1 M79 17 Q88 14 96 6\"/></g>", false], ["<path d=\"M60 34 L42 25 V43 Z M60 34 L78 25 V43 Z\" fill=\"#c9343b\"/>", true], ["<circle cx=\"60\" cy=\"34\" r=\"5.5\" fill=\"#f0c24a\"/>", false]],
+      bell: [["<path d=\"M26 98 Q60 116 94 98 L95 107 Q60 125 25 107 Z\" fill=\"#c9343b\"/>", true], ["<circle cx=\"60\" cy=\"117\" r=\"8.5\" fill=\"#f0c24a\" stroke=\"#a8791f\" stroke-width=\"1.6\"/><path d=\"M53 117 H67 M60 118 V124\" stroke=\"#a8791f\" stroke-width=\"2\"/>", false]],
+    },
+    people: {   // original felt characters, drawn like the companions but not ones to pick
+      santa: [
+        ["<ellipse cx=\"60\" cy=\"62\" rx=\"37\" ry=\"33\" fill=\"#e2ab84\"/>", true],
+        ["<path d=\"M22 54 Q18 116 60 120 Q102 116 98 54 Q93 80 76 77 Q60 72 44 77 Q27 80 22 54 Z\" fill=\"#fbf7f0\"/>", true],
+        ["<path d=\"M42 91 Q60 104 78 91 Q60 95 42 91 Z\" fill=\"#a8473f\"/>", false],
+        ["<path d=\"M60 78 Q46 71 34 83 Q46 95 60 86 Q74 95 86 83 Q74 71 60 78 Z\" fill=\"#ece4d6\"/>", true],
+        ["<circle cx=\"60\" cy=\"72\" r=\"7\" fill=\"#cf7f66\"/><circle cx=\"37\" cy=\"72\" r=\"6\" fill=\"#d9685f\" opacity=\".4\"/><circle cx=\"83\" cy=\"72\" r=\"6\" fill=\"#d9685f\" opacity=\".4\"/>", false],
+        ["<circle cx=\"47\" cy=\"60\" r=\"4.6\" fill=\"#2a1d16\"/><circle cx=\"73\" cy=\"60\" r=\"4.6\" fill=\"#2a1d16\"/><circle cx=\"48.6\" cy=\"58.4\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"74.6\" cy=\"58.4\" r=\"1.5\" fill=\"#fff\"/>", false, "eye"],
+        ["<path d=\"M22 42 Q30 -2 76 -1 Q102 4 110 40 Q98 24 90 26 Q96 34 97 44 Z\" fill=\"#c9343b\"/>", true],
+        ["<rect x=\"16\" y=\"36\" width=\"88\" height=\"16\" rx=\"8\" fill=\"#fbf7f0\"/>", true], ["<circle cx=\"110\" cy=\"42\" r=\"9\" fill=\"#fbf7f0\"/>", true],
+      ],
+      elf: [
+        ["<path d=\"M32 58 L2 48 Q8 74 32 78 Z\" fill=\"#a9704a\"/>", true], ["<path d=\"M88 58 L118 48 Q112 74 88 78 Z\" fill=\"#a9704a\"/>", true],
+        ["<ellipse cx=\"60\" cy=\"72\" rx=\"37\" ry=\"36\" fill=\"#b97c53\"/>", true],
+        ["<circle cx=\"46\" cy=\"70\" r=\"5.2\" fill=\"#2a1d16\"/><circle cx=\"74\" cy=\"70\" r=\"5.2\" fill=\"#2a1d16\"/><circle cx=\"47.8\" cy=\"68.2\" r=\"1.7\" fill=\"#fff\"/><circle cx=\"75.8\" cy=\"68.2\" r=\"1.7\" fill=\"#fff\"/>", false, "eye"],
+        ["<circle cx=\"60\" cy=\"79\" r=\"4.5\" fill=\"#8d5636\"/><path d=\"M46 88 Q60 100 74 88\" fill=\"none\" stroke=\"#5b3420\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"37\" cy=\"82\" r=\"5\" fill=\"#d9685f\" opacity=\".45\"/><circle cx=\"83\" cy=\"82\" r=\"5\" fill=\"#d9685f\" opacity=\".45\"/>", false],
+        ["<path d=\"M22 54 Q32 10 82 -4 Q80 18 98 54 Z\" fill=\"#2f8a56\"/>", true],
+        ["<path d=\"M18 44 H102 L94 62 L82 50 L71 63 L60 50 L49 63 L38 50 L26 62 Z\" fill=\"#c9343b\"/>", true],
+        ["<circle cx=\"83\" cy=\"-1\" r=\"5.5\" fill=\"#f0c24a\" stroke=\"#a8791f\" stroke-width=\"1.5\"/>", false],
+      ],
+    },
+  },
+};
+const savedLook = () => { try { const k = JSON.parse(localStorage.getItem(LOOK_KEY)); return Object.keys(LOOKS).includes(k) ? k : "everyday"; } catch { return "everyday"; } };
+const lookKey = savedLook(), LOOK = LOOKS[lookKey];
+document.documentElement.dataset.look = lookKey;
+if (LOOK.bar) document.querySelector('meta[name="theme-color"]').content = LOOK.bar;
+const lookPeople = LOOK.people || {}, outfitOf = key => LOOK.outfits && LOOK.layers[LOOK.outfits[key]] || [];
+const lookWords = s => (LOOK.words || []).reduce((t, [from, to]) => t.replace(from, to), s);
+// Words are swapped in everything on the page, now and whenever something new is written, before it's shown.
+function lookText(root) {
+  if (root.nodeType === 3) { const t = lookWords(root.data); if (t !== root.data) root.data = t; return; }
+  if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+  const label = root.getAttribute("aria-label");
+  if (label) { const t = lookWords(label); if (t !== label) root.setAttribute("aria-label", t); }
+  if (root.dataset && root.dataset.t && LOOK.titles[root.dataset.t]) root.textContent = LOOK.titles[root.dataset.t];
+  root.childNodes.forEach(lookText);
+}
+if (LOOK.words) {
+  document.title = lookWords(document.title);
+  new MutationObserver(list => { for (const m of list) if (m.type === "childList") m.addedNodes.forEach(lookText); else lookText(m.target); })
+    .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label"] });
+}
+// A string of fairy lights in the look's colours, for the CSS (var(--lights), 120 by 20 a repeat).
+if (LOOK.lights) document.documentElement.style.setProperty("--lights", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='20'><path d='M0 3 Q15 11 30 3 T60 3 T90 3 T120 3' fill='none' stroke='#2f4a3c' stroke-width='2'/>` +
+  LOOK.lights.map((c, i) => `<path d='M${i * 30 + 12} 7 h6 v3 q3 3 0 7 q-3 3 -6 0 q-3 -4 0 -7Z' fill='${c}' stroke='#1d2747' stroke-opacity='.35'/>`).join("") + `</svg>`)}")`);
+// Back from another page with the browser's Back button: the look may have changed since this page was drawn.
+addEventListener("pageshow", e => { if (e.persisted && savedLook() !== lookKey) location.reload(); });
+</script>
 <style>
   :root { --ink:#1d2747; --card:#f3ead6; --wood:#8a5a35; --wood-edge:#6b4426; --go:#f0a92c; --brick:#b5553f; --brick-dark:#8d3f2f; --cream:#fbf3e0; --felt:#3a7d8a; }
   * { box-sizing: border-box; }
@@ -150,6 +234,35 @@
   details ul { margin: 6px 0 0; padding-left: 20px; font-size: 16px; }
   summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: bold; }
   .calm *, .calm *::before { animation: none !important; transition: none !important; }
+
+  /* The theme picker. */
+  .looks { display: grid; gap: 10px; }
+  .card .looks button { display: flex; align-items: center; gap: 14px; text-align: left; padding: 10px 14px; min-height: 84px; }
+  .looks svg { flex: none; width: 74px; height: 60px; } .looks small { display: block; font-weight: normal; font-size: 15px; }
+
+  /* ---- Santa's workshop ---- */
+  [data-look="christmas"] { --brick: #a9423d; --brick-dark: #76292b; --felt: #2f6b4a; }
+  [data-look="christmas"] body { background: #cfe0ec; }
+  [data-look="christmas"] .saw { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 58' preserveAspectRatio='none'%3E%3Cpath d='M0 58 V6 L110 46 V58Z' fill='%23a9423d'/%3E%3Cpath d='M0 0 L110 40 V50 Q102 58 95 47 Q86 52 80 42 Q70 48 63 36 Q54 42 47 30 Q38 36 31 24 Q22 30 15 19 Q8 24 0 14Z' fill='%23fff'/%3E%3C/svg%3E"); }
+  [data-look="christmas"] .chimney { background: repeating-linear-gradient(-45deg, #c9343b 0 9px, #fff 9px 18px); border-top: 10px solid #fff; }
+  [data-look="christmas"] .chimney.a { height: 42px; width: 58px; }
+  [data-look="christmas"] .chimney.a .puff { display: none; }
+  .santa { position: absolute; left: 7%; bottom: 60px; width: 58px; height: 62px; overflow: hidden; }
+  .santa svg { width: 58px; height: 58px; display: block; animation: peek 5s ease-in-out infinite; }
+  @keyframes peek { 0%, 100% { transform: translateY(16px); } 40%, 70% { transform: translateY(3px); } }
+  [data-look="christmas"] .factory { padding-top: 30px; }
+  [data-look="christmas"] .factory::before { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; height: 20px; background: var(--lights) 0 0 / 120px 20px repeat-x; }
+  [data-look="christmas"] .mix { --w: #e9b3a6; } [data-look="christmas"] .studio { --w: #a9c9b4; } [data-look="christmas"] .orders { --w: #bcd4e6; } [data-look="christmas"] .pack { --w: #e6cf9f; }
+  [data-look="christmas"] .orders rect[fill="#86b56c"] { fill: #f4f9fc; }
+  @media (min-width: 1000px) and (max-width: 1499px) { [data-look="christmas"] .mix .sign { font-size: min(18px, 1.45vw); padding: 5px 10px; white-space: nowrap; } }
+  [data-look="christmas"] .town { background: #e6eff5; }
+  [data-look="christmas"] .name { border-color: #76292b; }
+  .snowfall { position: fixed; z-index: 6; inset: 0; overflow: hidden; pointer-events: none; }
+  .snowfall i { position: absolute; top: -14px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(60,90,120,.55); animation: snow linear infinite; }
+  @keyframes snow { to { transform: translate(40px, calc(100vh + 30px)); } }
+  .calm .snowfall { display: none; }
+  @media (max-width: 699px) { [data-look="christmas"] .chimney.a { height: 28px; width: 42px; } .santa { left: 2%; bottom: 46px; width: 42px; height: 44px; } .santa svg { width: 42px; height: 42px; } [data-look="christmas"] .factory { padding-top: 28px; } }
+  @media (min-width: 1000px) and (max-height: 780px) { [data-look="christmas"] .chimney.a { height: 34px; } .santa { bottom: 50px; height: 50px; } }
 </style>
 </head>
 <body>
@@ -194,7 +307,7 @@
   </div></div>
   <a class="town" href="munchamajig.html"><span class="lab"><b class="sign">The Delivery Route</b><span class="go">5 · Deliver ▶</span><span class="note" id="orders" hidden></span></span>
     <svg id="town" viewBox="0 0 1250 240" aria-hidden="true"></svg><i class="pipe"></i></a></div>
-  <div class="foot"><p class="who" id="who"></p><button class="btn" id="players-btn">Players</button><button class="btn" id="grownups-btn">Grown-ups</button><p>Start in any room you like.</p></div>
+  <div class="foot"><p class="who" id="who"></p><button class="btn" id="players-btn">Players</button><button class="btn" id="looks-btn">Theme</button><button class="btn" id="grownups-btn">Grown-ups</button><p>Start in any room you like.</p></div>
 </main>
 
 <div class="overlay" id="players" hidden>
@@ -205,6 +318,14 @@
     <small><b>Big kid</b> gives harder puzzles in The Mixing Room and The Delivery Route. In the other rooms, big kids get the kid level.</small>
     <small>Every room uses these players, so each game goes straight in. Each room has its own Players button for changes. Board themes, treats and bowls are picked in The Delivery Route.</small>
     <button class="main" id="pl-ok">Done</button>
+  </div>
+</div>
+<div class="overlay" id="looks" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="lk-title">
+    <h2 id="lk-title">Theme</h2>
+    <div class="looks" id="lk-list" role="group" aria-label="Pick a theme"></div>
+    <small>The theme changes every room. Your players, treats and solved levels stay just as they are.</small>
+    <button class="main" id="lk-ok">Done</button>
   </div>
 </div>
 <div class="overlay" id="grownups" hidden>
@@ -344,10 +465,10 @@ const COMPANION_ART = {
 };
 
 function companionSVG(key, label) {
-  const layers = COMPANION_ART[key];
+  const layers = COMPANION_ART[key] || lookPeople[key];
   if (!layers) return "";
   let body = "", inEyes = false;
-  for (const [el, felt, eye] of layers) {
+  for (const [el, felt, eye] of [...layers, ...outfitOf(key)]) {
     if (eye && !inEyes) body += `<g class="eyes"><g class="lid">`;
     else if (!eye && inEyes) body += `</g></g>`;
     inEyes = !!eye;
@@ -418,6 +539,22 @@ $("pl-ok").onclick = () => {
 $("players-btn").onclick = openPlayers;
 who();
 
+// Themes (looks): one button for each in LOOKS. Picking one saves it and draws the page again.
+function openLooks() {
+  $("lk-list").textContent = "";
+  for (const [k, l] of Object.entries(LOOKS)) {
+    const b = document.createElement("button"), c = l.lights || ["#e87aa6", "#f0c24a", "#5fb3a6", "#3d6fb5"], roof = l.snow ? "#fff" : "#d8745a";
+    b.setAttribute("aria-pressed", k === lookKey);
+    b.innerHTML = `<svg viewBox="0 0 74 60" aria-hidden="true"><rect x="7" y="24" width="60" height="34" fill="${l.bar || "#b5553f"}"/><path d="M3 26 V8 L26 24 V8 L49 24 V8 L71 26Z" fill="${roof}" stroke="#6b4426" stroke-width="1.5"/>` +
+      c.map((x, i) => `<rect x="${11 + i * 14}" y="34" width="10" height="13" rx="2" fill="${x}" stroke="#fff" stroke-width="1.5"/>`).join("") + `</svg><span>${esc(l.name)}<small>${esc(l.about)}</small></span>`;
+    b.onclick = () => { if (k === lookKey) return closeLooks(); write(LOOK_KEY, k); location.reload(); };
+    $("lk-list").appendChild(b);
+  }
+  $("looks").hidden = false; $("lk-list").querySelector('[aria-pressed="true"]').focus();
+}
+function closeLooks() { $("looks").hidden = true; $("looks-btn").focus(); }
+$("looks-btn").onclick = openLooks; $("lk-ok").onclick = closeLooks;
+
 // ---- The factory's drawings (copied from the mock-up) ----
 // A treat face-on, on a 100×100 grid: the few shapes and patterns the factory needs from the Sprinkle Studio's drawing.
 const PD_SHAPES = {
@@ -452,17 +589,31 @@ const house = (wall, roof, door) => `<rect x="68" y="12" width="11" height="24" 
 const tree = (c, dark) => `<rect x="44" y="62" width="12" height="32" rx="3" fill="#8a5a35"/><path d="M50 8 C68 6 78 18 76 28 C92 34 90 60 72 64 C62 74 38 74 28 64 C10 60 8 34 24 28 C22 18 32 6 50 8Z" fill="${c}"/>${stitch("M50 14 C64 12 72 22 70 32 C84 38 82 56 68 58 C58 68 42 68 32 58 C18 56 16 38 30 32 C28 22 36 12 50 14Z")}<g fill="${dark}"><circle cx="36" cy="44" r="4.5"/><circle cx="62" cy="36" r="4.5"/><circle cx="56" cy="56" r="4.5"/></g>`;
 const pine = `<rect x="44" y="76" width="12" height="18" fill="#8a5a35"/><path d="M50 40 L84 80 H16Z M50 22 L78 58 H22Z M50 6 L70 36 H30Z" fill="#2f7a55"/>${stitch("M26 75 H74 M30 54 H70 M37 32 H63")}`;
 const pond = `<path d="M50 20 C78 16 94 36 90 56 C88 80 62 88 42 82 C16 82 6 62 12 44 C16 26 32 20 50 20Z" fill="#5fb0d6"/>${stitch("M50 27 C74 23 87 40 83 55 C80 73 60 80 43 75 C22 75 13 60 19 46 C23 32 36 27 50 27Z")}<ellipse cx="34" cy="62" rx="10" ry="6" fill="#4f9e5a"/><path d="M52 46 Q54 34 64 36 Q70 37 69 43 L75 45 L68 48 Q80 50 78 58 H54 Q48 54 52 46Z" fill="#f7c93e"/><circle cx="64" cy="41" r="1.8" fill="#1d2747"/>`;
-const TILES = { homes: [house("#f3ead6", "#c9483f", "#3d6fb5"), house("#f2b8c6", "#7b5aa6", "#f3ead6"), house("#bfe0ea", "#e0803a", "#c9483f"), house("#f5dc92", "#2b8a8a", "#7b5aa6")],
-  green: [tree("#3f9150", "#f0c24a"), tree("#5aa646", "#d64d4d"), pine, tree("#e58fb0", "#fff"), pond] };
-const GRASS = "#7fb56a";
+// The same things in the snow, for looks with snow: white roofs and branches, fairy lights on the firs and a frozen pond.
+const snowHouse = (...a) => house(...a) + `<path d="M8 50 L50 9 L92 50 Q86 58 80 48 Q73 40 67 40 Q61 40 58 31 Q54 24 50 31 Q46 40 40 34 Q34 34 31 43 Q26 52 20 47 Q14 58 8 50Z" fill="#fff" stroke="#9db4c4" stroke-width="1.2"/><rect x="66" y="8" width="15" height="7" rx="3.5" fill="#fff"/><path d="M14 92 H86" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+const snowTree = (...a) => tree(...a) + `<path d="M24 32 Q20 16 34 12 Q50 -2 66 11 Q82 14 77 32 Q70 40 64 30 Q56 24 50 33 Q42 40 37 30 Q30 40 24 32Z" fill="#fff" stroke="#9db4c4" stroke-width="1.2"/><path d="M30 94 H70" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+const snowPine = () => pine + `<g fill="#fff" stroke="#9db4c4" stroke-width="1"><path d="M50 5 L63 26 Q56 32 50 25 Q44 32 37 26Z"/><path d="M29 46 Q34 54 40 47 L33 40Z M71 46 Q66 54 60 47 L67 40Z M23 70 Q29 79 36 71 L28 63Z M77 70 Q71 79 64 71 L72 63Z"/></g>` +
+  `<g stroke="#1d2747" stroke-opacity=".3"><circle cx="50" cy="38" r="4" fill="#f0c24a"/><circle cx="42" cy="55" r="4" fill="#e0483f"/><circle cx="60" cy="58" r="4" fill="#4f8fd0"/><circle cx="50" cy="73" r="4" fill="#f0c24a"/><circle cx="32" cy="75" r="4" fill="#4f8fd0"/><circle cx="69" cy="76" r="4" fill="#e0483f"/></g>`;
+const icePond = `<path d="M50 20 C78 16 94 36 90 56 C88 80 62 88 42 82 C16 82 6 62 12 44 C16 26 32 20 50 20Z" fill="#a9d6ec" stroke="#fff" stroke-width="6"/><path d="M26 44 Q46 32 66 42 M30 66 Q54 76 74 56 M58 28 L70 36" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` +
+  `<path d="M44 74 V56 Q44 42 54 42 Q64 42 64 56 V74 Q54 78 44 74Z" fill="#2b3350"/><path d="M48 73 V60 Q48 53 54 53 Q60 53 60 60 V73 Q54 76 48 73Z" fill="#fff"/><path d="M51 53 H57 L54 58Z" fill="#f0a92c"/><circle cx="51" cy="50" r="1.7" fill="#fff"/><circle cx="57" cy="50" r="1.7" fill="#fff"/><path d="M44 43 Q54 36 64 43 L62 46 Q54 41 46 46Z" fill="#c9343b"/><circle cx="54" cy="37" r="3.4" fill="#fff"/>`;
+const snowy = !!LOOK.snow, homeArt = snowy ? snowHouse : house, treeArt = snowy ? snowTree : tree, pineArt = snowy ? snowPine() : pine;
+const TILES = { homes: [homeArt("#f3ead6", "#c9483f", "#3d6fb5"), homeArt("#f2b8c6", "#7b5aa6", "#f3ead6"), homeArt("#bfe0ea", "#e0803a", "#c9483f"), homeArt("#f5dc92", "#2b8a8a", "#7b5aa6")],
+  green: [treeArt("#3f9150", "#f0c24a"), treeArt("#5aa646", "#d64d4d"), pineArt, snowy ? treeArt("#4f9466", "#e0483f") : tree("#e58fb0", "#fff"), snowy ? icePond : pond] };
+const [GRASS, HILL, DIP] = snowy ? ["#e6eff5", "#f4f9fc", "#d6e4ee"] : ["#7fb56a", "#8cc077", "#72a95e"];
 { const put = (g, x, y, s) => place(g, x, y, s), [red, plum, orange, teal] = TILES.homes, [oak, apple, fir, blossom, duck] = TILES.green;
-  $("town").innerHTML = `<rect width="1250" height="240" fill="${GRASS}"/><path d="M0 60 Q180 20 380 70 T760 50 T1250 60 V240 H0Z" fill="#8cc077"/><path d="M0 200 Q200 150 420 200 T760 180 T1250 190 V240 H0Z" fill="#72a95e"/>
+  $("town").innerHTML = `<rect width="1250" height="240" fill="${GRASS}"/><path d="M0 60 Q180 20 380 70 T760 50 T1250 60 V240 H0Z" fill="${HILL}"/><path d="M0 200 Q200 150 420 200 T760 180 T1250 190 V240 H0Z" fill="${DIP}"/>
     <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="road" d="M39 20 V108 Q39 126 57 126 H148 Q168 126 168 146 V176 Q168 200 192 200 H400 Q440 200 440 170 V120 Q440 96 470 96 H730 Q764 96 764 126 V146 Q764 176 794 176 H1260" stroke="#d9bf8c" stroke-width="42"/><path d="M39 20 V108 Q39 126 57 126 H148 Q168 126 168 146 V176 Q168 200 192 200 H400 Q440 200 440 170 V120 Q440 96 470 96 H730 Q764 96 764 126 V146 Q764 176 794 176 H1260" stroke="#f0ddb2" stroke-width="34"/></g>
-    ${put(red, 72, 42, 64)}${put(oak, 4, 150, 62)}${put(plum, 84, 152, 62)}${put(fir, 194, 76, 60)}${put(apple, 214, 122, 56)}${put(teal, 268, 86, 76)}${put(blossom, 340, 74, 56)}${put(orange, 480, 126, 82)}${put(oak, 566, 134, 70)}${put(duck, 634, 128, 84)}${put(red, 610, 6, 74)}${put(fir, 690, 4, 64)}${put(plum, 484, 2, 74)}${put(apple, 556, 4, 60)}${put(blossom, 690, 172, 62)}${put(teal, 790, 66, 82)}${put(oak, 872, 70, 72)}${put(plum, 1130, 60, 80)}${put(apple, 1050, 78, 66)}${put(fir, 1195, 20, 76)}
+    ${put(red, 72, 42, 64)}${put(oak, 4, 150, 62)}${put(plum, 84, 152, 62)}${put(fir, 194, 76, 60)}${put(apple, 214, 122, 56)}${put(teal, 268, 86, 76)}${put(blossom, 340, 74, 56)}${lookPeople.santa ? "" : put(orange, 480, 126, 82) + put(oak, 566, 134, 70)}${put(duck, 634, 128, 84)}${put(red, 610, 6, 74)}${put(fir, 690, 4, 64)}${put(plum, 484, 2, 74)}${put(apple, 556, 4, 60)}${put(blossom, 690, 172, 62)}${put(teal, 790, 66, 82)}${put(oak, 872, 70, 72)}${put(plum, 1130, 60, 80)}${put(apple, 1050, 78, 66)}${put(fir, 1195, 20, 76)}
     <g transform="translate(168 126)"><path d="M-20 -20 H20 V20" fill="none" stroke="#6b4426" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M-20 -20 H20 V20" fill="none" stroke="#f0a92c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
     <g transform="translate(246 200)"><rect x="-17" y="8" width="34" height="10" rx="4" fill="#3a7d8a"/><path d="M-10 8 L10 4 L-10 0 L10 -4" fill="none" stroke="#5f657c" stroke-width="4"/><rect x="-15" y="-11" width="30" height="7" rx="3" fill="#d64d8a"/></g>
-    ${put(tree("#3f9150", "#f0c24a"), 270, 172, 54)}<g id="del-pal"></g><path d="M334 194 H386 Q384 222 360 222 Q336 222 334 194Z" fill="#d64d8a"/><rect x="330" y="190" width="60" height="8" rx="4" fill="#f0c24a"/>
+    ${put(oak, 270, 172, 54)}${lookPeople.santa ? `<g transform="translate(494 138)"><path d="M-6 58 H112 Q128 58 128 42" fill="none" stroke="#a8791f" stroke-width="6" stroke-linecap="round"/><path d="M10 58 V44 M88 58 V44" stroke="#a8791f" stroke-width="5"/>${pal("santa", 30, -32, 60)}<path d="M0 0 Q14 18 40 18 H92 Q100 18 104 4 L112 6 Q112 48 88 48 H20 Q0 48 0 0Z" fill="#c9343b"/>${stitch("M8 14 Q20 26 42 26 H94 M16 41 H88")}</g>` : ""}<g id="del-pal"></g><path d="M334 194 H386 Q384 222 360 222 Q336 222 334 194Z" fill="#d64d8a"/><rect x="330" y="190" width="60" height="8" rx="4" fill="#f0c24a"/>
     <g fill="none"><circle class="pt" cx="39" cy="126" r=".1"/><circle class="pt" cx="168" cy="126" r=".1"/><circle class="pt" cx="168" cy="200" r=".1"/><circle class="pt" cx="246" cy="186" r=".1"/><circle class="pt" cx="360" cy="188" r=".1"/></g>`;
+  if (lookPeople.elf) {   // helpers in the rooms, in the clear space of each picture
+    document.querySelector(".studio .art svg").insertAdjacentHTML("beforeend", pal("elf", 12, 98, 56));
+    document.querySelector(".pack .art svg").insertAdjacentHTML("beforeend", pal("elf", 182, 104, 50));
+    document.querySelector(".chimney.a").insertAdjacentHTML("afterend", `<div class="santa" aria-hidden="true">${companionSVG("santa")}</div>`);
+  }
+  if (snowy) document.body.insertAdjacentHTML("beforeend", `<div class="snowfall" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;width:${4 + i % 4 * 2}px;height:${4 + i % 4 * 2}px;animation-duration:${9 + (i * 5) % 8}s;animation-delay:-${(i * 13) % 17}s"></i>`).join("")}</div>`);
   // The town picture is cropped to fit, from the factory's side, so the route itself is always in view.
   $("town").setAttribute("preserveAspectRatio", "xMinYMid slice"); }
 
@@ -548,7 +699,7 @@ $("gu-ok").onclick = () => { $("grownups").hidden = true; $("grownups-btn").focu
 $("opt-sound").onclick = () => { settings.sound = !settings.sound; write(SETTINGS_KEY, Object.assign(read(SETTINGS_KEY) || {}, settings)); showGrownups(); };
 $("opt-calm").onclick = () => { settings.calm = !settings.calm; write(SETTINGS_KEY, Object.assign(read(SETTINGS_KEY) || {}, settings)); applySettings(); ride(); showGrownups(); };
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { $("players").hidden = true; $("grownups").hidden = true; }
+  if (e.key === "Escape") { $("players").hidden = true; $("grownups").hidden = true; $("looks").hidden = true; }
 });
 
 // Home-screen icon, drawn in code like the game's.

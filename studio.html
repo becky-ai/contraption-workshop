@@ -7,6 +7,90 @@
 <meta name="theme-color" content="#c8a072">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script>
+// ---- Looks: a theme for the whole factory (chosen by the user on the home screen). This block is the same in every file. ----
+// The look is saved on its own (LOOK_KEY); nothing saved, or a look that's gone, is Everyday. A look can have words (swapped into
+// everything on the page, whenever it's written), titles (the two-part room names in the headers), outfits (extra felt layers
+// for the companions), people (extra characters) and snow (snowy houses and trees). Anything it leaves out stays as it is.
+// Colours are CSS, under [data-look="..."] in each file. Rules, puzzles and saves never depend on the look.
+const LOOK_KEY = "contraption-workshop.look";
+const LOOKS = {
+  everyday: { name: "Everyday", about: "The little treat factory" },
+  christmas: {
+    name: "Santa's workshop", about: "Snow, fairy lights and Christmas treats", snow: true, bar: "#a32f38",
+    lights: ["#e0483f", "#f0c24a", "#3fa35f", "#4f8fd0"],
+    titles: { mix0: "The Gingerbread", mix1: "Kitchen", studio0: "Tinsel", orders0: "The Letter", pack0: "The Wrapping", run0: "The Sleigh", run1: "Run" },
+    words: [
+      [/The little treat factory/g, "Santa's workshop"], [/back to the factory/g, "back to Santa's workshop"], [/the factory's own/g, "the elves' own"], [/\(factory treat\)/g, "(elves' treat)"],
+      [/Mixing Room/g, "Gingerbread Kitchen"], [/Sprinkle Studio/g, "Tinsel Studio"], [/Order Room/g, "Letter Room"], [/Parcel Room/g, "Wrapping Room"], [/Delivery Route/g, "Sleigh Run"],
+      [/4 · Pack ▶/g, "4 · Wrap ▶"], [/\border to pack/g, "gift to wrap"], [/\borders to pack/g, "gifts to wrap"], [/\borders to deliver/g, "gifts to deliver"], [/^To deliver: (.*) order$/g, "To deliver: $1 gift"],
+      [/\b([Tt])he van\b/g, "$1he sleigh"], [/\bPlain parcel\b/g, "Present"], [/Lovely packing/g, "Lovely wrapping"],
+      // The Order Room: every order is a letter to Santa.
+      [/^Order slips get pegged up here/g, "Letters to Santa get pegged up here"], [/^Order (\d)/g, "Letter $1"], [/^I'd like/g, "Dear Santa, I'd like"], [/hear every order first/g, "hear every letter first"],
+      [/Here's my order again/g, "Here's my letter again"], [/remember my order\b/g, "remember my letter"], [/see my order again/g, "see my letter again"], [/Next order ▶/g, "Next letter ▶"],
+      [/Every order is ready/g, "Every letter is answered"], [/^New orders$/g, "New letters"], [/Start the orders/g, "Open the letters"], [/^Order for the/g, "Letter from the"],
+      [/with picky orders/g, "with picky letters to Santa"], [/Each order fits/g, "Each letter fits"], [/\b(kid|grown-up) orders\b/g, "$1 letters"], [/ready to pack/g, "ready to wrap"],
+    ],
+    outfits: {
+      guineapig: "santahat", unicorn: "redscarf", robot: "greenscarf", fox: "elfhat", puppy: "antlers", cat: "bell",
+    },
+    layers: {
+      santahat: [["<path d=\"M32 38 Q40 2 78 4 Q98 8 104 34 Q92 22 84 24 Q88 32 88 40 Z\" fill=\"#c9343b\"/>", true], ["<rect x=\"27\" y=\"32\" width=\"66\" height=\"14\" rx=\"7\" fill=\"#fbf7f0\"/>", true], ["<circle cx=\"104\" cy=\"36\" r=\"8\" fill=\"#fbf7f0\"/>", true]],
+      elfhat: [["<path d=\"M36 40 Q44 12 74 -2 Q74 14 84 40 Z\" fill=\"#2f8a56\"/>", true], ["<path d=\"M32 34 H88 L82 46 L74 38 L67 47 L60 38 L53 47 L46 38 L38 46 Z\" fill=\"#c9343b\"/>", true], ["<circle cx=\"75\" cy=\"-1\" r=\"5\" fill=\"#f0c24a\" stroke=\"#a8791f\" stroke-width=\"1.5\"/>", false]],
+      redscarf: [["<path d=\"M30 100 Q60 116 90 100 L93 113 Q60 129 27 113 Z\" fill=\"#c9343b\"/>", true], ["<path d=\"M72 108 L92 104 L96 125 L78 126 Z\" fill=\"#c9343b\"/>", true], ["<path d=\"M42 107 l-1 12 M56 110 v12 M80 118 l14 -2\" stroke=\"#fbf7f0\" stroke-width=\"4\"/>", false]],
+      greenscarf: [["<path d=\"M22 98 Q60 112 98 98 L100 112 Q60 126 20 112 Z\" fill=\"#2f8a56\"/>", true], ["<path d=\"M28 104 L46 107 L42 126 L24 125 Z\" fill=\"#2f8a56\"/>", true], ["<path d=\"M58 106 v13 M74 105 l1 13 M88 102 l2 12 M27 117 l16 2\" stroke=\"#f0c24a\" stroke-width=\"4\"/>", false]],
+      antlers: [["<g fill=\"none\" stroke=\"#8a5a35\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M46 30 Q40 16 34 -1 M41 17 Q32 14 24 6\"/><path d=\"M74 30 Q80 16 86 -1 M79 17 Q88 14 96 6\"/></g>", false], ["<path d=\"M60 34 L42 25 V43 Z M60 34 L78 25 V43 Z\" fill=\"#c9343b\"/>", true], ["<circle cx=\"60\" cy=\"34\" r=\"5.5\" fill=\"#f0c24a\"/>", false]],
+      bell: [["<path d=\"M26 98 Q60 116 94 98 L95 107 Q60 125 25 107 Z\" fill=\"#c9343b\"/>", true], ["<circle cx=\"60\" cy=\"117\" r=\"8.5\" fill=\"#f0c24a\" stroke=\"#a8791f\" stroke-width=\"1.6\"/><path d=\"M53 117 H67 M60 118 V124\" stroke=\"#a8791f\" stroke-width=\"2\"/>", false]],
+    },
+    people: {   // original felt characters, drawn like the companions but not ones to pick
+      santa: [
+        ["<ellipse cx=\"60\" cy=\"62\" rx=\"37\" ry=\"33\" fill=\"#e2ab84\"/>", true],
+        ["<path d=\"M22 54 Q18 116 60 120 Q102 116 98 54 Q93 80 76 77 Q60 72 44 77 Q27 80 22 54 Z\" fill=\"#fbf7f0\"/>", true],
+        ["<path d=\"M42 91 Q60 104 78 91 Q60 95 42 91 Z\" fill=\"#a8473f\"/>", false],
+        ["<path d=\"M60 78 Q46 71 34 83 Q46 95 60 86 Q74 95 86 83 Q74 71 60 78 Z\" fill=\"#ece4d6\"/>", true],
+        ["<circle cx=\"60\" cy=\"72\" r=\"7\" fill=\"#cf7f66\"/><circle cx=\"37\" cy=\"72\" r=\"6\" fill=\"#d9685f\" opacity=\".4\"/><circle cx=\"83\" cy=\"72\" r=\"6\" fill=\"#d9685f\" opacity=\".4\"/>", false],
+        ["<circle cx=\"47\" cy=\"60\" r=\"4.6\" fill=\"#2a1d16\"/><circle cx=\"73\" cy=\"60\" r=\"4.6\" fill=\"#2a1d16\"/><circle cx=\"48.6\" cy=\"58.4\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"74.6\" cy=\"58.4\" r=\"1.5\" fill=\"#fff\"/>", false, "eye"],
+        ["<path d=\"M22 42 Q30 -2 76 -1 Q102 4 110 40 Q98 24 90 26 Q96 34 97 44 Z\" fill=\"#c9343b\"/>", true],
+        ["<rect x=\"16\" y=\"36\" width=\"88\" height=\"16\" rx=\"8\" fill=\"#fbf7f0\"/>", true], ["<circle cx=\"110\" cy=\"42\" r=\"9\" fill=\"#fbf7f0\"/>", true],
+      ],
+      elf: [
+        ["<path d=\"M32 58 L2 48 Q8 74 32 78 Z\" fill=\"#a9704a\"/>", true], ["<path d=\"M88 58 L118 48 Q112 74 88 78 Z\" fill=\"#a9704a\"/>", true],
+        ["<ellipse cx=\"60\" cy=\"72\" rx=\"37\" ry=\"36\" fill=\"#b97c53\"/>", true],
+        ["<circle cx=\"46\" cy=\"70\" r=\"5.2\" fill=\"#2a1d16\"/><circle cx=\"74\" cy=\"70\" r=\"5.2\" fill=\"#2a1d16\"/><circle cx=\"47.8\" cy=\"68.2\" r=\"1.7\" fill=\"#fff\"/><circle cx=\"75.8\" cy=\"68.2\" r=\"1.7\" fill=\"#fff\"/>", false, "eye"],
+        ["<circle cx=\"60\" cy=\"79\" r=\"4.5\" fill=\"#8d5636\"/><path d=\"M46 88 Q60 100 74 88\" fill=\"none\" stroke=\"#5b3420\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"37\" cy=\"82\" r=\"5\" fill=\"#d9685f\" opacity=\".45\"/><circle cx=\"83\" cy=\"82\" r=\"5\" fill=\"#d9685f\" opacity=\".45\"/>", false],
+        ["<path d=\"M22 54 Q32 10 82 -4 Q80 18 98 54 Z\" fill=\"#2f8a56\"/>", true],
+        ["<path d=\"M18 44 H102 L94 62 L82 50 L71 63 L60 50 L49 63 L38 50 L26 62 Z\" fill=\"#c9343b\"/>", true],
+        ["<circle cx=\"83\" cy=\"-1\" r=\"5.5\" fill=\"#f0c24a\" stroke=\"#a8791f\" stroke-width=\"1.5\"/>", false],
+      ],
+    },
+  },
+};
+const savedLook = () => { try { const k = JSON.parse(localStorage.getItem(LOOK_KEY)); return Object.keys(LOOKS).includes(k) ? k : "everyday"; } catch { return "everyday"; } };
+const lookKey = savedLook(), LOOK = LOOKS[lookKey];
+document.documentElement.dataset.look = lookKey;
+if (LOOK.bar) document.querySelector('meta[name="theme-color"]').content = LOOK.bar;
+const lookPeople = LOOK.people || {}, outfitOf = key => LOOK.outfits && LOOK.layers[LOOK.outfits[key]] || [];
+const lookWords = s => (LOOK.words || []).reduce((t, [from, to]) => t.replace(from, to), s);
+// Words are swapped in everything on the page, now and whenever something new is written, before it's shown.
+function lookText(root) {
+  if (root.nodeType === 3) { const t = lookWords(root.data); if (t !== root.data) root.data = t; return; }
+  if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+  const label = root.getAttribute("aria-label");
+  if (label) { const t = lookWords(label); if (t !== label) root.setAttribute("aria-label", t); }
+  if (root.dataset && root.dataset.t && LOOK.titles[root.dataset.t]) root.textContent = LOOK.titles[root.dataset.t];
+  root.childNodes.forEach(lookText);
+}
+if (LOOK.words) {
+  document.title = lookWords(document.title);
+  new MutationObserver(list => { for (const m of list) if (m.type === "childList") m.addedNodes.forEach(lookText); else lookText(m.target); })
+    .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label"] });
+}
+// A string of fairy lights in the look's colours, for the CSS (var(--lights), 120 by 20 a repeat).
+if (LOOK.lights) document.documentElement.style.setProperty("--lights", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='20'><path d='M0 3 Q15 11 30 3 T60 3 T90 3 T120 3' fill='none' stroke='#2f4a3c' stroke-width='2'/>` +
+  LOOK.lights.map((c, i) => `<path d='M${i * 30 + 12} 7 h6 v3 q3 3 0 7 q-3 3 -6 0 q-3 -4 0 -7Z' fill='${c}' stroke='#1d2747' stroke-opacity='.35'/>`).join("") + `</svg>`)}")`);
+// Back from another page with the browser's Back button: the look may have changed since this page was drawn.
+addEventListener("pageshow", e => { if (e.persisted && savedLook() !== lookKey) location.reload(); });
+</script>
 <style>
   :root { --paper:#c8a072; --card:#f3ead6; --ink:#2a1d16; --card-ink:#1d2747; --line:#d9cdb3; --go:#f0a92c; --go-dark:#b67a12; --reset:#5d6a8f; --felt:#3a7d8a; }
   * { box-sizing: border-box; }
@@ -48,6 +132,9 @@
   details.more .inner { display:flex; flex-direction:column; gap:12px; padding-top:12px; }
   .opt.txt { width:auto; min-width:56px; padding:4px 12px; }
   .opt:disabled { opacity:.4; cursor:default; }
+  /* ---- Santa's workshop ---- */
+  [data-look="christmas"] header { padding-bottom: 24px; background: var(--lights) 0 100% / 120px 20px repeat-x; }
+  [data-look="christmas"] { --paper: #cfe0ec; --felt: #2f6b4a; }
 </style>
 </head>
 <body>
@@ -149,8 +236,16 @@ const STICKERS = {
   sun: ["Sun", "M0-9 L2-5 L6-6 L5-2 L9 0 L5 2 L6 6 L2 5 L0 9 L-2 5 L-6 6 L-5 2 L-9 0 L-5-2 L-6-6 L-2-5Z"],
   moon: ["Moon", "M3-9 A9 9 0 1 0 9 4 A7 7 0 0 1 3-9Z"],
   swirl: ["Swirl", "M0 0 C0-3 4-3 4 0 C4 5 -3 6 -6 2 C-9-3 -4-9 2-8 C8-7 10 0 8 5"],
-  crown: ["Crown", "M-8 6 L-9-5 L-4 0 L0-7 L4 0 L9-5 L8 6Z"]
+  crown: ["Crown", "M-8 6 L-9-5 L-4 0 L0-7 L4 0 L9-5 L8 6Z"],
+  holly: ["Holly", "M0 2 Q-3 1 -4 -3 Q-6 0 -10 -5 Q-8 0 -10 3 Q-6 2 -4 6 Q-2 3 0 2 Q2 3 4 6 Q6 2 10 3 Q8 0 10 -5 Q6 0 4 -3 Q3 1 0 2Z M0 2 A3 3 0 1 1 -.1 2Z"],
+  bell: ["Bell", "M-8 5 Q-5 3 -5 -2 Q-5 -8 0 -8 Q5 -8 5 -2 Q5 3 8 5Z M-2.5 5 A2.5 2.5 0 0 0 2.5 5 M0 -8 V-10"],
+  snowflake: ["Snowflake", "M-1.0 -1.7 L-1.0 -4.0 L-3.4 -5.8 L-2.4 -7.4 L-1.0 -6.4 L-1.0 -10.0 L1.0 -10.0 L1.0 -6.4 L2.4 -7.4 L3.4 -5.8 L1.0 -4.0 L1.0 -1.7 L1.0 -1.7 L3.0 -2.9 L3.3 -5.8 L5.2 -5.8 L5.0 -4.1 L8.2 -5.9 L9.2 -4.1 L6.0 -2.3 L7.6 -1.6 L6.7 0.0 L4.0 -1.1 L2.0 0.0 L2.0 -0.0 L4.0 1.1 L6.7 -0.0 L7.6 1.6 L6.0 2.3 L9.2 4.1 L8.2 5.9 L5.0 4.1 L5.2 5.8 L3.3 5.8 L3.0 2.9 L1.0 1.7 L1.0 1.7 L1.0 4.0 L3.4 5.8 L2.4 7.4 L1.0 6.4 L1.0 10.0 L-1.0 10.0 L-1.0 6.4 L-2.4 7.4 L-3.4 5.8 L-1.0 4.0 L-1.0 1.7 L-1.0 1.7 L-3.0 2.9 L-3.3 5.8 L-5.2 5.8 L-5.0 4.1 L-8.2 5.9 L-9.2 4.1 L-6.0 2.3 L-7.6 1.6 L-6.7 -0.0 L-4.0 1.1 L-2.0 -0.0 L-2.0 0.0 L-4.0 -1.1 L-6.7 0.0 L-7.6 -1.6 L-6.0 -2.3 L-9.2 -4.1 L-8.2 -5.9 L-5.0 -4.1 L-5.2 -5.8 L-3.3 -5.8 L-3.0 -2.9 L-1.0 -1.7Z"],
+  fir: ["Christmas tree", "M0-10 L5-3 H2.5 L7 3 H3 L8 8 H1.5 V10 H-1.5 V8 H-8 L-3 3 H-7 L-2.5-3 H-5Z"],
+  cane: ["Candy cane", "M-6 -3 A6 6 0 0 1 6 -3 V10 H2 V-3 A2 2 0 0 0 -2 -3 V-1 H-6Z M2 2 L6 0 M2 7 L6 5 M-1 -5 L-3 -8"]
 };
+// Stickers that belong to a look are only offered with it, but a design that has one keeps it. They come first in the row.
+const LOOK_STICKERS = { christmas: ["holly", "bell", "snowflake", "fir", "cane"] };
+const stickerKeys = () => [...(LOOK_STICKERS[lookKey] || []), ...Object.keys(STICKERS).filter(k => !Object.values(LOOK_STICKERS).flat().includes(k))];
 
 let design, mode = "treat"; // mode is "treat" or "bowl"; design is the one being edited
 function freshDesign() {
@@ -269,7 +364,7 @@ function renderTools() {
     value: k, label: PATTERNS[k],
     draw: b => miniSvg(b, s => drawTreat(s, Object.assign({ shape: bowl ? "wide" : "round", base: design.base, pattern: k, patColor: design.patColor, rainbow: design.rainbow, stickers: [] }, bowl ? { kind: "bowl", rim: "plain", rimColor: design.base } : {})))
   })), v => design.pattern === v, v => { design.pattern = v; refresh(); });
-  toggleRow($("stickers"), Object.keys(STICKERS).map(k => ({
+  toggleRow($("stickers"), stickerKeys().map(k => ({
     value: k, label: STICKERS[k][0],
     draw: b => miniSvg(b, s => { const g = el("g", { transform: "translate(50 50) scale(4.2)" }, s); el("path", { d: STICKERS[k][1], fill: k === "swirl" ? "none" : stickerColour || "#fff", stroke: k === "swirl" && stickerColour ? stickerColour : "#1d2747", "stroke-width": k === "swirl" && stickerColour ? 2 : 1.2, "stroke-linejoin": "round" }, g); })
   })), v => pickedSticker === v, v => { pickedSticker = pickedSticker === v ? null : v; sel = null; show(design); renderTools(); renderMore(); say(pickedSticker ? "Now tap the treat to place it." : ""); });   // a new pick lets go of the selected sticker, so a colour picked next is for the new one
