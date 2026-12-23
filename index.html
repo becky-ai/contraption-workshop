@@ -200,6 +200,7 @@
     <h2 id="pl-title">Players</h2>
     <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
     <div id="pl-rows"></div>
+    <small><b>Big kid</b> gives harder number puzzles in The Mixing Room. The other rooms have two levels, and big kids get the kid one.</small>
     <small>Every room uses these players, so each game goes straight in. Each room has its own Players button for changes. Board themes, treats and bowls are picked in The Delivery Route.</small>
     <button class="main" id="pl-ok">Done</button>
   </div>
@@ -357,7 +358,7 @@ function companionSVG(key, label) {
   return `<svg class="companion" viewBox="-6 -6 132 132" ${a}><g class="bod">${body}</g></svg>`;
 }
 
-// Players (one place for players, chosen by the user): count, names, Kid or Grown-up, companion and who goes first.
+// Players (one place for players, chosen by the user): count, names, level (Kid, Big kid or Grown-up), companion and who goes first.
 // Other saved fields (board theme, treat, bowl) are kept as they are; those are picked in The Delivery Route.
 const COMPANION_NAMES = { guineapig: "Guinea pig", unicorn: "Unicorn", robot: "Robot", fox: "Fox", puppy: "Puppy", cat: "Cat" };
 const DEFAULT_COMPANION = { p1: "guineapig", p2: "unicorn", p3: "robot", p4: "fox" };   // The Delivery Route's defaults
@@ -385,10 +386,12 @@ function renderPlayers() {
     const head = document.createElement("div"); head.className = "phead";
     const inp = document.createElement("input"); inp.value = p.name; inp.placeholder = `Player ${i}'s name`; inp.maxLength = 16;
     inp.setAttribute("aria-label", `Player ${i}'s name`); inp.oninput = () => { p.name = inp.value; };
-    const level = document.createElement("div"); level.className = "picks"; level.setAttribute("role", "group"); level.setAttribute("aria-label", `Player ${i}: Kid or Grown-up`);
-    for (const [label, grown] of [["Kid", false], ["Grown-up", true]]) {
-      const b = document.createElement("button"); b.textContent = label; b.className = p.grown === grown ? "on" : "";
-      b.setAttribute("aria-pressed", p.grown === grown); b.onclick = () => { p.grown = grown; renderPlayers(); };
+    const level = document.createElement("div"); level.className = "picks"; level.setAttribute("role", "group"); level.setAttribute("aria-label", `Player ${i}: Kid, Big kid or Grown-up`);
+    // big: a big kid, which only The Mixing Room uses; the other rooms read grown and give big kids the kid level.
+    for (const [label, grown, big] of [["Kid", false, false], ["Big kid", false, true], ["Grown-up", true, false]]) {
+      const on = p.grown === grown && (grown || (p.big === true) === big);
+      const b = document.createElement("button"); b.textContent = label; b.className = on ? "on" : "";
+      b.setAttribute("aria-pressed", on); b.onclick = () => { p.grown = grown; p.big = big; renderPlayers(); };
       level.appendChild(b);
     }
     const on1 = draft.first === id;

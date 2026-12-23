@@ -57,7 +57,7 @@
   .shop { position: relative; }
   .goal, .rule { margin: 0; text-align: center; color: var(--navy); padding: 4px 12px 0; }
   .goal { font-weight: bold; font-size: clamp(18px, 2.6vw, 22px); } .rule { font-size: 16px; padding-top: 0; }
-  .line { position: relative; display: grid; margin: 14px 2px 0; grid-auto-rows: var(--row); touch-action: manipulation; }
+  .line { position: relative; display: grid; width: 100%; margin: 14px auto 0; grid-auto-rows: var(--row); touch-action: manipulation; }
   .belt { position: absolute; height: 18px; border-radius: 9px; background: repeating-linear-gradient(90deg, #6b5a55 0 14px, #7c6a64 14px 28px); border: 3px solid #4d403c; }
   .mcell { position: relative; display: flex; align-items: center; justify-content: center; padding: 3px; }
   .mslot { width: 100%; height: 100%; border: 3px dashed var(--wood); border-radius: 12px; background: rgba(255,255,255,.62); padding: 0; position: relative; z-index: 3; touch-action: none; }
@@ -93,7 +93,7 @@
   @media (max-width: 600px) {
     :root { --row: 92px; }
     body { padding-left: max(5px, env(safe-area-inset-left)); padding-right: max(5px, env(safe-area-inset-right)); }
-    .line { margin-left: 0; margin-right: 0; } .mcell { padding: 1px; }
+    .mcell { padding: 1px; }
     .mtile { width: 72px; height: 92px; font-size: 13px; } .mtile .mach { height: 62px; }
     .mtray { gap: 6px; padding: 8px 4px; }
     .morder { font-size: 11px; height: 76px; }
@@ -333,7 +333,7 @@
     <h2 id="gu-title">Grown-ups</h2>
     <div class="opt"><span>Sound<small>Little blips. Off unless you turn it on.</small></span><button id="opt-sound" aria-pressed="false"></button></div>
     <div class="opt"><span>Calmer motion<small>Less moving and flashing.</small></span><button id="opt-calm" aria-pressed="false"></button></div>
-    <p style="text-align:left;margin:0"><small>Each mix is a puzzle: pick the machines, press GO and get exactly the scoops it needs. Kid mixes use 2 to 4 machines that double, add and take away, up to 20. Grown-up mixes have longer lines, halving, two doughs on one line, and a splitter. GO is free, and Hint helps as often as you like. Then the dough goes into the tin, cases or tray, and the oven. <b>Make a mix</b> is for building your own puzzle: whatever comes out of your line is what the next baker has to make. Pass it to someone here, or send its code or link. Names are never in a code.</small></p>
+    <p style="text-align:left;margin:0"><small>Each mix is a puzzle: pick the machines, press GO and get exactly the scoops it needs. There are three levels, picked for each player under Players. Kid mixes use 1 or 2 machines to add, take away and sometimes double, up to 10. Big kid mixes use 2 to 4 machines, with doubling, tripling and halving, up to 30. Grown-up mixes have longer lines, halving, two doughs on one line, and a splitter. GO is free, and Hint helps as often as you like. Then the dough goes into the tin, cases or tray, and the oven. <b>Make a mix</b> is for building your own puzzle: whatever comes out of your line is what the next baker has to make. Pass it to someone here, or send its code or link. Names are never in a code.</small></p>
     <button class="btn go" id="gu-ok">Done</button>
   </div>
 </div>
@@ -348,46 +348,78 @@
 // every dough goes through), { fixed: op } (a machine that's bolted down), "split" (shares one dough equally between two
 // lanes) or "lanes" (a space in each lane). ops: "x2", "x3" (times), "/2" (halve), "+n" (add n) and "-n" (take n away).
 const SHAPES = ["round", "star", "heart", "flower"];   // the Sprinkle Studio's treat shapes
-// Kids: 2 to 4 spaces, up to 20 scoops, and no halving or tripling.
+// Three levels (asked for by the user: one kid list was too hard for a 6-year-old and too easy for a 9-year-old).
+// Kids (about 5 to 7): 1 or 2 spaces and one dough, up to 10 scoops; add and take away, and doubling now and then.
 const KID_ORDERS = [
+  { id: "kk1", name: "Little star cake", shape: "star", kind: "cake", temp: 180,
+    starts: [3], goals: [5], max: 10, cols: ["slot"], tray: ["+1", "+2", "+3"] },
+  { id: "kk2", name: "Heart cookies", shape: "heart", kind: "cookies", pieces: 3, temp: 160,
+    starts: [6], goals: [5], max: 10, cols: ["slot"], tray: ["+1", "-1", "-2"] },
+  { id: "kk3", name: "Double cherry buns", shape: "round", kind: "cupcakes", fruit: "cherry", pieces: 4, temp: 180,
+    starts: [4], goals: [8], max: 10, cols: ["slot"], tray: ["x2", "+1", "+2"] },
+  { id: "kk4", name: "Flower loaf", shape: "flower", kind: "bread", temp: 200,
+    starts: [2], goals: [7], max: 10, cols: ["slot", "slot"], tray: ["+1", "+2", "+3"] },
+  { id: "kk5", name: "Berry heart cake", shape: "heart", kind: "cake", fruit: "blueberry", temp: 180,
+    starts: [5], goals: [10], max: 10, cols: ["slot", "slot"], tray: ["+1", "+2", "+4"] },
+  { id: "kk6", name: "Mini star biscuits", shape: "star", kind: "cookies", pieces: 4, temp: 160,
+    starts: [8], goals: [5], max: 10, cols: ["slot", "slot"], tray: ["+1", "-1", "-2"] },
+  { id: "kk7", name: "Blueberry buns", shape: "round", kind: "cupcakes", fruit: "blueberry", pieces: 5, temp: 180,
+    starts: [3], goals: [7], max: 10, cols: ["slot", "slot"], tray: ["+1", "+2", "+3"] },
+  { id: "kk8", name: "Cherry flower bread", shape: "flower", kind: "bread", fruit: "cherry", temp: 200,
+    starts: [10], goals: [6], max: 10, cols: ["slot", "slot"], tray: ["-1", "-2", "-3"] },
+  { id: "kk9", name: "Sunny cake", shape: "round", kind: "cake", temp: 160,
+    starts: [2], goals: [5], max: 10, cols: ["slot", "slot"], tray: ["x2", "+1", "+2"] },
+  { id: "kk10", name: "Cherry heart cookies", shape: "heart", kind: "cookies", fruit: "cherry", pieces: 5, temp: 180,
+    starts: [1], goals: [6], max: 10, cols: ["slot", "slot"], tray: ["+1", "+2", "+3"] },
+  { id: "kk11", name: "Starry muffins", shape: "star", kind: "cupcakes", fruit: "blueberry", pieces: 6, temp: 200,
+    starts: [3], goals: [8], max: 10, cols: ["slot", "slot"], tray: ["x2", "+2", "-1"] },
+  { id: "kk12", name: "Teatime loaf", shape: "round", kind: "bread", temp: 180,
+    starts: [9], goals: [4], max: 10, cols: ["slot", "slot"], tray: ["-1", "-2", "-3"] },
+  { id: "kk13", name: "Flower sponge", shape: "flower", kind: "cake", fruit: "cherry", temp: 180,
+    starts: [4], goals: [7], max: 10, cols: ["slot", "slot"], tray: ["x2", "+2", "-1"] },
+  { id: "kk14", name: "Garden biscuits", shape: "flower", kind: "cookies", fruit: "blueberry", pieces: 6, temp: 160,
+    starts: [6], goals: [9], max: 10, cols: ["slot", "slot"], tray: ["+1", "+2", "+4"] },
+  { id: "kk15", name: "Heart buns", shape: "heart", kind: "cupcakes", fruit: "cherry", pieces: 6, temp: 180,
+    starts: [2], goals: [8], max: 10, cols: ["slot", "slot"], tray: ["x2", "+1", "+2"] },
   { id: "km1", name: "Star cupcakes", shape: "star", kind: "cupcakes", fruit: "cherry", pieces: 6, temp: 180,
-    starts: [4], goals: [9], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+3"] },
-  { id: "km2", name: "Custard heart cake", shape: "heart", kind: "cake", temp: 160,
-    starts: [3], goals: [16], max: 20, cols: ["slot", "slot"], tray: ["x2", "+4", "+5"] },
-  { id: "km3", name: "Flower shortbread", shape: "flower", kind: "cookies", pieces: 5, temp: 160,
-    starts: [7], goals: [15], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2"] },
-  { id: "km17", name: "Farmhouse loaf", shape: "round", kind: "bread", temp: 200,
-    starts: [3], goals: [14], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+4", "+5"] },
-  { id: "km4", name: "Blueberry cake", shape: "round", kind: "cake", fruit: "blueberry", temp: 180,
-    starts: [4], goals: [16], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2", "+4"] },
-  { id: "km5", name: "Cherry star cookies", shape: "star", kind: "cookies", fruit: "cherry", pieces: 6, temp: 180,
-    starts: [5], goals: [20], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+2", "+3"] },
-  { id: "km6", name: "Berry cupcakes", shape: "round", kind: "cupcakes", fruit: "blueberry", pieces: 8, temp: 200,
-    starts: [2, 4], goals: [6, 10], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2"] },
-  { id: "km7", name: "Heart sponge cake", shape: "heart", kind: "cake", temp: 180,
-    starts: [4], goals: [19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+3", "+4"] },
-  { id: "km18", name: "Star bread", shape: "star", kind: "bread", temp: 180,
-    starts: [3], goals: [17], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+4", "+5"] },
-  { id: "km8", name: "Flower muffins", shape: "flower", kind: "cupcakes", fruit: "blueberry", pieces: 9, temp: 200,
-    starts: [6], goals: [16], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+3", "+5", "-2"] },
-  { id: "km9", name: "Sugar star cookies", shape: "star", kind: "cookies", pieces: 8, temp: 160,
-    starts: [2, 4], goals: [5, 9], max: 20, cols: ["slot", "slot"], tray: ["x2", "+1", "+2", "+4"] },
-  { id: "km10", name: "Cherry pie", shape: "round", kind: "cake", fruit: "cherry", temp: 200,
-    starts: [5], goals: [20], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+4", "-2", "-3"] },
-  { id: "km11", name: "Two-berry hearts", shape: "heart", kind: "cookies", fruit: "blueberry", pieces: 5, temp: 180,
-    starts: [5, 7], goals: [15, 19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+2", "+3", "+4"] },
+    starts: [4], goals: [9], max: 10, cols: ["slot", "slot"], tray: ["x2", "+1", "+3"] },
+];
+// Big kids (about 8 to 10): mostly 3 or 4 spaces, up to 30 scoops; doubling, tripling, halving, two doughs, a bolted-down halver.
+const BIG_ORDERS = [
   { id: "km12", name: "Fudge cupcakes", shape: "flower", kind: "cupcakes", pieces: 7, temp: 180,
     starts: [4], goals: [15], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+2", "+4", "-1", "-3"] },
-  { id: "km19", name: "Cherry bun loaf", shape: "heart", kind: "bread", fruit: "cherry", temp: 180,
-    starts: [3, 5], goals: [11, 15], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+3", "+4"] },
+  { id: "bk1", name: "Half-moon cake", shape: "round", kind: "cake", fruit: "cherry", temp: 180,
+    starts: [5], goals: [9], max: 30, cols: ["slot", { fixed: "/2" }, "slot"], tray: ["x3", "+1", "+4", "-2"] },
+  { id: "bk2", name: "Shooting star cookies", shape: "star", kind: "cookies", pieces: 7, temp: 160,
+    starts: [6], goals: [22], max: 30, cols: ["slot", "slot", "slot"], tray: ["x2", "/2", "+3", "+4", "-1"] },
+  { id: "km11", name: "Two-berry hearts", shape: "heart", kind: "cookies", fruit: "blueberry", pieces: 5, temp: 180,
+    starts: [5, 7], goals: [15, 19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+2", "+3", "+4"] },
+  { id: "bk3", name: "Big berry loaf", shape: "heart", kind: "bread", fruit: "blueberry", temp: 200,
+    starts: [8], goals: [17], max: 30, cols: ["slot", "slot", "slot"], tray: ["x3", "/2", "+2", "+5", "-1"] },
+  { id: "bk4", name: "Cherry blossom cupcakes", shape: "flower", kind: "cupcakes", fruit: "cherry", pieces: 8, temp: 180,
+    starts: [9], goals: [17], max: 30, cols: ["slot", "slot", "slot"], tray: ["x2", "x3", "/2", "+1", "-3"] },
   { id: "km13", name: "Giant crumble", shape: "round", kind: "cake", fruit: "blueberry", temp: 200,
     starts: [2, 4], goals: [15, 19], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+1", "+2", "+3", "+4"] },
-  { id: "km14", name: "Party star cookies", shape: "star", kind: "cookies", fruit: "cherry", pieces: 10, temp: 180,
-    starts: [3], goals: [19], max: 20, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "+1", "+2", "+3", "+4"] },
+  { id: "bk5", name: "Triple star cake", shape: "star", kind: "cake", fruit: "blueberry", temp: 200,
+    starts: [12], goals: [30], max: 30, cols: ["slot", "slot", "slot"], tray: ["x3", "/2", "/2", "+2", "+4", "-1"] },
+  { id: "bk6", name: "Meadow biscuits", shape: "flower", kind: "cookies", pieces: 9, temp: 160,
+    starts: [3, 6], goals: [16, 25], max: 30, cols: ["slot", "slot", "slot"], tray: ["x2", "x3", "+1", "+4", "-2"] },
   { id: "km15", name: "Cherry flower cake", shape: "flower", kind: "cake", fruit: "cherry", temp: 160,
     starts: [4, 5], goals: [9, 11], max: 20, cols: ["slot", "slot", "slot"], tray: ["x2", "+3", "+4", "+5", "-1"] },
+  { id: "bk7", name: "Picnic bread", shape: "round", kind: "bread", temp: 220,
+    starts: [10], goals: [25], max: 30, cols: ["slot", "slot", "slot"], tray: ["x3", "/2", "+4", "-1", "-2"] },
+  { id: "bk8", name: "Bolted heart cake", shape: "heart", kind: "cake", fruit: "cherry", temp: 180,
+    starts: [5], goals: [11], max: 30, cols: ["slot", "slot", { fixed: "/2" }, "slot"], tray: ["x2", "x3", "+1", "+3", "-2"] },
   { id: "km16", name: "Birthday cupcakes", shape: "heart", kind: "cupcakes", fruit: "cherry", pieces: 12, temp: 180,
     starts: [6], goals: [19], max: 20, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "+3", "+5", "-2", "-3"] },
+  { id: "bk9", name: "Twin berry cupcakes", shape: "round", kind: "cupcakes", fruit: "blueberry", pieces: 10, temp: 200,
+    starts: [4, 6], goals: [12, 15], max: 30, cols: ["slot", "slot", "slot"], tray: ["x3", "/2", "+1", "+2", "+5"] },
+  { id: "km14", name: "Party star cookies", shape: "star", kind: "cookies", fruit: "cherry", pieces: 10, temp: 180,
+    starts: [3], goals: [19], max: 20, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "+1", "+2", "+3", "+4"] },
+  { id: "bk10", name: "Sky-high star loaf", shape: "star", kind: "bread", fruit: "cherry", temp: 200,
+    starts: [4], goals: [20], max: 30, cols: ["slot", "slot", "slot"], tray: ["x2", "x3", "+2", "+5", "-3"] },
+  { id: "bk11", name: "Festival cookies", shape: "heart", kind: "cookies", fruit: "cherry", pieces: 11, temp: 180,
+    starts: [3], goals: [29], max: 30, cols: ["slot", "slot", "slot", "slot"], tray: ["x2", "x3", "+2", "+5", "-4"] },
 ];
 // Grown-ups, in turn: a bolted-down halver, two doughs on one line, the splitter, a long line, then mixtures of those.
 const GROWN_ORDERS = [
@@ -434,7 +466,8 @@ const GROWN_ORDERS = [
   { id: "gm18", name: "Grand cherry cake", shape: "round", kind: "cake", fruit: "cherry", temp: 220,
     starts: [6], goals: [5, 12], max: 40, cols: ["slot", { fixed: "/2" }, "split", "lanes", "lanes"], tray: ["x3", "/2", "+3", "+5", "-1", "-2", "-4"] },
 ];
-const ORDERS = { kid: KID_ORDERS, grown: GROWN_ORDERS };
+const ORDERS = { kid: KID_ORDERS, big: BIG_ORDERS, grown: GROWN_ORDERS };
+const levelOf = p => p.grown ? "grown" : p.big ? "big" : "kid";   // a player's level
 function applyOp(op, v, max) {
   const n = +op.slice(1), r = op[0] === "x" ? v * n : op[0] === "/" ? v / n : op[0] === "+" ? v + n : v - n;
   return !Number.isInteger(r) ? { stuck: "odd" } : r < 1 ? { stuck: "empty" } : r > max ? { stuck: "full" } : { v: r };
@@ -508,6 +541,10 @@ function missText(p, r) {
 // Hints: first a way to think about it, then a space and the machine that goes in it, from the answer nearest to what's
 // already on the line (a puzzle can have more than one answer).
 function nudgeText(p) {
+  if (p.max <= 10) {   // the kid mixes: how many more, or how many fewer
+    const d = p.goals[0] - p.starts[0];
+    return `Start at ${p.starts[0]} and count ${d > 0 ? "up" : "back"} to ${p.goals[0]}. That's ${Math.abs(d)} ${d > 0 ? "more" : "fewer"}.` + (p.tray.includes("x2") ? " \"Double\" adds the same number again." : "");
+  }
   if (p.cols.includes("split")) return "Work backwards: how much could each lane start with, to finish on its number? Both lanes get the same.";
   if (p.starts.length > 1) return `The doughs start ${Math.abs(p.starts[1] - p.starts[0])} apart and finish ${Math.abs(p.goals[1] - p.goals[0])} apart. Adding and taking away don't change the gap.`;
   return p.cols.length > 3 || !p.tray.includes("x2") || !p.tray.some(op => op[0] === "+") ? `Work backwards from ${p.goals[0]}. What could go into the last machine?` : "The order matters. Should \"Double\" go before the adding, or after it?";
@@ -615,8 +652,8 @@ function checkMixes(problems) {
 // Headless check of every order. Returns a list of problems (empty = all good).
 function checkOrders() {
   const problems = [], ids = new Set(), seen = new Set();
-  for (const level of ["kid", "grown"]) for (const o of ORDERS[level]) {
-    const bad = t => problems.push(`${level} order ${o.id} '${o.name}': ${t}`), kid = level === "kid";
+  for (const level of ["kid", "big", "grown"]) for (const o of ORDERS[level]) {
+    const bad = t => problems.push(`${level} order ${o.id} '${o.name}': ${t}`), kid = level === "kid", big = level === "big";
     if (ids.has(o.id)) bad("the id is used twice"); ids.add(o.id);
     const same = JSON.stringify([o.starts, o.goals, o.cols, o.tray]); if (seen.has(same)) bad("the same puzzle is used twice"); seen.add(same);
     if (!SHAPES.includes(o.shape)) bad("needs a shape");
@@ -630,12 +667,13 @@ function checkOrders() {
     if (o.goals.length !== (split >= 0 ? 2 : o.starts.length)) bad("needs an order for each dough");
     if (split >= 0 && o.starts.length !== 1 || o.cols.some((c, i) => (c === "lanes") !== (split >= 0 && i > split) && c !== "split")) bad("the lanes come after the splitter, and only one dough goes in");
     if (![...o.tray, ...o.cols.filter(c => typeof c === "object").map(c => c.fixed)].every(op => /^(x[23]|\/2|[+-][1-9])$/.test(op))) bad("unknown machine");
-    if (kid && (o.max > 20 || split >= 0 || o.cols.some(c => typeof c === "object") || o.tray.some(op => op === "x3" || op[0] === "/"))) bad("too hard for a kid order");
+    if (kid && (o.max > 10 || o.starts.length > 1 || o.cols.length > 2 || o.cols.some(c => c !== "slot") || o.tray.some(op => op === "x3" || op[0] === "/"))) bad("too hard for a kid order");
+    if (big && (o.max > 30 || split >= 0 || slotsOf(o).length > 4)) bad("too hard for a big kid order");
     const all = solveAll(o), n = slotsOf(o).length;
     if (!all.length) { bad("has no answer"); continue; }
-    if (all.length > (kid ? 6 : 2)) bad(`has ${all.length} answers`);
+    if (all.length > (level === "grown" ? 2 : 6)) bad(`has ${all.length} answers`);
     if (all.some(s => Object.keys(s).length < n)) bad("can be solved with a space left empty");
-    if (n < (kid ? 2 : 4)) bad("too few spaces");
+    if (n < { kid: 1, big: 2, grown: 4 }[level]) bad("too few spaces");
     if (split < 0 && o.tray.length <= n) bad("needs a spare machine in the tray");
     // Following the hints from an empty line always gets there.
     const line = {};
@@ -652,9 +690,9 @@ function checkOrders() {
   return problems;
 }
 // Which order each baker gets, in play order: the next ones on each level's list (it wraps round), never the same
-// order twice in one round. next: { kid: index, grown: index }. Returns { picks: [order], next }.
+// order twice in one round. next: { kid: index, big: index, grown: index }. Returns { picks: [order], next }.
 function pickOrders(levels, next) {
-  const n = Object.assign({ kid: 0, grown: 0 }, next), used = new Set(), picks = [];
+  const n = Object.assign({ kid: 0, big: 0, grown: 0 }, next), used = new Set(), picks = [];
   for (const lv of levels) {
     const list = ORDERS[lv];
     let i = n[lv] % list.length;
@@ -884,6 +922,7 @@ function loadPlayers() {
       name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 16) : `Player ${id.slice(1)}`,
       companion: COMPANION_NAMES[p.companion] ? p.companion : null,
       grown: typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4",
+      big: p.big === true,   // a big kid: only The Mixing Room has this level, and it counts only when grown is false
     };
   });
 }
@@ -911,10 +950,11 @@ function blip(kind) {
   } catch { /* no audio: stay quiet */ }
 }
 
-// Progress: where each level's list has got to. Saved shape: { v: 2, next: { kid: 0, grown: 0 }, baked: ["k1", ...] }.
+// Progress: where each level's list has got to. Saved shape: { v: 2, next: { kid: 0, big: 0, grown: 0 }, baked: ["k1", ...] }.
 // v 2: the Mixing Machine's orders (progress from the old recipe cards is dropped).
 let progress = read(BAKERY_KEY);
-if (!progress || progress.v !== 2) progress = { v: 2, next: { kid: 0, grown: 0 }, baked: [] };
+if (!progress || progress.v !== 2) progress = { v: 2, next: { kid: 0, big: 0, grown: 0 }, baked: [] };
+if (!progress.next || !("big" in progress.next)) progress.next = { ...progress.next, kid: 0, big: 0 };   // from before big kids: the kid list is new, so start it at the easy end
 if (!Array.isArray(progress.baked)) progress.baked = [];
 
 let roundFirstBlank = null;   // the first plain bake saved this round, for the relay's Decorate link
@@ -922,7 +962,7 @@ let players = [], round = null;   // round: { turns: [{ player, order }], at, st
 
 function newRound() {
   const count = round ? round.count + 1 : 0;
-  const { picks, next } = pickOrders(players.map(p => p.grown ? "grown" : "kid"), progress.next);
+  const { picks, next } = pickOrders(players.map(levelOf), progress.next);
   progress.next = next; write(BAKERY_KEY, progress);
   round = { count, turns: [], at: 0, made: [] };
   round.turns = players.map((p, i) => ({ player: p, order: picks[i] }));
@@ -930,7 +970,7 @@ function newRound() {
 }
 function startTurn() { stopTimer(); resetMix(); round.step = "mix"; round.st = freshState("mix", turn().order); round.misses = 0; render(); say("Tap a machine, then tap a space. You can drag them too."); saveRound(); }
 // Carrying on where you left off (one place for players, chosen by the user): the round in progress is saved, and a
-// reload with the same players (same order and Kid/Grown-up) picks it up again, machines and all.
+// reload with the same players (same order and levels) picks it up again, machines and all.
 function saveRound() {
   // What's baking, for the paper note on The Mixing Room in the factory (index.html).
   progress.now = { name: turn().order.name, at: round.made.length > round.at ? "baked" : round.step === "oven" && round.st.stage >= 0 ? "oven" : "counter" };
@@ -940,15 +980,15 @@ function saveRound() {
     write(BAKERY_KEY, progress); return;
   }
   progress.round = round && {
-    who: round.turns.map(t => t.player.id + (t.player.grown ? "g" : "k")), orders: round.turns.map(t => t.order.id),
+    who: round.turns.map(t => t.player.id + levelOf(t.player)[0]), orders: round.turns.map(t => t.order.id),
     at: round.at, made: round.made.length, misses: round.misses, count: round.count, step: round.step, st: round.st,
   };
   write(BAKERY_KEY, progress);
 }
 function resumeRound() {
-  const s = progress.round, all = KID_ORDERS.concat(GROWN_ORDERS);
+  const s = progress.round, all = Object.values(ORDERS).flat();
   if (!s || !Array.isArray(s.who) || !Array.isArray(s.orders)) return false;
-  if (s.who.join() !== players.map(p => p.id + (p.grown ? "g" : "k")).join()) return false;
+  if (s.who.join() !== players.map(p => p.id + levelOf(p)[0]).join()) return false;
   const orders = s.orders.map(id => all.find(o => o.id === id));
   if (orders.some(o => !o) || !(s.at >= 0 && s.at < orders.length)) return false;
   const turns = players.map((p, i) => ({ player: p, order: orders[i] }));
@@ -1085,6 +1125,7 @@ function renderMix() {
   $("goal").textContent = goalText(p); $("rule").textContent = rulesText(p);
   const line = $("line"); line.textContent = "";
   line.style.gridTemplateColumns = `repeat(${p.cols.length + 2}, minmax(0, 1fr))`;
+  line.style.maxWidth = (p.cols.length + 2) * 200 + "px";   // a short line stays in the middle on wide screens
   line.style.gridTemplateRows = `repeat(${n}, var(--row))`;
   const add = (col, lane, html) => {   // lane null: as tall as the whole line
     const d = document.createElement("div"); d.className = "mcell"; d.innerHTML = html;
@@ -1460,7 +1501,7 @@ $("empty").onclick = () => { resetMix(); round.st = freshState(round.step, turn(
 // Another order: this one goes back on the list and comes round again later; the baker gets the next one.
 $("skip").onclick = () => {
   if (round.home) return leaveHome();
-  const t = turn(), lv = t.player.grown ? "grown" : "kid", used = round.turns.map(x => x.order.id);
+  const t = turn(), lv = levelOf(t.player), used = round.turns.map(x => x.order.id);
   const list = ORDERS[lv];
   let i = progress.next[lv] % list.length;
   for (let n = 0; used.includes(list[i].id) && n < list.length; n++) i = (i + 1) % list.length;
@@ -1583,7 +1624,7 @@ function readLink() {
 function openPending() { if (pendingCode && round) { const c = pendingCode; pendingCode = null; openCode(c); } }
 addEventListener("hashchange", () => { readLink(); if ([...document.querySelectorAll(".overlay")].every(o => o.hidden)) openPending(); });
 
-// Players pop-up: how many, and each player's name, Kid or Grown-up and companion. It saves to the shared setup,
+// Players pop-up: how many, and each player's name, level (Kid, Big kid or Grown-up) and companion. It saves to the shared setup,
 // keeping every other saved field (theme, treat, bowl, who goes first) as it is.
 let draft = null;
 function openPlayers() {
@@ -1607,8 +1648,9 @@ function renderPlayers() {
     const row = document.createElement("div"); row.className = "prow";
     const inp = document.createElement("input"); inp.value = p.name || ""; inp.placeholder = `Player ${i}'s name`; inp.maxLength = 16;
     inp.setAttribute("aria-label", `Player ${i}'s name`); inp.oninput = () => { p.name = inp.value; };
-    const level = document.createElement("div"); level.className = "picks"; level.setAttribute("role", "group"); level.setAttribute("aria-label", `Player ${i}: Kid or Grown-up`);
-    level.append(pressBtn("Kid", !p.grown, null, () => { p.grown = false; renderPlayers(); }), pressBtn("Grown-up", p.grown, null, () => { p.grown = true; renderPlayers(); }));
+    const level = document.createElement("div"); level.className = "picks"; level.setAttribute("role", "group"); level.setAttribute("aria-label", `Player ${i}: Kid, Big kid or Grown-up`);
+    for (const [text, lv] of [["Kid", "kid"], ["Big kid", "big"], ["Grown-up", "grown"]])
+      level.append(pressBtn(text, levelOf(p) === lv, null, () => { p.grown = lv === "grown"; p.big = lv === "big"; renderPlayers(); }));
     const comps = document.createElement("div"); comps.className = "picks"; comps.setAttribute("role", "group"); comps.setAttribute("aria-label", `Player ${i}'s companion`);
     for (const k of Object.keys(COMPANION_NAMES)) {
       const b = pressBtn(companionSVG(k), p.companion === k, COMPANION_NAMES[k], () => { p.companion = k; renderPlayers(); });
@@ -1633,7 +1675,7 @@ function showStart() {
     ? "Take turns: each baker sets up the Mixing Machine for a mix, then bakes it."
     : "Set up the Mixing Machine for each mix, press GO, then bake it.";
   $("start-text").textContent += " Every bake comes out plain and goes to the Sprinkle Studio to be decorated.";
-  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "grown-up mixes (longer lines and tricky machines)" : "kid mixes (2 to 4 machines, up to 20 scoops)"}</li>`).join("");
+  $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${{ kid: "kid mixes (1 or 2 machines, up to 10 scoops)", big: "big kid mixes (2 to 4 machines, up to 30 scoops)", grown: "grown-up mixes (longer lines and tricky machines)" }[levelOf(p)]}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
 $("start-go").onclick = () => { $("start").hidden = true; newRound(); openPending(); };

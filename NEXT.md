@@ -2,6 +2,18 @@
 
 **Next: Stage 8, the weekly family challenge** (needs a check-in first), or one of the small ideas under G4 below, in a fresh session. The factory stages H1 (home screen), H2 (The Order Room) and H3 (The Delivery Route's town look) are all done.
 
+## Three levels of number puzzle in The Mixing Room (done; asked for by the user)
+- **Why:** the one kid list was too hard for a 6-year-old and too easy for a 9-year-old. The user asked for 3 levels.
+- **Kid** (about 5 to 7): 16 mixes, 1 or 2 machines, one dough, up to 10 scoops; adding, taking away, and doubling now and then. The first hint counts it out ("Start at 4 and count up to 8. That's 4 more.").
+- **Big kid** (about 8 to 10): 17 mixes, 2 to 4 machines, up to 30 scoops; doubling, tripling, halving, two doughs, a bolted-down halver. Six are the hardest of the old kid mixes, 11 are new. No splitter.
+- **Grown-up:** unchanged. The other 12 old kid mixes are gone (in git before this), except Star cupcakes, now the last Kid mix.
+- **Picking a level:** Kid / Big kid / Grown-up under Players, in the factory and in The Mixing Room. **Only The Mixing Room has three levels.** The other rooms still show Kid / Grown-up, and a big kid gets the kid level there.
+- **Saved:** `big: true` beside `grown: false` in the shared players; the other games ignore it and keep it. Anyone already saved as a Kid stays a Kid until changed. Kid progress restarts at the first mix, and an old round in progress with mixes that are gone is replaced by a new one.
+- **Code (`bakery.html`):** `KID_ORDERS`, `BIG_ORDERS`, `GROWN_ORDERS`, `levelOf(player)`; `checkOrders()` checks each level's limits.
+- **Tested:** `checkOrders()` `[]`. Playwright at 1180×820, 820×1180, 360×740 and 844×390: an old save, picking levels, `big` kept after saving players in every other room, every kid and big kid mix's layout, a reload, Another mix, and five mixes run with GO. Buttons at least 48px, no sideways scroll, no errors. Not tried by the kids yet.
+- **Proposed (user may tweak):** the name "Big kid" (so the youngest isn't "Little kid"); the ages, limits, mix names and numbers; the new first hint; short lines sit in the middle on wide screens.
+- **Next small step (ask first):** three levels in the other rooms too, if the 9-year-old finds those easy.
+
 ## The factory (Stage H; idea from the user, who loves the mock-up)
 - **Chosen by the user:** rooms in a factory instead of shops on a street; **Munchamajig is the factory's name**; the café becomes more of an order room; the last step is **a delivery route around town** instead of a room, with trees and houses for walls (was "The Delivery Room").
 - **H0: the mock-up. DONE.** `factory-mockup.html` (removed in H3 now everything in it is built; it's in git before that). Three views: the factory with its front wall cut away (four rooms in a row on wide screens, two by two on upright tablets, one to a floor on phones) and the town on the hill below it, with treats riding from room to room and then down the hill; a playable Order Room using the café's real queues and clues; and a playable Delivery Route.
