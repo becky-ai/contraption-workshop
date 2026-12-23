@@ -37,7 +37,17 @@ const LOOKS = {
       [/^Order slips get pegged up here/g, "Letters to Santa get pegged up here"], [/^Order (\d)/g, "Letter $1"], [/^I'd like/g, "Dear Santa, I'd like"], [/hear every order first/g, "hear every letter first"],
       [/Here's my order again/g, "Here's my letter again"], [/remember my order\b/g, "remember my letter"], [/see my order again/g, "see my letter again"], [/Next order ▶/g, "Next letter ▶"],
       [/Every order is ready/g, "Every letter is answered"], [/^New orders$/g, "New letters"], [/Start the orders/g, "Open the letters"], [/^Order for the/g, "Letter from the"],
-      [/with picky orders/g, "with picky letters to Santa"], [/Each order fits/g, "Each letter fits"], [/\b(kid|grown-up) orders\b/g, "$1 letters"], [/ready to pack/g, "ready to wrap"],
+      [/with picky orders/g, "with picky letters to Santa"], [/Each order fits/g, "Each letter fits"], [/\b([Kk]id|[Gg]rown-up) orders\b/g, "$1 letters"], [/ready to pack/g, "ready to wrap"],
+      [/\bRemember it!$/g, "Remember it for Santa!"], [/^(\d+) companions come to the hatch, one at a time,/g, "Santa needs your help! You're his elves today. $1 companions come to the hatch, one at a time,"],
+      [/They ordered (\d)/g, "Their letter came $1"], [/(The blind is down while the .+) orders\.$/g, "$1 reads their letter."], [/^Deliver (\d+) order/g, "Deliver $1 gift"],
+      [/Box up their treats at/g, "Wrap up their treats in"], [/^Pack them ▶/g, "Wrap them ▶"], [/it gets packed and/g, "it gets wrapped and"],
+      [/one at a time with orders\. Each order/g, "one at a time with letters to Santa. Each letter"], [/an earlier order\b/g, "an earlier letter"], [/while they order\b/g, "while they read"], [/shows an order again/g, "shows a letter again"], [/\(up to 8 orders wait\)/g, "(up to 8 gifts wait)"],
+      // The Parcel Room: packing is wrapping.
+      [/^Start packing/g, "Start wrapping"], [/Everyone packs a box/g, "Everyone wraps a box"], [/^Pack two boxes/g, "Wrap two boxes"], [/one player packs two/g, "one player wraps two"], [/\bPack these (\d+) parcels/g, "Wrap up these $1 parcels"], [/Please pack all/g, "Please wrap up all"],
+      [/^All packed!/g, "All wrapped!"], [/^Packed with care/g, "Wrapped with care"], [/^Pack more boxes/g, "Wrap more boxes"], [/^Parcels to pack$/g, "Parcels to wrap"], [/\border is waiting for a box/g, "gift is waiting to be wrapped"], [/\borders are waiting for a box/g, "gifts are waiting to be wrapped"],
+      [/Orders from (.+?) are packed first/g, "Gifts from $1 are wrapped first"], [/they've been packed or not/g, "they've been wrapped or not"],
+      // The Delivery Route: Santa brings the gifts to the top of the hill, and the players roll them down.
+      [/roll the treats downhill into their bowls/g, "Santa drops each treat off at the top of the hill, and you roll it down into the bowl"], [/^An order from The Letter Room:/g, "A gift from Santa's workshop:"], [/\bAll delivered!/g, "Every letter answered. Merry Christmas!"],
     ],
     outfits: {
       guineapig: "santahat", unicorn: "redscarf", robot: "greenscarf", fox: "elfhat", puppy: "antlers", cat: "bell",
