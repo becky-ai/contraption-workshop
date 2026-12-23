@@ -15,13 +15,14 @@
 // ---- Looks: a theme for the whole factory (chosen by the user on the home screen). This block is the same in every file. ----
 // The look is saved on its own (LOOK_KEY); nothing saved, or a look that's gone, is Everyday. A look can have words (swapped into
 // everything on the page, whenever it's written), titles (the two-part room names in the headers), outfits (extra felt layers
-// for the companions), people (extra characters) and snow (snowy houses and trees). Anything it leaves out stays as it is.
+// for the companions), people (extra characters: boss and helper say who's who) and a scene ("snow" or "moon": every board and the town become that
+// place). stars gives the CSS a night sky (var(--stars)). Anything a look leaves out stays as it is.
 // Colours are CSS, under [data-look="..."] in each file. Rules, puzzles and saves never depend on the look.
 const LOOK_KEY = "contraption-workshop.look";
 const LOOKS = {
   everyday: { name: "Everyday", about: "The little treat factory" },
   christmas: {
-    name: "Santa's workshop", about: "Snow, fairy lights and Christmas treats", snow: true, bar: "#a32f38",
+    name: "Santa's workshop", about: "Snow, fairy lights and Christmas treats", scene: "snow", bar: "#a32f38", boss: "santa", helper: "elf",
     lights: ["#e0483f", "#f0c24a", "#3fa35f", "#4f8fd0"],
     titles: { mix0: "The Gingerbread", mix1: "Kitchen", studio0: "Tinsel", orders0: "The Letter", pack0: "The Wrapping", run0: "The Sleigh", run1: "Run" },
     words: [
@@ -68,6 +69,52 @@ const LOOKS = {
       ],
     },
   },
+  space: {
+    name: "Moon Base Munch", about: "Stars, craters and friendly aliens", scene: "moon", bar: "#1b1d40", stars: true, boss: "captain", helper: "crew",
+    lights: ["#ffd166", "#7fe3ff", "#f28dc0", "#a6e08a"], bulbs: "stars", wire: "#8a90c0",
+    titles: { mix0: "The Moon Rock", mix1: "Kitchen", studio0: "Stardust", orders0: "Mission", orders1: "Control", pack0: "The Cargo", pack1: "Bay", run0: "The Crater", run1: "Run" },
+    words: [
+      [/The little treat factory/g, "Moon Base Munch"], [/back to the factory/g, "back to the moon base"], [/the factory's own/g, "the aliens' own"], [/\(factory treat\)/g, "(moon treat)"],
+      [/Mixing Room/g, "Moon Rock Kitchen"], [/Sprinkle Studio/g, "Stardust Studio"], [/(?:[Tt]he )?Order Room/g, "Mission Control"], [/Parcel Room/g, "Cargo Bay"], [/Delivery Route/g, "Crater Run"],
+      [/\b([Tt])he van\b/g, "$1he rocket"], [/^Off it goes/g, "Blast off"], [/\bPlain parcel\b/g, "Space parcel"],
+      // Mission Control: every order comes in by radio.
+      [/^I'd like/g, "Beep beep! I'd like"], [/come to the hatch/g, "call in on the big screen"],
+      // The Crater Run: every street is a crater, on the way across the moon.
+      [/^Street (\d)/g, "Crater $1"], [/^Relay streets/g, "Relay craters"], [/further down the hill/g, "further across the moon"], [/all the way down the hill/g, "all the way across the moon"], [/treats downhill/g, "treats across the moon"],
+      [/\b(own|next|only|different|kid|grown-up) street\b/g, "$1 crater"], [/\bstreet before\b/g, "crater before"],
+    ],
+    outfits: { guineapig: "bobbles", unicorn: "starbobbles", robot: "zigzags", fox: "curly", puppy: "eyestalks", cat: "planets" },
+    layers: {   // everyone's dressed up as an alien (chosen by the user): a headband each, with something different wobbling on it
+      bobbles: [[`<path d="M44 34 Q42 16 32 6 M76 34 Q78 16 88 6" fill="none" stroke="#4d8f3f" stroke-width="5" stroke-linecap="round"/>`, false], [`<path d="M28 44 Q60 22 92 44 L90 52 Q60 31 30 52 Z" fill="#6fb858"/>`, true], [`<circle cx="31" cy="6" r="9.5" fill="#a6e08a"/>`, true], [`<circle cx="89" cy="6" r="9.5" fill="#a6e08a"/>`, true]],
+      starbobbles: [[`<path d="M47 30 Q42 18 34 10 M73 30 Q78 18 86 10" fill="none" stroke="#3d6fb5" stroke-width="4.5" stroke-linecap="round"/>`, false], [`<path d="M34 42 Q60 22 86 42 L85 50 Q60 31 35 50 Z" fill="#3d6fb5"/>`, true],
+        [`<g fill="#ffd166" stroke="#b67a12" stroke-width="1.5" stroke-linejoin="round"><path d="M32 -5 L35.5 3 L44 4 L37.5 9.5 L39.5 18 L32 13.5 L24.5 18 L26.5 9.5 L20 4 L28.5 3Z"/><path d="M88 -5 L91.5 3 L100 4 L93.5 9.5 L95.5 18 L88 13.5 L80.5 18 L82.5 9.5 L76 4 L84.5 3Z"/></g>`, false]],
+      zigzags: [[`<path d="M34 34 L27 25 L37 19 L28 9 M86 34 L93 25 L83 19 L92 9" fill="none" stroke="#d95f8f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`, false], [`<rect x="24" y="31" width="72" height="9" rx="4.5" fill="#d95f8f"/>`, true], [`<circle cx="27" cy="7" r="8" fill="#ffd166"/>`, true], [`<circle cx="93" cy="7" r="8" fill="#ffd166"/>`, true]],
+      curly: [[`<path d="M60 36 Q50 20 62 16 Q74 14 70 23 Q64 28 60 18 Q58 8 60 5" fill="none" stroke="#7b5aa6" stroke-width="4.5" stroke-linecap="round"/>`, false], [`<path d="M36 42 Q60 27 84 42 L82 50 Q60 36 38 50 Z" fill="#9a7bcb"/>`, true], [`<circle cx="60" cy="3" r="9" fill="#7fe3ff"/>`, true], [`<circle cx="57" cy="0" r="2.5" fill="#fff"/>`, false]],
+      eyestalks: [[`<path d="M44 34 Q42 22 38 16 M76 34 Q78 22 82 16" fill="none" stroke="#2b8a8a" stroke-width="6" stroke-linecap="round"/>`, false], [`<path d="M29 44 Q60 18 91 44 L89 52 Q60 28 31 52 Z" fill="#48b3a6"/>`, true],
+        [`<g stroke="#2b8a8a" stroke-width="3" fill="#fff"><circle cx="37" cy="9" r="11"/><circle cx="83" cy="9" r="11"/></g><g fill="#1d2747"><circle cx="39" cy="10" r="5"/><circle cx="81" cy="10" r="5"/></g><g fill="#fff"><circle cx="40.5" cy="8" r="1.6"/><circle cx="82.5" cy="8" r="1.6"/></g>`, false]],
+      planets: [[`<path d="M50 34 Q50 20 44 12 M70 34 Q70 20 76 12" fill="none" stroke="#c77a2e" stroke-width="4.5" stroke-linecap="round"/>`, false], [`<path d="M31 45 Q60 23 89 45 L87 53 Q60 33 33 53 Z" fill="#e0803a"/>`, true], [`<circle cx="42" cy="6" r="8.5" fill="#f28dc0"/>`, true], [`<circle cx="78" cy="6" r="8.5" fill="#f28dc0"/>`, true],
+        [`<g fill="none" stroke="#ffe9a8" stroke-width="3" stroke-linecap="round"><path d="M31 10 Q42 14 54 3"/><path d="M66 3 Q78 14 89 10"/></g>`, false]],
+    },
+    people: {   // original felt aliens, not ones to pick: the captain (teal, with a wavy moustache and a cap) and the crew (pink, one big eye)
+      captain: [
+        [`<path d="M26 56 Q2 38 3 62 Q-2 74 10 78 Q14 92 30 84 Z" fill="#2f9c95"/>`, true], [`<path d="M94 56 Q118 38 117 62 Q122 74 110 78 Q106 92 90 84 Z" fill="#2f9c95"/>`, true],
+        [`<ellipse cx="60" cy="70" rx="43" ry="42" fill="#62c9bb"/>`, true],
+        [`<g fill="#3fae9f"><circle cx="27" cy="70" r="4"/><circle cx="33" cy="80" r="2.8"/><circle cx="93" cy="70" r="4"/><circle cx="87" cy="80" r="2.8"/></g>`, false],
+        [`<path d="M47 84 Q60 104 73 84 Z" fill="#8f3f57"/>`, false],
+        [`<path d="M60 80 Q42 72 26 88 Q18 104 29 113 Q32 100 42 95 Q40 108 50 116 Q50 100 60 92 Q70 100 70 116 Q80 108 78 95 Q88 100 91 113 Q102 104 94 88 Q78 72 60 80 Z" fill="#2f9c95"/>`, true],
+        [`<g fill="#fff" stroke="#2f9c95" stroke-width="2"><circle cx="45" cy="63" r="11.5"/><circle cx="75" cy="63" r="11.5"/></g><g fill="#1d2747"><circle cx="47" cy="64" r="6"/><circle cx="73" cy="64" r="6"/></g><g fill="#fff"><circle cx="49" cy="61.5" r="2"/><circle cx="75" cy="61.5" r="2"/></g>`, false, "eye"],
+        [`<path d="M20 42 Q8 12 60 6 Q112 12 100 42 Q60 30 20 42 Z" fill="#3b4a91"/>`, true], [`<path d="M20 40 Q60 26 100 40 L99 50 Q60 37 21 50 Z" fill="#ffd166"/>`, true], [`<path d="M27 48 Q60 34 93 48 Q60 60 27 48 Z" fill="#26305f"/>`, true],
+        [`<path d="M60 10 L63 17 L71 18 L65 23 L67 31 L60 27 L53 31 L55 23 L49 18 L57 17 Z" fill="#ffd166"/>`, false],
+      ],
+      crew: [
+        [`<path d="M60 38 Q52 22 64 10" fill="none" stroke="#b05fa0" stroke-width="5.5" stroke-linecap="round"/>`, false], [`<circle cx="66" cy="7" r="9" fill="#ffd166"/>`, true],
+        [`<path d="M28 62 Q2 44 4 74 Q10 98 32 88 Z" fill="#b05fa0"/>`, true], [`<path d="M92 62 Q118 44 116 74 Q110 98 88 88 Z" fill="#b05fa0"/>`, true],
+        [`<ellipse cx="60" cy="74" rx="38" ry="40" fill="#e994c6"/>`, true],
+        [`<circle cx="60" cy="66" r="18" fill="#fff" stroke="#b05fa0" stroke-width="2.5"/><circle cx="60" cy="67" r="9" fill="#5a3f96"/><circle cx="60" cy="67" r="4.5" fill="#1d2747"/><circle cx="63.5" cy="62.5" r="3" fill="#fff"/>`, false, "eye"],
+        [`<path d="M46 92 Q60 105 74 92" fill="none" stroke="#7a2f63" stroke-width="3.2" stroke-linecap="round"/><path d="M55 96.5 L60 98.5 L59.5 103 L54.5 101 Z" fill="#fff"/><g fill="#d95f8f" opacity=".55"><circle cx="35" cy="86" r="5"/><circle cx="85" cy="86" r="5"/></g>`, false],
+      ],
+    },
+  },
 };
 const savedLook = () => { try { const k = JSON.parse(localStorage.getItem(LOOK_KEY)); return Object.keys(LOOKS).includes(k) ? k : "everyday"; } catch { return "everyday"; } };
 const lookKey = savedLook(), LOOK = LOOKS[lookKey];
@@ -78,7 +125,7 @@ const lookWords = s => (LOOK.words || []).reduce((t, [from, to]) => t.replace(fr
 // Words are swapped in everything on the page, now and whenever something new is written, before it's shown.
 function lookText(root) {
   if (root.nodeType === 3) { const t = lookWords(root.data); if (t !== root.data) root.data = t; return; }
-  if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+  if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName) || "asis" in root.dataset) return;   // data-asis: these words are never swapped
   const label = root.getAttribute("aria-label");
   if (label) { const t = lookWords(label); if (t !== label) root.setAttribute("aria-label", t); }
   if (root.dataset && root.dataset.t && LOOK.titles[root.dataset.t]) root.textContent = LOOK.titles[root.dataset.t];
@@ -90,8 +137,11 @@ if (LOOK.words) {
     .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label"] });
 }
 // A string of fairy lights in the look's colours, for the CSS (var(--lights), 120 by 20 a repeat).
-if (LOOK.lights) document.documentElement.style.setProperty("--lights", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='20'><path d='M0 3 Q15 11 30 3 T60 3 T90 3 T120 3' fill='none' stroke='#2f4a3c' stroke-width='2'/>` +
-  LOOK.lights.map((c, i) => `<path d='M${i * 30 + 12} 7 h6 v3 q3 3 0 7 q-3 3 -6 0 q-3 -4 0 -7Z' fill='${c}' stroke='#1d2747' stroke-opacity='.35'/>`).join("") + `</svg>`)}")`);
+if (LOOK.lights) document.documentElement.style.setProperty("--lights", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='20'><path d='M0 3 Q15 11 30 3 T60 3 T90 3 T120 3' fill='none' stroke='${LOOK.wire || "#2f4a3c"}' stroke-width='2'/>` +
+  LOOK.lights.map((c, i) => `<path d='M${i * 30 + 12} ${LOOK.bulbs === "stars" ? "10 l3 -5 l3 5 l5 1 l-4 3.5 l1 5 l-5 -2 l-5 2 l1 -5 l-4 -3.5Z" : "7 h6 v3 q3 3 0 7 q-3 3 -6 0 q-3 -4 0 -7Z"}' fill='${c}' stroke='#1d2747' stroke-opacity='.35'/>`).join("") + `</svg>`)}")`);
+if (LOOK.stars) document.documentElement.style.setProperty("--stars", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><g fill='#fff'>` +
+  [[20, 30], [92, 14], [160, 52], [232, 24], [48, 98], [126, 120], [206, 104], [22, 170], [88, 196], [172, 178], [240, 206], [58, 244], [142, 238]].map(([x, y], i) => `<circle cx='${x}' cy='${y}' r='${[1.6, 1, 1.3][i % 3]}' opacity='${[.8, .5, .65][i % 3]}'/>`).join("") +
+  `</g><path d='M70 58 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z M196 144 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z' fill='#ffe9a8' opacity='.75'/></svg>`)}")`);
 // Back from another page with the browser's Back button: the look may have changed since this page was drawn.
 addEventListener("pageshow", e => { if (e.persisted && savedLook() !== lookKey) location.reload(); });
 </script>
@@ -309,6 +359,17 @@ addEventListener("pageshow", e => { if (e.persisted && savedLook() !== lookKey) 
   .helper { position: absolute; right: 10px; top: 30px; width: 62px; height: 62px; pointer-events: none; }
   .helper svg { width: 100%; height: 100%; display: block; }
   @media (max-width: 699px) { .helper { display: none; } }
+
+  /* ---- Moon Base Munch ---- */
+  [data-look="space"] header { padding-bottom: 24px; background: var(--lights) 0 100% / 120px 20px repeat-x; }
+  [data-look="space"] body { background: var(--stars) 0 0 / 260px 260px, var(--paper); }
+  [data-look="space"] { --paper: #1f2148; --pink: #8a63c9; --plum: #57388f; }
+  [data-look="space"] header h1 { color: #ffd166; }
+  [data-look="space"] .shop { background: #ece8f7; }
+  [data-look="space"] .awning { background:
+      radial-gradient(circle at 18px 0, transparent 17px, #ece8f7 18px) 0 18px / 36px 18px repeat-x,
+      repeating-linear-gradient(90deg, #5a55a8 0 36px, #e7e1f2 36px 72px); }
+  [data-look="space"] .card, [data-look="space"] .morder { border-top-color: #b9b1e8; }
 </style>
 </head>
 <body>
@@ -571,7 +632,14 @@ const LOOK_ORDERS = { christmas: {
   km15: "Holly cake", bk7: "Stollen", bk8: "Big heart cake", km16: "Jingle cupcakes", bk9: "Twin snowball buns", km14: "Party star cookies", bk10: "Sky-high star loaf", bk11: "Carol cookies",
   gm1: "Upside-down cake", gm2: "Mince pies", gm3: "Snowflake cookies", gm19: "Plaited star loaf", gm4: "Christmas star tart", gm5: "Boxing Day crumble", gm6: "Paper-chain buns", gm7: "Chestnut cake", gm8: "Big frosty pie",
   gm20: "Cranberry loaf", gm9: "Snow party cupcakes", gm10: "Midnight muffins", gm11: "Ginger snaps", gm12: "Fancy flan", gm13: "Snow garden cake", gm21: "Loaf for a crowd", gm14: "Long-night biscuits", gm15: "Mistletoe hearts",
-  gm16: "Starlight sponge", gm17: "Snowflake cupcakes", gm18: "Grand cherry cake" } };
+  gm16: "Starlight sponge", gm17: "Snowflake cupcakes", gm18: "Grand cherry cake" },
+space: {
+  kk1: "Little star cake", kk2: "Moon heart cookies", kk3: "Red planet buns", kk4: "Space flower loaf", kk5: "Cosmic heart cake", kk6: "Mini star biscuits", kk7: "Blue planet buns", kk8: "Alien flower bread", kk9: "Sunny planet cake",
+  kk10: "Martian hearts", kk11: "Starry muffins", kk12: "Full moon loaf", kk13: "Alien sponge", kk14: "Moon garden bakes", kk15: "Heart buns in orbit", km1: "Star cupcakes", km12: "Fudge moon cupcakes", bk1: "Half-moon cake",
+  bk2: "Shooting star bakes", km11: "Two-moon hearts", bk3: "Big rocket loaf", bk4: "Meteor cupcakes", km13: "Giant moon crumble", bk5: "Triple star cake", bk6: "Stardust biscuits", km15: "Alien flower cake", bk7: "Astronaut bread",
+  bk8: "Bolted heart cake", km16: "Blast-off cupcakes", bk9: "Twin planet cupcakes", km14: "Party star cookies", bk10: "Sky-high star loaf", bk11: "Launch day cookies", gm1: "Zero-gravity cake", gm2: "Lunar tea cakes", gm3: "Nebula cookies",
+  gm19: "Plaited star loaf", gm4: "North star tart", gm5: "Sunday moon crumble", gm6: "Star chain buns", gm7: "Space-walk cake", gm8: "Big planet pie", gm20: "Captain's tea loaf", gm9: "Alien party cakes", gm10: "Midnight muffins",
+  gm11: "Comet snaps", gm12: "Fancy flan", gm13: "Moon garden cake", gm21: "Loaf for the crew", gm14: "Light-year biscuits", gm15: "Love from Earth", gm16: "Starlight sponge", gm17: "Moon picnic cakes", gm18: "Grand galaxy cake" } };
 for (const o of Object.values(ORDERS).flat()) o.name = (LOOK_ORDERS[lookKey] || {})[o.id] || o.name;
 const levelOf = p => p.grown ? "grown" : p.big ? "big" : "kid";   // a player's level
 function applyOp(op, v, max) {
@@ -959,7 +1027,13 @@ const PD_STICKERS = {
   bell: "M-8 5 Q-5 3 -5 -2 Q-5 -8 0 -8 Q5 -8 5 -2 Q5 3 8 5Z M-2.5 5 A2.5 2.5 0 0 0 2.5 5 M0 -8 V-10",
   snowflake: "M-1.0 -1.7 L-1.0 -4.0 L-3.4 -5.8 L-2.4 -7.4 L-1.0 -6.4 L-1.0 -10.0 L1.0 -10.0 L1.0 -6.4 L2.4 -7.4 L3.4 -5.8 L1.0 -4.0 L1.0 -1.7 L1.0 -1.7 L3.0 -2.9 L3.3 -5.8 L5.2 -5.8 L5.0 -4.1 L8.2 -5.9 L9.2 -4.1 L6.0 -2.3 L7.6 -1.6 L6.7 0.0 L4.0 -1.1 L2.0 0.0 L2.0 -0.0 L4.0 1.1 L6.7 -0.0 L7.6 1.6 L6.0 2.3 L9.2 4.1 L8.2 5.9 L5.0 4.1 L5.2 5.8 L3.3 5.8 L3.0 2.9 L1.0 1.7 L1.0 1.7 L1.0 4.0 L3.4 5.8 L2.4 7.4 L1.0 6.4 L1.0 10.0 L-1.0 10.0 L-1.0 6.4 L-2.4 7.4 L-3.4 5.8 L-1.0 4.0 L-1.0 1.7 L-1.0 1.7 L-3.0 2.9 L-3.3 5.8 L-5.2 5.8 L-5.0 4.1 L-8.2 5.9 L-9.2 4.1 L-6.0 2.3 L-7.6 1.6 L-6.7 -0.0 L-4.0 1.1 L-2.0 -0.0 L-2.0 0.0 L-4.0 -1.1 L-6.7 0.0 L-7.6 -1.6 L-6.0 -2.3 L-9.2 -4.1 L-8.2 -5.9 L-5.0 -4.1 L-5.2 -5.8 L-3.3 -5.8 L-3.0 -2.9 L-1.0 -1.7Z",
   fir: "M0-10 L5-3 H2.5 L7 3 H3 L8 8 H1.5 V10 H-1.5 V8 H-8 L-3 3 H-7 L-2.5-3 H-5Z",
-  cane: "M-6 -3 A6 6 0 0 1 6 -3 V10 H2 V-3 A2 2 0 0 0 -2 -3 V-1 H-6Z M2 2 L6 0 M2 7 L6 5 M-1 -5 L-3 -8"
+  cane: "M-6 -3 A6 6 0 0 1 6 -3 V10 H2 V-3 A2 2 0 0 0 -2 -3 V-1 H-6Z M2 2 L6 0 M2 7 L6 5 M-1 -5 L-3 -8",
+  // Moon Base Munch stickers, the same way.
+  rocket: "M0 -10 Q5.5 -5 5 2 L9 6 V10 L4.5 7 H-4.5 L-9 10 V6 L-5 2 Q-5.5 -5 0 -10Z M0 -4 A2.2 2.2 0 1 1 -.1 -4Z M-2.5 7 L0 11 L2.5 7",
+  planet: "M5.9 -2.6 A6.4 6.4 0 0 0 -6.2 1.6 Q-10.5 4.2 -10 5.8 Q-8.5 8 0 4 Q9 -.5 10.2 -4 Q10.4 -6 5.9 -2.600Z M-5.6 3.2 A6.4 6.4 0 0 0 6.3 .4 M-6.2 1.6 Q0 .5 5.9 -2.6",
+  comet: "M-3.5 -1 A5.2 5.2 0 1 0 1.2 3.7 L3 1.5 L8 -1 L5 -2 L10 -9 L2 -5 L1 -8Z M-5 3 A1.5 1.5 0 1 1 -5.1 3Z",
+  alien: "M0 -7 Q9.5 -7 8 1 Q5.5 9 0 10 Q-5.5 9 -8 1 Q-9.5 -7 0 -7Z M-5.5 -1 Q-1 -1 -1.5 3.5 Q-5.5 3.5 -5.5 -1Z M5.5 -1 Q1 -1 1.5 3.5 Q5.5 3.5 5.5 -1Z M-1.5 6.5 H1.5 M-3 -7 L-5 -10.5 M3 -7 L5 -10.5",
+  saucer: "M-5 -1 Q-5 -8 0 -8 Q5 -8 5 -1 Q9 0 10 2 Q7 5.5 0 5.5 Q-7 5.5 -10 2 Q-9 0 -5 -1Z M-5 -1 Q0 1 5 -1 M-5 5 L-7 9 M5 5 L7 9 M0 5.5 V9"
 };
 // Sprinkles (play-test feedback): little felt rods at fixed spots [x, y, tilt], the same in every game. With rainbow on
 // they take these six felt colours in turn; otherwise the pattern colour (and the second colour, every other rod).
@@ -967,8 +1041,10 @@ const PD_SPRINKLES = [[35,21,150],[12,77,15],[51,11,90],[55,88,150],[56,41,45],[
 const PD_RAINBOW = ["#c9483f", "#e0803a", "#f0c24a", "#3a9e57", "#3d6fb5", "#e07aa6"];
 const pdColour = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "";   // designs come from storage: only plain colours go into markup
 const pdNum = (v, lo, hi, def) => Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : def;
-// Trimmings on a look's own treats (design.trim): at the edge, and never a clue. cap: a decoration's hanger; ice: an iced edge; pudding: icing and a cherry.
-const PD_TRIMS = { cap: () => `<circle cx="50" cy="4.5" r="3.4" fill="none" stroke="#a8791f" stroke-width="2"/><rect x="42" y="7" width="16" height="9" rx="2" fill="#f0c24a" stroke="#a8791f" stroke-width="1.6"/>`,
+// Trimmings on a look's own treats (design.trim): at the edge, and never a clue. ring: a planet's ring; cap: a decoration's hanger; ice: an iced edge; pudding: icing and a cherry.
+const PD_TRIMS = { ring: () => `<path d="M9 61 Q3 74 27 77 Q58 80 84 58 Q99 44 88 38" fill="none" stroke="#1d2747" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/><path d="M9 61 Q3 74 27 77 Q58 80 84 58 Q99 44 88 38" fill="none" stroke="#ffe9a8" stroke-width="4.5" stroke-linecap="round"/>`,
+  antennae: () => `<path d="M41 13 Q39 8 34 7 M59 13 Q61 8 66 7" fill="none" stroke="#4d8f3f" stroke-width="3" stroke-linecap="round"/><g fill="#a6e08a" stroke="#1d2747" stroke-opacity=".45" stroke-width="1.4"><circle cx="32" cy="7" r="4.6"/><circle cx="68" cy="7" r="4.6"/></g>`,
+  cap: () => `<circle cx="50" cy="4.5" r="3.4" fill="none" stroke="#a8791f" stroke-width="2"/><rect x="42" y="7" width="16" height="9" rx="2" fill="#f0c24a" stroke="#a8791f" stroke-width="1.6"/>`,
   ice: d => `<path d="${d}" transform="translate(6 6) scale(.88)" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`,
   pudding: () => `<path d="M17 27 Q28 9 50 9 Q72 9 83 27 Q80 37 73 30 Q66 25 62 33 Q56 40 50 31 Q44 24 38 33 Q31 40 27 30 Q20 36 17 27Z" fill="#fff" stroke="#1d2747" stroke-opacity=".25" stroke-width="1.5"/><circle cx="50" cy="9" r="6" fill="#c9343b" stroke="#1d2747" stroke-opacity=".4" stroke-width="1.4"/>` };
 let pdUid = 0;
@@ -1044,7 +1120,7 @@ function loadPlayers() {
   });
 }
 
-if (lookPeople.elf) { $("helper").innerHTML = companionSVG("elf"); $("helper").hidden = false; }
+if (LOOK.helper) { $("helper").innerHTML = companionSVG(LOOK.helper); $("helper").hidden = false; }
 const settings = Object.assign({ sound: false, calm: false }, read(SETTINGS_KEY) || {});
 settings.sound = settings.sound === true; settings.calm = settings.calm === true;
 function applySettings() { document.documentElement.classList.toggle("calm", settings.calm); }

@@ -16,13 +16,14 @@
 // ---- Looks: a theme for the whole factory (chosen by the user on the home screen). This block is the same in every file. ----
 // The look is saved on its own (LOOK_KEY); nothing saved, or a look that's gone, is Everyday. A look can have words (swapped into
 // everything on the page, whenever it's written), titles (the two-part room names in the headers), outfits (extra felt layers
-// for the companions), people (extra characters) and snow (snowy houses and trees). Anything it leaves out stays as it is.
+// for the companions), people (extra characters: boss and helper say who's who) and a scene ("snow" or "moon": every board and the town become that
+// place). stars gives the CSS a night sky (var(--stars)). Anything a look leaves out stays as it is.
 // Colours are CSS, under [data-look="..."] in each file. Rules, puzzles and saves never depend on the look.
 const LOOK_KEY = "contraption-workshop.look";
 const LOOKS = {
   everyday: { name: "Everyday", about: "The little treat factory" },
   christmas: {
-    name: "Santa's workshop", about: "Snow, fairy lights and Christmas treats", snow: true, bar: "#a32f38",
+    name: "Santa's workshop", about: "Snow, fairy lights and Christmas treats", scene: "snow", bar: "#a32f38", boss: "santa", helper: "elf",
     lights: ["#e0483f", "#f0c24a", "#3fa35f", "#4f8fd0"],
     titles: { mix0: "The Gingerbread", mix1: "Kitchen", studio0: "Tinsel", orders0: "The Letter", pack0: "The Wrapping", run0: "The Sleigh", run1: "Run" },
     words: [
@@ -69,6 +70,52 @@ const LOOKS = {
       ],
     },
   },
+  space: {
+    name: "Moon Base Munch", about: "Stars, craters and friendly aliens", scene: "moon", bar: "#1b1d40", stars: true, boss: "captain", helper: "crew",
+    lights: ["#ffd166", "#7fe3ff", "#f28dc0", "#a6e08a"], bulbs: "stars", wire: "#8a90c0",
+    titles: { mix0: "The Moon Rock", mix1: "Kitchen", studio0: "Stardust", orders0: "Mission", orders1: "Control", pack0: "The Cargo", pack1: "Bay", run0: "The Crater", run1: "Run" },
+    words: [
+      [/The little treat factory/g, "Moon Base Munch"], [/back to the factory/g, "back to the moon base"], [/the factory's own/g, "the aliens' own"], [/\(factory treat\)/g, "(moon treat)"],
+      [/Mixing Room/g, "Moon Rock Kitchen"], [/Sprinkle Studio/g, "Stardust Studio"], [/(?:[Tt]he )?Order Room/g, "Mission Control"], [/Parcel Room/g, "Cargo Bay"], [/Delivery Route/g, "Crater Run"],
+      [/\b([Tt])he van\b/g, "$1he rocket"], [/^Off it goes/g, "Blast off"], [/\bPlain parcel\b/g, "Space parcel"],
+      // Mission Control: every order comes in by radio.
+      [/^I'd like/g, "Beep beep! I'd like"], [/come to the hatch/g, "call in on the big screen"],
+      // The Crater Run: every street is a crater, on the way across the moon.
+      [/^Street (\d)/g, "Crater $1"], [/^Relay streets/g, "Relay craters"], [/further down the hill/g, "further across the moon"], [/all the way down the hill/g, "all the way across the moon"], [/treats downhill/g, "treats across the moon"],
+      [/\b(own|next|only|different|kid|grown-up) street\b/g, "$1 crater"], [/\bstreet before\b/g, "crater before"],
+    ],
+    outfits: { guineapig: "bobbles", unicorn: "starbobbles", robot: "zigzags", fox: "curly", puppy: "eyestalks", cat: "planets" },
+    layers: {   // everyone's dressed up as an alien (chosen by the user): a headband each, with something different wobbling on it
+      bobbles: [[`<path d="M44 34 Q42 16 32 6 M76 34 Q78 16 88 6" fill="none" stroke="#4d8f3f" stroke-width="5" stroke-linecap="round"/>`, false], [`<path d="M28 44 Q60 22 92 44 L90 52 Q60 31 30 52 Z" fill="#6fb858"/>`, true], [`<circle cx="31" cy="6" r="9.5" fill="#a6e08a"/>`, true], [`<circle cx="89" cy="6" r="9.5" fill="#a6e08a"/>`, true]],
+      starbobbles: [[`<path d="M47 30 Q42 18 34 10 M73 30 Q78 18 86 10" fill="none" stroke="#3d6fb5" stroke-width="4.5" stroke-linecap="round"/>`, false], [`<path d="M34 42 Q60 22 86 42 L85 50 Q60 31 35 50 Z" fill="#3d6fb5"/>`, true],
+        [`<g fill="#ffd166" stroke="#b67a12" stroke-width="1.5" stroke-linejoin="round"><path d="M32 -5 L35.5 3 L44 4 L37.5 9.5 L39.5 18 L32 13.5 L24.5 18 L26.5 9.5 L20 4 L28.5 3Z"/><path d="M88 -5 L91.5 3 L100 4 L93.5 9.5 L95.5 18 L88 13.5 L80.5 18 L82.5 9.5 L76 4 L84.5 3Z"/></g>`, false]],
+      zigzags: [[`<path d="M34 34 L27 25 L37 19 L28 9 M86 34 L93 25 L83 19 L92 9" fill="none" stroke="#d95f8f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`, false], [`<rect x="24" y="31" width="72" height="9" rx="4.5" fill="#d95f8f"/>`, true], [`<circle cx="27" cy="7" r="8" fill="#ffd166"/>`, true], [`<circle cx="93" cy="7" r="8" fill="#ffd166"/>`, true]],
+      curly: [[`<path d="M60 36 Q50 20 62 16 Q74 14 70 23 Q64 28 60 18 Q58 8 60 5" fill="none" stroke="#7b5aa6" stroke-width="4.5" stroke-linecap="round"/>`, false], [`<path d="M36 42 Q60 27 84 42 L82 50 Q60 36 38 50 Z" fill="#9a7bcb"/>`, true], [`<circle cx="60" cy="3" r="9" fill="#7fe3ff"/>`, true], [`<circle cx="57" cy="0" r="2.5" fill="#fff"/>`, false]],
+      eyestalks: [[`<path d="M44 34 Q42 22 38 16 M76 34 Q78 22 82 16" fill="none" stroke="#2b8a8a" stroke-width="6" stroke-linecap="round"/>`, false], [`<path d="M29 44 Q60 18 91 44 L89 52 Q60 28 31 52 Z" fill="#48b3a6"/>`, true],
+        [`<g stroke="#2b8a8a" stroke-width="3" fill="#fff"><circle cx="37" cy="9" r="11"/><circle cx="83" cy="9" r="11"/></g><g fill="#1d2747"><circle cx="39" cy="10" r="5"/><circle cx="81" cy="10" r="5"/></g><g fill="#fff"><circle cx="40.5" cy="8" r="1.6"/><circle cx="82.5" cy="8" r="1.6"/></g>`, false]],
+      planets: [[`<path d="M50 34 Q50 20 44 12 M70 34 Q70 20 76 12" fill="none" stroke="#c77a2e" stroke-width="4.5" stroke-linecap="round"/>`, false], [`<path d="M31 45 Q60 23 89 45 L87 53 Q60 33 33 53 Z" fill="#e0803a"/>`, true], [`<circle cx="42" cy="6" r="8.5" fill="#f28dc0"/>`, true], [`<circle cx="78" cy="6" r="8.5" fill="#f28dc0"/>`, true],
+        [`<g fill="none" stroke="#ffe9a8" stroke-width="3" stroke-linecap="round"><path d="M31 10 Q42 14 54 3"/><path d="M66 3 Q78 14 89 10"/></g>`, false]],
+    },
+    people: {   // original felt aliens, not ones to pick: the captain (teal, with a wavy moustache and a cap) and the crew (pink, one big eye)
+      captain: [
+        [`<path d="M26 56 Q2 38 3 62 Q-2 74 10 78 Q14 92 30 84 Z" fill="#2f9c95"/>`, true], [`<path d="M94 56 Q118 38 117 62 Q122 74 110 78 Q106 92 90 84 Z" fill="#2f9c95"/>`, true],
+        [`<ellipse cx="60" cy="70" rx="43" ry="42" fill="#62c9bb"/>`, true],
+        [`<g fill="#3fae9f"><circle cx="27" cy="70" r="4"/><circle cx="33" cy="80" r="2.8"/><circle cx="93" cy="70" r="4"/><circle cx="87" cy="80" r="2.8"/></g>`, false],
+        [`<path d="M47 84 Q60 104 73 84 Z" fill="#8f3f57"/>`, false],
+        [`<path d="M60 80 Q42 72 26 88 Q18 104 29 113 Q32 100 42 95 Q40 108 50 116 Q50 100 60 92 Q70 100 70 116 Q80 108 78 95 Q88 100 91 113 Q102 104 94 88 Q78 72 60 80 Z" fill="#2f9c95"/>`, true],
+        [`<g fill="#fff" stroke="#2f9c95" stroke-width="2"><circle cx="45" cy="63" r="11.5"/><circle cx="75" cy="63" r="11.5"/></g><g fill="#1d2747"><circle cx="47" cy="64" r="6"/><circle cx="73" cy="64" r="6"/></g><g fill="#fff"><circle cx="49" cy="61.5" r="2"/><circle cx="75" cy="61.5" r="2"/></g>`, false, "eye"],
+        [`<path d="M20 42 Q8 12 60 6 Q112 12 100 42 Q60 30 20 42 Z" fill="#3b4a91"/>`, true], [`<path d="M20 40 Q60 26 100 40 L99 50 Q60 37 21 50 Z" fill="#ffd166"/>`, true], [`<path d="M27 48 Q60 34 93 48 Q60 60 27 48 Z" fill="#26305f"/>`, true],
+        [`<path d="M60 10 L63 17 L71 18 L65 23 L67 31 L60 27 L53 31 L55 23 L49 18 L57 17 Z" fill="#ffd166"/>`, false],
+      ],
+      crew: [
+        [`<path d="M60 38 Q52 22 64 10" fill="none" stroke="#b05fa0" stroke-width="5.5" stroke-linecap="round"/>`, false], [`<circle cx="66" cy="7" r="9" fill="#ffd166"/>`, true],
+        [`<path d="M28 62 Q2 44 4 74 Q10 98 32 88 Z" fill="#b05fa0"/>`, true], [`<path d="M92 62 Q118 44 116 74 Q110 98 88 88 Z" fill="#b05fa0"/>`, true],
+        [`<ellipse cx="60" cy="74" rx="38" ry="40" fill="#e994c6"/>`, true],
+        [`<circle cx="60" cy="66" r="18" fill="#fff" stroke="#b05fa0" stroke-width="2.5"/><circle cx="60" cy="67" r="9" fill="#5a3f96"/><circle cx="60" cy="67" r="4.5" fill="#1d2747"/><circle cx="63.5" cy="62.5" r="3" fill="#fff"/>`, false, "eye"],
+        [`<path d="M46 92 Q60 105 74 92" fill="none" stroke="#7a2f63" stroke-width="3.2" stroke-linecap="round"/><path d="M55 96.5 L60 98.5 L59.5 103 L54.5 101 Z" fill="#fff"/><g fill="#d95f8f" opacity=".55"><circle cx="35" cy="86" r="5"/><circle cx="85" cy="86" r="5"/></g>`, false],
+      ],
+    },
+  },
 };
 const savedLook = () => { try { const k = JSON.parse(localStorage.getItem(LOOK_KEY)); return Object.keys(LOOKS).includes(k) ? k : "everyday"; } catch { return "everyday"; } };
 const lookKey = savedLook(), LOOK = LOOKS[lookKey];
@@ -79,7 +126,7 @@ const lookWords = s => (LOOK.words || []).reduce((t, [from, to]) => t.replace(fr
 // Words are swapped in everything on the page, now and whenever something new is written, before it's shown.
 function lookText(root) {
   if (root.nodeType === 3) { const t = lookWords(root.data); if (t !== root.data) root.data = t; return; }
-  if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+  if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName) || "asis" in root.dataset) return;   // data-asis: these words are never swapped
   const label = root.getAttribute("aria-label");
   if (label) { const t = lookWords(label); if (t !== label) root.setAttribute("aria-label", t); }
   if (root.dataset && root.dataset.t && LOOK.titles[root.dataset.t]) root.textContent = LOOK.titles[root.dataset.t];
@@ -91,8 +138,11 @@ if (LOOK.words) {
     .observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label"] });
 }
 // A string of fairy lights in the look's colours, for the CSS (var(--lights), 120 by 20 a repeat).
-if (LOOK.lights) document.documentElement.style.setProperty("--lights", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='20'><path d='M0 3 Q15 11 30 3 T60 3 T90 3 T120 3' fill='none' stroke='#2f4a3c' stroke-width='2'/>` +
-  LOOK.lights.map((c, i) => `<path d='M${i * 30 + 12} 7 h6 v3 q3 3 0 7 q-3 3 -6 0 q-3 -4 0 -7Z' fill='${c}' stroke='#1d2747' stroke-opacity='.35'/>`).join("") + `</svg>`)}")`);
+if (LOOK.lights) document.documentElement.style.setProperty("--lights", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='20'><path d='M0 3 Q15 11 30 3 T60 3 T90 3 T120 3' fill='none' stroke='${LOOK.wire || "#2f4a3c"}' stroke-width='2'/>` +
+  LOOK.lights.map((c, i) => `<path d='M${i * 30 + 12} ${LOOK.bulbs === "stars" ? "10 l3 -5 l3 5 l5 1 l-4 3.5 l1 5 l-5 -2 l-5 2 l1 -5 l-4 -3.5Z" : "7 h6 v3 q3 3 0 7 q-3 3 -6 0 q-3 -4 0 -7Z"}' fill='${c}' stroke='#1d2747' stroke-opacity='.35'/>`).join("") + `</svg>`)}")`);
+if (LOOK.stars) document.documentElement.style.setProperty("--stars", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><g fill='#fff'>` +
+  [[20, 30], [92, 14], [160, 52], [232, 24], [48, 98], [126, 120], [206, 104], [22, 170], [88, 196], [172, 178], [240, 206], [58, 244], [142, 238]].map(([x, y], i) => `<circle cx='${x}' cy='${y}' r='${[1.6, 1, 1.3][i % 3]}' opacity='${[.8, .5, .65][i % 3]}'/>`).join("") +
+  `</g><path d='M70 58 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z M196 144 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z' fill='#ffe9a8' opacity='.75'/></svg>`)}")`);
 // Back from another page with the browser's Back button: the look may have changed since this page was drawn.
 addEventListener("pageshow", e => { if (e.persisted && savedLook() !== lookKey) location.reload(); });
 </script>
@@ -247,8 +297,8 @@ addEventListener("pageshow", e => { if (e.persisted && savedLook() !== lookKey) 
   [data-look="christmas"] .chimney { background: repeating-linear-gradient(-45deg, #c9343b 0 9px, #fff 9px 18px); border-top: 10px solid #fff; }
   [data-look="christmas"] .chimney.a { height: 42px; width: 58px; }
   [data-look="christmas"] .chimney.a .puff { display: none; }
-  .santa { position: absolute; left: 7%; bottom: 60px; width: 58px; height: 62px; overflow: hidden; }
-  .santa svg { width: 58px; height: 58px; display: block; animation: peek 5s ease-in-out infinite; }
+  .boss { position: absolute; left: 7%; bottom: 60px; width: 58px; height: 62px; overflow: hidden; }
+  .boss svg { width: 58px; height: 58px; display: block; animation: peek 5s ease-in-out infinite; }
   @keyframes peek { 0%, 100% { transform: translateY(16px); } 40%, 70% { transform: translateY(3px); } }
   [data-look="christmas"] .factory { padding-top: 30px; }
   [data-look="christmas"] .factory::before { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; height: 20px; background: var(--lights) 0 0 / 120px 20px repeat-x; }
@@ -261,8 +311,31 @@ addEventListener("pageshow", e => { if (e.persisted && savedLook() !== lookKey) 
   .snowfall i { position: absolute; top: -14px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(60,90,120,.55); animation: snow linear infinite; }
   @keyframes snow { to { transform: translate(40px, calc(100vh + 30px)); } }
   .calm .snowfall { display: none; }
-  @media (max-width: 699px) { [data-look="christmas"] .chimney.a { height: 28px; width: 42px; } .santa { left: 2%; bottom: 46px; width: 42px; height: 44px; } .santa svg { width: 42px; height: 42px; } [data-look="christmas"] .factory { padding-top: 28px; } }
-  @media (min-width: 1000px) and (max-height: 780px) { [data-look="christmas"] .chimney.a { height: 34px; } .santa { bottom: 50px; height: 50px; } }
+  @media (max-width: 699px) { [data-look="christmas"] .chimney.a { height: 28px; width: 42px; } .boss { left: 2%; bottom: 46px; width: 42px; height: 44px; } .boss svg { width: 42px; height: 42px; } [data-look="christmas"] .factory { padding-top: 28px; } }
+  @media (min-width: 1000px) and (max-height: 780px) { [data-look="christmas"] .chimney.a { height: 34px; } .boss { bottom: 50px; height: 50px; } }
+
+  /* ---- Moon Base Munch ---- */
+  [data-look="space"] { --brick: #6d7299; --brick-dark: #434868; --felt: #5a55a8; }
+  [data-look="space"] body { background: var(--stars) 0 0 / 260px 260px, #1f2148; color: #eef0ff; }
+  [data-look="space"] .btn:focus-visible, [data-look="space"] a:focus-visible { outline-color: #ffd166; }
+  [data-look="space"] .saw { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 58' preserveAspectRatio='none'%3E%3Cpath d='M8 58 V48 Q8 6 55 6 Q102 6 102 48 V58Z' fill='%23a9d8ec'/%3E%3Cpath d='M55 6 V58 M31 13 Q24 34 25 58 M79 13 Q86 34 85 58 M10 38 H100' fill='none' stroke='%23f3f6ff' stroke-width='2.5'/%3E%3Cpath d='M0 50 H110 V58 H0Z' fill='%236d7299'/%3E%3C/svg%3E"); }
+  [data-look="space"] .chimney { background: repeating-linear-gradient(0deg, #f1eefa 0 14px, #d95f8f 14px 28px); border-top-color: #434868; }
+  [data-look="space"] .chimney.b { background: repeating-linear-gradient(0deg, #f1eefa 0 14px, #3d6fb5 14px 28px); }
+  [data-look="space"] .chimney.a { height: 42px; width: 58px; } [data-look="space"] .chimney.a .puff { display: none; }
+  .earth { position: absolute; left: 21%; top: 2px; width: 72px; height: 72px; }
+  .twinkles { position: fixed; z-index: -1; inset: 0; pointer-events: none; }
+  .twinkles i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffe9a8; animation: twinkle 5s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: .15; } }
+  [data-look="space"] .factory { padding-top: 30px; }
+  [data-look="space"] .factory::before { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; height: 20px; background: var(--lights) 0 0 / 120px 20px repeat-x; }
+  [data-look="space"] .mix { --w: #e6b4d3; } [data-look="space"] .studio { --w: #b9b1e8; } [data-look="space"] .orders { --w: #a9cfe6; } [data-look="space"] .pack { --w: #c3cbdd; }
+  [data-look="space"] .orders rect[fill="#cfeaf5"] { fill: #2a2d5e; } [data-look="space"] .orders rect[fill="#86b56c"] { fill: #aba5c9; }
+  @media (min-width: 1000px) and (max-width: 1499px) { [data-look="space"] .mix .sign { font-size: min(19px, 1.55vw); padding: 5px 10px; white-space: nowrap; } }
+  @media (min-width: 700px) and (max-width: 999px) { [data-look="space"] .mix .sign { font-size: min(20px, 2.15vw); padding: 5px 9px; } }
+  [data-look="space"] .town { background: #aba5c9; }
+  [data-look="space"] .name { border-color: #434868; } [data-look="space"] .name h1 { color: #57388f; } [data-look="space"] .name p { color: var(--ink); }
+  @media (max-width: 699px) { [data-look="space"] .chimney.a { height: 28px; width: 42px; } .earth { left: 15%; width: 38px; height: 38px; } [data-look="space"] .factory { padding-top: 28px; } }
+  @media (min-width: 1000px) and (max-height: 780px) { [data-look="space"] .chimney.a { height: 34px; } .earth { width: 56px; height: 56px; } }
 </style>
 </head>
 <body>
@@ -543,10 +616,10 @@ who();
 function openLooks() {
   $("lk-list").textContent = "";
   for (const [k, l] of Object.entries(LOOKS)) {
-    const b = document.createElement("button"), c = l.lights || ["#e87aa6", "#f0c24a", "#5fb3a6", "#3d6fb5"], roof = l.snow ? "#fff" : "#d8745a";
+    const b = document.createElement("button"), c = l.lights || ["#e87aa6", "#f0c24a", "#5fb3a6", "#3d6fb5"], roof = { snow: "#fff", moon: "#d9d4ea" }[l.scene] || "#d8745a";
     b.setAttribute("aria-pressed", k === lookKey);
     b.innerHTML = `<svg viewBox="0 0 74 60" aria-hidden="true"><rect x="7" y="24" width="60" height="34" fill="${l.bar || "#b5553f"}"/><path d="M3 26 V8 L26 24 V8 L49 24 V8 L71 26Z" fill="${roof}" stroke="#6b4426" stroke-width="1.5"/>` +
-      c.map((x, i) => `<rect x="${11 + i * 14}" y="34" width="10" height="13" rx="2" fill="${x}" stroke="#fff" stroke-width="1.5"/>`).join("") + `</svg><span>${esc(l.name)}<small>${esc(l.about)}</small></span>`;
+      c.map((x, i) => `<rect x="${11 + i * 14}" y="34" width="10" height="13" rx="2" fill="${x}" stroke="#fff" stroke-width="1.5"/>`).join("") + `</svg><span>${esc(l.name)}<small data-asis>${esc(l.about)}</small></span>`;
     b.onclick = () => { if (k === lookKey) return closeLooks(); write(LOOK_KEY, k); location.reload(); };
     $("lk-list").appendChild(b);
   }
@@ -596,22 +669,35 @@ const snowPine = () => pine + `<g fill="#fff" stroke="#9db4c4" stroke-width="1">
   `<g stroke="#1d2747" stroke-opacity=".3"><circle cx="50" cy="38" r="4" fill="#f0c24a"/><circle cx="42" cy="55" r="4" fill="#e0483f"/><circle cx="60" cy="58" r="4" fill="#4f8fd0"/><circle cx="50" cy="73" r="4" fill="#f0c24a"/><circle cx="32" cy="75" r="4" fill="#4f8fd0"/><circle cx="69" cy="76" r="4" fill="#e0483f"/></g>`;
 const icePond = `<path d="M50 20 C78 16 94 36 90 56 C88 80 62 88 42 82 C16 82 6 62 12 44 C16 26 32 20 50 20Z" fill="#a9d6ec" stroke="#fff" stroke-width="6"/><path d="M26 44 Q46 32 66 42 M30 66 Q54 76 74 56 M58 28 L70 36" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` +
   `<path d="M44 74 V56 Q44 42 54 42 Q64 42 64 56 V74 Q54 78 44 74Z" fill="#2b3350"/><path d="M48 73 V60 Q48 53 54 53 Q60 53 60 60 V73 Q54 76 48 73Z" fill="#fff"/><path d="M51 53 H57 L54 58Z" fill="#f0a92c"/><circle cx="51" cy="50" r="1.7" fill="#fff"/><circle cx="57" cy="50" r="1.7" fill="#fff"/><path d="M44 43 Q54 36 64 43 L62 46 Q54 41 46 46Z" fill="#c9343b"/><circle cx="54" cy="37" r="3.4" fill="#fff"/>`;
-const snowy = !!LOOK.snow, homeArt = snowy ? snowHouse : house, treeArt = snowy ? snowTree : tree, pineArt = snowy ? snowPine() : pine;
+// The same things on the moon, for looks with a moon scene: domes for houses, then a rocket, crystals, a radio dish, another
+// rocket and a crater with somebody in it for the trees and the pond.
+const moonDome = (shell, trim, door) => `<path d="M50 22 V8" stroke="#434868" stroke-width="4"/><circle cx="50" cy="8" r="5" fill="#ffd166" stroke="#434868" stroke-width="1.5"/><path d="M12 88 V60 Q12 20 50 20 Q88 20 88 60 V88Z" fill="${shell}"/><path d="M12 62 Q12 20 50 20 Q88 20 88 62 Q50 50 12 62Z" fill="${trim}"/>${stitch("M18 57 Q20 26 50 26 Q80 26 82 57 Q50 46 18 57Z")}` +
+  `<path d="M40 90 V76 Q40 65 50 65 Q60 65 60 76 V90Z" fill="${door}"/><g fill="#fff3c4" stroke="#1d2747" stroke-opacity=".45" stroke-width="2"><circle cx="27" cy="73" r="7"/><circle cx="73" cy="73" r="7"/></g><rect x="6" y="86" width="88" height="8" rx="4" fill="#5d6188"/>`;
+const moonRocket = (body, trim) => `<path d="M32 62 L14 78 V94 L34 84Z M68 62 L86 78 V94 L66 84Z" fill="${trim}"/><path d="M42 84 L50 98 L58 84Z" fill="#ffb347"/><path d="M50 4 Q74 24 70 58 L64 86 H36 L30 58 Q26 24 50 4Z" fill="${body}"/><path d="M50 4 Q61 13 66 28 Q50 22 34 28 Q39 13 50 4Z" fill="${trim}"/>${stitch("M36 36 Q34 60 41 80 H59 Q66 60 64 36")}<circle cx="50" cy="47" r="9.5" fill="#bfe8f5" stroke="#434868" stroke-width="3"/>`;
+const crystals = `<path d="M12 90 L20 52 L31 44 L40 90Z" fill="#d06fb0"/><path d="M60 90 L70 40 L82 50 L90 90Z" fill="#5aa9d6"/><path d="M30 92 L36 24 L50 8 L64 24 L72 92Z" fill="#9a7bcb"/><path d="M50 8 L52 92 L72 92 L64 24Z" fill="#7d5fb3"/>${stitch("M36 86 L41 28 L50 17 L59 28 L66 86")}<rect x="8" y="87" width="86" height="7" rx="3.5" fill="#5d6188"/>`;
+const radioDish = `<path d="M50 56 L30 92 H70Z" fill="#8a90b5" stroke="#434868" stroke-width="2"/><path d="M12 22 Q10 70 62 70 Q74 70 82 62 Z" fill="#f1eefa" stroke="#434868" stroke-width="2.5" stroke-linejoin="round"/>${stitch("M19 34 Q24 62 58 64")}<path d="M46 42 L68 18" stroke="#434868" stroke-width="4"/><circle cx="70" cy="16" r="7" fill="#d95f8f" stroke="#434868" stroke-width="1.5"/><path d="M82 24 Q84 12 74 5" fill="none" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round"/><rect x="22" y="87" width="56" height="7" rx="3.5" fill="#5d6188"/>`;
+const crater = `<ellipse cx="50" cy="60" rx="43" ry="28" fill="#d9d4ea"/><ellipse cx="50" cy="63" rx="35" ry="21" fill="#4b4870"/>${stitch("M11 60 A39 24 0 0 1 89 60")}<path d="M34 80 Q28 46 50 44 Q72 46 66 80 Q50 87 34 80Z" fill="#e994c6"/><path d="M50 45 Q47 34 54 28" fill="none" stroke="#b05fa0" stroke-width="4" stroke-linecap="round"/><circle cx="55" cy="26" r="5" fill="#ffd166"/><circle cx="50" cy="60" r="9" fill="#fff"/><circle cx="50" cy="61" r="4.5" fill="#1d2747"/><path d="M43 74 Q50 79 57 74" fill="none" stroke="#7a2f63" stroke-width="2.5" stroke-linecap="round"/>`;
+const snowy = LOOK.scene === "snow", moon = LOOK.scene === "moon", homeArt = snowy ? snowHouse : house, treeArt = snowy ? snowTree : tree, pineArt = snowy ? snowPine() : pine;
 const TILES = { homes: [homeArt("#f3ead6", "#c9483f", "#3d6fb5"), homeArt("#f2b8c6", "#7b5aa6", "#f3ead6"), homeArt("#bfe0ea", "#e0803a", "#c9483f"), homeArt("#f5dc92", "#2b8a8a", "#7b5aa6")],
   green: [treeArt("#3f9150", "#f0c24a"), treeArt("#5aa646", "#d64d4d"), pineArt, snowy ? treeArt("#4f9466", "#e0483f") : tree("#e58fb0", "#fff"), snowy ? icePond : pond] };
-const [GRASS, HILL, DIP] = snowy ? ["#e6eff5", "#f4f9fc", "#d6e4ee"] : ["#7fb56a", "#8cc077", "#72a95e"];
+if (moon) Object.assign(TILES, { homes: [["#f3ead6", "#d95f8f", "#3d6fb5"], ["#cfe3f2", "#3d6fb5", "#d9822b"], ["#e3d6f5", "#7b5aa6", "#2b8a8a"], ["#f7dfa0", "#2b8a8a", "#7b5aa6"]].map(a => moonDome(...a)), green: [moonRocket("#f1eefa", "#d95f8f"), crystals, radioDish, moonRocket("#ffe3a1", "#3d6fb5"), crater] });
+const [GRASS, HILL, DIP, KERB, ROAD] = moon ? ["#aba5c9", "#bcb7d8", "#9993bb", "#7d779f", "#e9e4f4"] : snowy ? ["#e6eff5", "#f4f9fc", "#d6e4ee", "#d9bf8c", "#f0ddb2"] : ["#7fb56a", "#8cc077", "#72a95e", "#d9bf8c", "#f0ddb2"];
 { const put = (g, x, y, s) => place(g, x, y, s), [red, plum, orange, teal] = TILES.homes, [oak, apple, fir, blossom, duck] = TILES.green;
-  $("town").innerHTML = `<rect width="1250" height="240" fill="${GRASS}"/><path d="M0 60 Q180 20 380 70 T760 50 T1250 60 V240 H0Z" fill="${HILL}"/><path d="M0 200 Q200 150 420 200 T760 180 T1250 190 V240 H0Z" fill="${DIP}"/>
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="road" d="M39 20 V108 Q39 126 57 126 H148 Q168 126 168 146 V176 Q168 200 192 200 H400 Q440 200 440 170 V120 Q440 96 470 96 H730 Q764 96 764 126 V146 Q764 176 794 176 H1260" stroke="#d9bf8c" stroke-width="42"/><path d="M39 20 V108 Q39 126 57 126 H148 Q168 126 168 146 V176 Q168 200 192 200 H400 Q440 200 440 170 V120 Q440 96 470 96 H730 Q764 96 764 126 V146 Q764 176 794 176 H1260" stroke="#f0ddb2" stroke-width="34"/></g>
-    ${put(red, 72, 42, 64)}${put(oak, 4, 150, 62)}${put(plum, 84, 152, 62)}${put(fir, 194, 76, 60)}${put(apple, 214, 122, 56)}${put(teal, 268, 86, 76)}${put(blossom, 340, 74, 56)}${lookPeople.santa ? "" : put(orange, 480, 126, 82) + put(oak, 566, 134, 70)}${put(duck, 634, 128, 84)}${put(red, 610, 6, 74)}${put(fir, 690, 4, 64)}${put(plum, 484, 2, 74)}${put(apple, 556, 4, 60)}${put(blossom, 690, 172, 62)}${put(teal, 790, 66, 82)}${put(oak, 872, 70, 72)}${put(plum, 1130, 60, 80)}${put(apple, 1050, 78, 66)}${put(fir, 1195, 20, 76)}
+  $("town").innerHTML = `<rect width="1250" height="240" fill="${GRASS}"/><path d="M0 60 Q180 20 380 70 T760 50 T1250 60 V240 H0Z" fill="${HILL}"/><path d="M0 200 Q200 150 420 200 T760 180 T1250 190 V240 H0Z" fill="${DIP}"/>${moon ? [[130, 34, 26], [420, 30, 34], [540, 214, 40], [700, 226, 22], [900, 34, 44], [1010, 220, 34], [1180, 214, 26], [30, 226, 24]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .45}" fill="#8a84ad"/><path d="M${x - r} ${y} A${r} ${r * .45} 0 0 1 ${x + r} ${y}" fill="none" stroke="#d9d4ea" stroke-width="4"/>`).join("") : ""}
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="road" d="M39 20 V108 Q39 126 57 126 H148 Q168 126 168 146 V176 Q168 200 192 200 H400 Q440 200 440 170 V120 Q440 96 470 96 H730 Q764 96 764 126 V146 Q764 176 794 176 H1260" stroke="${KERB}" stroke-width="42"/><path d="M39 20 V108 Q39 126 57 126 H148 Q168 126 168 146 V176 Q168 200 192 200 H400 Q440 200 440 170 V120 Q440 96 470 96 H730 Q764 96 764 126 V146 Q764 176 794 176 H1260" stroke="${ROAD}" stroke-width="34"/></g>
+    ${put(red, 72, 42, 64)}${put(oak, 4, 150, 62)}${put(plum, 84, 152, 62)}${put(fir, 194, 76, 60)}${put(apple, 214, 122, 56)}${put(teal, 268, 86, 76)}${put(blossom, 340, 74, 56)}${LOOK.boss ? "" : put(orange, 480, 126, 82) + put(oak, 566, 134, 70)}${put(duck, 634, 128, 84)}${put(red, 610, 6, 74)}${put(fir, 690, 4, 64)}${put(plum, 484, 2, 74)}${put(apple, 556, 4, 60)}${put(blossom, 690, 172, 62)}${put(teal, 790, 66, 82)}${put(oak, 872, 70, 72)}${put(plum, 1130, 60, 80)}${put(apple, 1050, 78, 66)}${put(fir, 1195, 20, 76)}
     <g transform="translate(168 126)"><path d="M-20 -20 H20 V20" fill="none" stroke="#6b4426" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M-20 -20 H20 V20" fill="none" stroke="#f0a92c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
     <g transform="translate(246 200)"><rect x="-17" y="8" width="34" height="10" rx="4" fill="#3a7d8a"/><path d="M-10 8 L10 4 L-10 0 L10 -4" fill="none" stroke="#5f657c" stroke-width="4"/><rect x="-15" y="-11" width="30" height="7" rx="3" fill="#d64d8a"/></g>
-    ${put(oak, 270, 172, 54)}${lookPeople.santa ? `<g transform="translate(494 138)"><path d="M-6 58 H112 Q128 58 128 42" fill="none" stroke="#a8791f" stroke-width="6" stroke-linecap="round"/><path d="M10 58 V44 M88 58 V44" stroke="#a8791f" stroke-width="5"/>${pal("santa", 30, -32, 60)}<path d="M0 0 Q14 18 40 18 H92 Q100 18 104 4 L112 6 Q112 48 88 48 H20 Q0 48 0 0Z" fill="#c9343b"/>${stitch("M8 14 Q20 26 42 26 H94 M16 41 H88")}</g>` : ""}<g id="del-pal"></g><path d="M334 194 H386 Q384 222 360 222 Q336 222 334 194Z" fill="#d64d8a"/><rect x="330" y="190" width="60" height="8" rx="4" fill="#f0c24a"/>
+    ${put(oak, 270, 172, 54)}${moon ? `<g transform="translate(486 112)"><path d="M30 78 L14 96 M100 78 L116 96" stroke="#434868" stroke-width="6" stroke-linecap="round"/><path d="M26 54 Q26 -8 65 -8 Q104 -8 104 54Z" fill="#d6f1fa" stroke="#fff" stroke-width="3"/>${pal("captain", 34, -4, 62)}<path d="M-4 60 Q10 44 65 44 Q120 44 134 60 Q116 84 65 84 Q14 84 -4 60Z" fill="#8a63c9" stroke="#57388f" stroke-width="3"/><g fill="#ffd166">${[14, 40, 65, 90, 116].map(x => `<circle cx="${x}" cy="62" r="5"/>`).join("")}</g>${stitch("M14 72 Q40 78 65 78 Q90 78 116 72")}</g>` : ""}${snowy ? `<g transform="translate(494 138)"><path d="M-6 58 H112 Q128 58 128 42" fill="none" stroke="#a8791f" stroke-width="6" stroke-linecap="round"/><path d="M10 58 V44 M88 58 V44" stroke="#a8791f" stroke-width="5"/>${pal("santa", 30, -32, 60)}<path d="M0 0 Q14 18 40 18 H92 Q100 18 104 4 L112 6 Q112 48 88 48 H20 Q0 48 0 0Z" fill="#c9343b"/>${stitch("M8 14 Q20 26 42 26 H94 M16 41 H88")}</g>` : ""}<g id="del-pal"></g><path d="M334 194 H386 Q384 222 360 222 Q336 222 334 194Z" fill="#d64d8a"/><rect x="330" y="190" width="60" height="8" rx="4" fill="#f0c24a"/>
     <g fill="none"><circle class="pt" cx="39" cy="126" r=".1"/><circle class="pt" cx="168" cy="126" r=".1"/><circle class="pt" cx="168" cy="200" r=".1"/><circle class="pt" cx="246" cy="186" r=".1"/><circle class="pt" cx="360" cy="188" r=".1"/></g>`;
-  if (lookPeople.elf) {   // helpers in the rooms, in the clear space of each picture
-    document.querySelector(".studio .art svg").insertAdjacentHTML("beforeend", pal("elf", 12, 98, 56));
-    document.querySelector(".pack .art svg").insertAdjacentHTML("beforeend", pal("elf", 182, 104, 50));
-    document.querySelector(".chimney.a").insertAdjacentHTML("afterend", `<div class="santa" aria-hidden="true">${companionSVG("santa")}</div>`);
+  if (LOOK.helper) {   // helpers in the rooms, in the clear space of each picture
+    document.querySelector(".studio .art svg").insertAdjacentHTML("beforeend", pal(LOOK.helper, 12, 98, 56));
+    document.querySelector(".pack .art svg").insertAdjacentHTML("beforeend", pal(LOOK.helper, 182, 104, 50));
+    document.querySelector(".chimney.a").insertAdjacentHTML("afterend", `<div class="boss" aria-hidden="true">${companionSVG(LOOK.boss)}</div>`);
+  }
+  if (moon) {   // the Earth over the roof, and a few stars that twinkle
+    document.querySelector(".roof").insertAdjacentHTML("afterbegin", `<svg class="earth" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#4f9fd0"/><g fill="#6fb858"><path d="M20 26 Q38 10 52 20 Q58 34 42 40 Q36 54 24 48 Q12 40 20 26Z"/><path d="M58 50 Q76 42 86 54 Q84 74 68 82 Q58 74 62 64 Q52 60 58 50Z"/><path d="M28 70 Q38 66 44 76 Q40 88 32 84Z"/></g>${stitch("M50 11 A39 39 0 1 1 49.9 11Z")}<path d="M12 60 q14 -8 26 0 M58 28 q12 -6 22 2" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="6" stroke-linecap="round"/></svg>`);
+    document.body.insertAdjacentHTML("beforeend", `<div class="twinkles" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37 + 4) % 100}%;top:${(i * 23 + 3) % 96}%;animation-delay:-${i * 7 % 5}s"></i>`).join("")}</div>`);
   }
   if (snowy) document.body.insertAdjacentHTML("beforeend", `<div class="snowfall" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;width:${4 + i % 4 * 2}px;height:${4 + i % 4 * 2}px;animation-duration:${9 + (i * 5) % 8}s;animation-delay:-${(i * 13) % 17}s"></i>`).join("")}</div>`);
   // The town picture is cropped to fit, from the factory's side, so the route itself is always in view.
