@@ -87,11 +87,24 @@ const LOOKS = {
     lights: ["#ffd166", "#7fe3ff", "#f28dc0", "#a6e08a"], bulbs: "stars", wire: "#8a90c0",
     titles: { mix0: "The Moon Rock", mix1: "Kitchen", studio0: "Stardust", orders0: "Mission", orders1: "Control", pack0: "The Cargo", pack1: "Bay", run0: "The Crater", run1: "Run" },
     words: [
-      [/The little treat factory/g, "Moon Base Munch"], [/back to the factory/g, "back to the moon base"], [/the factory's own/g, "the aliens' own"], [/\(factory treat\)/g, "(moon treat)"],
+      [/The little treat factory/g, "Moon Base Munch"], [/back to the factory/g, "back to the moon base"], [/^The factory: its rooms/g, "The moon base: its rooms"], [/the factory's own/g, "the aliens' own"], [/\(factory treat\)/g, "(moon treat)"],
       [/Mixing Room/g, "Moon Rock Kitchen"], [/Sprinkle Studio/g, "Stardust Studio"], [/(?:[Tt]he )?Order Room/g, "Mission Control"], [/Parcel Room/g, "Cargo Bay"], [/Delivery Route/g, "Crater Run"],
       [/\b([Tt])he van\b/g, "$1he rocket"], [/^Off it goes/g, "Blast off"], [/\bPlain parcel\b/g, "Space parcel"],
-      // Mission Control: every order comes in by radio.
-      [/^I'd like/g, "Beep beep! I'd like"], [/come to the hatch/g, "call in on the big screen"],
+      [/\border to pack/g, "treat to pack"], [/\borders to pack/g, "treats to pack"], [/\borders to deliver/g, "treats to deliver"], [/^To deliver: (.*) order$/g, "To deliver: $1 treat"],
+      // Mission Control: every order is a message from across the moon, on the big screen.
+      [/^I'd like/g, "Beep beep! I'd like"], [/^(\d+) companions come to the hatch, one at a time,/g, "The captain needs a crew, and that's you! $1 companions call in on the big screen, one at a time,"],
+      [/come to the hatch/g, "call in on the big screen"], [/at the hatch$/g, "on the big screen"], [/in the order (they|the companions) came/g, "in the order $1 called"], [/They ordered (\d)/g, "They called $1"],
+      [/^Order slips get pegged up here/g, "Messages get pegged up here"], [/^Order (\d)/g, "Message $1"], [/\bRemember it!$/g, "Remember it, crew!"], [/hear every order first/g, "hear every message first"],
+      [/Here's my order again/g, "Here's my message again"], [/remember my order\b/g, "remember my message"], [/see my order again/g, "see my message again"], [/Next order ▶/g, "Next message ▶"],
+      [/Every order is ready/g, "Every treat is ready"], [/^New orders$/g, "New messages"], [/Start the orders/g, "Switch on the screen"], [/^Order for the/g, "Treat for the"],
+      [/with picky orders/g, "with picky messages"], [/Each order fits/g, "Each message fits"], [/\b([Kk]id|[Gg]rown-up) orders\b/g, "$1 messages"], [/(The blind is down while the .+) orders\.$/g, "$1 calls in."],
+      [/I'll wait at home by my bowl\./g, "I'll wait by my bowl. Over and out!"], [/Everyone has gone home to wait by their bowls\. Box up their treats at/g, "Everyone is waiting by their bowls, out in the craters. Box up their treats in"],
+      [/their bowl at home/g, "their bowl in the craters"], [/^Deliver (\d+) order/g, "Deliver $1 treat"],
+      [/one at a time with orders\. Each order/g, "one at a time with messages. Each message"], [/an earlier order\b/g, "an earlier message"], [/while they order\b/g, "while they call"], [/shows an order again/g, "shows a message again"], [/\(up to 8 orders wait\)/g, "(up to 8 treats wait)"],
+      // The Cargo Bay: the treats are packed for the rocket.
+      [/\border is waiting for a box/g, "treat is waiting for a box"], [/\borders are waiting for a box/g, "treats are waiting for a box"], [/Orders from (.+?) are packed first/g, "Treats from $1 are packed first"],
+      // The rocket takes the treats to the edge of the craters, and the players roll them in.
+      [/roll the treats downhill into their bowls/g, "the rocket lands each treat at the edge of a crater, and you roll it down into the bowl"], [/^An order from (?:The Order Room|Mission Control):/g, "Cargo from the rocket:"], [/\bAll delivered!/g, "Every treat delivered. Mission complete!"],
       // The Crater Run: every street is a crater, on the way across the moon.
       [/^Street (\d)/g, "Crater $1"], [/^Relay streets/g, "Relay craters"], [/further down the hill/g, "further across the moon"], [/all the way down the hill/g, "all the way across the moon"], [/treats downhill/g, "treats across the moon"],
       [/\b(own|next|only|different|kid|grown-up) street\b/g, "$1 crater"], [/\bstreet before\b/g, "crater before"],
@@ -137,7 +150,7 @@ const lookPeople = LOOK.people || {}, outfitOf = key => LOOK.outfits && LOOK.lay
 const lookWords = s => (LOOK.words || []).reduce((t, [from, to]) => t.replace(from, to), s);
 // Words are swapped in everything on the page, now and whenever something new is written, before it's shown.
 function lookText(root) {
-  if (root.nodeType === 3) { const t = lookWords(root.data); if (t !== root.data) root.data = t; return; }
+  if (root.nodeType === 3) { if (root.parentNode && /^(SCRIPT|STYLE)$/.test(root.parentNode.tagName)) return; const t = lookWords(root.data); if (t !== root.data) root.data = t; return; }
   if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName) || "asis" in root.dataset) return;   // data-asis: these words are never swapped
   const label = root.getAttribute("aria-label");
   if (label) { const t = lookWords(label); if (t !== label) root.setAttribute("aria-label", t); }
