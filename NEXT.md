@@ -1,6 +1,17 @@
 # NEXT
 
-**Next:** all three Stage G shops are done (G1 the Mixing Machine, G2 the café quick fix, G4 The Parcel Room). The next big step is **Stage 8, the weekly family challenge** (it needs a check-in first), or one of the small ideas under G4 below.
+**Next:** the user tries the **factory mock-up** (`factory-mockup.html`) and says yes, no or what to change. If yes: **H1** builds the factory into `index.html`, then **H2** turns The Riddle Café into The Order Room. Still to come after that: **Stage 8, the weekly family challenge** (needs a check-in first), or one of the small ideas under G4 below.
+
+## The factory (Stage H; idea from the user, mock-up ready to try)
+- **Chosen by the user:** rooms in a factory instead of shops on a street; **Munchamajig is the factory's name**; the last room is **The Delivery Room** (was Munchamajig Deliveries); the café becomes more of an order room.
+- **H0: the mock-up. DONE.** `factory-mockup.html` (saves nothing; remove it once built or turned down). Two views: the factory with its front wall cut away (two floors on tablets and the TV, one room to a floor on phones), with treats riding the belts from room to room, and a playable Order Room using the café's real queues and clues.
+- **Rooms:** 1 Mix, The Mixing Room (`bakery.html`); 2 Decorate, Sprinkle Studio; 3 Pick, The Order Room (`cafe.html`); 4 Pack, The Parcel Room; 5 Deliver, The Delivery Room (`munchamajig.html`).
+- **Order Room:** companions order at a hatch, each order is pegged up as a face-down slip, treats are picked from shelves (a blind comes down for grown-up orders) and ride the belt to The Parcel Room; the companion goes home to wait by their bowl. Rules and puzzles are the café's, unchanged.
+- **H1 (if yes):** the factory in `index.html`, with working Players and Grown-ups buttons and real notes (what's baking, orders to pack and deliver); new room names in every game. Keep file names and `localStorage` keys.
+- **H2 (if yes):** The Order Room look and wording in `cafe.html`; saved rounds and tickets carry over.
+- **Mock-up only:** the notes ("In the oven: Star bread", "2 orders to pack", "Next: the fox's order") are examples; Players and Grown-ups do nothing; the other rooms open today's games.
+- **Tested:** Playwright at 1180×820, 1280×720, 820×1180, 390×844 and 360×740: whole Order Room rounds at both levels with a wrong pick and Peek, room links, reduced motion (treats don't ride), nothing saved, 200 seeded queues with one answer each. Buttons at least 48px, no sideways scroll, no errors.
+- **Proposed (user may tweak):** "The little treat factory"; The Mixing Room and The Order Room as names; "Pick" as step 3; room colours; all wording and drawings.
 
 ## Story check (done; asked for by the user)
 - **Why:** the "Family Pantry" didn't fit a street of shops, so every hand-off from shop to shop was read through and played.
