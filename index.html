@@ -200,7 +200,7 @@
     <h2 id="pl-title">Players</h2>
     <div class="opt"><span>How many are playing?</span><div class="count" id="pl-count" role="group" aria-label="How many players"></div></div>
     <div id="pl-rows"></div>
-    <small><b>Big kid</b> gives harder number puzzles in The Mixing Room. The other rooms have two levels, and big kids get the kid one.</small>
+    <small><b>Big kid</b> gives harder puzzles in The Mixing Room and The Delivery Route. In the other rooms, big kids get the kid level.</small>
     <small>Every room uses these players, so each game goes straight in. Each room has its own Players button for changes. Board themes, treats and bowls are picked in The Delivery Route.</small>
     <button class="main" id="pl-ok">Done</button>
   </div>
@@ -387,7 +387,7 @@ function renderPlayers() {
     const inp = document.createElement("input"); inp.value = p.name; inp.placeholder = `Player ${i}'s name`; inp.maxLength = 16;
     inp.setAttribute("aria-label", `Player ${i}'s name`); inp.oninput = () => { p.name = inp.value; };
     const level = document.createElement("div"); level.className = "picks"; level.setAttribute("role", "group"); level.setAttribute("aria-label", `Player ${i}: Kid, Big kid or Grown-up`);
-    // big: a big kid, which only The Mixing Room uses; the other rooms read grown and give big kids the kid level.
+    // big: a big kid, which The Mixing Room and The Delivery Route use; the other rooms read grown and give big kids the kid level.
     for (const [label, grown, big] of [["Kid", false, false], ["Big kid", false, true], ["Grown-up", true, false]]) {
       const on = p.grown === grown && (grown || (p.big === true) === big);
       const b = document.createElement("button"); b.textContent = label; b.className = on ? "on" : "";

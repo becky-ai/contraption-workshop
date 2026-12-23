@@ -2,17 +2,27 @@
 
 **Next: Stage 8, the weekly family challenge** (needs a check-in first), or one of the small ideas under G4 below, in a fresh session. The factory stages H1 (home screen), H2 (The Order Room) and H3 (The Delivery Route's town look) are all done.
 
+## Big kid level in The Delivery Route (done; asked for by the user)
+- **Chosen by the user:** three levels here and in The Mixing Room only, not in the other rooms.
+- **1 player:** 15 new Big kid levels (Blueberry Bend to Rainbow's End) with their own place on their own map. **Relays:** 12 new Big kid middle streets; the 15 levels are also the final streets, like the kid ones.
+- **The rule, between the other two:** the shortest way needs 3 or 4 parts, every way uses a tricky part (not just chutes), and the tray has 1 or 2 spares. Boards are open, with few walls. Kid and grown-up levels are unchanged. No new parts or rules.
+- **How they were made:** a throwaway script built random boards and kept those that `findSolutions()` said fit the rule (at most 5 answers), then a varied set was picked. The first 4 levels need 3 parts, the rest 4, and the later ones mix 2 or 3 tricky parts.
+- **Code (`munchamajig.html`):** `BIG_LEVELS`, `BIG_MIDDLES`, `SECTIONS.big`, `ROLES`, `levelOf()`, `checkBig()`, `checkBigLevels()`; progress has a new `currentBig`. It uses the same saved `big: true` as The Mixing Room.
+- **Fixed:** the setup screen scrolled sideways on phones (it did before this too).
+- **Tested:** `checkLevels()` `[]`, now with relays for every mix of the three levels, 2 to 4 players. Playwright at 1180×820, 820×1180 and 360×740 with reduced motion: picking Big kid, an old save, a level won, a reload, the map, and a whole kid / big kid / grown-up relay with a reload in the middle. Buttons at least 48px, no sideways scroll, no errors. Not tried by the kids yet.
+- **Proposed (user may tweak):** level names, order and layouts; "Big kid levels: a bit harder"; the first level's message; "A big kid street: there's a spare part or two!".
+
 ## Three levels of number puzzle in The Mixing Room (done; asked for by the user)
 - **Why:** the one kid list was too hard for a 6-year-old and too easy for a 9-year-old. The user asked for 3 levels.
 - **Kid** (about 5 to 7): 16 mixes, 1 or 2 machines, one dough, up to 10 scoops; adding, taking away, and doubling now and then. The first hint counts it out ("Start at 4 and count up to 8. That's 4 more.").
 - **Big kid** (about 8 to 10): 17 mixes, 2 to 4 machines, up to 30 scoops; doubling, tripling, halving, two doughs, a bolted-down halver. Six are the hardest of the old kid mixes, 11 are new. No splitter.
 - **Grown-up:** unchanged. The other 12 old kid mixes are gone (in git before this), except Star cupcakes, now the last Kid mix.
-- **Picking a level:** Kid / Big kid / Grown-up under Players, in the factory and in The Mixing Room. **Only The Mixing Room has three levels.** The other rooms still show Kid / Grown-up, and a big kid gets the kid level there.
+- **Picking a level:** Kid / Big kid / Grown-up under Players, in the factory and in The Mixing Room. The Order Room and The Parcel Room still show Kid / Grown-up, and a big kid gets the kid level there.
 - **Saved:** `big: true` beside `grown: false` in the shared players; the other games ignore it and keep it. Anyone already saved as a Kid stays a Kid until changed. Kid progress restarts at the first mix, and an old round in progress with mixes that are gone is replaced by a new one.
 - **Code (`bakery.html`):** `KID_ORDERS`, `BIG_ORDERS`, `GROWN_ORDERS`, `levelOf(player)`; `checkOrders()` checks each level's limits.
 - **Tested:** `checkOrders()` `[]`. Playwright at 1180×820, 820×1180, 360×740 and 844×390: an old save, picking levels, `big` kept after saving players in every other room, every kid and big kid mix's layout, a reload, Another mix, and five mixes run with GO. Buttons at least 48px, no sideways scroll, no errors. Not tried by the kids yet.
 - **Proposed (user may tweak):** the name "Big kid" (so the youngest isn't "Little kid"); the ages, limits, mix names and numbers; the new first hint; short lines sit in the middle on wide screens.
-- **Next small step (ask first):** three levels in the other rooms too, if the 9-year-old finds those easy.
+- Since then the user asked for the same level in The Delivery Route (see above), and chose to **leave The Order Room and The Parcel Room at two levels**.
 
 ## The factory (Stage H; idea from the user, who loves the mock-up)
 - **Chosen by the user:** rooms in a factory instead of shops on a street; **Munchamajig is the factory's name**; the café becomes more of an order room; the last step is **a delivery route around town** instead of a room, with trees and houses for walls (was "The Delivery Room").

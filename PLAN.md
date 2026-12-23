@@ -30,7 +30,7 @@ Munchamajig is a family series of **co-operative, no-score, no-fail** games that
 | Grown-up 1 | adult | Grown-up sections: 5+ parts, tricky parts together, decoy parts | Crafts, family films |
 | Grown-up 2 | adult | Grown-up sections | Original space and building-brick flavour, but nothing from Star Wars or Lego themselves |
 
-Each player is marked Kid or Grown-up on the setup screen (Players 1–2 start as Kid, 3–4 as Grown-up), so a parent and one child can play as 2 players. Big kid is a third level that only The Mixing Room uses so far; the other rooms give big kids the kid level.
+Each player is marked Kid or Grown-up on the setup screen (Players 1–2 start as Kid, 3–4 as Grown-up), so a parent and one child can play as 2 players. Big kid is a level in between, used by The Mixing Room and The Delivery Route; the other rooms give big kids the kid level.
 
 Names and companions are typed or chosen on a setup screen and saved only in `localStorage`. The repo and live site contain no family names.
 

@@ -922,7 +922,7 @@ function loadPlayers() {
       name: typeof p.name === "string" && p.name.trim() ? p.name.trim().slice(0, 16) : `Player ${id.slice(1)}`,
       companion: COMPANION_NAMES[p.companion] ? p.companion : null,
       grown: typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4",
-      big: p.big === true,   // a big kid: only The Mixing Room has this level, and it counts only when grown is false
+      big: p.big === true,   // a big kid: The Mixing Room and The Delivery Route have this level, and it counts only when grown is false
     };
   });
 }

@@ -468,7 +468,7 @@
   .count-row small { font-size: 16px; opacity: 0.85; text-align: center; }
   .count-row small:empty { display: none; }
   .player-card .gets { margin: -6px 0 0; font-size: 16px; font-weight: bold; color: var(--pcd); }
-  #setup-cards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  #setup-cards { width: 100%; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   .player-card {
     background: var(--card); color: var(--card-ink);
     border-radius: 14px; border-top: 8px solid var(--pc);
@@ -1204,6 +1204,207 @@ const LEVELS = [
   },
 ];
 
+// Big kid levels (1 player who picked Big kid; asked for by the user): between the kid and grown-up ones. Every way to
+// solve one needs 3 or 4 parts and a tricky part (not just chutes), and the tray has a spare part or two.
+const BIG_LEVELS = [
+  {
+    name: "Blueberry Bend",
+    intro: "Big kid levels! You need 3 or 4 parts, and there's always a spare one in the tray to fool you.",
+    grid: [
+      ".......D",
+      "......#.",
+      "........",
+      "........",
+      ".B......",
+      "........",
+    ],
+    trays: { p1: { chuteL: 2, fanL: 1, chuteR: 1, fanR: 1 } },
+    solution: [{ x: 7, y: 2, part: "chuteL" }, { x: 6, y: 3, part: "chuteL" }, { x: 5, y: 4, part: "fanL" }],
+  },
+  {
+    name: "Candle Close",
+    grid: [
+      ".D......",
+      "........",
+      "..G.....",
+      ".#......",
+      "#.......",
+      ".B......",
+    ],
+    trays: { p1: { key: 1, chuteR: 1, chuteL: 1, spring: 1 } },
+    solution: [{ x: 1, y: 1, part: "key" }, { x: 1, y: 2, part: "chuteR" }, { x: 2, y: 4, part: "chuteL" }],
+  },
+  {
+    name: "Doodle Drive",
+    grid: [
+      "...#..D.",
+      ".....#..",
+      "..#.....",
+      ".......#",
+      "...B#.#.",
+      "........",
+    ],
+    trays: { p1: { trampL: 2, chuteR: 1, trampR: 2 } },
+    solution: [{ x: 6, y: 2, part: "trampL" }, { x: 4, y: 3, part: "chuteR" }, { x: 5, y: 4, part: "trampL" }],
+  },
+  {
+    name: "Feather Field",
+    grid: [
+      "......#D",
+      "....#.#.",
+      ".B..#...",
+      "......#.",
+      ".#......",
+      "....#...",
+    ],
+    trays: { p1: { trampL: 3, trampR: 1, fanR: 1 } },
+    solution: [{ x: 7, y: 4, part: "trampL" }, { x: 5, y: 5, part: "trampL" }, { x: 3, y: 4, part: "trampL" }],
+  },
+  {
+    name: "Gumdrop Gate",
+    grid: [
+      "...#.D..",
+      "....#...",
+      "........",
+      "...##...",
+      "........",
+      ".B......",
+    ],
+    trays: { p1: { chuteL: 1, beltL: 3, trampL: 1 } },
+    solution: [{ x: 5, y: 4, part: "chuteL" }, { x: 4, y: 5, part: "beltL" }, { x: 3, y: 5, part: "beltL" }, { x: 2, y: 5, part: "beltL" }],
+  },
+  {
+    name: "Harvest Hill",
+    grid: [
+      "...D....",
+      "....##..",
+      "......#.",
+      "....#..B",
+      "........",
+      "...#.##.",
+    ],
+    trays: { p1: { trampR: 2, chuteR: 2, trampL: 1 } },
+    solution: [{ x: 3, y: 4, part: "trampR" }, { x: 5, y: 3, part: "chuteR" }, { x: 6, y: 4, part: "chuteR" }, { x: 7, y: 5, part: "trampL" }],
+  },
+  {
+    name: "Inkwell Avenue",
+    grid: [
+      ".D......",
+      "........",
+      ".G..#...",
+      ".....#..",
+      "......B.",
+      "........",
+    ],
+    trays: { p1: { key: 1, trampR: 2, chuteR: 1, trampL: 1 } },
+    solution: [{ x: 1, y: 1, part: "key" }, { x: 1, y: 4, part: "trampR" }, { x: 3, y: 3, part: "trampR" }, { x: 5, y: 2, part: "chuteR" }],
+  },
+  {
+    name: "Jellybean Yard",
+    grid: [
+      "......D.",
+      ".....#..",
+      "......#.",
+      ".....B.G",
+      "........",
+      ".......#",
+    ],
+    trays: { p1: { chuteR: 1, key: 1, chuteL: 2, trampL: 1 } },
+    solution: [{ x: 6, y: 1, part: "chuteR" }, { x: 7, y: 2, part: "key" }, { x: 7, y: 4, part: "chuteL" }, { x: 6, y: 5, part: "trampL" }],
+  },
+  {
+    name: "Kite Corner",
+    grid: [
+      "...D....",
+      ".#......",
+      "........",
+      ".##G....",
+      "........",
+      "B..#....",
+    ],
+    trays: { p1: { key: 1, chuteL: 1, beltL: 2, beltR: 1 } },
+    solution: [{ x: 3, y: 2, part: "key" }, { x: 3, y: 4, part: "chuteL" }, { x: 2, y: 5, part: "beltL" }, { x: 1, y: 5, part: "beltL" }],
+  },
+  {
+    name: "Lollipop Lane",
+    grid: [
+      "...D#...",
+      "..#.....",
+      "...#.#..",
+      "B.......",
+      "........",
+      ".......#",
+    ],
+    trays: { p1: { fanR: 1, fanL: 1, trampL: 2, spring: 1 } },
+    solution: [{ x: 3, y: 1, part: "fanR" }, { x: 7, y: 3, part: "fanL" }, { x: 3, y: 5, part: "trampL" }, { x: 1, y: 5, part: "trampL" }],
+  },
+  {
+    name: "Maple Mews",
+    grid: [
+      "...#.D..",
+      "....#...",
+      ".#.#....",
+      ".B....#.",
+      "........",
+      "..#..#..",
+    ],
+    trays: { p1: { beltL: 1, trampL: 2, chuteR: 1, trampR: 1 } },
+    solution: [{ x: 5, y: 3, part: "beltL" }, { x: 4, y: 5, part: "trampL" }, { x: 2, y: 4, part: "chuteR" }, { x: 3, y: 5, part: "trampL" }],
+  },
+  {
+    name: "Nightingale Nook",
+    grid: [
+      "..D#....",
+      "....#...",
+      "..#.....",
+      "....#...",
+      ".#......",
+      "....#B#.",
+    ],
+    trays: { p1: { chuteR: 2, fanR: 1, chuteL: 1, beltL: 1, beltR: 1 } },
+    solution: [{ x: 2, y: 1, part: "chuteR" }, { x: 3, y: 2, part: "fanR" }, { x: 7, y: 3, part: "chuteL" }, { x: 6, y: 4, part: "beltL" }],
+  },
+  {
+    name: "Oatcake Orchard",
+    grid: [
+      "...D....",
+      "....#...",
+      "....#B..",
+      ".....G..",
+      "...#....",
+      "........",
+    ],
+    trays: { p1: { key: 1, chuteR: 1, beltR: 1, trampL: 1, beltL: 1 } },
+    solution: [{ x: 3, y: 2, part: "key" }, { x: 3, y: 3, part: "chuteR" }, { x: 4, y: 4, part: "beltR" }, { x: 5, y: 4, part: "trampL" }],
+  },
+  {
+    name: "Peppermint Place",
+    grid: [
+      ".......D",
+      "..#..#..",
+      ".....#..",
+      "....#.#.",
+      "..B..#..",
+      "........",
+    ],
+    trays: { p1: { beltL: 1, trampL: 2, fanL: 1, trampR: 2 } },
+    solution: [{ x: 7, y: 2, part: "beltL" }, { x: 6, y: 2, part: "trampL" }, { x: 4, y: 2, part: "fanL" }, { x: 0, y: 5, part: "trampR" }],
+  },
+  {
+    name: "Rainbow's End",
+    grid: [
+      ".....D#.",
+      "........",
+      "......#.",
+      ".....#G.",
+      "...##...",
+      "..#..B#.",
+    ],
+    trays: { p1: { fanR: 1, key: 1, beltL: 1, chuteL: 1, fanL: 1, beltR: 1 } },
+    solution: [{ x: 3, y: 1, part: "fanR" }, { x: 7, y: 3, part: "key" }, { x: 7, y: 4, part: "beltL" }, { x: 6, y: 4, part: "chuteL" }],
+  },
+];
+
 // Grown-up levels (1 player who picked Grown-up; asked for by the user): harder, like the grown-up relay sections.
 // Every way to solve one needs 5 or more parts, 2+ tricky part types work together, and the tray has decoys.
 const GROWN_LEVELS = [
@@ -1581,8 +1782,9 @@ function soloLevel(level) { return { ...level, trays: { p1: soloTray(level) } };
 
 // ---- Relay (2–4 players, chosen by the user): each player builds their own 8×6 section of one long contraption.
 // A middle section ends at an exit hole 'E' in the bottom row, which drops the treat into the next section's 'D'
-// (same column). The last section ends at the bowl. Kids get kid sections; grown-ups get harder ones (5+ parts,
-// tricky parts together, and decoy parts in the tray that aren't needed). Section: { name, grid, tray, solution }.
+// (same column). The last section ends at the bowl. Kids get kid sections; big kids get ones in between (3 or 4 parts,
+// a tricky part, a spare in the tray); grown-ups get harder ones (5+ parts, tricky parts together, and decoy parts in
+// the tray that aren't needed). Section: { name, grid, tray, solution }.
 const KID_MIDDLES = [
   { name: "Sugar Lane", grid: [
       ".D......",
@@ -1830,14 +2032,130 @@ const GROWN_FINALS = [
     tray: { beltR: 3, key: 1, fanR: 1, chuteR: 1, trampR: 1, chuteL: 1 },
     solution: [{ x: 0, y: 1, part: "beltR" }, { x: 1, y: 1, part: "beltR" }, { x: 2, y: 1, part: "beltR" }, { x: 3, y: 1, part: "key" }, { x: 2, y: 4, part: "fanR" }] },
 ];
+// Big kids: the same rules as BIG_LEVELS, which are also their final sections.
+const BIG_MIDDLES = [
+  { name: "Apricot Alley", grid: [
+      "......D.",
+      "........",
+      "....#...",
+      "........",
+      "...#G...",
+      "####E###"],
+    tray: { fanL: 1, key: 1, chuteR: 2 },
+    solution: [{ x: 7, y: 0, part: "fanL" }, { x: 3, y: 2, part: "key" }, { x: 3, y: 3, part: "chuteR" }] },
+  { name: "Bluebell Brook", grid: [
+      ".......D",
+      "......#.",
+      "........",
+      "......##",
+      "..#.....",
+      "######E#"],
+    tray: { fanL: 1, fanR: 1, chuteR: 1, chuteL: 1 },
+    solution: [{ x: 7, y: 2, part: "fanL" }, { x: 1, y: 3, part: "fanR" }, { x: 5, y: 4, part: "chuteR" }] },
+  { name: "Custard Court", grid: [
+      ".....D..",
+      "....#...",
+      "........",
+      "..#.....",
+      "........",
+      "##E#####"],
+    tray: { beltL: 2, chuteL: 1, beltR: 2 },
+    solution: [{ x: 5, y: 4, part: "beltL" }, { x: 4, y: 4, part: "beltL" }, { x: 3, y: 4, part: "chuteL" }] },
+  { name: "Dandelion Dell", grid: [
+      "...D....",
+      ".....#..",
+      "..#.....",
+      ".......#",
+      "........",
+      "######.E"],
+    tray: { trampR: 2, chuteL: 1, beltR: 1, spring: 1, trampL: 1 },
+    solution: [{ x: 3, y: 4, part: "trampR" }, { x: 5, y: 3, part: "chuteL" }, { x: 4, y: 4, part: "trampR" }, { x: 6, y: 5, part: "beltR" }] },
+  { name: "Drizzle Dale", grid: [
+      "..D.....",
+      "........",
+      "........",
+      "......#.",
+      "........",
+      "#######E"],
+    tray: { chuteR: 3, trampR: 1, chuteL: 1 },
+    solution: [{ x: 2, y: 1, part: "chuteR" }, { x: 3, y: 2, part: "chuteR" }, { x: 4, y: 3, part: "chuteR" }, { x: 5, y: 4, part: "trampR" }] },
+  { name: "Fiddlestick Way", grid: [
+      "D.......",
+      "........",
+      ".#......",
+      ".G##....",
+      "#.......",
+      "#..E####"],
+    tray: { key: 1, chuteR: 1, beltR: 2, chuteL: 1, beltL: 1 },
+    solution: [{ x: 0, y: 1, part: "key" }, { x: 0, y: 3, part: "chuteR" }, { x: 1, y: 5, part: "beltR" }, { x: 2, y: 5, part: "beltR" }] },
+  { name: "Gooseberry Green", grid: [
+      "...D#...",
+      "....#...",
+      ".##.....",
+      "...#....",
+      "........",
+      "#E######"],
+    tray: { fanR: 1, beltL: 2, fanL: 1, beltR: 1, spring: 1 },
+    solution: [{ x: 3, y: 2, part: "fanR" }, { x: 7, y: 4, part: "beltL" }, { x: 6, y: 4, part: "beltL" }, { x: 5, y: 4, part: "fanL" }] },
+  { name: "Hopscotch Hill", grid: [
+      ".....#D.",
+      "..#.....",
+      "...#.#..",
+      "..#.....",
+      "..G.#...",
+      "##E.####"],
+    tray: { trampL: 2, chuteL: 1, key: 1, beltL: 1, chuteR: 1 },
+    solution: [{ x: 6, y: 3, part: "trampL" }, { x: 4, y: 3, part: "chuteL" }, { x: 3, y: 4, part: "key" }, { x: 3, y: 5, part: "beltL" }] },
+  { name: "Icicle Isle", grid: [
+      ".......D",
+      ".....#..",
+      "........",
+      "......##",
+      "........",
+      "#####..E"],
+    tray: { beltL: 2, chuteL: 1, beltR: 3 },
+    solution: [{ x: 7, y: 2, part: "beltL" }, { x: 6, y: 2, part: "chuteL" }, { x: 5, y: 5, part: "beltR" }, { x: 6, y: 5, part: "beltR" }] },
+  { name: "Jigsaw Junction", grid: [
+      ".D......",
+      "....#...",
+      ".#...#..",
+      ".#......",
+      ".#......",
+      "####E.##"],
+    tray: { chuteR: 1, fanR: 1, chuteL: 1, beltL: 1, spring: 1 },
+    solution: [{ x: 1, y: 1, part: "chuteR" }, { x: 2, y: 3, part: "fanR" }, { x: 6, y: 4, part: "chuteL" }, { x: 5, y: 5, part: "beltL" }] },
+  { name: "Kettledrum Knoll", grid: [
+      ".#.D#...",
+      "....#...",
+      ".#....#.",
+      ".....#..",
+      ".....#..",
+      "#E######"],
+    tray: { beltR: 2, trampL: 2, fanL: 1, fanR: 1 },
+    solution: [{ x: 3, y: 4, part: "beltR" }, { x: 4, y: 4, part: "trampL" }, { x: 2, y: 3, part: "trampL" }, { x: 0, y: 4, part: "beltR" }] },
+  { name: "Ladybird Lea", grid: [
+      ".....D..",
+      "....#...",
+      "........",
+      "...G.#..",
+      "........",
+      "##E#####"],
+    tray: { chuteL: 1, beltL: 2, key: 1, chuteR: 1, beltR: 1 },
+    solution: [{ x: 5, y: 2, part: "chuteL" }, { x: 4, y: 4, part: "beltL" }, { x: 4, y: 3, part: "key" }, { x: 3, y: 4, part: "beltL" }] },
+];
 const SECTIONS = {
   kid: {
     middle: KID_MIDDLES,
     // Kid finals are the 1-player levels with a fixed bowl.
     final: LEVELS.filter(lv => !lv.pick).map(lv => ({ name: lv.name, intro: lv.intro, grid: lv.grid, tray: soloTray(lv), solution: lv.solution })),
   },
+  big: {
+    middle: BIG_MIDDLES,
+    final: BIG_LEVELS.map(lv => ({ name: lv.name, grid: lv.grid, tray: soloTray(lv), solution: lv.solution })),
+  },
   grown: { middle: GROWN_MIDDLES, final: GROWN_FINALS },
 };
+const ROLES = Object.keys(SECTIONS);   // "kid", "big", "grown"
 const TRICKY = { key: "key", fanR: "fan", fanL: "fan", beltR: "belt", beltL: "belt", trampR: "trampoline", trampL: "trampoline", spring: "spring" };
 
 // A section flipped left to right: → parts become ← parts. Doubles each pool and helps the columns line up.
@@ -1854,7 +2172,7 @@ const exitCol = sec => sec.grid[sec.grid.length - 1].indexOf("E");
 // A section as a playable level, with its tray owned by one player.
 function sectionLevel(sec, owner = "p1") { return { ...sec, trays: { [owner]: sec.tray } }; }
 
-// Pick a section for each player, in play order. roles: ["kid" | "grown", ...]; the last one gets a final section.
+// Pick a section for each player, in play order. roles: ["kid" | "big" | "grown", ...]; the last one gets a final section.
 // Each section's dropper column matches the previous exit. Prefers sections not in seen (oldest first after that),
 // so nobody gets a section they've just watched. fixed: sections already chosen at the start (kept as they are);
 // avoid: names not to use. A pure function: the same seed gives the same relay. Returns a list of sections or null.
@@ -1906,10 +2224,28 @@ function checkLevels() {
       checkOne(withBowl(lv, x, y), `${name} spot ${x},${y}`, problems);
     }
   });
+  checkBigLevels(problems);
   checkGrownLevels(problems);
   checkSections(problems);
   checkWorkshop(problems);
   return problems;
+}
+
+// Big kid levels and sections: every way needs 3 or more parts (the shortest is 3 or 4) with a tricky one, and there's a spare.
+function checkBig(lv, tray, name, problems) {
+  const sols = findSolutions(lv), shortest = Math.min(...sols.map(s => s.length));
+  if (shortest < 3 || shortest > 4) problems.push(`${name}: the shortest way is ${shortest} parts (big kids need 3 or 4)`);
+  if (sols.some(s => !s.some(p => TRICKY[p.part]))) problems.push(`${name}: can be done with only chutes`);
+  if (Object.values(tray).reduce((a, b) => a + b, 0) <= lv.solution.length) problems.push(`${name}: needs a spare part in the tray`);
+}
+function checkBigLevels(problems) {
+  const names = new Set([...LEVELS, ...GROWN_LEVELS].map(lv => lv.name));
+  BIG_LEVELS.forEach((lv, i) => {   // their 8×6 size and checkBig() are covered as final sections
+    const name = `big kid level ${i + 1} '${lv.name}'`;
+    if (names.has(lv.name)) problems.push(`${name}: the name is used twice`);
+    names.add(lv.name);
+    checkOne(lv, name, problems);
+  });
 }
 
 // Grown-up levels (1 player): the known solution works, and they follow the grown-up section rules (every way needs
@@ -1929,13 +2265,13 @@ function checkGrownLevels(problems) {
     const total = Object.values(lv.trays.p1).reduce((a, b) => a + b, 0);
     if (total <= lv.solution.length) problems.push(`${name}: needs a decoy part in the tray`);
   });
-  for (const role of ["kid", "grown"]) for (const kind of ["middle", "final"]) for (const sec of SECTIONS[role][kind])
+  for (const role of ROLES) for (const kind of ["middle", "final"]) for (const sec of SECTIONS[role][kind])
     if (GROWN_LEVELS.some(lv => lv.name === sec.name)) problems.push(`grown-up level '${sec.name}': a relay section has the same name`);
 }
 
 function checkSections(problems) {
   const names = new Set();
-  for (const role of ["kid", "grown"]) for (const kind of ["middle", "final"]) for (const base of SECTIONS[role][kind]) {
+  for (const role of ROLES) for (const kind of ["middle", "final"]) for (const base of SECTIONS[role][kind]) {
     if (names.has(base.name)) problems.push(`section '${base.name}': the name is used twice`);
     names.add(base.name);
     for (const sec of [base, mirror(base)]) {
@@ -1957,6 +2293,7 @@ function checkSections(problems) {
       if (r.outcome !== goal) problems.push(`${name}: solution ends '${r.outcome}' at ${r.stoppedAt.x},${r.stoppedAt.y}`);
       const e = simulate(lv, []).outcome;
       if (e === "win" || e === "exit") problems.push(`${name}: gets through with no parts`);
+      if (role === "big") checkBig(lv, sec.tray, name, problems);
       if (role === "grown") {
         const sols = findSolutions(lv);
         const shortest = Math.min(...sols.map(s => s.length));
@@ -1968,10 +2305,10 @@ function checkSections(problems) {
       }
     }
   }
-  // Every mix of kids and grown-ups, for 2–4 players, can always build a relay: fresh, and with everything seen.
+  // Every mix of kids, big kids and grown-ups, for 2–4 players, can always build a relay: fresh, and with everything seen.
   const all = [...names];
-  for (let n = 2; n <= 4; n++) for (let mask = 0; mask < 1 << n; mask++) {
-    const roles = [...Array(n)].map((_, i) => mask >> i & 1 ? "grown" : "kid");
+  for (let n = 2; n <= 4; n++) for (let mix = 0; mix < 3 ** n; mix++) {
+    const roles = [...Array(n)].map((_, i) => ROLES[Math.floor(mix / 3 ** i) % 3]);
     for (let seed = 1; seed <= 12; seed++)
       for (const seen of [[], all]) {
         const relay = buildRelay(roles, seen, seed);
@@ -2115,7 +2452,7 @@ function checkWorkshop(problems) {
   if (ratePuzzle(ws.map(r => r.replace("B", ".")), []).reason !== "bowl") problems.push("workshop: no bowl not reported");
 }
 
-if (typeof module !== "undefined") module.exports = { LEVELS, GROWN_LEVELS, SECTIONS, simulate, simulateRelay, buildRelay, mirror, sectionLevel, entryCol, exitCol, checkLevels, soloLevel, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES, ratePuzzle, encodePuzzle, decodePuzzle, emptyWorkshopGrid, workshopLevel, WORKSHOP_SAMPLES };
+if (typeof module !== "undefined") module.exports = { LEVELS, BIG_LEVELS, GROWN_LEVELS, SECTIONS, simulate, simulateRelay, buildRelay, mirror, sectionLevel, entryCol, exitCol, checkLevels, soloLevel, canPlace, findSolutions, bowlSpots, withBowl, windCells, PART_NAMES, ratePuzzle, encodePuzzle, decodePuzzle, emptyWorkshopGrid, workshopLevel, WORKSHOP_SAMPLES };
 </script>
 
 <script>
@@ -2268,6 +2605,7 @@ function loadSetup() {
 function saveSetup(setup) {
   try { localStorage.setItem(SETUP_KEY, JSON.stringify(setup)); } catch { /* private mode: just don't remember */ }
 }
+const levelOf = p => p.grown ? "grown" : p.big ? "big" : "kid";   // a player's level (the same as in The Mixing Room)
 function countOf(setup) { return setup && [1, 2, 3, 4].includes(setup.count) ? setup.count : 2; }
 // Who goes first: the saved choice if it names a player in the game, else Player 1 (older saves have none).
 function firstPlayer(setup) {
@@ -2287,6 +2625,7 @@ function applySetup(setup) {
     PLAYERS[id].label = comp ? `${comp.emoji} ${name}` : name;
     // Kid or grown-up (relay sections). Players 1–2 start as kids and 3–4 as grown-ups; older saves have no choice yet.
     PLAYERS[id].grown = p && typeof p.grown === "boolean" ? p.grown : id === "p3" || id === "p4";
+    PLAYERS[id].big = !!p && p.big === true;   // a big kid; it counts only when grown is false (see levelOf())
     PLAYERS[id].theme = themeOf(p && p.theme);   // older saves have no theme: the Workshop felt
     PLAYERS[id].treat = p && typeof p.treat === "string" ? p.treat : "";   // Family Pantry picks (stage S4): "" = the classic look
     PLAYERS[id].bowl = p && typeof p.bowl === "string" ? p.bowl : "";
@@ -2748,11 +3087,11 @@ function rawPartSVG(part, fill, stroke) {
 }
 
 let levelIndex = 0;
-// 1 player: a kid plays LEVELS and a grown-up plays GROWN_LEVELS (asked for by the user). Each set keeps its own place.
+// 1 player: a kid plays LEVELS, a big kid BIG_LEVELS and a grown-up GROWN_LEVELS (asked for by the user). Each set keeps its own place.
 let soloLevels = LEVELS;
-const currentKey = () => soloLevels === GROWN_LEVELS ? "currentGrown" : "current";
+const currentKey = () => soloLevels === GROWN_LEVELS ? "currentGrown" : soloLevels === BIG_LEVELS ? "currentBig" : "current";
 function useSoloLevels() {
-  soloLevels = PLAYERS.p1.grown ? GROWN_LEVELS : LEVELS;
+  soloLevels = { kid: LEVELS, big: BIG_LEVELS, grown: GROWN_LEVELS }[levelOf(PLAYERS.p1)];
   levelIndex = Math.max(0, soloLevels.findIndex(lv => lv.name === progress[currentKey()]));
 }
 let level = LEVELS[0];   // on a pick-the-bowl level: the level with "?" spots until a bowl is picked, then withBowl()
@@ -2790,12 +3129,12 @@ function pickBowl(x, y) {
 const OLD_LEVEL_NAMES = {"Step down": "Teacup Lane", "Down the stairs": "Button Hill", "Zig-zag": "Marmalade Corner", "Which way?": "Pudding Row", "High and low": "Biscuit Bridge", "Long way, short way": "Thimble Street", "By the edge": "Crumpet Close", "Over the wall": "Jam Jar Yard", "Along the shelf": "Muffin Mews", "Breezy": "Pebble Path", "Knock knock": "Daisy Green", "Hop back": "Toffee Square", "Ride along": "Acorn Alley", "Gusty": "Lantern Lane", "Make room": "Honeypot Hill", "Ramp and hop": "Kettle Court", "Back and forth": "Pinecone Park", "Corner pocket": "Ribbon Road", "Key first": "Treacle Terrace", "Blown off course": "Cobble Corner", "Belts and bounces": "Saffron Street", "Long way down": "Bramble Bank", "Up for the key": "Willow Walk", "Hop in the breeze": "Quill Quay", "Locked cellar": "Moss Meadow", "Gale and gate": "Cinnamon Circle", "Windy key": "Velvet Vale", "Switchback": "Hazelnut Hollow", "Only one way": "Juniper Junction", "Grand finale": "Starlight Square", "Little slide": "Sugar Lane", "Over the bump": "Mitten Mill", "Shelf ride": "Puddle Place", "Two steps": "Clover Court", "Hop the fence": "Bobbin Bay", "Belt home": "Sock Street", "Corner drop": "Pancake Patch", "Zig and zag": "Gingham Garden", "Click and drop": "Teapot Turn", "Hop and slide": "Cosy Nook", "Breezy ride": "Lemon Lodge", "Long shelf": "Pickle Park", "Locked tunnel": "Fern Fold", "Up and over": "Copper Cove", "Boing and blow": "Nutmeg Nook", "Through the door": "Orchard End", "Hop back down": "Parsnip Pass", "Hop under the roof": "Raspberry Reach", "Tight squeeze": "Tinsel Row", "Hop into the wind": "Walnut Wharf", "Bounce, gate and blow": "Ginger Glen", "Boing into the wind": "Plum Point", "Gust through the gate": "Maple Mount", "The long way round": "Barley Brook", "Click, then hop": "Custard Cross", "Boing from below": "Damson Dell", "Blown to the gate": "Elderflower End", "Wind tunnel": "Poppyseed Place"};
 const newName = n => typeof n === "string" && Object.prototype.hasOwnProperty.call(OLD_LEVEL_NAMES, n) ? OLD_LEVEL_NAMES[n] : n;
 const PROGRESS_KEY = "contraption-workshop.progress";
-// Saved shape: { current: "Teacup Lane", currentGrown: (a grown-up level's name), solved: ["Teacup Lane", ...] } (both sets)
+// Saved shape: { current: "Teacup Lane", currentBig, currentGrown: (the same for those sets), solved: ["Teacup Lane", ...] } (every set)
 function loadProgress() {
   try {
     const p = JSON.parse(localStorage.getItem(PROGRESS_KEY));
-    return { current: p && newName(p.current), currentGrown: p && newName(p.currentGrown), solved: p && Array.isArray(p.solved) ? p.solved.map(newName) : [] };
-  } catch { return { current: null, currentGrown: null, solved: [] }; }
+    return { current: p && newName(p.current), currentBig: p && newName(p.currentBig), currentGrown: p && newName(p.currentGrown), solved: p && Array.isArray(p.solved) ? p.solved.map(newName) : [] };
+  } catch { return { current: null, currentBig: null, currentGrown: null, solved: [] }; }
 }
 let progress = loadProgress();
 function saveProgress() {
@@ -4015,7 +4354,7 @@ function buildLevelButtons() {
 
 // The first level with a part that no earlier level has gets that part's sticker on the map ("new part here").
 function newPartAt(i) {
-  if (soloLevels !== LEVELS) return null;   // grown-up levels use every part from the start
+  if (soloLevels !== LEVELS) return null;   // big kid and grown-up levels use every kind of part from the start
   const before = new Set(soloLevels.slice(0, i).flatMap(lv => Object.keys(soloTray(lv))));
   return Object.keys(soloTray(soloLevels[i])).find(part => !before.has(part)) || null;
 }
@@ -4025,7 +4364,7 @@ let mapReturn = null;
 function showMap() {
   const stops = document.getElementById("map-stops");
   const solvedN = soloLevels.filter((_, i) => isSolved(i)).length;
-  document.getElementById("map-title").textContent = soloLevels === GROWN_LEVELS ? "Grown-up levels" : "Level map";
+  document.getElementById("map-title").textContent = soloLevels === GROWN_LEVELS ? "Grown-up levels" : soloLevels === BIG_LEVELS ? "Big kid levels" : "Level map";
   document.getElementById("map-count").textContent = `${solvedN} of ${soloLevels.length} solved. Tap a level to play it.`;
   stops.innerHTML = `<svg id="map-path" aria-hidden="true"></svg>`;
   soloLevels.forEach((lv, i) => {
@@ -4142,7 +4481,7 @@ function playOrder() {
   const f = Math.max(0, ids.findIndex(id => PLAYERS[id].first));
   return ids.slice(f).concat(ids.slice(0, f));
 }
-const rolesOf = order => order.map(id => PLAYERS[id].grown ? "grown" : "kid");
+const rolesOf = order => order.map(id => levelOf(PLAYERS[id]));
 
 function newRelay() {
   stopRun();
@@ -4167,7 +4506,7 @@ function saveRelayNow() {
       sections: relay.sections.map(s => ({ name: s.name, mirrored: !!s.mirrored })), built, turn: relay.turn }));
   } catch { /* private mode */ }
 }
-// The saved relay, if it still fits the players (same order and kid/grown-up choices, sections that still exist
+// The saved relay, if it still fits the players (same order and levels, sections that still exist
 // and line up). Parts that no longer fit are dropped. Else null.
 function loadRelayNow() {
   try {
@@ -4267,7 +4606,7 @@ function showHandover() {
   handoverEl.querySelector(".who").innerHTML = COMPANIONS[pl.companion] ? companionSVG(pl.companion) : "";
   document.getElementById("handover-title").textContent = relay.turn === 0 ? `${pl.name} goes first!` : `Pass to ${pl.name}!`;
   document.getElementById("handover-text").textContent = `Street ${relay.turn + 1} of ${n}${relay.turn ? ", further down the hill" : ""}.` +
-    (pl.grown ? " A grown-up street: harder, and not every part is needed!" : "") +
+    ({ big: " A big kid street: there's a spare part or two!", grown: " A grown-up street: harder, and not every part is needed!" }[levelOf(pl)] || "") +
     (relay.turn === n - 1 ? " This one ends at the bowl." : " Get the treat to the arrow at the bottom.");
   handoverEl.hidden = false;
   document.getElementById("handover-ok").focus();
@@ -4843,10 +5182,10 @@ function openSetup() {
   document.getElementById("ws-bar").hidden = true;
 }
 
-// The caption under each card's Kid / Grown-up choice (proposed wording).
+// The caption under each card's Kid / Big kid / Grown-up choice (proposed wording).
 function getsText(d, count) {
-  if (count === 1) return d.grown ? "Grown-up levels: harder!" : "Kid levels";
-  return d.grown ? "Grown-up sections: harder!" : "Kid sections";
+  const what = count === 1 ? "levels" : "sections";
+  return { kid: `Kid ${what}`, big: `Big kid ${what}: a bit harder`, grown: `Grown-up ${what}: harder!` }[levelOf(d)];
 }
 
 function buildSetup() {
@@ -4876,7 +5215,7 @@ function buildSetup() {
     card.style.setProperty("--pc", pl.color);
     card.style.setProperty("--pcd", pl.dark);
     card.innerHTML = `<h3>Player ${id.slice(1)} <span class="first-badge">Goes first</span></h3>
-      <div class="role-row" role="group" aria-label="Player ${id.slice(1)} plays"><button data-role="kid">Kid</button><button data-role="grown">Grown-up</button></div>
+      <div class="role-row" role="group" aria-label="Player ${id.slice(1)} plays"><button data-role="kid">Kid</button><button data-role="big">Big kid</button><button data-role="grown">Grown-up</button></div>
       <p class="gets"></p>
       <button class="first-btn" aria-label="Player ${id.slice(1)} goes first"></button>
       <label>Name <input type="text" maxlength="14" autocomplete="off" placeholder="Type a name"></label>
@@ -4887,10 +5226,10 @@ function buildSetup() {
     card.querySelector(".gets").textContent = getsText(d, draft.count);
     const roleRow = card.querySelector(".role-row");
     const showRole = () => {
-      roleRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.role === "grown") === !!d.grown));
+      roleRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.role === levelOf(d)));
       card.querySelector(".gets").textContent = getsText(d, draft.count);
     };
-    roleRow.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { d.grown = b.dataset.role === "grown"; showRole(); }));
+    roleRow.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { d.grown = b.dataset.role === "grown"; d.big = b.dataset.role === "big"; showRole(); }));
     showRole();
     card.querySelector(".first-btn").addEventListener("click", () => { draft.first = id; showFirst(); });
     const input = card.querySelector("input");
