@@ -510,13 +510,13 @@ function setModeUi() {
       const p = pt(e);
       if (design.stickers.length >= 12) { say("That's plenty of stickers! Take one off to add more."); return; }
       design.stickers.push(Object.assign({ k: pickedSticker, x: Math.round(p.x), y: Math.round(p.y), s: 1.3, r: 0 }, stickerColour ? { c: stickerColour } : {}));
-      sel = design.stickers.length - 1; show(design); renderMore();
+      sel = design.stickers.length - 1; $("onward").hidden = true; show(design); renderMore();   // not saved yet, so no link onwards
     }
   });
   svg.addEventListener("pointermove", e => {
     if (drag === null) return;
     const p = pt(e); const s = design.stickers[drag];
-    s.x = Math.round(p.x); s.y = Math.round(p.y); moved = true;
+    s.x = Math.round(p.x); s.y = Math.round(p.y); moved = true; $("onward").hidden = true;
     show(design);
   });
   const end = () => { drag = null; };

@@ -1828,7 +1828,8 @@ function canPlace(level, x, y) {
 }
 
 // Where the wind blows: { "x,y": "right" | "left" } for the cells up to WIND along the row
-// in front of each fan. Wind stops at walls, closed doors, parts and the edge; the nearest fan wins.
+// in front of each fan. Wind stops at walls, closed doors, parts and the edge; the nearest fan wins,
+// and two facing fans cancel out in a space equally far from both (chosen by the user), whichever was put down first.
 // parts: { "x,y": part }. Also used by the UI to draw the wind.
 function windCells(level, parts, open = false) {
   const grid = level.grid, wind = {}, dist = {};
@@ -1841,6 +1842,7 @@ function windCells(level, parts, open = false) {
       if (c === undefined || c === "#" || (c === "G" && !open) || parts[cx + "," + fy]) break;
       const ck = cx + "," + fy;
       if (!(dist[ck] <= k)) { dist[ck] = k; wind[ck] = SIDE[part]; }
+      else if (dist[ck] === k && wind[ck] !== SIDE[part]) delete wind[ck];
     }
   }
   return wind;
@@ -2626,6 +2628,12 @@ function checkWorkshop(problems) {
   if (decodePuzzle(typo)) problems.push("workshop: a code with a typo still opened");
   if (decodePuzzle("hello")) problems.push("workshop: 'hello' opened as a code");
   if (decodePuzzle(code.toLowerCase().replace(/-/g, " ")) === null) problems.push("workshop: a lower-case code with spaces didn't open");
+  // Two facing fans: no wind in the space halfway, whichever fan was put down first.
+  const fans = [["1,2", "fanR"], ["5,2", "fanL"]], open = workshopLevel(Array(WS_ROWS).fill(".".repeat(WS_COLS)));
+  for (const order of [fans, [...fans].reverse()]) {
+    const w = windCells(open, Object.fromEntries(order));
+    if (w["2,2"] !== "right" || w["3,2"] || w["4,2"] !== "left") problems.push("workshop: facing fans don't cancel out halfway");
+  }
   const ws = emptyWorkshopGrid();
   if (ratePuzzle(ws, []).reason !== "miss") problems.push("workshop: the empty board should miss");
   if (ratePuzzle(ws.map(r => r.replace("B", ".")), []).reason !== "bowl") problems.push("workshop: no bowl not reported");
@@ -4297,7 +4305,7 @@ function celebrate() {
 }
 
 document.getElementById("again").addEventListener("click", () => {
-  if (level.pick) return loadLevel(levelIndex);   // a fresh pick of the bowl, and no parts
+  if (!workshop) return loadLevel(levelIndex);   // a fresh start: no parts, a new pick of the bowl, and the next order's treat and customer
   placed = [];                  // start this level fresh
   selected = null;
   drawParts();
@@ -5353,11 +5361,20 @@ function playShared(pz, solver) {
   startSolve({ ...pz, parts: r.parts, rating: r.rating, solution: r.solution, code: encodePuzzle(pz.grid, pz.placed), maker: null, solver });
 }
 // A puzzle link opens the puzzle once the game is ready (after setup on a first visit).
-const hashMatch = /^#puzzle-([0-9A-Za-z-]+)$/.exec(location.hash);
-if (hashMatch) {
-  pendingCode = hashMatch[1];
+function readPuzzleLink() {
+  const h = /^#puzzle-([0-9A-Za-z-]+)$/.exec(location.hash);
+  if (!h) return;
+  pendingCode = h[1];
   try { history.replaceState(null, "", location.pathname + location.search); } catch { /* keep the hash */ }
 }
+readPuzzleLink();
+// A link opened while the game is already open here. On the Players screen it waits for "Let's build!".
+addEventListener("hashchange", () => {
+  readPuzzleLink();
+  if (!pendingCode || !setupEl.hidden) return;
+  puzzleCard.hidden = codeCard.hidden = gu.hidden = true;
+  openSharedPuzzle();
+});
 function openSharedPuzzle() {
   const pz = decodePuzzle(pendingCode);
   pendingCode = null;
@@ -5630,6 +5647,19 @@ document.getElementById("opt-clear").addEventListener("click", () => {
 });
 applySettings();
 playersBtn.addEventListener("click", openSetup);
+
+// Back from another room with the browser's Back button. New players, or a different order to deliver, load the page again;
+// otherwise the board stays as it was, with the latest settings and (on the Players screen) the latest treats and bowls.
+const sharedNow = () => JSON.stringify([loadSetup(), (deliveryTicket() || {}).id]);
+let sharedLeft = null;
+addEventListener("pagehide", () => { sharedLeft = sharedNow(); });
+addEventListener("pageshow", e => {
+  if (!e.persisted) return;
+  if (sharedNow() !== sharedLeft) return location.reload();
+  try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; settings.sound = s.sound === true; settings.calm = s.calm === true; } catch { /* keep these settings */ }
+  applySettings();
+  if (!setupEl.hidden) buildSetup();
+});
 
 // The home-screen icon (stage 6): drawn on a canvas when the page opens, so there are no image files. A green felt
 // square with a stitched edge, the paper funnel, the treat and the bowl.

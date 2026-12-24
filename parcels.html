@@ -1293,7 +1293,14 @@ function showStart() {
   $("start-list").innerHTML = players.map(p => `<li>${p.star && players.length > 1 ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${p.grown ? "a grown-up box (more rules, and parcels can be turned)" : "a kid box (mind the eggs!)"}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
-$("start-go").onclick = () => { $("start").hidden = true; newRound(); };
+// Starting without opening Players keeps the usual two players, so a reload or another room carries on with them.
+function keepDefaultPlayers() {
+  if (read(SETUP_KEY)) return;
+  const companions = ["guineapig", "unicorn", "robot", "fox", "puppy"];
+  write(SETUP_KEY, { count: 2, first: "p1", players: Object.fromEntries(companions.map((companion, i) => ["p" + (i + 1), { name: "", companion, grown: i >= 2 }])) });
+  players = loadPlayers();
+}
+$("start-go").onclick = () => { $("start").hidden = true; keepDefaultPlayers(); if (!resumeRound()) newRound(); };
 function closePlayers() { $("players").hidden = true; if (round) $("players-btn").focus(); else showStart(); }
 
 function showGrownups() {

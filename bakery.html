@@ -165,8 +165,9 @@ if (LOOK.lights) document.documentElement.style.setProperty("--lights", `url("da
 if (LOOK.stars) document.documentElement.style.setProperty("--stars", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><g fill='#fff'>` +
   [[20, 30], [92, 14], [160, 52], [232, 24], [48, 98], [126, 120], [206, 104], [22, 170], [88, 196], [172, 178], [240, 206], [58, 244], [142, 238]].map(([x, y], i) => `<circle cx='${x}' cy='${y}' r='${[1.6, 1, 1.3][i % 3]}' opacity='${[.8, .5, .65][i % 3]}'/>`).join("") +
   `</g><path d='M70 58 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z M196 144 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z' fill='#ffe9a8' opacity='.75'/></svg>`)}")`);
-// Back from another page with the browser's Back button: the look may have changed since this page was drawn.
-addEventListener("pageshow", e => { if (e.persisted && savedLook() !== lookKey) location.reload(); });
+// Back from another page with the browser's Back button: the look, players, settings and orders may have changed since
+// this page was drawn, so load it again. The round in progress is saved, so it carries on.
+addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 </script>
 <style>
   :root {
@@ -1895,7 +1896,14 @@ function showStart() {
   $("start-list").innerHTML = players.map(p => `<li>${p.star ? "⭐ " : ""}<b>${esc(p.name)}</b>: ${{ kid: "kid mixes (1 or 2 machines, up to 10 scoops)", big: "big kid mixes (2 to 4 machines, up to 30 scoops)", grown: "grown-up mixes (longer lines and tricky machines)" }[levelOf(p)]}</li>`).join("");
   $("start").hidden = false; $("start-go").focus();
 }
-$("start-go").onclick = () => { $("start").hidden = true; newRound(); openPending(); };
+// Starting without opening Players keeps the usual two players, so a reload or another room carries on with them.
+function keepDefaultPlayers() {
+  if (read(SETUP_KEY)) return;
+  const companions = ["guineapig", "unicorn", "robot", "fox", "puppy"];
+  write(SETUP_KEY, { count: 2, first: "p1", players: Object.fromEntries(companions.map((companion, i) => ["p" + (i + 1), { name: "", companion, grown: i >= 2 }])) });
+  players = loadPlayers();
+}
+$("start-go").onclick = () => { $("start").hidden = true; keepDefaultPlayers(); if (!resumeHome() && !resumeRound()) newRound(); openPending(); };
 // Close the pop-up without changes: carry on with the round (or show the start screen if there isn't one yet).
 function closePlayers() { $("players").hidden = true; if (round) $("players-btn").focus(); else showStart(); }
 

@@ -2,6 +2,16 @@
 
 **Next: Stage 8, the weekly family challenge** (needs a check-in first), or one of the small ideas under G4 below, in a fresh session. The factory stages H1 (home screen), H2 (The Order Room) and H3 (The Delivery Route's town look) are all done.
 
+## Code review fixes (done; asked for by the user)
+- **Chosen by the user:** two facing fans **cancel out** in a space equally far from both, so the treat just falls. Before, the fan put down first won, so the same board could win or loop. A few old boards or share codes that relied on it may stop working.
+- **Fixed:**
+  - Tapping Start in The Mixing Room, The Order Room or The Parcel Room without opening Players now saves the usual two players, so a reload carries on with the round. The other rooms then use those players too, so The Delivery Route doesn't ask "Who's playing?" first; names can be added under Players any time.
+  - Coming back with the browser's Back button no longer brings back delivered orders, old players or an old treat and bowl list. The rooms load again. The Delivery Route only does if the players or the next order changed.
+  - The Sprinkle Studio hides "Take it to The Order Room" when a sticker is added or moved after saving.
+  - "Play again" with 1 player shows the next order's treat and customer.
+  - A puzzle link opens even when the game is already open in that tab (on the Players screen it waits for "Let's build!").
+- **Tested:** `checkLevels()` (now with a facing fans check), `checkOrders()`, `checkCafe()` and `checkParcels(0, 3)` `[]`. Playwright for each fix. The Back button was tested by simulating a restored page, because the test browser always reloads. Not tried on a real iPad or iPhone.
+
 ## Themes: Moon Base Munch, the space theme (done; asked for by the user)
 - **Chosen by the user:** the factory is a **moon base**; the people in the pictures are **friendly aliens**; all six companions are **dressed up as aliens** (wobbly headbands); **every board is on the moon** while it's on, and players' own board themes come back with Everyday.
 - **Rooms:** The Moon Rock Kitchen (Mix), Stardust Studio (Decorate), Mission Control (Pick), The Cargo Bay (Pack), The Crater Run (Deliver).
@@ -749,7 +759,7 @@ Start a fresh session for each stage and paste its start prompt. The model is a 
 - Spring: heading becomes up for 2 cells, then the treat falls again (straight back onto the spring, if nothing else happens).
 - Parts only work when entered from above. Moving into a part sideways or upwards stops the treat in its current cell (`bumped` in the result).
 - Trampoline → / ←: up 2, then 2 sideways, then falls (jumps a wall up to 2 tall).
-- Fan → / ←: wind in the 3 cells in front (stopped by walls, closed doors, parts and the edge). A treat that would fall in the wind, or that drops onto the fan, is blown sideways instead.
+- Fan → / ←: wind in the 3 cells in front (stopped by walls, closed doors, parts and the edge). A treat that would fall in the wind, or that drops onto the fan, is blown sideways instead. The nearest fan wins; in a space equally far from two facing fans the wind cancels out (chosen by the user), so the treat just falls.
 - Belt → / ←: solid. If the cell below the treat is a belt, the treat moves along instead of falling. Moving into a belt always bumps.
 - Key (replaced the switch): dropping onto it picks it up and the treat keeps falling. From then on it goes through every door (`G`), and so does the wind. Locked doors are like walls (`reason: "door"`).
 - Order each tick: part in this cell (chute, fan, spring, trampoline) → rising after a bounce → the trampoline's sideways hop → otherwise falling, unless it's riding a belt or in the wind.
